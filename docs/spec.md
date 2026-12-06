@@ -54,7 +54,24 @@ Each nightly job runs the pipeline for one spec. The tier list step waits for ev
 
 ## Scenarios and configuration
 
-Every published result comes from a scenario: one spec, one talent build, one rotation, one fight profile. Scenarios are config files checked into our repo, layered over upstream's per-spec `defaults.siml`, so upstream fixes to defaults flow through automatically.
+Every published result comes from a scenario: one spec, one talent build, one rotation, one fight profile. Scenarios are config files checked into our repo, layered over an upstream base for the spec, so upstream fixes to defaults flow through automatically.
+
+**Scenario base (fallback chain)**
+
+Upstream is moving each spec's defaults into a single `ui/specs/<class>/<spec>/defaults.siml`, but at our pinned commit (and upstream's default branch on 2026-12-06) only 6 of our 14 specs have one. Each scenario's base therefore comes from the first source in this chain that exists at the pinned commit:
+
+1. `siml`: the spec's `defaults.siml`.
+2. `build`: an upstream build file under `ui/specs/<class>/<spec>/builds/` (`*.build.json` or `*.siml`) that holds a complete player setup. The scenario names which file.
+3. `presets`: upstream's preset gear file (`gear_sets/`) and APL file (`apls/`), named by path, plus a `bridge` block in our scenario file for the settings upstream keeps only in TypeScript (`spec.ts`, `presets.ts`): race, professions, spec options, talents, other settings such as distance, reaction time and channel clip delay, and for tanks the healing model and tank assignment.
+
+Rules for the chain:
+
+- Every upstream file is read from the pinned module by path. Config validation fails loudly if a named file is missing at the pin.
+- Every value in a `bridge` block cites where it was copied from: upstream path and commit. Bridge values are config, not upstream code, so they don't break the never-copy-upstream-code rule.
+- Specs whose upstream UI default is a simple (non-APL) rotation use the APL file the scenario names, so every spec runs an APL.
+- The chain is evaluated on every run. When a spec gains `defaults.siml`, it moves to `siml` automatically, its `bridge` block is ignored, and the run opens a GitHub issue to delete the now-unused bridge values and review the change.
+- Our own profiles (fight, buffs and consumables) and talent builds always layer on top of the base, whichever source it came from.
+- Every result records its base source (`siml`, `build` or `presets`) and the upstream files it used, and the site shows a note on specs not built on `defaults.siml`.
 
 **Scenario contents**
 
@@ -164,6 +181,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 | `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties |
 | `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change) |
 | `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
+| `specs/<spec>/base.json` | The scenario base source (`siml`, `build` or `presets`), the upstream files it used, and for `presets` every bridge value with its citation |
 
 **Each item entry carries**
 
@@ -226,6 +244,7 @@ Each run reports changes since the last pin in these upstream areas:
 | `assets/database` | New items, phase changes, first-seen dates |
 | `ui/sim/constants/missing_effects_auto_gen.ts` | Items gaining or losing simulated effects |
 | `ui/specs/*/*` presets, APLs, known issues | Default rotations and builds; spec caveats we surface |
+| `ui/specs/*/*/defaults.siml`, `builds/`, `spec.ts`, `presets.ts` for specs on `build` or `presets` bases | A new `defaults.siml` switches the spec's base; a changed `spec.ts` or `presets.ts` may make bridge values stale |
 | Tank class files (druid, warrior, paladin) | Threat values still awaiting in-game verification |
 
 **Open upstream issues to track**
@@ -253,6 +272,7 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Determinism | Same inputs, two runs | Identical JSON output |
 | Tank constraints | Tank list winners | Crit-immune; meets the TMI or TPS floor stated for its list |
 | Drift gate | Each run vs the last published run | Any metric moving more than 3% (configurable) holds publishing for review |
+| Unit: scenario base | Fallback chain on fixture spec directories | Picks `siml`, then `build`, then `presets`; fails on a missing named file or an uncited bridge value; ignores the bridge once `defaults.siml` exists |
 | Golden scenarios | 3 fixed scenarios (one caster, one melee, one tank) with frozen pins | Exact match to stored results; updated only on purpose |
 
 **Spot checks before launch**
@@ -307,6 +327,7 @@ Each open item has a recommendation; the spec assumes the recommendation until d
 | Items with unsimulated effects | Some endgame items (Scarab Brooch, Kezan's Unstoppable Taint, Vanquished Tentacle of C'Thun, Jagged Obsidian Shield) are undervalued | Never pruned; always flagged on the site; nightly run picks up upstream fixes |
 | Unverified tank threat values | About 74 upstream TODOs await in-game checks, many on threat | "Threat partly unverified" note on tank pages until they close |
 | Rotation quality | Tier list partly measures APL quality, not only class strength | Show upstream known issues per spec; spot checks against logs |
+| Missing upstream defaults | 8 of 14 specs have no `defaults.siml`, so their bridge values can drift from upstream's UI defaults | Fallback chain with cited bridge values; watch list flags changes to the cited files; automatic switch once `defaults.siml` lands |
 | Upstream churn | A pin bump breaks our build | Single adapter package; keep old pin on failure; issue opened automatically |
 | Compute time | A spec exceeds GitHub's 6-hour job limit | Tune pruning K and precision; split talent builds into separate jobs |
 | Tank floor circularity | Tank floors depend on DPS and on each other | Fixed run order: DPS, tier list, tank survivability, tank threat |
