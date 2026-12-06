@@ -3,6 +3,7 @@ package adapter
 import (
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -253,8 +254,17 @@ func TestTankAdapterContract(t *testing.T) {
 			})
 
 			t.Run("bulk", func(t *testing.T) {
-				// At the pinned upstream, BulkGearResult only exposes DPS, even for
-				// tanks. Tank ranking reads the raid sim player metrics instead (#21).
+				fields := (&proto.BulkGearResult{}).ProtoReflect().Descriptor().Fields()
+				names := make([]string, fields.Len())
+				for i := range names {
+					names[i] = string(fields.Get(i).Name())
+				}
+				slices.Sort(names)
+				want := []string{"candidate_index", "dps_metrics", "gear", "paired_error_to_baseline", "tie_group"}
+				if diff := cmp.Diff(want, names); diff != "" {
+					t.Fatalf("upstream BulkGearResult fields changed (-want +got); revisit #21 and #11:\n%s", diff)
+				}
+
 				candidate := pb.CloneOf(gear)
 				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929 // +7 stamina
 				result := BulkSim(tc.scenario, &BulkSimRequest{BaseRequest: base,
