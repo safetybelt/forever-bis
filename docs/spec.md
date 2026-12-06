@@ -259,6 +259,10 @@ Tests prove two things: the code does what this spec says, and the published BiS
 
 Compare our BiS for each spec against Mythicsims and community guides. Every disagreement gets a written explanation on the methodology page or a bug fix.
 
+**Local-first checks**
+
+`make check` runs every lint, format check, vet and unit/adapter test for Go and the site, and must pass locally before any commit. CI runs the same target, so CI only confirms what already passed locally. Prerequisites are only Go and Node at pinned versions; every other tool is pinned in the repo and invoked through `make`. `make setup` installs dependencies and a pre-commit hook running the fast checks.
+
 **Test runtime**
 
 Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, local-optimum and golden scenarios run nightly as part of the publishing gate.

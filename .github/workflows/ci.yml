@@ -14,7 +14,4 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Install protobuf compiler
-        run: sudo apt-get update -qq && sudo apt-get install -y protobuf-compiler
-      - name: Run unit and adapter contract tests
-        run: python3 scripts/with_upstream.py test -tags=with_db -count=1 ./...
+      - run: make check
