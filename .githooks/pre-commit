@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+if git diff --quiet && test -z "$(git ls-files --others --exclude-standard)"; then
+    exec make check-fast
+fi
+
+# Check exactly what will be committed, including partially staged files.
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+make -C "$snapshot" check-fast
