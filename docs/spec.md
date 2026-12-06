@@ -62,7 +62,7 @@ Upstream is moving each spec's defaults into a single `ui/specs/<class>/<spec>/d
 
 1. `siml`: the spec's `defaults.siml`.
 2. `build`: an upstream build file under `ui/specs/<class>/<spec>/builds/` (`*.build.json` or `*.siml`) that holds a complete player setup. The scenario names which file.
-3. `presets`: upstream's preset gear file (`gear_sets/`) and APL file (`apls/`), named by path, plus a `bridge` block in our scenario file for the settings upstream keeps only in TypeScript (`spec.ts`, `presets.ts`): race, professions, spec options, talents, other settings such as distance, reaction time and channel clip delay, and for tanks the healing model and tank assignment.
+3. `presets`: upstream's preset gear file (`gear_sets/`) and APL file (`apls/`), named by path, plus a `bridge` block in our scenario file for the settings upstream keeps only in TypeScript (`spec.ts`, `presets.ts`): race, professions, spec options, talents, other settings such as distance, reaction time and channel clip delay, and for tanks the tank assignment. The tank healing model is not a bridge value: the fight profile always supplies it (see Fight profiles).
 
 Rules for the chain:
 
@@ -71,6 +71,7 @@ Rules for the chain:
 - Specs whose upstream UI default is a simple (non-APL) rotation use the APL file the scenario names, so every spec runs an APL.
 - The chain is evaluated on every run. When a spec gains `defaults.siml`, it moves to `siml` automatically, its `bridge` block is ignored, and the run opens a GitHub issue to delete the now-unused bridge values and review the change.
 - Our own profiles (fight, buffs and consumables) and talent builds always layer on top of the base, whichever source it came from.
+- A `bridge` block holds only settings that our profiles and talent builds don't supply. A bridge value that a profile overrides never reaches the sim, so it is not required, and `bis` warns when one is present so it can be deleted.
 - Every result records its base source (`siml`, `build` or `presets`) and the upstream files it used, and the site shows a note on specs not built on `defaults.siml`.
 
 **Scenario contents**
@@ -90,7 +91,7 @@ Rules for the chain:
 | Targets | 1 | Cleave profile can be added later as a second list |
 | Execute range | Upstream default | |
 | Tank boss damage | Upstream default tank encounter | Revised from logs per raid tier |
-| Tank healing model | Upstream healing model defaults | Same healing for every tank, so tanks compare fairly |
+| Tank healing model | Upstream healing model defaults | Same healing for every tank, so tanks compare fairly. The only source of the healing model; it overrides any base value |
 
 Every published page prints the fight profile it was simmed with, and the profile's version id.
 
