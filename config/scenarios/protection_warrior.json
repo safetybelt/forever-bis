@@ -83,18 +83,6 @@
         ],
         "path": "ui/features/settings/model/apply_defaults.ts",
         "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
-      },
-      "healingModel": {
-        "value": {
-          "hps": 760,
-          "cadenceSeconds": 0.3,
-          "cadenceVariation": 0.64,
-          "absorbFrac": 0.015,
-          "burstWindow": 6,
-          "inspirationUptime": 0.25
-        },
-        "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
       }
     }
   }

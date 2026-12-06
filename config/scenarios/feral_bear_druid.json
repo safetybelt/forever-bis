@@ -77,18 +77,6 @@
         ],
         "path": "ui/specs/druid/feralbear/presets.ts",
         "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
-      },
-      "healingModel": {
-        "value": {
-          "hps": 1300,
-          "cadenceSeconds": 0.4,
-          "cadenceVariation": 1.2,
-          "absorbFrac": 0.02,
-          "burstWindow": 6,
-          "inspirationUptime": 0.25
-        },
-        "path": "ui/specs/druid/feralbear/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
       }
     }
   }
