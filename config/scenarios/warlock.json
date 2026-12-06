@@ -1,0 +1,28 @@
+{
+  "spec": "warlock",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "demo-fire-brand",
+      "name": "Demonology Fire Brand",
+      "purpose": "Use the default Demonology build with Fire Brand."
+    },
+    {
+      "id": "demo-shadow-brand",
+      "name": "Demonology Shadow Brand",
+      "purpose": "Compare Demonology with the matching Shadow Brand action list.",
+      "build_file": "builds/demo_shadow_brand.build.json"
+    },
+    {
+      "id": "destruction",
+      "name": "Destruction",
+      "purpose": "Compare direct spell damage using the Destruction action list.",
+      "build_file": "builds/destro.build.json"
+    }
+  ],
+  "base": {
+    "build": "builds/demo_fire_brand.build.json"
+  }
+}

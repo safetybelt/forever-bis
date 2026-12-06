@@ -1,0 +1,19 @@
+{
+  "spec": "balance_druid",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "moonkin",
+      "name": "Moonkin",
+      "purpose": "Use the upstream Moonkin allocation for sustained caster damage."
+    },
+    {
+      "id": "dreamstate",
+      "name": "Dreamstate",
+      "purpose": "Trade one point of range and threat reduction for more mana regeneration.",
+      "talents": "5532210115001331--5553"
+    }
+  ]
+}

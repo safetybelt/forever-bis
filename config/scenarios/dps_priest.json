@@ -1,0 +1,19 @@
+{
+  "spec": "dps_priest",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "purpose": "Use the default Shadowform damage allocation."
+    },
+    {
+      "id": "mental-strength",
+      "name": "Mental Strength",
+      "purpose": "Trade a rank of Improved Mind Blast for a larger mana pool.",
+      "talents": "00530300103-3-50032201251312051"
+    }
+  ]
+}

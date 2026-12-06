@@ -1,0 +1,100 @@
+{
+  "spec": "feral_cat_druid",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "cat",
+      "name": "Cat",
+      "purpose": "Maximize sustained Cat Form damage."
+    },
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "purpose": "Keep a Cat rotation while investing in Bear Form tools.",
+      "talents": "050012-50230302123110125011-055"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/cat.gear.siml",
+    "apl": "apls/adaptive.apl.siml",
+    "bridge": {
+      "race": {
+        "value": "RaceTauren",
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "050021-53200032123012125001-055",
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "Enchanting",
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "assumeBleedActive": true
+        },
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 25,
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/specs/druid/feralcat/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "enableItemSwap": {
+        "value": true,
+        "path": "ui/specs/druid/feralcat/spec.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "itemSwap": {
+        "value": {
+          "items": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "id": 9449,
+              "enchant": 1896
+            },
+            {},
+            {}
+          ]
+        },
+        "path": "ui/specs/druid/feralcat/spec.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

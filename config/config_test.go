@@ -1,0 +1,155 @@
+package config
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	pb "google.golang.org/protobuf/proto"
+)
+
+func TestPinnedCatalog(t *testing.T) {
+	upstream, err := adapter.PinnedPresets()
+	if err != nil {
+		// Go can omit dependency information from test binaries. Use the test's
+		// active workspace to locate the same pinned source in that case.
+		dir, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/wowsims/forever").Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		upstream = adapter.Presets{FS: os.DirFS(strings.TrimSpace(string(dir)))}
+	}
+	t.Run("fight profile overrides", func(t *testing.T) {
+		var fights map[string]fightConfig
+		if err := readJSON(os.DirFS("."), "fight_profiles.json", &fights); err != nil {
+			t.Fatal(err)
+		}
+		cfg := fights["raid"]
+		cfg.Duration, cfg.Variation, cfg.Targets = 90, 0, 2
+		damage, spread, swing := 3000.0, 0.0, 1.8
+		cfg.BossDamage, cfg.DamageSpread, cfg.SwingSeconds = &damage, &spread, &swing
+		cfg.HealingModel = json.RawMessage(`{"hps":1800,"cadenceSeconds":0.4,"burstWindow":6}`)
+		profile, err := loadFight(upstream, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if profile.healing.Hps != 1800 || profile.encounter.Duration != 90 || profile.encounter.DurationVariation != 0 || len(profile.encounter.Targets) != 2 {
+			t.Fatalf("incorrect fight overrides: %v, %v", profile.healing, profile.encounter)
+		}
+		for _, target := range profile.encounter.Targets {
+			if target.MinBaseDamage != 3000 || target.DamageSpread != 0 || target.SwingSpeed != 1.8 {
+				t.Fatalf("incorrect boss overrides: %v", target)
+			}
+		}
+	})
+	catalog, err := Load(os.DirFS("."), upstream)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(catalog.Scenarios) != 14 {
+		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
+	}
+	dir := t.TempDir()
+	if err := catalog.WriteMetadata(dir); err != nil {
+		t.Fatal(err)
+	}
+	var run RunMetadata
+	if err := readJSON(os.DirFS(dir), "run.json", &run); err != nil {
+		t.Fatal(err)
+	}
+	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v1" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v1" {
+		t.Fatalf("unexpected run metadata: %+v", run)
+	}
+	var healing *adapter.HealingModel
+	for _, scenario := range catalog.Scenarios {
+		t.Run(scenario.Spec, func(t *testing.T) {
+			var base Base
+			if err := readJSON(os.DirFS(dir), "specs/"+scenario.Spec+"/base.json", &base); err != nil {
+				t.Fatal(err)
+			}
+			if base.Source != scenario.Base.Source || len(base.UpstreamFiles) == 0 || (base.Source == Presets && len(base.Bridge) == 0) {
+				t.Fatalf("incomplete base.json: %+v", base)
+			}
+			for _, build := range scenario.Builds {
+				t.Run(build.ID, func(t *testing.T) {
+					settings := build.Settings
+					if settings.Encounter.Duration != 180 || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
+						settings.Player.Race != scenario.DefaultRace || settings.Player.Rotation.GetType().String() != "TypeAPL" {
+						t.Fatal("resolved build does not have the shared encounter, base race and an APL")
+					}
+					if scenario.Role == Tank {
+						if healing == nil {
+							healing = settings.Player.HealingModel
+						}
+						if healing.GetHps() <= 0 || !pb.Equal(healing, settings.Player.HealingModel) || !adapter.HasSoloTank(settings) {
+							t.Fatal("resolved tank does not have the shared healing model and tank assignment")
+						}
+					}
+					result := adapter.RaidSim(scenario.Spec+"/"+build.ID, adapter.SoloRaidRequest(settings, 1))
+					if err := result.GetError(); err != nil {
+						t.Fatal(err)
+					}
+					if result.GetRaidMetrics().GetDps().GetAvg() <= 0 {
+						t.Fatal("resolved build dealt no damage")
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestWorldBuffsRejected(t *testing.T) {
+	for _, input := range []struct {
+		name, key, invalid, wantError string
+	}{
+		{"profile field", "world_buffs", `{"rallyingCryOfTheDragonslayer":true}`, "unknown field"},
+		{"raid buff", "raid_buffs", `{"rallyingCryOfTheDragonslayer":true}`, "unknown field"},
+		{"player buff", "player_buffs", `{"songflowerSerenade":true}`, "unknown field"},
+		{"consumables", "consumables", `{"default":{"spiritOfZandalar":true}}`, "unknown field"},
+		{"world buff spell id", "consumables", `{"default":{"extraIds":[15366]}}`, "unknown consumable ID 15366"},
+	} {
+		t.Run(input.name, func(t *testing.T) {
+			data, err := os.ReadFile("buff_profiles.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var profiles map[string]map[string]json.RawMessage
+			if err := json.Unmarshal(data, &profiles); err != nil {
+				t.Fatal(err)
+			}
+			profile := profiles["standard-raid"]
+			profile[input.key] = json.RawMessage(input.invalid)
+			modified, err := json.Marshal(profile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var cfg buffConfig
+			err = decodeJSON(modified, &cfg)
+			if err == nil {
+				_, err = loadBuffs(cfg, nil)
+			}
+			if err == nil || !strings.Contains(err.Error(), input.wantError) {
+				t.Fatalf("expected rejection of world buff, got %v", err)
+			}
+		})
+	}
+}
+
+func TestItemOverrides(t *testing.T) {
+	valid := ItemOverride{ItemID: 42, Action: "include", Reason: "Available from a quest", Date: "2026-12-06"}
+	if err := validateOverrides([]ItemOverride{valid}); err != nil {
+		t.Fatal(err)
+	}
+	for _, overrides := range [][]ItemOverride{
+		{{ItemID: 42, Action: "exclude", Date: "2026-12-06"}},
+		{{ItemID: 42, Action: "exclude", Reason: "Raid closed", Date: "2026-02-30"}},
+		{valid, valid},
+	} {
+		if err := validateOverrides(overrides); err == nil {
+			t.Errorf("accepted invalid overrides %+v", overrides)
+		}
+	}
+}

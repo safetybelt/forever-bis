@@ -1,0 +1,179 @@
+package adapter
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"strings"
+
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/siml"
+	"google.golang.org/protobuf/encoding/protojson"
+	pb "google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+)
+
+type (
+	Settings     = proto.IndividualSimSettings
+	Encounter    = proto.Encounter
+	Target       = proto.Target
+	HealingModel = proto.HealingModel
+	RaidBuffs    = proto.RaidBuffs
+	PartyBuffs   = proto.PartyBuffs
+	PlayerBuffs  = proto.IndividualBuffs
+	Debuffs      = proto.Debuffs
+	Consumables  = proto.ConsumesSpec
+	Race         = proto.Race
+)
+
+// Presets reads data files from the same upstream checkout used to build the adapter.
+type Presets struct{ fs.FS }
+
+func PinnedPresets() (Presets, error) {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range info.Deps {
+			if dep.Path == "github.com/wowsims/forever" && dep.Replace != nil && filepath.IsAbs(dep.Replace.Path) {
+				return Presets{os.DirFS(dep.Replace.Path)}, nil
+			}
+		}
+	}
+	return Presets{}, fmt.Errorf("pinned Forever checkout unavailable: run make setup and build with .build/go.work")
+}
+
+// Read returns settings from a complete setup or a gear or APL fragment. Files
+// includes the requested path and every transitive SIML use, in read order.
+func (p Presets) Read(name string) (settings *Settings, files []string, err error) {
+	open := func(file string) ([]byte, error) {
+		if !strings.HasPrefix(file, "ui/specs/") || !fs.ValidPath(file) {
+			return nil, fmt.Errorf("invalid upstream preset path %q", file)
+		}
+		data, err := fs.ReadFile(p.FS, file)
+		if err == nil {
+			files = append(files, file)
+		}
+		return data, err
+	}
+	data, err := open(name)
+	if err != nil {
+		return nil, nil, err
+	}
+	if strings.HasSuffix(name, ".siml") {
+		names, err := siml.DefaultNames()
+		if err != nil {
+			return nil, nil, fmt.Errorf("loading SIML names (build with -tags=with_db): %w", err)
+		}
+		file, err := siml.Parse(name, data, names, open)
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", name, err)
+		}
+		return file.Settings, files, nil
+	}
+	var message pb.Message
+	switch {
+	case strings.HasSuffix(name, ".gear.json"):
+		message = &proto.EquipmentSpec{}
+	case strings.HasSuffix(name, ".apl.json"):
+		message = &proto.APLRotation{}
+	case strings.HasSuffix(name, ".build.json"):
+		message = &Settings{}
+	default:
+		return nil, nil, fmt.Errorf("unsupported upstream preset %q", name)
+	}
+	if err := protojson.Unmarshal(data, message); err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return siml.SettingsOf(message), files, nil
+}
+
+func ParseRace(name string) (Race, bool) {
+	value, ok := proto.Race_value[name]
+	return Race(value), ok && value != 0
+}
+
+func HasSoloTank(settings *Settings) bool {
+	tanks := settings.GetTanks()
+	return len(tanks) == 1 && tanks[0].GetType() == proto.UnitReference_Player && tanks[0].GetIndex() == 0
+}
+
+// CheckConsumables rejects IDs outside the simulator's consumable catalog.
+func CheckConsumables(consumes *Consumables, knownIDs map[int32]bool) error {
+	var invalid error
+	check := func(field protoreflect.FieldDescriptor, id protoreflect.Value) bool {
+		if !knownIDs[int32(id.Int())] {
+			invalid = fmt.Errorf("%s: unknown consumable ID %d", field.JSONName(), id.Int())
+		}
+		return invalid == nil
+	}
+	consumes.ProtoReflect().Range(func(field protoreflect.FieldDescriptor, value protoreflect.Value) bool {
+		if !field.IsList() {
+			return check(field, value)
+		}
+		list := value.List()
+		for i := range list.Len() {
+			if !check(field, list.Get(i)) {
+				return false
+			}
+		}
+		return true
+	})
+	return invalid
+}
+
+// SoloRaidRequest turns resolved scenario settings into the normal raid sim input.
+func SoloRaidRequest(settings *Settings, iterations int32) *RaidSimRequest {
+	return &RaidSimRequest{
+		Raid: &proto.Raid{
+			Parties: []*proto.Party{{Players: []*proto.Player{settings.Player}, Buffs: settings.PartyBuffs}},
+			Buffs:   settings.RaidBuffs, Debuffs: settings.Debuffs, Tanks: settings.Tanks,
+		},
+		Encounter: settings.Encounter, SimOptions: &proto.SimOptions{Iterations: iterations},
+	}
+}
+
+func CheckPlayer(settings *Settings, spec, class string) error {
+	player := settings.GetPlayer()
+	if player == nil || player.GetRace() == proto.Race_RaceUnknown || player.GetClass().String() != class ||
+		len(player.GetEquipment().GetItems()) == 0 || player.GetTalentsString() == "" {
+		return fmt.Errorf("incomplete %s player: expected %s, race, gear and talents", spec, class)
+	}
+	return checkSpec(player, spec)
+}
+
+func checkSpec(player *proto.Player, spec string) error {
+	message := player.ProtoReflect()
+	field := message.WhichOneof(message.Descriptor().Oneofs().ByName("spec"))
+	if field == nil || string(field.Name()) != spec {
+		return fmt.Errorf("expected player spec %s, found %v", spec, field)
+	}
+	return nil
+}
+
+// ApplyBuild copies the talent allocation and spec options of an alternate
+// upstream build. That file may omit common settings such as the default race.
+func ApplyBuild(dest, build *Settings, spec string) error {
+	player := build.GetPlayer()
+	if player.GetTalentsString() == "" {
+		return fmt.Errorf("expected talents for %s", spec)
+	}
+	if err := checkSpec(player, spec); err != nil {
+		return err
+	}
+	variant := pb.CloneOf(player)
+	dest.Player.TalentsString = variant.TalentsString
+	dest.Player.Spec = variant.Spec
+	return nil
+}
+
+// SetAPL selects the authored action list. Some legacy APL JSON files omit type.
+func SetAPL(dest, source *Settings) error {
+	rotation := source.GetPlayer().GetRotation()
+	if rotation.GetType() == proto.APLRotation_TypeSimple || len(rotation.GetPriorityList()) == 0 {
+		return fmt.Errorf("rotation has no APL priority list")
+	}
+	dest.Player.Rotation = pb.CloneOf(rotation)
+	dest.Player.Rotation.Type = proto.APLRotation_TypeAPL
+	dest.Player.Rotation.Simple = nil
+	return nil
+}

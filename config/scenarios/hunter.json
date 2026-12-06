@@ -1,0 +1,26 @@
+{
+  "spec": "hunter",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "rotation": "apls/default.apl.siml",
+  "builds": [
+    {
+      "id": "survival-weave",
+      "name": "Survival Weave",
+      "purpose": "Use the default melee-weaving Survival build."
+    },
+    {
+      "id": "marksman",
+      "name": "Marksmanship",
+      "purpose": "Compare a ranged turret build focused on shot damage.",
+      "build_file": "builds/mm.siml"
+    },
+    {
+      "id": "beast-mastery",
+      "name": "Beast Mastery",
+      "purpose": "Shift damage toward the pet and a ranged turret rotation.",
+      "build_file": "builds/bm.siml"
+    }
+  ]
+}
