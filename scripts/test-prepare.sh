@@ -5,9 +5,9 @@ set -eu
 fixture=$(mktemp -d .build/test-prepare-XXXXXXXX)
 trap 'rm -rf "$fixture"' EXIT
 cp scripts/prepare.sh "$fixture/"
-fixture_path="${GOWORK%/*}/${fixture##*/}"
 (
     cd "$fixture"
+    fixture_path=$(pwd -P)
     export GOWORK="$fixture_path/.build/go.work"
     export GOCACHE="$fixture_path/cache"
     module=github.com/wowsims/forever
