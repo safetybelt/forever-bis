@@ -24,9 +24,10 @@ type fightConfig struct {
 }
 
 type fightProfile struct {
-	version   string
-	encounter *adapter.Encounter
-	healing   *adapter.HealingModel
+	version    string
+	provenance FightProfileProvenance
+	encounter  *adapter.Encounter
+	healing    *adapter.HealingModel
 }
 
 type buffConfig struct {
@@ -93,7 +94,7 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 	if strings.TrimSpace(cfg.Version) == "" || cfg.Duration <= 0 || cfg.Variation < 0 || cfg.Variation >= cfg.Duration || cfg.Targets < 1 {
 		return fightProfile{}, fmt.Errorf("version, positive duration and target count, and variation smaller than duration are required")
 	}
-	template, _, err := upstream.Read(cfg.Source)
+	template, files, err := upstream.Read(cfg.Source)
 	if err != nil {
 		return fightProfile{}, err
 	}
@@ -129,7 +130,12 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 	for i := range encounter.Targets {
 		encounter.Targets[i] = pb.CloneOf(target)
 	}
-	return fightProfile{version: cfg.Version, encounter: encounter, healing: healing}, nil
+	return fightProfile{
+		version:    cfg.Version,
+		provenance: FightProfileProvenance{UpstreamCommit: upstream.Commit, UpstreamFiles: uniqueFiles(nil, files)},
+		encounter:  encounter,
+		healing:    healing,
+	}, nil
 }
 
 func fraction(value float64) bool { return value >= 0 && value <= 1 }

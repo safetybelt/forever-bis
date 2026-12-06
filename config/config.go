@@ -76,24 +76,26 @@ type Catalog struct {
 }
 
 type Scenario struct {
-	Spec                string
-	Role                Role
-	DefaultRace         adapter.Race
-	EligibleRaces       []adapter.Race
-	FightProfile        string
-	FightProfileVersion string
-	BuffProfile         string
-	BuffProfileVersion  string
-	Base                Base
-	SupersededBridge    bool
-	Builds              []TalentBuild
+	Spec                   string
+	Role                   Role
+	DefaultRace            adapter.Race
+	EligibleRaces          []adapter.Race
+	FightProfile           string
+	FightProfileVersion    string
+	FightProfileProvenance FightProfileProvenance
+	BuffProfile            string
+	BuffProfileVersion     string
+	Base                   Base
+	SupersededBridge       bool
+	Builds                 []TalentBuild
 }
 
 type TalentBuild struct {
-	ID       string
-	Name     string
-	Purpose  string
-	Settings *adapter.Settings
+	ID            string
+	Name          string
+	Purpose       string
+	Settings      *adapter.Settings
+	UpstreamFiles []string
 }
 
 type ItemOverride struct {
@@ -182,7 +184,8 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	}
 	return Scenario{
 		Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races,
-		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
+		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
+		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
 		Base: provenance, Builds: builds,
 		SupersededBridge: provenance.Source == SIML && len(cfg.Base.Bridge) != 0 && string(cfg.Base.Bridge) != "null",
 	}, nil
@@ -217,11 +220,11 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 		if cfg.ID == "" || strings.TrimSpace(cfg.Name) == "" || strings.TrimSpace(cfg.Purpose) == "" || strings.ContainsAny(cfg.Purpose, "\r\n") {
 			return nil, fmt.Errorf("each build needs an id, name and one-line purpose")
 		}
-		settings, err := resolveBuild(upstream, def, cfg, base)
+		build, err := resolveBuild(upstream, def, cfg, base)
 		if err != nil {
 			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
 		}
-		talents, err := trees.validate(settings.Player.TalentsString)
+		talents, err := trees.validate(build.Settings.Player.TalentsString)
 		if err != nil {
 			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
 		}
@@ -229,42 +232,45 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 			return nil, fmt.Errorf("build %s repeats an id, name or talent allocation", cfg.ID)
 		}
 		ids[cfg.ID], names[cfg.Name], talentStrings[talents] = true, true, true
-		builds = append(builds, TalentBuild{ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings})
+		builds = append(builds, build)
 	}
 	return builds, nil
 }
 
-func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (*adapter.Settings, error) {
+func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (TalentBuild, error) {
 	settings := pb.CloneOf(base)
+	files := []string{}
 	if cfg.BuildFile != "" {
 		if cfg.Talents != "" {
-			return nil, fmt.Errorf("talents and build_file are mutually exclusive")
+			return TalentBuild{}, fmt.Errorf("talents and build_file are mutually exclusive")
 		}
-		build, _, err := readSpecFile(upstream, def, cfg.BuildFile, "builds", ".build.json", ".siml")
+		build, buildFiles, err := readSpecFile(upstream, def, cfg.BuildFile, "builds", ".build.json", ".siml")
 		if err != nil {
-			return nil, err
+			return TalentBuild{}, err
 		}
 		if err := adapter.ApplyBuild(settings, build, def.id); err != nil {
-			return nil, err
+			return TalentBuild{}, err
 		}
+		files = uniqueFiles(files, buildFiles)
 		if cfg.Rotation == "" {
 			if err := adapter.SetAPL(settings, build); err != nil {
-				return nil, fmt.Errorf("%s: %w", cfg.BuildFile, err)
+				return TalentBuild{}, fmt.Errorf("%s: %w", cfg.BuildFile, err)
 			}
 		}
 	} else if cfg.Talents != "" {
 		settings.Player.TalentsString = cfg.Talents
 	}
 	if cfg.Rotation != "" {
-		rotation, _, err := readSpecFile(upstream, def, cfg.Rotation, "apls", ".apl.json", ".apl.siml")
+		rotation, rotationFiles, err := readSpecFile(upstream, def, cfg.Rotation, "apls", ".apl.json", ".apl.siml")
 		if err != nil {
-			return nil, err
+			return TalentBuild{}, err
 		}
 		if err := adapter.SetAPL(settings, rotation); err != nil {
-			return nil, fmt.Errorf("%s: %w", cfg.Rotation, err)
+			return TalentBuild{}, fmt.Errorf("%s: %w", cfg.Rotation, err)
 		}
+		files = uniqueFiles(files, rotationFiles)
 	}
-	return settings, nil
+	return TalentBuild{ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
 }
 
 func validateOverrides(overrides []ItemOverride) error {
