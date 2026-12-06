@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,7 +102,30 @@ func TestPinnedCatalog(t *testing.T) {
 	}
 }
 
+func TestScenarioWarnings(t *testing.T) {
+	cfg := scenarioConfig{Role: Tank, FightProfile: "raid", BuffProfile: "standard-raid"}
+	base := Base{
+		Source: Presets,
+		Bridge: map[string]BridgeValue{"healingModel": {}, "consumables": {}},
+	}
+	want := []string{
+		`base.bridge.healingModel is overridden by fight profile "raid"`,
+		`base.bridge.consumables is overridden by buff profile "standard-raid"`,
+	}
+	if got := scenarioWarnings(cfg, base); !slices.Equal(got, want) {
+		t.Errorf("got warnings %q, want %q", got, want)
+	}
+	cfg.Role = DPS
+	if got := scenarioWarnings(cfg, base); !slices.Equal(got, want[1:]) {
+		t.Errorf("got warnings %q, want %q", got, want[1:])
+	}
+	if got := scenarioWarnings(cfg, Base{Source: SIML}); len(got) != 0 {
+		t.Errorf("got warnings without bridge settings or a rotation fallback: %q", got)
+	}
+}
+
 func TestWorldBuffsRejected(t *testing.T) {
+	knownIDs := knownConsumableIDs()
 	for _, input := range []struct {
 		name, key, invalid, wantError string
 	}{
@@ -129,7 +153,7 @@ func TestWorldBuffsRejected(t *testing.T) {
 			var cfg buffConfig
 			err = decodeJSON(modified, &cfg)
 			if err == nil {
-				_, err = loadBuffs(cfg, nil)
+				_, err = loadBuffs(cfg, knownIDs)
 			}
 			if err == nil || !strings.Contains(err.Error(), input.wantError) {
 				t.Fatalf("expected rejection of world buff, got %v", err)

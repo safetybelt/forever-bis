@@ -28,6 +28,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	for _, scenario := range catalog.Scenarios {
+		for _, warning := range scenario.Warnings {
+			log.Printf("warning: scenarios/%s.json: %s", scenario.Spec, warning)
+		}
+	}
 	if *outputDir != "" {
 		if err := catalog.WriteMetadata(*outputDir); err != nil {
 			log.Fatal(err)

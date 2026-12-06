@@ -32,6 +32,8 @@ type Base struct {
 	Source        BaseSource             `json:"source"`
 	UpstreamFiles []string               `json:"upstream_files"`
 	Bridge        map[string]BridgeValue `json:"bridge,omitempty"`
+
+	usedFallbackRotation bool
 }
 
 type baseConfig struct {
@@ -71,6 +73,7 @@ func resolveBase(upstream adapter.Presets, def specDefinition, cfg scenarioConfi
 			return nil, Base{}, fmt.Errorf("%s: %w", cfg.Rotation, err)
 		}
 		metadata.UpstreamFiles = uniqueFiles(metadata.UpstreamFiles, files)
+		metadata.usedFallbackRotation = true
 	}
 	return settings, metadata, nil
 }

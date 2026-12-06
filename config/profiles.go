@@ -72,10 +72,7 @@ func loadProfiles(files fs.FS, upstream adapter.Presets) (profileCatalog, error)
 		}
 		profiles.fights[id] = profile
 	}
-	knownIDs := make(map[int32]bool)
-	for _, consumable := range adapter.LoadItemDatabase().GetConsumables() {
-		knownIDs[consumable.GetId()] = true
-	}
+	knownIDs := knownConsumableIDs()
 	for id, cfg := range buffs {
 		if strings.TrimSpace(id) == "" {
 			return profileCatalog{}, fmt.Errorf("buff_profiles.json: missing profile id")
@@ -87,6 +84,14 @@ func loadProfiles(files fs.FS, upstream adapter.Presets) (profileCatalog, error)
 		profiles.buffs[id] = profile
 	}
 	return profiles, nil
+}
+
+func knownConsumableIDs() map[int32]bool {
+	knownIDs := make(map[int32]bool)
+	for _, consumable := range adapter.LoadItemDatabase().GetConsumables() {
+		knownIDs[consumable.GetId()] = true
+	}
+	return knownIDs
 }
 
 func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) {
