@@ -197,6 +197,7 @@ func TestTankAdapterContract(t *testing.T) {
 			}
 
 			t.Run("raid", func(t *testing.T) {
+				original := pb.CloneOf(base)
 				result := RaidSim(tc.scenario, base)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
@@ -221,6 +222,14 @@ func TestTankAdapterContract(t *testing.T) {
 				if chance := tank.GetChanceOfDeath(); !(chance > 0 && chance <= 1) {
 					t.Errorf("tank chance of death = %v, want a probability in (0, 1]", chance)
 				}
+				repeat := RaidSim(tc.scenario, base)
+				if diff := cmp.Diff(result, repeat, protocmp.Transform(), cmpopts.EquateNaNs(),
+					protocmp.SortRepeatedFields(&proto.UnitMetrics{}, "actions", "auras", "resources")); diff != "" {
+					t.Fatalf("seeded raid result changed (-first +second):\n%s", diff)
+				}
+				if !pb.Equal(base, original) {
+					t.Fatal("adapter mutated the caller's request")
+				}
 			})
 
 			t.Run("weights", func(t *testing.T) {
@@ -241,6 +250,7 @@ func TestTankAdapterContract(t *testing.T) {
 				}{
 					{"TPS", attackPower, result.GetTps().GetWeights().GetStats()},
 					{"DTPS", armor, result.GetDtps().GetWeights().GetStats()},
+					{"TMI", armor, result.GetTmi().GetWeights().GetStats()},
 				} {
 					if len(samples) <= int(metric.stat) || samples[metric.stat] <= 0 || len(metric.weights) <= int(metric.stat) {
 						t.Errorf("missing %s weight or samples for %s", metric.name, metric.stat)
