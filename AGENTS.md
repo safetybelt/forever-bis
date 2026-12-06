@@ -31,6 +31,14 @@ If these conflict, or the issue asks for something the spec doesn't cover, stop 
 - Config lives in `config/`, never hard-coded. Defaults named in the spec (fight length, pruning K, TMI margin, drift threshold) must be config values.
 - Keep packages aligned with the spec's repo layout: `adapter/`, `config/`, `pool/`, `prune/`, `rank/`, `search/`, `tierlist/`, `cmd/bis/`, `results/`, `site/`.
 
+## Local checks (run before every commit)
+
+- `make check` is the single command that lints, vets, formats-checks and tests everything (Go and site). It must pass on your machine before you commit or open a PR. Never push to find out whether code compiles or lints.
+- CI runs exactly `make check` too, so a green local run means a green CI run. CI is a backstop, not the way to discover errors.
+- The only prerequisites are Go (version from `go.mod`) and Node (version from `.nvmrc`, for the site). All other tools (golangci-lint, formatters, etc.) are pinned in the repo (Go `tool` directives in `go.mod`, `package.json` devDependencies) and run through `make`, so nobody installs them globally.
+- `make setup` installs dependencies and a git pre-commit hook that runs the fast part of `make check`.
+- If `make check` can't run in your environment, say so in the PR instead of skipping it.
+
 ## Testing rules
 
 - Every PR adds or updates tests for what it changes. The spec's Testing section lists the required suites.
@@ -39,6 +47,7 @@ If these conflict, or the issue asks for something the spec doesn't cover, stop 
 
 ## Before you finish
 
+- Run `make check` and confirm it passes. Paste its final summary line in the PR.
 - Re-read the issue's acceptance criteria and check each one off in the PR.
 - Note in the PR which spec sections you implemented.
 - List follow-ups and open questions in the PR instead of leaving TODOs in code without an issue number.

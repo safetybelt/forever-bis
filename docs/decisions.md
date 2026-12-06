@@ -4,6 +4,7 @@ Every project decision, newest first, with the reason. To reverse one, open a PR
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-06 | All lint and test checks run locally via one `make check` before commit; CI runs the same target as a backstop; tools pinned in the repo, only Go and Node required | Avoid pushing just to find out if code is valid, which caused repeated back-and-forth on a past project |
 | 2026-12-06 | Project state lives in the repo (`docs/spec.md`, this log, `AGENTS.md`, GitHub issues). One short agent session per issue; a separate reviewer checks each PR against the spec | Long sessions lose history and cause duplicated or contradictory work |
 | 2026-12-06 | Spec canonical copy is `docs/spec.md` in this repo | Codex and reviewers need to read it; the original draft doc was private |
 | 2026-12-06 | Track work in GitHub Issues and Projects in this repo | Free, simple, integrates with Codex and with the nightly run's automated issues |
