@@ -1,0 +1,101 @@
+{
+  "spec": "protection_warrior",
+  "role": "tank",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "purpose": "Balance threat generation with mitigation."
+    },
+    {
+      "id": "offensive",
+      "name": "Offensive",
+      "purpose": "Trade defensive talents for more threat.",
+      "talents": "3-0505000501-050032120331021351"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/prebis_balanced.gear.json",
+    "apl": "apls/default.apl.json",
+    "bridge": {
+      "race": {
+        "value": "RaceOrc",
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "05-05050005-150531120300001351",
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "Blacksmithing",
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "classOptions": {
+            "queueDelay": 250,
+            "startingRage": 0,
+            "useBattleShout": true,
+            "defaultStance": "WarriorStanceDefensive",
+            "hasBsT2": false,
+            "stanceSnapshot": true
+          }
+        },
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 0,
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/sim/player/player.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/sim/player/player.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "inFrontOfTarget": {
+        "value": true,
+        "path": "ui/sim/player/player.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "tanks": {
+        "value": [
+          {
+            "type": "Player",
+            "index": 0
+          }
+        ],
+        "path": "ui/features/settings/model/apply_defaults.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "healingModel": {
+        "value": {
+          "hps": 760,
+          "cadenceSeconds": 0.3,
+          "cadenceVariation": 0.64,
+          "absorbFrac": 0.015,
+          "burstWindow": 6,
+          "inspirationUptime": 0.25
+        },
+        "path": "ui/specs/warrior/protection/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

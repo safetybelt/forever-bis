@@ -1,0 +1,95 @@
+{
+  "spec": "feral_bear_druid",
+  "role": "tank",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "purpose": "Retain Cat Form utility on a build that can tank in Bear Form."
+    },
+    {
+      "id": "bear",
+      "name": "Bear",
+      "purpose": "Invest in Bear Form survivability and sustained tanking.",
+      "talents": "050022-5023030212310112501-055"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/bear.gear.siml",
+    "apl": "apls/adaptive.apl.siml",
+    "bridge": {
+      "race": {
+        "value": "RaceTauren",
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "050012-50230302123110125011-055",
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "Enchanting",
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "assumeBleedActive": true,
+          "startingRage": 0
+        },
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 25,
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "inFrontOfTarget": {
+        "value": true,
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "tanks": {
+        "value": [
+          {
+            "type": "Player",
+            "index": 0
+          }
+        ],
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "healingModel": {
+        "value": {
+          "hps": 1300,
+          "cadenceSeconds": 0.4,
+          "cadenceVariation": 1.2,
+          "absorbFrac": 0.02,
+          "burstWindow": 6,
+          "inspirationUptime": 0.25
+        },
+        "path": "ui/specs/druid/feralbear/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

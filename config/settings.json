@@ -1,0 +1,79 @@
+{
+  "current_phase": 1,
+  "eligible_races": {
+    "ClassWarrior": [
+      "RaceHuman",
+      "RaceDwarf",
+      "RaceNightElf",
+      "RaceGnome",
+      "RaceHighOrderSkyborne",
+      "RaceOrc",
+      "RaceUndead",
+      "RaceTauren",
+      "RaceTroll",
+      "RaceWindshaperSkyborne"
+    ],
+    "ClassPaladin": [
+      "RaceHuman",
+      "RaceDwarf",
+      "RaceUndead"
+    ],
+    "ClassHunter": [
+      "RaceHuman",
+      "RaceDwarf",
+      "RaceNightElf",
+      "RaceHighOrderSkyborne",
+      "RaceOrc",
+      "RaceTauren",
+      "RaceTroll",
+      "RaceWindshaperSkyborne"
+    ],
+    "ClassRogue": [
+      "RaceHuman",
+      "RaceDwarf",
+      "RaceNightElf",
+      "RaceGnome",
+      "RaceHighOrderSkyborne",
+      "RaceOrc",
+      "RaceUndead",
+      "RaceTroll",
+      "RaceWindshaperSkyborne"
+    ],
+    "ClassPriest": [
+      "RaceHuman",
+      "RaceDwarf",
+      "RaceNightElf",
+      "RaceGnome",
+      "RaceUndead",
+      "RaceTroll"
+    ],
+    "ClassShaman": [
+      "RaceDwarf",
+      "RaceOrc",
+      "RaceTauren",
+      "RaceTroll",
+      "RaceWindshaperSkyborne"
+    ],
+    "ClassMage": [
+      "RaceHuman",
+      "RaceGnome",
+      "RaceHighOrderSkyborne",
+      "RaceOrc",
+      "RaceUndead",
+      "RaceTroll"
+    ],
+    "ClassWarlock": [
+      "RaceHuman",
+      "RaceGnome",
+      "RaceOrc",
+      "RaceUndead",
+      "RaceTroll"
+    ],
+    "ClassDruid": [
+      "RaceNightElf",
+      "RaceHighOrderSkyborne",
+      "RaceTauren",
+      "RaceWindshaperSkyborne"
+    ]
+  }
+}

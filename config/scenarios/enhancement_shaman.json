@@ -1,0 +1,22 @@
+{
+  "spec": "enhancement_shaman",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "enhancement",
+      "name": "Enhancement",
+      "purpose": "Use the upstream melee and spell damage allocation."
+    },
+    {
+      "id": "ancestral-knowledge",
+      "name": "Ancestral Knowledge",
+      "purpose": "Move two points from healing cost reduction into a larger mana pool.",
+      "talents": "053303102-055030310051012251"
+    }
+  ],
+  "base": {
+    "build": "builds/default.build.json"
+  }
+}

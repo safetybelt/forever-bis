@@ -15,6 +15,8 @@ export GOWORK="$PWD/.build/go.work"
 
 In PowerShell, run `$env:GOWORK = Join-Path $PWD '.build/go.work'`.
 
+Run `go run -tags=with_db ./cmd/bis` from the repo root to validate the scenario catalog. Add `-output PATH` with a new run directory to export profile versions into `run.json` and upstream base provenance into `specs/<spec>/base.json`.
+
 For VS Code, open the repository root and add this to your workspace settings so the Go extension and `gopls` use the generated workspace:
 
 ```json

@@ -1,0 +1,144 @@
+{
+  "standard-raid": {
+    "version": "standard-raid-v1",
+    "raid_buffs": {
+      "arcaneIntellect": true,
+      "prayerOfSpirit": true,
+      "markOfTheWild": true,
+      "powerWordFortitude": true,
+      "shadowProtection": true,
+      "strengthOfEarthTotem": 1,
+      "graceOfAirTotem": 1,
+      "windfuryTotem": true,
+      "battleShout": 1,
+      "trueshotAura": true,
+      "leaderOfThePack": true,
+      "moonkinAura": true
+    },
+    "party_buffs": {
+      "bloodPact": true,
+      "devotionAura": true,
+      "manaSpringTotem": "TristateEffectImproved",
+      "concentrationAura": true
+    },
+    "player_buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfMight": 1,
+      "greaterBlessingOfWisdom": 1,
+      "thorns": true
+    },
+    "debuffs": {
+      "huntersMark": true,
+      "judgementOfTheCrusader": "TristateEffectImproved",
+      "judgementOfWisdom": true,
+      "judgementOfLight": true,
+      "curseOfElements": true,
+      "curseOfRecklessness": true,
+      "faerieFire": true,
+      "sunderArmor": true,
+      "exposeArmor": true,
+      "giftOfArthas": true,
+      "demoralizingShout": true,
+      "thunderClap": true,
+      "insectSwarm": true
+    },
+    "consumables": {
+      "default": {
+        "flaskId": 13512,
+        "foodId": 13933,
+        "resourcePotId": 13444,
+        "conjuredId": 12662,
+        "mhImbueId": 20749,
+        "elixirIds": [
+          13454,
+          250335
+        ]
+      },
+      "feral_cat_druid": {
+        "foodId": 250072,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "flaskId": 274274,
+        "mhImbueId": 12643
+      },
+      "feral_bear_druid": {
+        "flaskId": 13510,
+        "foodId": 250068,
+        "conjuredId": 9421,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "mhImbueId": 12643
+      },
+      "hunter": {
+        "foodId": 20452,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "resourcePotId": 13444,
+        "conjuredId": 12662
+      },
+      "protection_paladin": {
+        "flaskId": 13510,
+        "foodId": 250068,
+        "conjuredId": 9421,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "resourcePotId": 13444,
+        "mhImbueId": 20749
+      },
+      "retribution_paladin": {
+        "foodId": 20452,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "resourcePotId": 13444,
+        "conjuredId": 12662
+      },
+      "rogue": {
+        "foodId": 250072,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "mhImbueId": 12643,
+        "ohImbueId": 12404,
+        "conjuredId": 7676,
+        "mhWeaponImbueId": 8928,
+        "ohWeaponImbueId": 8985
+      },
+      "enhancement_shaman": {
+        "foodId": 20452,
+        "elixirIds": [
+          13452,
+          250335
+        ],
+        "resourcePotId": 13444,
+        "conjuredId": 12662
+      },
+      "dps_warrior": {
+        "foodId": 20452,
+        "elixirIds": [
+          13452,
+          250335
+        ]
+      },
+      "protection_warrior": {
+        "flaskId": 13510,
+        "foodId": 250068,
+        "conjuredId": 9421,
+        "elixirIds": [
+          13452,
+          250335
+        ]
+      }
+    }
+  }
+}

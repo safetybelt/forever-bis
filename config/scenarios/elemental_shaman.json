@@ -1,0 +1,19 @@
+{
+  "spec": "elemental_shaman",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "elemental",
+      "name": "Elemental",
+      "purpose": "Use the default Elemental spell damage build."
+    },
+    {
+      "id": "mana-tide",
+      "name": "Mana Tide",
+      "purpose": "Trade some throughput for Mana Tide and sustained mana.",
+      "talents": "5500331013001351-04-053150001001"
+    }
+  ]
+}

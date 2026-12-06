@@ -1,0 +1,9 @@
+{
+  "raid": {
+    "version": "raid-v1",
+    "duration_seconds": 180,
+    "variation_seconds": 15,
+    "targets": 1,
+    "encounter_and_healing_source": "ui/specs/paladin/protection/defaults.siml"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "spec": "rogue",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "combat-sinister",
+      "name": "Combat Sinister Strike",
+      "purpose": "Use the default Combat build for sustained weapon damage."
+    },
+    {
+      "id": "combat-venom",
+      "name": "Combat Venom",
+      "purpose": "Shift talent points into poison damage.",
+      "talents": "00530320241001-320013220201232115"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/sinister.gear.json",
+    "apl": "apls/default.apl.json",
+    "bridge": {
+      "race": {
+        "value": "RaceHuman",
+        "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "00530320201-3200132202012321551",
+        "path": "ui/specs/rogue/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/features/settings/model/apply_defaults.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "ProfessionUnknown",
+        "path": "ui/features/settings/model/apply_defaults.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "classOptions": {}
+        },
+        "path": "ui/specs/rogue/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 5,
+        "path": "ui/specs/rogue/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/sim/player/player.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/sim/player/player.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "consumables": {
+        "value": {
+          "mhWeaponImbueId": 8928,
+          "ohWeaponImbueId": 8985
+        },
+        "path": "ui/specs/rogue/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

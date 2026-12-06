@@ -1,0 +1,87 @@
+{
+  "spec": "mage",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "purpose": "Use the standard Arcane build and its mana management rotation."
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "purpose": "Compare sustained Fire damage with the matching APL.",
+      "talents": "0502052001001-55500001230133031-003",
+      "rotation": "apls/deepFire.apl.json"
+    },
+    {
+      "id": "frost",
+      "name": "Frost",
+      "purpose": "Compare the Frost Meditation build for mana efficiency.",
+      "talents": "2032250100003--053500001121331251",
+      "rotation": "apls/frost.apl.json"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/preraid.gear.json",
+    "apl": "apls/arcane.apl.json",
+    "bridge": {
+      "race": {
+        "value": "RaceHuman",
+        "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "050205223101311531-5500003-003",
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "Tailoring",
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "classOptions": {
+            "defaultMageArmor": "MageArmorMageArmor"
+          }
+        },
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 20,
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "channelClipDelayMs": {
+        "value": 100,
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "channelClipDelayMaxMs": {
+        "value": 250,
+        "path": "ui/specs/mage/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

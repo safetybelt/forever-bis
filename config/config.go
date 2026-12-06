@@ -1,0 +1,311 @@
+// Package config loads and validates the checked-in scenario catalog.
+package config
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"path"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	pb "google.golang.org/protobuf/proto"
+)
+
+type Role string
+
+const (
+	DPS  Role = "dps"
+	Tank Role = "tank"
+)
+
+type specDefinition struct {
+	id, directory, class string
+	role                 Role
+}
+
+func spec(id, directory, class string, role Role) specDefinition {
+	return specDefinition{id, "ui/specs/" + directory, "Class" + class, role}
+}
+
+var specs = []specDefinition{
+	spec("balance_druid", "druid/balance", "Druid", DPS),
+	spec("feral_cat_druid", "druid/feralcat", "Druid", DPS),
+	spec("feral_bear_druid", "druid/feralbear", "Druid", Tank),
+	spec("hunter", "hunter/dps", "Hunter", DPS),
+	spec("mage", "mage/dps", "Mage", DPS),
+	spec("protection_paladin", "paladin/protection", "Paladin", Tank),
+	spec("retribution_paladin", "paladin/retribution", "Paladin", DPS),
+	spec("dps_priest", "priest/dps", "Priest", DPS),
+	spec("rogue", "rogue/dps", "Rogue", DPS),
+	spec("elemental_shaman", "shaman/elemental", "Shaman", DPS),
+	spec("enhancement_shaman", "shaman/enhancement", "Shaman", DPS),
+	spec("warlock", "warlock/dps", "Warlock", DPS),
+	spec("dps_warrior", "warrior/dps", "Warrior", DPS),
+	spec("protection_warrior", "warrior/protection", "Warrior", Tank),
+}
+
+type scenarioConfig struct {
+	Spec         string        `json:"spec"`
+	Role         Role          `json:"role"`
+	FightProfile string        `json:"fight_profile"`
+	BuffProfile  string        `json:"buff_profile"`
+	Rotation     string        `json:"rotation,omitempty"`
+	Base         baseConfig    `json:"base,omitempty"`
+	Builds       []buildConfig `json:"builds"`
+}
+
+type buildConfig struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Purpose   string `json:"purpose"`
+	Talents   string `json:"talents,omitempty"`
+	BuildFile string `json:"build_file,omitempty"`
+	Rotation  string `json:"rotation,omitempty"`
+}
+
+type Catalog struct {
+	CurrentPhase  int
+	ItemOverrides []ItemOverride
+	Scenarios     []Scenario
+}
+
+type Scenario struct {
+	Spec                string
+	Role                Role
+	DefaultRace         adapter.Race
+	EligibleRaces       []adapter.Race
+	FightProfile        string
+	FightProfileVersion string
+	BuffProfile         string
+	BuffProfileVersion  string
+	Base                Base
+	SupersededBridge    bool
+	Builds              []TalentBuild
+}
+
+type TalentBuild struct {
+	ID       string
+	Name     string
+	Purpose  string
+	Settings *adapter.Settings
+}
+
+type ItemOverride struct {
+	ItemID int32  `json:"item_id"`
+	Action string `json:"action"`
+	Reason string `json:"reason"`
+	Date   string `json:"date"`
+}
+
+type projectSettings struct {
+	CurrentPhase  int                 `json:"current_phase"`
+	EligibleRaces map[string][]string `json:"eligible_races"`
+}
+
+// Load resolves every supported spec against the supplied pinned source tree.
+func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
+	var settings projectSettings
+	if err := readJSON(files, "settings.json", &settings); err != nil {
+		return nil, err
+	}
+	if settings.CurrentPhase <= 0 {
+		return nil, fmt.Errorf("settings.json: current_phase must be positive")
+	}
+	var overrides []ItemOverride
+	if err := readJSON(files, "item_overrides.json", &overrides); err != nil {
+		return nil, err
+	}
+	if err := validateOverrides(overrides); err != nil {
+		return nil, fmt.Errorf("item_overrides.json: %w", err)
+	}
+	profiles, err := loadProfiles(files, upstream)
+	if err != nil {
+		return nil, err
+	}
+	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides}
+	entries, err := fs.ReadDir(files, "scenarios")
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !slices.ContainsFunc(specs, func(def specDefinition) bool { return entry.Name() == def.id+".json" }) {
+			return nil, fmt.Errorf("unknown scenario file scenarios/%s", entry.Name())
+		}
+	}
+	for _, def := range specs {
+		name := path.Join("scenarios", def.id+".json")
+		var cfg scenarioConfig
+		if err := readJSON(files, name, &cfg); err != nil {
+			return nil, err
+		}
+		scenario, err := loadScenario(upstream, def, cfg, profiles, settings.EligibleRaces[def.class])
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		catalog.Scenarios = append(catalog.Scenarios, scenario)
+	}
+	return catalog, nil
+}
+
+func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConfig, profiles profileCatalog, raceNames []string) (Scenario, error) {
+	if cfg.Spec != def.id || cfg.Role != def.role {
+		return Scenario{}, fmt.Errorf("expected spec %q and role %q", def.id, def.role)
+	}
+	fight, ok := profiles.fights[cfg.FightProfile]
+	if !ok {
+		return Scenario{}, fmt.Errorf("unknown fight profile %q", cfg.FightProfile)
+	}
+	buff, ok := profiles.buffs[cfg.BuffProfile]
+	if !ok {
+		return Scenario{}, fmt.Errorf("unknown buff profile %q", cfg.BuffProfile)
+	}
+	base, provenance, err := resolveBase(upstream, def, cfg)
+	if err != nil {
+		return Scenario{}, err
+	}
+	races, err := validateRaces(raceNames, base.Player.Race)
+	if err != nil {
+		return Scenario{}, err
+	}
+	if err := applyProfiles(base, cfg, fight, buff); err != nil {
+		return Scenario{}, err
+	}
+	builds, err := resolveBuilds(upstream, def, cfg.Builds, base)
+	if err != nil {
+		return Scenario{}, err
+	}
+	return Scenario{
+		Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races,
+		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
+		Base: provenance, Builds: builds,
+		SupersededBridge: provenance.Source == SIML && len(cfg.Base.Bridge) != 0 && string(cfg.Base.Bridge) != "null",
+	}, nil
+}
+
+func validateRaces(names []string, defaultRace adapter.Race) ([]adapter.Race, error) {
+	var races []adapter.Race
+	for _, name := range names {
+		race, ok := adapter.ParseRace(name)
+		if !ok || slices.Contains(races, race) {
+			return nil, fmt.Errorf("invalid or duplicate eligible race %q", name)
+		}
+		races = append(races, race)
+	}
+	if !slices.Contains(races, defaultRace) {
+		return nil, fmt.Errorf("upstream default race %s is missing from eligible races", defaultRace)
+	}
+	return races, nil
+}
+
+func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []buildConfig, base *adapter.Settings) ([]TalentBuild, error) {
+	if len(configs) < 2 || len(configs) > 4 {
+		return nil, fmt.Errorf("expected 2 to 4 talent builds, got %d", len(configs))
+	}
+	trees, err := loadTalentTrees(upstream, def)
+	if err != nil {
+		return nil, err
+	}
+	ids, names, talentStrings := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	var builds []TalentBuild
+	for _, cfg := range configs {
+		if cfg.ID == "" || strings.TrimSpace(cfg.Name) == "" || strings.TrimSpace(cfg.Purpose) == "" || strings.ContainsAny(cfg.Purpose, "\r\n") {
+			return nil, fmt.Errorf("each build needs an id, name and one-line purpose")
+		}
+		settings, err := resolveBuild(upstream, def, cfg, base)
+		if err != nil {
+			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
+		}
+		talents, err := trees.validate(settings.Player.TalentsString)
+		if err != nil {
+			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
+		}
+		if ids[cfg.ID] || names[cfg.Name] || talentStrings[talents] {
+			return nil, fmt.Errorf("build %s repeats an id, name or talent allocation", cfg.ID)
+		}
+		ids[cfg.ID], names[cfg.Name], talentStrings[talents] = true, true, true
+		builds = append(builds, TalentBuild{ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings})
+	}
+	return builds, nil
+}
+
+func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (*adapter.Settings, error) {
+	settings := pb.CloneOf(base)
+	if cfg.BuildFile != "" {
+		if cfg.Talents != "" {
+			return nil, fmt.Errorf("talents and build_file are mutually exclusive")
+		}
+		build, _, err := readSpecFile(upstream, def, cfg.BuildFile, "builds", ".build.json", ".siml")
+		if err != nil {
+			return nil, err
+		}
+		if err := adapter.ApplyBuild(settings, build, def.id); err != nil {
+			return nil, err
+		}
+		if cfg.Rotation == "" {
+			if err := adapter.SetAPL(settings, build); err != nil {
+				return nil, fmt.Errorf("%s: %w", cfg.BuildFile, err)
+			}
+		}
+	} else if cfg.Talents != "" {
+		settings.Player.TalentsString = cfg.Talents
+	}
+	if cfg.Rotation != "" {
+		rotation, _, err := readSpecFile(upstream, def, cfg.Rotation, "apls", ".apl.json", ".apl.siml")
+		if err != nil {
+			return nil, err
+		}
+		if err := adapter.SetAPL(settings, rotation); err != nil {
+			return nil, fmt.Errorf("%s: %w", cfg.Rotation, err)
+		}
+	}
+	return settings, nil
+}
+
+func validateOverrides(overrides []ItemOverride) error {
+	if overrides == nil {
+		return fmt.Errorf("expected a list of item overrides")
+	}
+	seen := map[int32]bool{}
+	for _, override := range overrides {
+		if override.ItemID <= 0 || seen[override.ItemID] {
+			return fmt.Errorf("invalid or duplicate item id %d", override.ItemID)
+		}
+		seen[override.ItemID] = true
+		if override.Action != "include" && override.Action != "exclude" {
+			return fmt.Errorf("item %d: action must be include or exclude", override.ItemID)
+		}
+		if _, err := time.Parse(time.DateOnly, override.Date); err != nil || strings.TrimSpace(override.Reason) == "" {
+			return fmt.Errorf("item %d: a reason and YYYY-MM-DD date are required", override.ItemID)
+		}
+	}
+	return nil
+}
+
+func readJSON(files fs.FS, name string, dest any) error {
+	data, err := fs.ReadFile(files, name)
+	if err == nil {
+		err = decodeJSON(data, dest)
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	return nil
+}
+
+func decodeJSON(data []byte, dest any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(dest); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
+		return fmt.Errorf("unexpected content after JSON value")
+	}
+	return nil
+}

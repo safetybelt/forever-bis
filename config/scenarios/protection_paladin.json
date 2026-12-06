@@ -1,0 +1,19 @@
+{
+  "spec": "protection_paladin",
+  "role": "tank",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "shieldsworn",
+      "name": "Shieldsworn",
+      "purpose": "Use the default threat and mitigation allocation."
+    },
+    {
+      "id": "toughness",
+      "name": "Toughness",
+      "purpose": "Trade one Reckoning point for more armor.",
+      "talents": "050050002-05302102313301431-502"
+    }
+  ]
+}

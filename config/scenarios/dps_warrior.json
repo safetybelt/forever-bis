@@ -1,0 +1,82 @@
+{
+  "spec": "dps_warrior",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "fury",
+      "name": "Fury",
+      "purpose": "Maximize sustained dual-wield Fury damage."
+    },
+    {
+      "id": "arms",
+      "name": "Arms",
+      "purpose": "Compare a two-handed Arms build with stance switching.",
+      "talents": "30303213132215201-55050000002-2",
+      "rotation": "apls/arms.apl.json"
+    },
+    {
+      "id": "fury-two-handed",
+      "name": "Two-handed Fury",
+      "purpose": "Compare a two-handed weapon with the Fury talent tree.",
+      "talents": "30303213032-050500350122110231",
+      "rotation": "apls/fury_2h.apl.json"
+    }
+  ],
+  "base": {
+    "gear": "gear_sets/prebis_fury.gear.json",
+    "apl": "apls/fury.apl.json",
+    "bridge": {
+      "race": {
+        "value": "RaceOrc",
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "talentsString": {
+        "value": "30303213002-050530045122100231",
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession1": {
+        "value": "Engineering",
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "profession2": {
+        "value": "Blacksmithing",
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "specOptions": {
+        "value": {
+          "classOptions": {
+            "queueDelay": 250,
+            "startingRage": 50,
+            "useBattleShout": true,
+            "defaultStance": "WarriorStanceBerserker",
+            "hasBsT2": false,
+            "stanceSnapshot": true
+          }
+        },
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "distanceFromTarget": {
+        "value": 25,
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMs": {
+        "value": 150,
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      },
+      "reactionTimeMaxMs": {
+        "value": 350,
+        "path": "ui/specs/warrior/dps/presets.ts",
+        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      }
+    }
+  }
+}

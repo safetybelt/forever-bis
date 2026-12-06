@@ -1,0 +1,21 @@
+{
+  "spec": "retribution_paladin",
+  "role": "dps",
+  "fight_profile": "raid",
+  "buff_profile": "standard-raid",
+  "builds": [
+    {
+      "id": "unsealed-wrath",
+      "name": "Unsealed Wrath",
+      "purpose": "Use the default weapon and seal damage talents."
+    },
+    {
+      "id": "holy-shock",
+      "name": "Holy Shock",
+      "purpose": "Compare the upstream Holy Shock build with its APL.",
+      "build_file": "builds/holy_shock.siml",
+      "rotation": "apls/holy_shock.apl.siml"
+    }
+  ],
+  "rotation": "apls/default.apl.siml"
+}
