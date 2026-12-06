@@ -6,3 +6,21 @@ Use the Go toolchain specified in `go.mod`. The Node version in `.nvmrc` is for 
 - `make check` verifies gofmt, runs go vet and golangci-lint, then runs every unit and adapter contract test with the embedded item database. CI invokes this target on every push. The hook runs the formatting, vet, and lint steps on the staged sources.
 
 Upstream ships its protobuf schemas and omits generated Go bindings. Setup fetches the exact commit into a separate build directory, generates the bindings with pinned Go tools, and selects the resulting module with a local Go workspace. To update the simulator, change its pseudo-version and adjacent full commit in `go.mod`, match its Go toolchain, and run `make check`.
+
+After `make setup`, set `GOWORK` to the absolute path to `.build/go.work` when running Go commands such as `go test` outside Make. From the repository root in a POSIX shell or Git Bash, run:
+
+```sh
+export GOWORK="$PWD/.build/go.work"
+```
+
+In PowerShell, run `$env:GOWORK = Join-Path $PWD '.build/go.work'`.
+
+For VS Code, open the repository root and add this to your workspace settings so the Go extension and `gopls` use the generated workspace:
+
+```json
+{
+  "go.toolsEnvVars": {
+    "GOWORK": "${workspaceFolder}/.build/go.work"
+  }
+}
+```
