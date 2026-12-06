@@ -1,6 +1,7 @@
 package adapter
 
 import (
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -29,13 +30,21 @@ type (
 )
 
 // Presets reads data files from the same upstream checkout used to build the adapter.
-type Presets struct{ fs.FS }
+type Presets struct {
+	fs.FS
+	Commit string
+}
 
 func PinnedPresets() (Presets, error) {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range info.Deps {
 			if dep.Path == "github.com/wowsims/forever" && dep.Replace != nil && filepath.IsAbs(dep.Replace.Path) {
-				return Presets{os.DirFS(dep.Replace.Path)}, nil
+				// make setup names the checkout directory after the full pinned commit.
+				commit := filepath.Base(dep.Replace.Path)
+				if _, err := hex.DecodeString(commit); err != nil || len(commit) != 40 || !strings.HasSuffix(dep.Version, "-"+commit[:12]) {
+					return Presets{}, fmt.Errorf("upstream checkout %q does not identify the full commit for %s: run make setup", dep.Replace.Path, dep.Version)
+				}
+				return Presets{FS: os.DirFS(dep.Replace.Path), Commit: commit}, nil
 			}
 		}
 	}
