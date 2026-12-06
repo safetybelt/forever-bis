@@ -1,0 +1,27 @@
+# Decision log
+
+Every project decision, newest first, with the reason. To reverse one, open a PR that adds a new entry marked "Supersedes <date> <title>" and updates `docs/spec.md` to match. Never delete entries.
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-06 | Project state lives in the repo (`docs/spec.md`, this log, `AGENTS.md`, GitHub issues). One short agent session per issue; a separate reviewer checks each PR against the spec | Long sessions lose history and cause duplicated or contradictory work |
+| 2026-12-06 | Spec canonical copy is `docs/spec.md` in this repo | Codex and reviewers need to read it; the original draft doc was private |
+| 2026-12-06 | Track work in GitHub Issues and Projects in this repo | Free, simple, integrates with Codex and with the nightly run's automated issues |
+| 2026-12-05 | Repo `safetybelt/forever-bis` (public, personal account); site at bis.safetybelt.dev | Public repos get free GitHub Actions; Vercel Hobby can't use org-owned repos |
+| 2026-12-05 | Host the site on Vercel Hobby, static JSON shipped in each deploy, no blob storage | Existing Vercel setup and domain; static files don't touch blob quotas |
+| 2026-12-05 | Compute on GitHub Actions, one matrix job per spec, nightly | Free in public repos; parallel per spec |
+| 2026-12-05 | Launch free; consider donations or perks later | Niche audience; Vercel Hobby is non-commercial; Blizzard fan content policy must be checked first |
+| 2026-12-05 | World buffs excluded from every list | They don't function in raids on WoW Forever |
+| 2026-12-05 | Include race comparison per spec | Requested; cheap (one sim per race per spec plus at most one extra search) |
+| 2026-12-05 | Compare 2 to 4 talent builds per spec; publish the best and show the others' trade-offs (damage, threat, mana) | A slightly weaker build can be much more mana-efficient; readers should see that |
+| 2026-12-05 | Tier list ranks specs at currently available BiS only | Single clear ranking; no phase speculation |
+| 2026-12-05 | Fight length and tank boss/healing profile are config with placeholder defaults, revised from raid logs | Raid data doesn't exist yet |
+| 2026-12-05 | Only currently available gear; no future phases | WoW Forever releases phases unpredictably |
+| 2026-12-05 | Healers out of scope | Upstream healer specs incomplete; healing output depends on raid damage we can't standardize |
+| 2026-12-05 | Tank survivability ranks on TMI, with chance of death shown beside it; crit immunity is a hard floor | TMI separates gear well regardless of healing tuning; chance of death is the readable gut check |
+| 2026-12-05 | Two tank lists: max TPS with survivability floor (TMI within 15% of the survivability set), and max survivability with TPS floor (out-threat the top DPS spec at BiS, 110% melee / 130% ranged) | Max TPS alone picks glass-cannon gear; floors tie to real aggro rules |
+| 2026-12-05 | Tank ranking metric is pluggable; switch to upstream's bulk ranker when it supports TPS/TMI | Upstream's bulk ranker only ranks DPS today (TODO in `sim/core/bulk/ranking.go`) |
+| 2026-12-05 | DPS output shows true BiS plus every alternative per slot with % loss and source | Players need to see e.g. "crafted BoP is BiS, raid option is 0.3% worse" |
+| 2026-12-05 | Items with unsimulated effects are never pruned and always flagged | About 460 upstream items have unmodeled effects, some endgame |
+| 2026-12-05 | No MVP: spec everything first, build each milestone to final spec | MVPs led to cut corners and heavy rework |
+| 2026-12-05 | Separate Go project importing wowsims as a pinned module; never fork | Upstream ships about 2,500 to 3,400 commits a month; a fork would drown in merges |
