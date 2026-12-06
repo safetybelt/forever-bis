@@ -39,16 +39,24 @@ func PinnedPresets() (Presets, error) {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range info.Deps {
 			if dep.Path == "github.com/wowsims/forever" && dep.Replace != nil && filepath.IsAbs(dep.Replace.Path) {
-				// make setup names the checkout directory after the full pinned commit.
-				commit := filepath.Base(dep.Replace.Path)
-				if _, err := hex.DecodeString(commit); err != nil || len(commit) != 40 || !strings.HasSuffix(dep.Version, "-"+commit[:12]) {
-					return Presets{}, fmt.Errorf("upstream checkout %q does not identify the full commit for %s: run make setup", dep.Replace.Path, dep.Version)
+				commit, err := checkoutCommit(dep.Replace.Path, dep.Version)
+				if err != nil {
+					return Presets{}, err
 				}
 				return Presets{FS: os.DirFS(dep.Replace.Path), Commit: commit}, nil
 			}
 		}
 	}
 	return Presets{}, fmt.Errorf("pinned Forever checkout unavailable: run make setup and build with .build/go.work")
+}
+
+func checkoutCommit(path, version string) (string, error) {
+	// make setup names the checkout directory after the full pinned commit.
+	commit := filepath.Base(path)
+	if _, err := hex.DecodeString(commit); err != nil || len(commit) != 40 || !strings.HasSuffix(version, "-"+commit[:12]) {
+		return "", fmt.Errorf("upstream checkout %q does not identify the full commit for %s: run make setup", path, version)
+	}
+	return commit, nil
 }
 
 // Read returns settings from a complete setup or a gear or APL fragment. Files

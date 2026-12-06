@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -14,10 +15,21 @@ import (
 )
 
 func TestPinnedCatalog(t *testing.T) {
+	goMod, err := os.ReadFile("../go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := regexp.MustCompile(`(?m)^[ \t]*github\.com/wowsims/forever[ \t]+\S+[ \t]+//[ \t]+([0-9a-f]{40})[ \t]*\r?$`).FindSubmatch(goMod)
+	if pin == nil {
+		t.Fatal("go.mod is missing the full commit comment for github.com/wowsims/forever")
+	}
+	wantCommit := string(pin[1])
+
 	upstream, err := adapter.PinnedPresets()
 	if err != nil {
 		// Go can omit dependency information from test binaries. Use the test's
 		// active workspace to locate the same pinned source in that case.
+		t.Logf("PinnedPresets: %v; locating the checkout with go list -m", err)
 		dir, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/wowsims/forever").Output()
 		if err != nil {
 			t.Fatal(err)
@@ -66,9 +78,13 @@ func TestPinnedCatalog(t *testing.T) {
 	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v1" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v1" {
 		t.Fatalf("unexpected run metadata: %+v", run)
 	}
+	for profile, provenance := range run.FightProfileProvenance {
+		if provenance.UpstreamCommit != wantCommit {
+			t.Errorf("fight profile %q upstream commit = %q, want %q from go.mod", profile, provenance.UpstreamCommit, wantCommit)
+		}
+	}
 	raid := run.FightProfileProvenance["raid"]
-	if !commitID.MatchString(raid.UpstreamCommit) || raid.UpstreamCommit != upstream.Commit ||
-		!slices.Contains(raid.UpstreamFiles, "ui/specs/paladin/protection/defaults.siml") {
+	if !slices.Contains(raid.UpstreamFiles, "ui/specs/paladin/protection/defaults.siml") {
 		t.Fatalf("incorrect raid fight provenance: %+v", raid)
 	}
 	var healing *adapter.HealingModel
