@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -118,6 +119,154 @@ func TestAdapterContract(t *testing.T) {
 			if !pb.Equal(base, original) {
 				t.Fatal("adapter mutated the caller's request")
 			}
+		})
+	}
+}
+
+func TestTankAdapterContract(t *testing.T) {
+	for _, tc := range []struct {
+		scenario string
+		player   *proto.Player
+		spell    int32
+		weapon   int32
+		shield   int32
+	}{
+		{
+			scenario: "protectionWarrior",
+			player: &proto.Player{
+				Class: proto.Class_ClassWarrior,
+				Race:  proto.Race_RaceOrc,
+				Spec: &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{
+					Options: &proto.ProtectionWarrior_Options{ClassOptions: &proto.WarriorOptions{
+						DefaultStance: proto.WarriorStance_WarriorStanceDefensive,
+						StartingRage:  20,
+					}},
+				}},
+			},
+			spell:  11567, // Heroic Strike
+			weapon: 12791, // Barman Shanker
+			shield: 12602, // Draconian Deflector
+		},
+		{
+			scenario: "feralBearDruid",
+			player: &proto.Player{
+				Class: proto.Class_ClassDruid,
+				Race:  proto.Race_RaceNightElf,
+				Spec: &proto.Player_FeralBearDruid{FeralBearDruid: &proto.FeralBearDruid{
+					Options: &proto.FeralBearDruid_Options{
+						ClassOptions: &proto.DruidOptions{},
+						StartingRage: 20,
+					},
+				}},
+			},
+			spell:  9881, // Maul
+			weapon: 9449, // Manual Crowd Pummeler
+		},
+	} {
+		t.Run(tc.scenario, func(t *testing.T) {
+			gear := &proto.EquipmentSpec{Items: make([]*proto.ItemSpec, len(proto.ItemSlot_name))}
+			for i := range gear.Items {
+				gear.Items[i] = &proto.ItemSpec{}
+			}
+			gear.Items[proto.ItemSlot_ItemSlotWrist].Id = 18497 // Sublime Wristguards
+			gear.Items[proto.ItemSlot_ItemSlotMainHand].Id = tc.weapon
+			gear.Items[proto.ItemSlot_ItemSlotOffHand].Id = tc.shield
+
+			player := tc.player
+			player.Equipment = gear
+			player.InFrontOfTarget = true
+			player.Rotation = &proto.APLRotation{
+				Type: proto.APLRotation_TypeAPL,
+				PriorityList: []*proto.APLListItem{{Action: &proto.APLAction{
+					Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{
+						SpellId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: tc.spell}},
+					}},
+				}}},
+			}
+			// Track six-second damage bursts and let the boss's swings deplete the tank's health.
+			player.HealingModel = &proto.HealingModel{BurstWindow: 6, Presimmed: true}
+			base := &RaidSimRequest{
+				Raid: &proto.Raid{
+					Parties: []*proto.Party{{Players: []*proto.Player{player}}},
+					Tanks:   []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}},
+				},
+				Encounter: &proto.Encounter{Duration: 20, Targets: []*proto.Target{{
+					Level: 63, TankIndex: 0, SwingSpeed: 2, MinBaseDamage: 400, DamageSpread: 0.2,
+				}}},
+				SimOptions: &proto.SimOptions{Iterations: 32},
+			}
+
+			t.Run("raid", func(t *testing.T) {
+				result := RaidSim(tc.scenario, base)
+				if err := result.GetError(); err != nil {
+					t.Fatal(err)
+				}
+				parties := result.GetRaidMetrics().GetParties()
+				if len(parties) != 1 || len(parties[0].GetPlayers()) != 1 {
+					t.Fatal("raid result is missing the tank's player metrics")
+				}
+				tank := parties[0].GetPlayers()[0]
+				for _, metric := range []struct {
+					name string
+					avg  float64
+				}{
+					{"TPS", tank.GetThreat().GetAvg()},
+					{"DTPS", tank.GetDtps().GetAvg()},
+					{"TMI", tank.GetTmi().GetAvg()},
+				} {
+					if !(metric.avg > 0) || math.IsInf(metric.avg, 0) {
+						t.Errorf("tank %s = %v, want a finite positive average", metric.name, metric.avg)
+					}
+				}
+				if chance := tank.GetChanceOfDeath(); !(chance > 0 && chance <= 1) {
+					t.Errorf("tank chance of death = %v, want a probability in (0, 1]", chance)
+				}
+			})
+
+			t.Run("weights", func(t *testing.T) {
+				const attackPower, armor = proto.Stat_StatAttackPower, proto.Stat_StatArmor
+				result := StatWeights(tc.scenario, &StatWeightsRequest{
+					Player: player, Encounter: base.Encounter, SimOptions: base.SimOptions,
+					Tanks: base.Raid.Tanks, StatsToWeigh: []proto.Stat{attackPower, armor},
+					EpReferenceStat: attackPower, HpsReferenceStat: attackPower,
+				})
+				if err := result.GetError(); err != nil {
+					t.Fatal(err)
+				}
+				samples := result.GetSampleCounts().GetStats()
+				for _, metric := range []struct {
+					name    string
+					stat    proto.Stat
+					weights []float64
+				}{
+					{"TPS", attackPower, result.GetTps().GetWeights().GetStats()},
+					{"DTPS", armor, result.GetDtps().GetWeights().GetStats()},
+				} {
+					if len(samples) <= int(metric.stat) || samples[metric.stat] <= 0 || len(metric.weights) <= int(metric.stat) {
+						t.Errorf("missing %s weight or samples for %s", metric.name, metric.stat)
+						continue
+					}
+					if weight := metric.weights[metric.stat]; weight == 0 || math.IsNaN(weight) || math.IsInf(weight, 0) {
+						t.Errorf("%s weight for %s = %v, want a finite nonzero weight", metric.name, metric.stat, weight)
+					}
+				}
+			})
+
+			t.Run("bulk", func(t *testing.T) {
+				// At the pinned upstream, BulkGearResult only exposes DPS, even for
+				// tanks. Tank ranking reads the raid sim player metrics instead (#21).
+				candidate := pb.CloneOf(gear)
+				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929 // +7 stamina
+				result := BulkSim(tc.scenario, &BulkSimRequest{BaseRequest: base,
+					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}})
+				if err := result.GetError(); err != nil {
+					t.Fatal(err)
+				}
+				rows := result.GetTopResults()
+				if len(rows) != 1 || rows[0].GetCandidateIndex() != 7 || !(rows[0].GetDpsMetrics().GetAvg() > 0) {
+					t.Fatalf("expected a DPS row for tank candidate 7: %v", rows)
+				}
+			})
 		})
 	}
 }
