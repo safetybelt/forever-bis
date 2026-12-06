@@ -28,7 +28,6 @@ if ! test -d "$source"; then
 fi
 
 mkdir -p .build
-if ! test -f "$workspace"; then
-    (cd .build && go work init ..)
-fi
+rm -f "$workspace"
+(cd .build && go work init ..)
 GOWORK="$workspace" go work edit "-replace=$module@$version=$source"

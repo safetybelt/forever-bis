@@ -15,5 +15,6 @@ check-fast: prepare
 	go tool golangci-lint run --build-tags=with_db ./...
 
 check: check-fast
+	sh scripts/test-prepare.sh
 	go test -tags=with_db -count=1 ./...
 	@sh -c "echo All checks passed."
