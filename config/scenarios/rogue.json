@@ -61,14 +61,6 @@
         "value": 350,
         "path": "ui/sim/player/player.ts",
         "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
-      },
-      "consumables": {
-        "value": {
-          "mhWeaponImbueId": 8928,
-          "ohWeaponImbueId": 8985
-        },
-        "path": "ui/specs/rogue/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
       }
     }
   }

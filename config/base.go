@@ -116,7 +116,7 @@ func decodeBridge(upstream adapter.Presets, def specDefinition, raw json.RawMess
 	}
 	required := []string{"race", "talentsString", "profession1", "profession2", "specOptions", "distanceFromTarget", "reactionTimeMs", "reactionTimeMaxMs"}
 	if def.role == Tank {
-		required = append(required, "healingModel", "tanks", "inFrontOfTarget")
+		required = append(required, "tanks", "inFrontOfTarget")
 	}
 	for _, name := range required {
 		if _, ok := bridge[name]; !ok {

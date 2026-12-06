@@ -97,6 +97,9 @@ func TestPinnedCatalog(t *testing.T) {
 			if base.Source != scenario.Base.Source || len(base.UpstreamFiles) == 0 || (base.Source == Presets && len(base.Bridge) == 0) {
 				t.Fatalf("incomplete base.json: %+v", base)
 			}
+			if _, bridged := base.Bridge["healingModel"]; scenario.Role == Tank && bridged {
+				t.Error("tank healing should come from the fight profile")
+			}
 			for _, build := range scenario.Builds {
 				t.Run(build.ID, func(t *testing.T) {
 					files, ok := base.BuildUpstreamFiles[build.ID]
