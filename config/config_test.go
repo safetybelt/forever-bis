@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -21,7 +22,8 @@ func TestPinnedCatalog(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		upstream = adapter.Presets{FS: os.DirFS(strings.TrimSpace(string(dir)))}
+		checkout := strings.TrimSpace(string(dir))
+		upstream = adapter.Presets{FS: os.DirFS(checkout), Commit: filepath.Base(checkout)}
 	}
 	t.Run("fight profile overrides", func(t *testing.T) {
 		var fights map[string]fightConfig
@@ -64,10 +66,15 @@ func TestPinnedCatalog(t *testing.T) {
 	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v1" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v1" {
 		t.Fatalf("unexpected run metadata: %+v", run)
 	}
+	raid := run.FightProfileProvenance["raid"]
+	if !commitID.MatchString(raid.UpstreamCommit) || raid.UpstreamCommit != upstream.Commit ||
+		!slices.Contains(raid.UpstreamFiles, "ui/specs/paladin/protection/defaults.siml") {
+		t.Fatalf("incorrect raid fight provenance: %+v", raid)
+	}
 	var healing *adapter.HealingModel
 	for _, scenario := range catalog.Scenarios {
 		t.Run(scenario.Spec, func(t *testing.T) {
-			var base Base
+			var base baseMetadata
 			if err := readJSON(os.DirFS(dir), "specs/"+scenario.Spec+"/base.json", &base); err != nil {
 				t.Fatal(err)
 			}
@@ -76,6 +83,33 @@ func TestPinnedCatalog(t *testing.T) {
 			}
 			for _, build := range scenario.Builds {
 				t.Run(build.ID, func(t *testing.T) {
+					files, ok := base.BuildUpstreamFiles[build.ID]
+					if !ok || files == nil {
+						t.Fatal("base.json is missing the build's upstream file list")
+					}
+					switch scenario.Spec + "/" + build.ID {
+					case "hunter/marksman":
+						for _, file := range []string{
+							"builds/mm.siml", "gear_sets/prebis_turret.gear.siml", "apls/turret.apl.siml", "apls/common.apl.siml",
+						} {
+							if !slices.Contains(files, "ui/specs/hunter/dps/"+file) {
+								t.Errorf("missing %s from upstream files %v", file, files)
+							}
+						}
+					case "mage/fire":
+						if !slices.Equal(files, []string{"ui/specs/mage/dps/apls/deepFire.apl.json"}) {
+							t.Errorf("incorrect rotation provenance: %v", files)
+						}
+					case "retribution_paladin/holy-shock":
+						const prefix = "ui/specs/paladin/retribution/"
+						if !slices.Contains(files, prefix+"builds/holy_shock.siml") || !slices.Contains(files, prefix+"apls/holy_shock.apl.siml") {
+							t.Errorf("expected both build and rotation files: %v", files)
+						}
+					case "hunter/survival-weave":
+						if len(files) != 0 {
+							t.Errorf("build inherits its upstream files from the base: %v", files)
+						}
+					}
 					settings := build.Settings
 					if settings.Encounter.Duration != 180 || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
 						settings.Player.Race != scenario.DefaultRace || settings.Player.Rotation.GetType().String() != "TypeAPL" {
