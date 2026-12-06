@@ -1,0 +1,308 @@
+# forever-bis: BiS & Tier List Engine Spec
+
+Last updated: 2026-12-06. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+
+## Overview
+
+We will build a standalone engine that publishes best-in-slot (BiS) gear lists and a tier list for every WoW Forever DPS and tank spec. It reuses the [wowsims/forever](https://github.com/wowsims/forever) simulator as a pinned Go dependency and regenerates results automatically when upstream or the game changes.
+
+**Goals**
+
+- True BiS from gear available today, for every DPS spec and every tank spec.
+- For each slot, every viable alternative with its % loss versus BiS and its source (raid, dungeon, crafted, PvP, reputation, world drop).
+- For tanks, two lists: max TPS above a survivability floor, and max survivability above a TPS floor.
+- Several talent builds per spec, compared with their trade-offs (damage, threat, mana) shown, plus a comparison of every eligible race.
+- A tier list of all DPS specs and tank specs at their current BiS.
+- Nightly regeneration that tracks upstream wowsims and new items without manual work.
+
+**Non-goals**
+
+- Healers. Upstream healer specs are still tracked as incomplete, and healing output depends on raid damage we can't standardize.
+- Future or unreleased phases. WoW Forever releases phases unpredictably, so only items available now count.
+- Per-player sims (Raidbots-style). Upstream's own Bulk tab already covers that.
+- A fork of wowsims. We consume it as a library and never patch it locally.
+- World buffs. They don't function in raids on WoW Forever, so no list includes them.
+
+**How this spec is used**
+
+This spec is the source of truth for Codex sessions. Each milestone in the Milestones section has a GitHub issue that quotes the relevant sections and lists its acceptance criteria. No milestone ships as a throwaway version: each is built to this spec in full.
+
+## Architecture
+
+The engine is a separate Go project that imports `github.com/wowsims/forever` as a pinned module. Upstream is never forked or patched, and only one adapter package calls it.
+
+```mermaid
+flowchart LR
+  subgraph nightly["Nightly GitHub Actions run, one job per spec"]
+    S[Scenarios<br/>builds, profiles] --> P[Item pool<br/>phase + overrides] --> PR[Pruning<br/>stat weights, top K] --> SE[Search<br/>rank, then reforge]
+    SE --> A[Alternatives<br/>slot swaps, talents, races] --> T[Tier list<br/>ties by error margin] --> J[JSON results<br/>versioned per run] --> W[Static site<br/>Vercel]
+  end
+  nightly <-->|all upstream calls| AD[Upstream adapter: wowsims/forever, pinned Go module<br/>item database · stat weights · raid sim · bulk ranker · reforge optimizer]
+```
+
+Each nightly job runs the pipeline for one spec. The tier list step waits for every spec, then the site is rebuilt from the JSON.
+
+**Repo layout**
+
+- `adapter/`: the only package that imports upstream.
+- `config/`: scenarios, fight profiles, buff profiles, item overrides.
+- `pool/`, `prune/`, `rank/`, `search/`, `tierlist/`: pipeline stages.
+- `cmd/bis/`: the CLI the nightly workflow runs.
+- `results/`: published JSON, with `runs/` history.
+- `site/`: the static site.
+- `.github/workflows/`: CI and nightly runs.
+
+## Scenarios and configuration
+
+Every published result comes from a scenario: one spec, one talent build, one rotation, one fight profile. Scenarios are config files checked into our repo, layered over upstream's per-spec `defaults.siml`, so upstream fixes to defaults flow through automatically.
+
+**Scenario contents**
+
+- Spec, and the races that can play it. BiS is searched on the spec's default race (the one upstream presets use); every other eligible race is compared (see Race comparison).
+- Candidate talent builds: 2 to 4 per spec, each with a name and a one-line purpose (for example "max damage" or "mana-efficient").
+- Rotation: upstream's default APL for the spec unless a build needs its own.
+- Fight profile reference (below).
+- Raid buffs, debuffs and consumables profile reference (below).
+- Role: `dps` or `tank`.
+
+**Fight profiles (shared, configurable)**
+
+| Setting | Initial default | Notes |
+| --- | --- | --- |
+| Fight length | 180 s ± 15 s (placeholder) | Revised from logs once raid releases |
+| Targets | 1 | Cleave profile can be added later as a second list |
+| Execute range | Upstream default | |
+| Tank boss damage | Upstream default tank encounter | Revised from logs per raid tier |
+| Tank healing model | Upstream healing model defaults | Same healing for every tank, so tanks compare fairly |
+
+Every published page prints the fight profile it was simmed with, and the profile's version id.
+
+**Buffs and consumables profiles**
+
+One standard raid profile (full raid buffs, standard consumables) is the default. World buffs are always excluded, because they don't function in raids on WoW Forever.
+
+**Availability rules**
+
+- An item is available if its phase in upstream's item database is at or below the configured current phase.
+- A manual override file can force-include or force-exclude item ids, each with a reason and a date.
+- Items new to upstream's database (from its first-seen tracking) are highlighted for one week on the site.
+
+## Item pool and pruning
+
+The search only works if the candidate pool is small, but pruning must never drop an item that could be BiS. Pruning therefore uses stat weights for plain-stat items and keeps every item stat weights can't judge.
+
+**Pool construction (per spec)**
+
+1. Start from upstream's item database (shipped inside the Go module).
+2. Keep items the class can equip, in slots the spec uses, that pass the availability rules.
+3. Attach source metadata from the database: raid and boss, dungeon, crafted (profession, BoP or BoE), PvP, reputation (faction and standing), world drop, quest.
+4. Attach an `unsimulated_effect` flag from upstream's missing-effects list and its "manual implementation required" markers.
+5. Apply unique-equipped and unique-category rules.
+
+**Pruning**
+
+1. Compute stat weights for the scenario at its current best gear (DPS for DPS specs; TPS and TMI for tanks).
+2. Score every item by stat weights. Keep the top K per slot (K = 8 to start, configurable; 16 for rings and trinkets).
+3. Always keep, regardless of score: items with procs or on-use effects, set pieces whose set could be completed, weapons (speed matters), and every item with the `unsimulated_effect` flag.
+4. Always keep the best item from each source category per slot, so the alternatives list covers every source.
+5. Re-run pruning once with weights computed at the new BiS. If the pool changes, search again (at most 2 rounds).
+
+**Enchants**
+
+Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. The search treats enchants as part of each candidate.
+
+## Search
+
+Search finds the best full set for each scenario and objective, then measures every alternative against it. DPS uses upstream's bulk ranker directly. Tanks use our own ranker until upstream's ranker can rank on other metrics.
+
+**Objectives**
+
+| List | Maximize | Constraints |
+| --- | --- | --- |
+| DPS BiS | DPS | None |
+| Tank: threat | TPS | Crit-immune (hard). TMI within X% of that tank's survivability-list set (X = 15, configurable) |
+| Tank: survivability | Lower TMI | Crit-immune (hard). TPS high enough to hold aggro against the tier list's top DPS spec at BiS (110% melee, 130% ranged rule) |
+| Tank: DPS (optional) | DPS | Crit-immune |
+
+Chance of death is reported beside TMI on every tank result. It is never the ranking metric.
+
+**Pluggable ranking metric**
+
+Our ranker is an interface: `Rank(candidates, metric, constraints)`. Implementation A calls upstream's bulk ranker (DPS only today). Implementation B is ours: staged successive halving over upstream's single-sim API, ranking on any metric with constraints. When upstream adds metric choice to its bulk ranker, we switch to it after a side-by-side run shows both pick the same sets.
+
+**Pipeline per scenario**
+
+1. Build and prune the pool.
+2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.1% on the metric).
+3. Run upstream's reforge optimizer on the top 5 and re-sim them.
+4. Pick the winner. Ties within the error margin are both shown, flagged as a tie.
+5. Alternatives: for every slot and every pool item, swap it into the winner, re-optimize enchant and reforge for that slot, and sim at high precision. Record % change on the objective metric and on the secondary metrics.
+6. Set bonuses: a swap that breaks a set records the bonus lost. For each set, also sim "best set without this set bonus" so the cost of skipping the set is explicit.
+
+**Talent comparison**
+
+Run the pipeline for each candidate build. Publish the best build's BiS as the spec's BiS. For every other build, show its BiS result as % behind on the objective, plus secondary metrics: mana left at fight end, time spent out of mana, TPS (DPS specs) or DPS (tanks).
+
+**Race comparison**
+
+For each spec, every eligible race is simmed on the winning talent build's BiS, with reforges re-optimized for that race (racials can shift hit and expertise caps). Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search.
+
+**Determinism**
+
+Every sim sets a fixed random seed derived from the scenario id, so a rerun with the same inputs gives identical numbers.
+
+## Outputs and data model
+
+Each run writes versioned JSON files that the site renders as-is. The JSON is the product; the site is a viewer over it.
+
+**Files per run**
+
+| File | Contents |
+| --- | --- |
+| `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase |
+| `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, metrics with error, talent build, race, alternatives, talent comparison, race comparison |
+| `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties |
+| `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change) |
+| `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
+
+**Each item entry carries**
+
+- Item id, name, slot, ilvl, enchant, reforge.
+- Source: category, and the raid and boss, dungeon, profession (with BoP or BoE), faction and standing, or PvP rank.
+- For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
+- Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`.
+
+**Tier list**
+
+One ranking of DPS specs by DPS at BiS, and one of tank specs by TPS on the threat list, each showing the error margin. Specs whose difference is inside the error margin share a tier. Tier boundaries are config, not hand-picked per run.
+
+**History**
+
+Every published run is kept under `runs/<run id>/`, so any past BiS list or tier list can be reproduced and diffed.
+
+## Site, automation and hosting
+
+Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a static site at bis.safetybelt.dev from this public repo, and results are plain JSON shipped as static files. Nothing uses blob storage.
+
+**Compute: GitHub Actions**
+
+- The code repository is public, because standard GitHub-hosted runners are free in public repositories ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
+- A nightly workflow fans out one job per spec using a build matrix, so specs run in parallel.
+- Run order respects dependencies: DPS specs first, then the tier list's top DPS sets the tanks' TPS floor, then tank survivability lists, then tank threat lists.
+- A run is skipped when nothing relevant changed (same upstream commit, same item database, same config).
+- A manual "run now" trigger exists for config changes.
+
+**Site: Vercel**
+
+- A static site built from the JSON and deployed by Vercel's Git integration on every push to the main branch. Hobby allows 100 deploys a day and 100 MB per deploy; we deploy only the latest results, and full run history stays in the repo ([Vercel limits](https://vercel.com/docs/limits)). Hobby can't connect to repos owned by a GitHub organization, so the repo lives under a personal account. Hobby is non-commercial only; adding ads or donations-for-perks later would need Pro or another host.
+- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings; a changes page; a methodology page listing fight profiles and assumptions.
+- Every page shows the upstream wowsims version it was simmed with and a visible link to wowsims, as their MIT license notice asks.
+- During development the subdomain simply isn't shared. Launch means announcing it.
+
+**Publishing gate**
+
+A run publishes automatically only if all tests pass and no result moved more than the drift threshold (see Testing). Otherwise the results go to a review branch and the run opens a GitHub issue summarizing what moved.
+
+## Upstream sync and watch list
+
+We depend on [wowsims/forever](https://github.com/wowsims/forever) as a pinned Go module and bump the pin nightly behind tests. Upstream ships roughly 2,500 to 3,400 commits a month (Sep to Nov 2026), so the code must touch as few upstream internals as possible.
+
+**Rules**
+
+- Import only upstream's public request and result types (protobuf messages) and top-level entry points: raid sim, stat weights, bulk sim, reforge optimizer, item database loader. All upstream calls go through one adapter package in our repo.
+- Never copy upstream code into our repo. If we need a change upstream, we propose it there.
+- The nightly job bumps the pin to upstream's latest commit, runs our tests, and only then runs sims.
+- If the bump breaks the build or tests, the run keeps the old pin, publishes nothing new, and opens a GitHub issue with the failure.
+
+**Watch list**
+
+Each run reports changes since the last pin in these upstream areas:
+
+| Upstream area | Why it matters |
+| --- | --- |
+| `proto/api.proto`, `proto/common.proto` | Our adapter's contract |
+| `sim/core/bulk` | Bulk ranker; watch for tank metric support (the TODO in `ranking.go`) |
+| `sim/core/reforge_optimizer` | Reforge results |
+| `assets/database` | New items, phase changes, first-seen dates |
+| `ui/sim/constants/missing_effects_auto_gen.ts` | Items gaining or losing simulated effects |
+| `ui/specs/*/*` presets, APLs, known issues | Default rotations and builds; spec caveats we surface |
+| Tank class files (druid, warrior, paladin) | Threat values still awaiting in-game verification |
+
+**Open upstream issues to track**
+
+- [#964 Measured proc rates on Forever](https://github.com/wowsims/forever/issues/964): can reshuffle trinket and weapon rankings.
+- [#58 Enchants the sim cannot model yet](https://github.com/wowsims/forever/issues/58).
+- [#59 Stat weights for percent stats](https://github.com/wowsims/forever/issues/59): affects our pruning.
+- [#36 Implement all known buffs and debuffs](https://github.com/wowsims/forever/issues/36).
+- Per-spec tracking issues still open, including [#10 Protection Paladin](https://github.com/wowsims/forever/issues/10).
+
+When upstream adds metric choice to its bulk ranker, a dedicated milestone switches tank ranking to it (see Milestones).
+
+## Testing and validation
+
+Tests prove two things: the code does what this spec says, and the published BiS really is best within the sim's error margin. Every test below is required before the first public launch.
+
+| Test | What it checks | Pass criterion |
+| --- | --- | --- |
+| Unit: pool rules | Class, slot, phase, overrides, unique-equipped | Fixture items land in or out of the pool exactly as expected |
+| Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source) | No must-keep item is ever pruned, on fixture pools |
+| Unit: ranker | Successive halving with constraints | On a synthetic scoring function, finds the known optimum and respects constraints |
+| Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and reforge request for one spec per class |
+| Beat the preset | Our BiS vs upstream's preset BiS gear set, where one exists | Ours sims at least as high, within the error margin. Lower = search bug |
+| Local optimum | Every single-slot swap of the winner | No swap beats it by more than the error margin |
+| Determinism | Same inputs, two runs | Identical JSON output |
+| Tank constraints | Tank list winners | Crit-immune; meets the TMI or TPS floor stated for its list |
+| Drift gate | Each run vs the last published run | Any metric moving more than 3% (configurable) holds publishing for review |
+| Golden scenarios | 3 fixed scenarios (one caster, one melee, one tank) with frozen pins | Exact match to stored results; updated only on purpose |
+
+**Spot checks before launch**
+
+Compare our BiS for each spec against Mythicsims and community guides. Every disagreement gets a written explanation on the methodology page or a bug fix.
+
+**Test runtime**
+
+Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, local-optimum and golden scenarios run nightly as part of the publishing gate.
+
+## Milestones
+
+Ten milestones, each one Codex prompt and one GitHub issue (#1 to #10), built in order and each to final spec. A milestone is done only when its acceptance criteria pass in CI.
+
+| # | Milestone | Depends on | Acceptance criteria |
+| --- | --- | --- | --- |
+| 1 | Repo, Go module, upstream adapter, CI | None | Adapter contract tests pass; pinned upstream commit recorded; CI runs on push |
+| 2 | Scenario and profile config | 1 | Every DPS and tank spec has a scenario with 2 to 4 builds; config validates; profiles versioned |
+| 3 | Item pool and availability | 1, 2 | Pool unit tests pass; source metadata and unsimulated-effect flags present on every item |
+| 4 | Stat weights and pruning | 3 | Pruning unit tests pass; must-keep rules hold on every spec's real pool |
+| 5 | Ranker (pluggable, constrained) | 1 | Ranker unit tests pass; upstream bulk ranker and our ranker agree on DPS for 3 specs |
+| 6 | DPS pipeline: BiS, alternatives, sets, talents, races | 4, 5 | Beat-the-preset and local-optimum pass for every DPS spec; determinism test passes |
+| 7 | Tank pipeline: threat and survivability lists | 6 | Tank constraint tests pass; local optimum holds per list |
+| 8 | Tier list and output JSON | 6, 7 | JSON matches the data model; tier ties follow the error margin rule |
+| 9 | Static site | 8 | Every page in Site renders from fixture JSON; wowsims credit link present |
+| 10 | Nightly automation, drift gate, publishing | 8, 9 | Full nightly run completes on GitHub Actions; drift gate holds a seeded regression; issue opened on failure |
+
+**Planned follow-up milestone**
+
+11 (issue #11): Switch tank ranking to upstream's bulk ranker once it supports metric choice. Done when a side-by-side run picks the same tank sets.
+
+## Open items
+
+Each open item has a recommendation; the spec assumes the recommendation until decided otherwise. Decision issues are labeled `type:decision`.
+
+| Item | Recommendation |
+| --- | --- |
+| Fight length default | 180 s is a placeholder; replace with a median from logs once the raid is out |
+| Survivability floor X | 15% TMI margin; tune after seeing first tank results |
+| Cleave or multi-target lists | Out of scope for launch; the fight profile format already supports it |
+| Consumables tiers | One standard profile at launch |
+| Monetization | Launch free. Revisit after launch: donations first, supporter perks later. Before any paid feature, check Blizzard's fan content policy and move off Vercel Hobby (non-commercial) |
+
+## Risks
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Items with unsimulated effects | Some endgame items (Scarab Brooch, Kezan's Unstoppable Taint, Vanquished Tentacle of C'Thun, Jagged Obsidian Shield) are undervalued | Never pruned; always flagged on the site; nightly run picks up upstream fixes |
+| Unverified tank threat values | About 74 upstream TODOs await in-game checks, many on threat | "Threat partly unverified" note on tank pages until they close |
+| Rotation quality | Tier list partly measures APL quality, not only class strength | Show upstream known issues per spec; spot checks against logs |
+| Upstream churn | A pin bump breaks our build | Single adapter package; keep old pin on failure; issue opened automatically |
+| Compute time | A spec exceeds GitHub's 6-hour job limit | Tune pruning K and precision; split talent builds into separate jobs |
+| Tank floor circularity | Tank floors depend on DPS and on each other | Fixed run order: DPS, tier list, tank survivability, tank threat |
