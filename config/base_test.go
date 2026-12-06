@@ -26,15 +26,17 @@ settings:
 `
 	const citation = "ui/specs/hunter/dps/presets.ts"
 	for _, test := range []struct {
-		name      string
-		base      BaseSource
-		mutation  string
-		wantError string
+		name        string
+		base        BaseSource
+		mutation    string
+		wantError   string
+		wantWarning string
 	}{
 		{name: "presets", base: Presets},
 		{name: "named build wins over presets", base: Build, mutation: "build"},
+		{name: "fallback supplies missing base APL", base: Build, mutation: "build without APL"},
 		{name: "SIML build wins over presets", base: Build, mutation: "siml build"},
-		{name: "defaults win and ignore the bridge", base: SIML, mutation: "defaults"},
+		{name: "defaults win and ignore the bridge", base: SIML, mutation: "defaults", wantWarning: `rotation "apls/default.apl.siml" is a fallback and the siml base already supplies an APL`},
 		{name: "missing named build", mutation: "missing build", wantError: "miss.build.json"},
 		{name: "missing gear", mutation: "missing gear", wantError: "default.gear.json"},
 		{name: "uncited bridge value", mutation: "uncited", wantError: "bridge.race requires"},
@@ -67,6 +69,10 @@ settings:
 			switch test.mutation {
 			case "build":
 				cfg.Base.Build = "builds/demo.build.json"
+			case "build without APL":
+				cfg.Base.Build = "builds/demo.build.json"
+				cfg.Rotation = "apls/default.apl.json"
+				files[def.directory+"/"+cfg.Base.Build].Data = []byte(strings.Replace(build, `,"rotation":`+apl, "", 1))
 			case "siml build":
 				cfg.Base.Build = "builds/demo.siml"
 				files[def.directory+"/builds/demo.siml"] = &fstest.MapFile{Data: []byte(strings.ReplaceAll(defaults, `use "`, `use "../`))}
@@ -82,6 +88,7 @@ settings:
 				files[def.directory+"/defaults.siml"] = &fstest.MapFile{Data: []byte(defaults)}
 				files[def.directory+"/gear_sets/default.gear.siml"] = &fstest.MapFile{Data: []byte("siml 1\n\nhead lieutenant_commanders_chain_helmet\n")}
 				if test.mutation == "defaults" {
+					cfg.Rotation = "apls/default.apl.siml"
 					files[def.directory+"/apls/default.apl.siml"] = &fstest.MapFile{Data: []byte("siml 1\nspec hunter\n\npriority:\n  cast multi_shot\n")}
 				}
 			case "corrupt defaults":
@@ -99,6 +106,13 @@ settings:
 			}
 			if base.Source != test.base || settings.GetPlayer().GetRotation().GetType().String() != "TypeAPL" {
 				t.Fatalf("unexpected base %v or rotation %v", base, settings.GetPlayer().GetRotation())
+			}
+			var wantWarnings []string
+			if test.wantWarning != "" {
+				wantWarnings = []string{test.wantWarning}
+			}
+			if got := scenarioWarnings(cfg, base); !slices.Equal(got, wantWarnings) {
+				t.Errorf("got warnings %q, want %q", got, wantWarnings)
 			}
 			switch test.base {
 			case SIML:

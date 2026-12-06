@@ -87,6 +87,7 @@ type Scenario struct {
 	BuffProfileVersion     string
 	Base                   Base
 	SupersededBridge       bool
+	Warnings               []string
 	Builds                 []TalentBuild
 }
 
@@ -188,7 +189,22 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
 		Base: provenance, Builds: builds,
 		SupersededBridge: provenance.Source == SIML && len(cfg.Base.Bridge) != 0 && string(cfg.Base.Bridge) != "null",
+		Warnings:         scenarioWarnings(cfg, provenance),
 	}, nil
+}
+
+func scenarioWarnings(cfg scenarioConfig, base Base) []string {
+	var warnings []string
+	if _, ok := base.Bridge["healingModel"]; ok && cfg.Role == Tank {
+		warnings = append(warnings, fmt.Sprintf("base.bridge.healingModel is overridden by fight profile %q", cfg.FightProfile))
+	}
+	if _, ok := base.Bridge["consumables"]; ok {
+		warnings = append(warnings, fmt.Sprintf("base.bridge.consumables is overridden by buff profile %q", cfg.BuffProfile))
+	}
+	if cfg.Rotation != "" && !base.usedFallbackRotation {
+		warnings = append(warnings, fmt.Sprintf("rotation %q is a fallback and the %s base already supplies an APL", cfg.Rotation, base.Source))
+	}
+	return warnings
 }
 
 func validateRaces(names []string, defaultRace adapter.Race) ([]adapter.Race, error) {

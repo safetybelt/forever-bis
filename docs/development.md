@@ -17,6 +17,10 @@ In PowerShell, run `$env:GOWORK = Join-Path $PWD '.build/go.work'`.
 
 Run `go run -tags=with_db ./cmd/bis` from the repo root to validate the scenario catalog. Add `-output PATH` with a new run directory to export profile versions into `run.json` and upstream base provenance into `specs/<spec>/base.json`.
 
+The scenario-level `rotation` supplies an APL when the resolved base has none. Hunter and Retribution Paladin use this fallback with the pinned upstream defaults. When the base already supplies an APL, `bis` reports that the fallback is unused. Set `builds[].rotation` to select an APL for a specific build.
+
+The shared fight profile supplies tank healing, and the buff profile supplies consumables. `bis` reports any active `base.bridge.healingModel` or `base.bridge.consumables` values these profiles replace. Edit the corresponding profile to change what reaches the sim.
+
 For VS Code, open the repository root and add this to your workspace settings so the Go extension and `gopls` use the generated workspace:
 
 ```json
