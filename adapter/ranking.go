@@ -1,0 +1,100 @@
+package adapter
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/wowsims/forever/sim/core/proto"
+	pb "google.golang.org/protobuf/proto"
+)
+
+type (
+	EquipmentSpec = proto.EquipmentSpec
+	ItemSpec      = proto.ItemSpec
+	RankMetric    = proto.PrecisionMetric
+)
+
+const (
+	RankDPS = proto.PrecisionMetric_PrecisionMetricDps
+	RankTPS = proto.PrecisionMetric_PrecisionMetricTps
+	RankTMI = proto.PrecisionMetric_PrecisionMetricTmi
+)
+
+// Estimate measures a sim metric. Error95 is the approximate 95% confidence
+// half-width in the metric's units. Zero Samples marks an unavailable metric.
+type Estimate struct {
+	Mean, Error95 float64
+	Samples       int32
+}
+
+type RankMetrics struct {
+	DPS, TPS, TMI Estimate
+	ChanceOfDeath float64
+}
+
+type BulkDPSRow struct {
+	Index int
+	DPS   Estimate
+}
+
+// RankBulkDPS passes complete gear sets to upstream's DPS ranker. Indices
+// refer to gear in the input slice, which excludes the bulk baseline row.
+func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
+	base := SoloRaidRequest(settings, 0)
+	base.SimOptions.Precision = &proto.SimPrecision{TargetErrorPct: targetErrorPct}
+	request := &BulkSimRequest{BaseRequest: base, TopResults: finalists}
+	for i, equipment := range gear {
+		request.Candidates = append(request.Candidates, &proto.BulkGearCandidate{Index: int32(i), Gear: equipment})
+	}
+	result := BulkSim(scenario, request)
+	if failure := result.GetError(); failure != nil {
+		return nil, fmt.Errorf("bulk sim: %s", failure.GetMessage())
+	}
+	rows := make([]BulkDPSRow, 0, len(result.GetTopResults()))
+	for _, row := range result.GetTopResults() {
+		index := int(row.GetCandidateIndex())
+		dps := estimate(row.GetDpsMetrics())
+		if index < 0 || index >= len(gear) || dps.Samples == 0 {
+			return nil, fmt.Errorf("bulk sim: invalid result for candidate %d", index)
+		}
+		rows = append(rows, BulkDPSRow{Index: index, DPS: dps})
+	}
+	if len(gear) > 0 && len(rows) == 0 {
+		return nil, fmt.Errorf("bulk sim: no candidate results")
+	}
+	return rows, nil
+}
+
+// SimulateLoadout runs one candidate with fixed iterations, or uses iterations
+// as the cap when a positive target error is supplied.
+func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64) (RankMetrics, error) {
+	request := SoloRaidRequest(settings, iterations)
+	player := pb.CloneOf(settings.Player)
+	player.Equipment = gear
+	request.Raid.Parties[0].Players[0] = player
+	if targetErrorPct > 0 {
+		request.SimOptions.Precision = &proto.SimPrecision{Metric: metric, TargetErrorPct: targetErrorPct}
+	}
+	result := RaidSim(scenario, request)
+	if failure := result.GetError(); failure != nil {
+		return RankMetrics{}, fmt.Errorf("raid sim: %s", failure.GetMessage())
+	}
+	raid := result.GetRaidMetrics()
+	parties := raid.GetParties()
+	if len(parties) != 1 || len(parties[0].GetPlayers()) != 1 || parties[0].GetPlayers()[0] == nil {
+		return RankMetrics{}, fmt.Errorf("raid sim: missing solo player metrics")
+	}
+	unit := parties[0].GetPlayers()[0]
+	return RankMetrics{
+		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
+		ChanceOfDeath: unit.GetChanceOfDeath(),
+	}, nil
+}
+
+func estimate(metric *proto.DistributionMetrics) Estimate {
+	n, mean, deviation := metric.GetAggregatorData().GetN(), metric.GetAvg(), metric.GetStdev()
+	if n < 2 || math.IsNaN(mean) || math.IsInf(mean, 0) || math.IsNaN(deviation) || math.IsInf(deviation, 0) {
+		return Estimate{}
+	}
+	return Estimate{Mean: mean, Error95: 1.96 * (deviation / math.Sqrt(float64(n-1))), Samples: n}
+}

@@ -1,0 +1,120 @@
+package rank
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+)
+
+// SuccessiveHalving ranks candidates with single raid sims. Each early round
+// keeps the better half and doubles the iteration budget. Surviving candidates
+// run again at the final precision target, subject to the iteration cap.
+type SuccessiveHalving struct {
+	ScenarioID string
+	Settings   *adapter.Settings
+	Config     config.Ranking
+}
+
+var _ Ranker = SuccessiveHalving{}
+
+func (r SuccessiveHalving) Rank(candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints) ([]Result, error) {
+	if metric != DPS && metric != TPS && metric != TMI {
+		return nil, fmt.Errorf("unsupported ranking metric %s", metric)
+	}
+	if err := constraints.validate(); err != nil {
+		return nil, err
+	}
+	if err := validate(r.ScenarioID, r.Settings, r.Config, candidates); err != nil {
+		return nil, err
+	}
+	results, err := halve(candidates, metric, constraints, r.Config, func(gear *adapter.EquipmentSpec, iterations int32, targetErrorPct float64) (adapter.RankMetrics, error) {
+		return adapter.SimulateLoadout(r.ScenarioID, r.Settings, gear, metric, iterations, targetErrorPct)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("rank %s: %w", r.ScenarioID, err)
+	}
+	return results, nil
+}
+
+type measure func(*adapter.EquipmentSpec, int32, float64) (adapter.RankMetrics, error)
+
+func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints, cfg config.Ranking, simulate measure) ([]Result, error) {
+	active := make([]Result, 0, len(candidates))
+	for i, gear := range candidates {
+		if constraints.Eligible != nil {
+			ok, err := constraints.Eligible(gear)
+			if err != nil {
+				return nil, fmt.Errorf("candidate %d eligibility: %w", i, err)
+			}
+			if !ok {
+				continue
+			}
+		}
+		active = append(active, Result{Index: i})
+	}
+	finalists := int(cfg.Finalists)
+	for budget := int64(cfg.InitialIterations); len(active) > finalists && budget < int64(cfg.MaxIterations); budget *= 2 {
+		var err error
+		active, err = rankStage(active, candidates, metric, constraints, simulate, int32(budget), 0)
+		if err != nil {
+			return nil, err
+		}
+		keep := min(len(active), max(finalists, (len(active)+1)/2))
+		active = active[:keep]
+	}
+	results, err := rankStage(active, candidates, metric, constraints, simulate, cfg.MaxIterations, cfg.TargetErrorPct)
+	return results[:min(finalists, len(results))], err
+}
+
+func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints, simulate measure, iterations int32, targetErrorPct float64) ([]Result, error) {
+	final := targetErrorPct > 0
+	kept := active[:0]
+	for _, candidate := range active {
+		metrics, err := simulate(candidates[candidate.Index], iterations, targetErrorPct)
+		if err != nil {
+			return nil, fmt.Errorf("candidate %d: %w", candidate.Index, err)
+		}
+		if objective(metrics, metric).Samples == 0 || constraints.MinTPS != nil && metrics.TPS.Samples == 0 || constraints.MaxTMI != nil && metrics.TMI.Samples == 0 {
+			return nil, fmt.Errorf("candidate %d: missing metric for objective or constraints", candidate.Index)
+		}
+		if constraints.passes(metrics, final) {
+			kept = append(kept, Result{Index: candidate.Index, Metrics: metrics})
+		}
+	}
+	slices.SortFunc(kept, func(a, b Result) int {
+		order := cmp.Compare(objective(a.Metrics, metric).Mean, objective(b.Metrics, metric).Mean)
+		if order == 0 {
+			return cmp.Compare(a.Index, b.Index)
+		}
+		if metric == TMI {
+			return order
+		}
+		return -order
+	})
+	return kept, nil
+}
+
+func objective(metrics adapter.RankMetrics, metric Metric) adapter.Estimate {
+	switch metric {
+	case TMI:
+		return metrics.TMI
+	case TPS:
+		return metrics.TPS
+	default:
+		return metrics.DPS
+	}
+}
+
+func (c Constraints) passes(metrics adapter.RankMetrics, final bool) bool {
+	tps, tmi := metrics.TPS.Mean, metrics.TMI.Mean
+	// Keep early candidates whose confidence interval still reaches the bound.
+	// Final eligibility uses the measured means.
+	if !final {
+		tps += metrics.TPS.Error95
+		tmi -= metrics.TMI.Error95
+	}
+	return (c.MinTPS == nil || tps >= *c.MinTPS) && (c.MaxTMI == nil || tmi <= *c.MaxTMI)
+}

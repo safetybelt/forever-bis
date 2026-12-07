@@ -224,6 +224,16 @@ func TestTankAdapterContract(t *testing.T) {
 				if chance := tank.GetChanceOfDeath(); !(chance > 0 && chance <= 1) {
 					t.Errorf("tank chance of death = %v, want a probability in (0, 1]", chance)
 				}
+				settings := &Settings{Player: player, Encounter: base.Encounter, Tanks: base.Raid.Tanks}
+				metrics, err := SimulateLoadout(tc.scenario, settings, gear, RankTMI, base.SimOptions.Iterations, 0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if metrics.TPS.Mean != tank.GetThreat().GetAvg() || metrics.TMI.Mean != tank.GetTmi().GetAvg() ||
+					metrics.TPS.Samples != base.SimOptions.Iterations || metrics.TMI.Samples != base.SimOptions.Iterations ||
+					metrics.ChanceOfDeath != tank.GetChanceOfDeath() {
+					t.Fatalf("loadout metrics do not match the solo tank sim: %+v", metrics)
+				}
 				checkRequestUnchanged(t, repeatRequest)
 				repeat := RaidSim(tc.scenario, repeatRequest)
 				if diff := cmp.Diff(result, repeat, protocmp.Transform(), cmpopts.EquateNaNs(),
