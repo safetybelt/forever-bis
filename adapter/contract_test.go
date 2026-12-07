@@ -125,6 +125,16 @@ func TestAdapterContract(t *testing.T) {
 }
 
 func TestTankAdapterContract(t *testing.T) {
+	checkRequestUnchanged := func(t *testing.T, request pb.Message) {
+		t.Helper()
+		original := pb.Clone(request)
+		t.Cleanup(func() {
+			if !pb.Equal(request, original) {
+				t.Error("adapter mutated the caller's request")
+			}
+		})
+	}
+
 	for _, tc := range []struct {
 		scenario string
 		player   *proto.Player
@@ -198,7 +208,7 @@ func TestTankAdapterContract(t *testing.T) {
 			}
 
 			t.Run("raid", func(t *testing.T) {
-				original := pb.CloneOf(base)
+				checkRequestUnchanged(t, base)
 				result := RaidSim(tc.scenario, base)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
@@ -228,37 +238,39 @@ func TestTankAdapterContract(t *testing.T) {
 					protocmp.SortRepeatedFields(&proto.UnitMetrics{}, "actions", "auras", "resources")); diff != "" {
 					t.Fatalf("seeded raid result changed (-first +second):\n%s", diff)
 				}
-				if !pb.Equal(base, original) {
-					t.Fatal("adapter mutated the caller's request")
-				}
 			})
 
 			t.Run("weights", func(t *testing.T) {
 				const attackPower, armor = proto.Stat_StatAttackPower, proto.Stat_StatArmor
-				result := StatWeights(tc.scenario, &StatWeightsRequest{
+				request := &StatWeightsRequest{
 					Player: player, Encounter: base.Encounter, SimOptions: base.SimOptions,
 					Tanks: base.Raid.Tanks, StatsToWeigh: []proto.Stat{attackPower, armor},
 					EpReferenceStat: attackPower, HpsReferenceStat: attackPower,
-				})
+				}
+				checkRequestUnchanged(t, request)
+				result := StatWeights(tc.scenario, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
 				}
 				samples := result.GetSampleCounts().GetStats()
+				// Pruning uses weights as changes in the raw metric per stat point.
+				// More attack power raises TPS; more armor lowers DTPS and TMI.
 				for _, metric := range []struct {
-					name    string
-					stat    proto.Stat
-					weights []float64
+					name     string
+					stat     proto.Stat
+					weights  []float64
+					wantSign float64
 				}{
-					{"TPS", attackPower, result.GetTps().GetWeights().GetStats()},
-					{"DTPS", armor, result.GetDtps().GetWeights().GetStats()},
-					{"TMI", armor, result.GetTmi().GetWeights().GetStats()},
+					{"TPS", attackPower, result.GetTps().GetWeights().GetStats(), 1},
+					{"DTPS", armor, result.GetDtps().GetWeights().GetStats(), -1},
+					{"TMI", armor, result.GetTmi().GetWeights().GetStats(), -1},
 				} {
 					if len(samples) <= int(metric.stat) || samples[metric.stat] <= 0 || len(metric.weights) <= int(metric.stat) {
 						t.Errorf("missing %s weight or samples for %s", metric.name, metric.stat)
 						continue
 					}
-					if weight := metric.weights[metric.stat]; weight == 0 || math.IsNaN(weight) || math.IsInf(weight, 0) {
-						t.Errorf("%s weight for %s = %v, want a finite nonzero weight", metric.name, metric.stat, weight)
+					if weight := metric.weights[metric.stat]; !(weight*metric.wantSign > 0) || math.IsInf(weight, 0) {
+						t.Errorf("%s weight for %s = %v, want a finite weight with sign %+.0f", metric.name, metric.stat, weight, metric.wantSign)
 					}
 				}
 			})
@@ -277,8 +289,10 @@ func TestTankAdapterContract(t *testing.T) {
 
 				candidate := pb.CloneOf(gear)
 				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929 // +7 stamina
-				result := BulkSim(tc.scenario, &BulkSimRequest{BaseRequest: base,
-					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}})
+				request := &BulkSimRequest{BaseRequest: base,
+					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}}
+				checkRequestUnchanged(t, request)
+				result := BulkSim(tc.scenario, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
 				}
