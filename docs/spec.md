@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-06. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-07. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -113,7 +113,8 @@ The search only works if the candidate pool is small, but pruning must never dro
 
 1. Start from upstream's item database (shipped inside the Go module).
 2. Keep items the class can equip, in slots the spec uses, that pass the availability rules.
-3. Attach source metadata from the database: raid and boss, dungeon, crafted (profession, BoP or BoE), PvP, reputation (faction and standing), world drop, quest.
+3. Attach source metadata from the database. Categories: raid (with boss), dungeon, crafted (with profession), PvP, reputation (with faction and standing), world drop, quest, vendor, and `unknown` for items upstream lists no source for. An item can have several sources.
+   - Binding (BoP or BoE) for crafted items and PvP rank for PvP items are shown only when upstream's item database supplies them. At the pinned commit it supplies neither, so binding is recorded as `unknown` and PvP rank is left out. We take both from upstream only, never from a hand-kept list or another site (#50 watches for them).
 4. Attach an `unsimulated_effect` flag from upstream's missing-effects list and its "manual implementation required" markers.
 5. Apply unique-equipped and unique-category rules.
 
@@ -122,7 +123,7 @@ The search only works if the candidate pool is small, but pruning must never dro
 1. Compute stat weights for the scenario at its current best gear (DPS for DPS specs; TPS and TMI for tanks).
 2. Score every item by stat weights. Keep the top K per slot (K = 8 to start, configurable; 16 for rings and trinkets).
 3. Always keep, regardless of score: items with procs or on-use effects, set pieces whose set could be completed, weapons (speed matters), and every item with the `unsimulated_effect` flag.
-4. Always keep the best item from each source category per slot, so the alternatives list covers every source.
+4. Always keep the best item from each source category per slot, so the alternatives list covers every source. `unknown` counts as a category here.
 5. Re-run pruning once with weights computed at the new BiS. If the pool changes, search again (at most 2 rounds).
 
 **Enchants**
@@ -187,7 +188,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 **Each item entry carries**
 
 - Item id, name, slot, ilvl, enchant, reforge.
-- Source: category, and the raid and boss, dungeon, profession (with BoP or BoE), faction and standing, or PvP rank.
+- Source: category, and the raid and boss, dungeon, profession (with BoP or BoE when upstream supplies it), faction and standing, vendor, or PvP rank (when upstream supplies it).
 - For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
 - Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`.
 
