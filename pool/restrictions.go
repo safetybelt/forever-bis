@@ -17,12 +17,13 @@ type Restriction struct {
 	Kind       RestrictionKind `json:"kind"`
 	Faction    adapter.Faction `json:"faction,omitempty"`
 	Profession string          `json:"profession,omitempty"`
-	SkillRank  *int32          `json:"skill_rank,omitempty"`
+	// SkillRank is populated once upstream's item database exports the rank (#50).
+	SkillRank *int32 `json:"skill_rank,omitempty"`
 	// SetID identifies a requirement for the set bonus. Zero means it gates the item itself.
 	SetID int32 `json:"set_id,omitempty"`
 }
 
-func itemRestrictions(gear *adapter.GearItem, sources []adapter.ItemSource, setProfessions map[int32]string, ranks config.ProfessionSkillRanks) []Restriction {
+func itemRestrictions(gear *adapter.GearItem, sources []adapter.ItemSource, setProfessions map[int32]string) []Restriction {
 	restrictions := []Restriction{}
 	if faction := adapter.ItemFaction(gear); faction != "" {
 		restrictions = append(restrictions, Restriction{Kind: FactionRestriction, Faction: faction})
@@ -30,11 +31,11 @@ func itemRestrictions(gear *adapter.GearItem, sources []adapter.ItemSource, setP
 		restrictions = append(restrictions, Restriction{Kind: FactionSourceRestriction, Faction: faction})
 	}
 	if profession := adapter.ItemProfession(gear); profession != "" {
-		restrictions = append(restrictions, Restriction{Kind: ProfessionRestriction, Profession: profession, SkillRank: ranks.Items[gear.GetId()]})
+		restrictions = append(restrictions, Restriction{Kind: ProfessionRestriction, Profession: profession})
 	}
 	setID := gear.GetSetId()
 	if profession := setProfessions[setID]; profession != "" {
-		restrictions = append(restrictions, Restriction{Kind: ProfessionRestriction, Profession: profession, SkillRank: ranks.Sets[setID], SetID: setID})
+		restrictions = append(restrictions, Restriction{Kind: ProfessionRestriction, Profession: profession, SetID: setID})
 	}
 	return restrictions
 }

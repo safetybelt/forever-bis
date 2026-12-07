@@ -94,7 +94,7 @@ func availableItems(db *adapter.ItemDatabase, catalog *config.Catalog, tracking 
 		age := asOf.Sub(seen)
 		item := Item{
 			Gear: gear, Sources: sources[id], DisplayName: gear.GetName(),
-			Restrictions:      itemRestrictions(gear, sources[id], tracking.SetProfessions, catalog.ProfessionSkillRanks),
+			Restrictions:      itemRestrictions(gear, sources[id], tracking.SetProfessions),
 			UnsimulatedEffect: tracking.Missing[id] || tracking.MissingSets[gear.GetSetId()],
 			NewItem:           known && age >= 0 && age <= newItemWindow,
 		}

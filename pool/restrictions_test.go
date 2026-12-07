@@ -40,14 +40,9 @@ func TestRestrictionFlags(t *testing.T) {
 		RaceFactions: map[adapter.Race]adapter.Faction{human: adapter.Alliance, orc: adapter.Horde, undead: adapter.Horde},
 		Builds:       []config.TalentBuild{{Settings: fromJSON(t, &adapter.Settings{}, `{"player":{"class":"ClassMage","race":"RaceHuman"}}`)}},
 	}
-	var itemRank int32
-	setRank := int32(300)
 	catalog := &config.Catalog{
 		CurrentPhase: 1,
 		Scenarios:    []config.Scenario{scenario},
-		ProfessionSkillRanks: config.ProfessionSkillRanks{
-			Items: map[int32]*int32{7: &itemRank, 10: &itemRank}, Sets: map[int32]*int32{421: &setRank},
-		},
 	}
 	files := fixtureFiles()
 	files["sim/common/forever/item_sets_auto_gen.go"].Data = []byte(`package forever
@@ -66,8 +61,8 @@ func registerSets() {
 	}
 	alliance := Restriction{Kind: FactionRestriction, Faction: adapter.Alliance}
 	horde := Restriction{Kind: FactionRestriction, Faction: adapter.Horde}
-	tailoring := Restriction{Kind: ProfessionRestriction, Profession: "Tailoring", SkillRank: &itemRank}
-	bloodvine := Restriction{Kind: ProfessionRestriction, Profession: "Tailoring", SkillRank: &setRank, SetID: 421}
+	tailoring := Restriction{Kind: ProfessionRestriction, Profession: "Tailoring"}
+	bloodvine := Restriction{Kind: ProfessionRestriction, Profession: "Tailoring", SetID: 421}
 	want := map[int32][]Restriction{
 		1: {alliance}, 2: {horde}, 3: {{Kind: FactionSourceRestriction, Faction: adapter.Alliance}},
 		4: {}, 5: {}, 6: {}, 7: {tailoring}, 8: {bloodvine}, 9: {}, 10: {horde, tailoring, bloodvine},
@@ -75,6 +70,7 @@ func registerSets() {
 	}
 	excluded := map[int32][]adapter.Race{1: {orc, undead}, 2: {human}, 3: {orc, undead}, 10: {human}, 11: {human}}
 	var keys []ItemKey
+	var professionFlags []Restriction
 	for _, items := range pools[scenario.Spec].BySlot {
 		for _, item := range items {
 			key := item.Key()
@@ -85,17 +81,20 @@ func registerSets() {
 			if got := item.FactionExcludedRaces(scenario); !slices.Equal(got, excluded[key.ID]) {
 				t.Errorf("item %+v excludes races %v, want %v", key, got, excluded[key.ID])
 			}
+			if key.ID == 7 || key.ID == 8 {
+				professionFlags = append(professionFlags, item.Restrictions...)
+			}
 		}
 	}
 	wantKeys := []ItemKey{{ID: 1}, {ID: 2}, {ID: 3}, {ID: 4}, {ID: 5}, {ID: 6}, {ID: 7}, {ID: 8}, {ID: 9}, {10, 11}, {10, 12}, {ID: 11}}
 	if !slices.Equal(keys, wantKeys) {
 		t.Fatalf("pool candidate keys = %v, want %v", keys, wantKeys)
 	}
-	encoded, err := json.Marshal([]Restriction{tailoring, bloodvine})
+	encoded, err := json.Marshal(professionFlags)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const wantJSON = `[{"kind":"profession","profession":"Tailoring","skill_rank":0},{"kind":"profession","profession":"Tailoring","skill_rank":300,"set_id":421}]`
+	const wantJSON = `[{"kind":"profession","profession":"Tailoring"},{"kind":"profession","profession":"Tailoring","set_id":421}]`
 	if string(encoded) != wantJSON {
 		t.Errorf("profession restriction JSON = %s, want %s", encoded, wantJSON)
 	}

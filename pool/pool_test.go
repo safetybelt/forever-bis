@@ -284,7 +284,7 @@ func TestPinnedPools(t *testing.T) {
 			}
 		}
 	}
-	t.Run("pinned profession ranks", func(t *testing.T) {
+	t.Run("pinned profession restrictions", func(t *testing.T) {
 		phaseTwo := *catalog
 		phaseTwo.CurrentPhase = 2
 		pools, err := Build(&phaseTwo, upstream, time.Unix(1_796_592_000, 0))
@@ -300,21 +300,20 @@ func TestPinnedPools(t *testing.T) {
 			}
 		}
 		for _, want := range []struct {
-			id, setID, rank int32
-			profession      string
+			id, setID  int32
+			profession string
 		}{
-			{14152, 0, 0, "Tailoring"},     // Robe of the Archmage
-			{14153, 0, 0, "Tailoring"},     // Robe of the Void
-			{14154, 0, 0, "Tailoring"},     // Truefaith Vestments
-			{19682, 421, 300, "Tailoring"}, // Bloodvine Garb
-			{19688, 442, 300, "Leatherworking"},
-			{19693, 444, 300, "Blacksmithing"},
+			{14152, 0, "Tailoring"},   // Robe of the Archmage
+			{14153, 0, "Tailoring"},   // Robe of the Void
+			{14154, 0, "Tailoring"},   // Truefaith Vestments
+			{19682, 421, "Tailoring"}, // Bloodvine Garb
+			{19688, 442, "Leatherworking"},
+			{19693, 444, "Blacksmithing"},
 		} {
 			item := items[want.id]
-			if item == nil || !slices.ContainsFunc(item.Restrictions, func(r Restriction) bool {
-				return r.Kind == ProfessionRestriction && r.Profession == want.profession && r.SetID == want.setID && r.SkillRank != nil && *r.SkillRank == want.rank
-			}) {
-				t.Errorf("item %d = %+v, want profession %s with rank %d for set %d", want.id, item, want.profession, want.rank, want.setID)
+			flag := Restriction{Kind: ProfessionRestriction, Profession: want.profession, SetID: want.setID}
+			if item == nil || !slices.Contains(item.Restrictions, flag) {
+				t.Errorf("item %d = %+v, want profession %s for set %d with no skill rank", want.id, item, want.profession, want.setID)
 			}
 		}
 	})

@@ -70,10 +70,9 @@ type buildConfig struct {
 }
 
 type Catalog struct {
-	CurrentPhase         int
-	ItemOverrides        []ItemOverride
-	ProfessionSkillRanks ProfessionSkillRanks
-	Scenarios            []Scenario
+	CurrentPhase  int
+	ItemOverrides []ItemOverride
+	Scenarios     []Scenario
 }
 
 type Scenario struct {
@@ -140,15 +139,11 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err := validateOverrides(overrides); err != nil {
 		return nil, fmt.Errorf("item_overrides.json: %w", err)
 	}
-	ranks, err := loadProfessionSkillRanks(files)
-	if err != nil {
-		return nil, err
-	}
 	profiles, err := loadProfiles(files, upstream)
 	if err != nil {
 		return nil, err
 	}
-	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, ProfessionSkillRanks: ranks}
+	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides}
 	entries, err := fs.ReadDir(files, "scenarios")
 	if err != nil {
 		return nil, err
