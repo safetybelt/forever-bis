@@ -27,7 +27,9 @@ type Item struct {
 // Pool groups candidates by their actual equip slots, ordered by item and suffix ID.
 // An item that fits two slots appears in both. The entries are read-only.
 type Pool struct {
-	BySlot map[adapter.ItemSlot][]*Item
+	BySlot         map[adapter.ItemSlot][]*Item
+	Enchants       map[adapter.ItemSlot][]*adapter.Enchant
+	SetBonusPieces map[int32]int
 }
 
 // Build creates one pool for each spec in a resolved catalog. Pass the run's
@@ -59,7 +61,10 @@ func build(catalog *config.Catalog, upstream adapter.Presets, db *adapter.ItemDa
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", scenario.Spec, err)
 		}
-		pools[scenario.Spec] = forSpec(gear, equipment)
+		p := forSpec(gear, equipment)
+		p.SetBonusPieces = tracking.SetBonusPieces
+		p.Enchants = enchantSlots(p, equipment.AvailableEnchants(db, catalog.CurrentPhase))
+		pools[scenario.Spec] = p
 	}
 	return pools, nil
 }

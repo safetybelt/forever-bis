@@ -72,6 +72,7 @@ type buildConfig struct {
 type Catalog struct {
 	CurrentPhase  int
 	ItemOverrides []ItemOverride
+	Pruning       Pruning
 	Scenarios     []Scenario
 }
 
@@ -109,6 +110,7 @@ type ItemOverride struct {
 
 type projectSettings struct {
 	CurrentPhase  int                 `json:"current_phase"`
+	Pruning       Pruning             `json:"pruning"`
 	EligibleRaces map[string][]string `json:"eligible_races"`
 	RaceToFaction raceFactionConfig   `json:"race_to_faction"`
 }
@@ -128,6 +130,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if settings.CurrentPhase <= 0 {
 		return nil, fmt.Errorf("settings.json: current_phase must be positive")
 	}
+	if err := settings.Pruning.Validate(); err != nil {
+		return nil, fmt.Errorf("settings.json: %w", err)
+	}
 	factions, err := settings.RaceToFaction.resolve(upstream)
 	if err != nil {
 		return nil, fmt.Errorf("settings.json: race_to_faction: %w", err)
@@ -143,7 +148,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides}
+	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning}
 	entries, err := fs.ReadDir(files, "scenarios")
 	if err != nil {
 		return nil, err

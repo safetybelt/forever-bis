@@ -26,6 +26,7 @@ type ItemTracking struct {
 	Missing        map[int32]bool
 	MissingSets    map[int32]bool
 	SetProfessions map[int32]string
+	SetBonusPieces map[int32]int
 }
 
 // TrackItems reads item and set notices from the same pin as the item database.
@@ -49,11 +50,15 @@ func (p Presets) TrackItems() (ItemTracking, error) {
 	if err := addManualProcs(p.FS, items); err != nil {
 		return ItemTracking{}, err
 	}
-	professions, err := readSets(p.FS, sets)
+	pieces := make(map[int32]int)
+	professions, err := readSets(p.FS, sets, pieces)
 	if err != nil {
 		return ItemTracking{}, err
 	}
-	return ItemTracking{FirstSeen: firstSeen, Missing: items, MissingSets: sets, SetProfessions: professions}, nil
+	return ItemTracking{
+		FirstSeen: firstSeen, Missing: items, MissingSets: sets,
+		SetProfessions: professions, SetBonusPieces: pieces,
+	}, nil
 }
 
 func readFirstSeen(files fs.FS) (map[int32]time.Time, error) {
@@ -150,7 +155,7 @@ func addManualProcs(files fs.FS, items map[int32]bool) error {
 	return nil
 }
 
-func readSets(files fs.FS, sets map[int32]bool) (map[int32]string, error) {
+func readSets(files fs.FS, sets map[int32]bool, pieces map[int32]int) (map[int32]string, error) {
 	data, err := fs.ReadFile(files, manualSetsFile)
 	if err != nil {
 		return nil, err
@@ -181,6 +186,15 @@ func readSets(files fs.FS, sets map[int32]bool) (map[int32]string, error) {
 			calls = append(calls, call)
 		case "NewParsedItemSet":
 			calls = append(calls, call)
+		}
+	}
+	for _, call := range calls {
+		id, minimum, err := minimumSetBonus(call)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", fset.Position(call.Pos()), err)
+		}
+		if minimum != 0 && (pieces[id] == 0 || minimum < pieces[id]) {
+			pieces[id] = minimum
 		}
 	}
 	for _, comment := range file.Comments {
@@ -214,6 +228,47 @@ func readSets(files fs.FS, sets map[int32]bool) (map[int32]string, error) {
 		sets[id] = true
 	}
 	return professions, nil
+}
+
+func minimumSetBonus(call *ast.CallExpr) (int32, int, error) {
+	if len(call.Args) < 4 {
+		return 0, 0, fmt.Errorf("expected a set id and bonus table")
+	}
+	idLiteral, idOK := call.Args[0].(*ast.BasicLit)
+	if !idOK {
+		return 0, 0, fmt.Errorf("unrecognized set id")
+	}
+	id, err := positiveID(idLiteral.Value)
+	if err != nil {
+		return 0, 0, err
+	}
+	arg := call.Args[len(call.Args)-1]
+	if ident, ok := arg.(*ast.Ident); ok && ident.Name == "nil" {
+		return id, 0, nil
+	}
+	table, ok := arg.(*ast.CompositeLit)
+	if !ok {
+		return 0, 0, fmt.Errorf("unrecognized bonus table for set %d", id)
+	}
+	var minimum int
+	for _, element := range table.Elts {
+		row, ok := element.(*ast.KeyValueExpr)
+		if !ok {
+			return 0, 0, fmt.Errorf("unrecognized bonus for set %d", id)
+		}
+		countLiteral, ok := row.Key.(*ast.BasicLit)
+		if !ok {
+			return 0, 0, fmt.Errorf("unrecognized piece count for set %d", id)
+		}
+		count, err := positiveID(countLiteral.Value)
+		if err != nil {
+			return 0, 0, err
+		}
+		if minimum == 0 || int(count) < minimum {
+			minimum = int(count)
+		}
+	}
+	return id, minimum, nil
 }
 
 func positiveID(raw string) (int32, error) {
