@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 )
 
@@ -232,6 +233,6 @@ func IsWeapon(item *GearItem) bool {
 
 // HasItemEffects protects game effects whose value is absent from the item's stat vector.
 func HasItemEffects(item *GearItem) bool {
-	return len(item.GetItemEffects()) != 0 || item.GetProcRate() != nil ||
+	return core.HasItemEffect(item.GetId()) || len(item.GetItemEffects()) != 0 || item.GetProcRate() != nil ||
 		len(item.GetAreaTypes()) != 0 || len(item.GetMobTypes()) != 0 || len(item.GetCreatureFamilies()) != 0
 }

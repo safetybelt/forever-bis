@@ -138,13 +138,23 @@ func TestPinnedPoolsKeepRequiredCandidates(t *testing.T) {
 				assertCoverage(t, full, sets, weights.TPS, TPS, catalog.Pruning)
 				assertCoverage(t, full, sets, weights.TMI, TMI, catalog.Pruning)
 			} else {
-				assertCoverage(t, full, sets, weights.DPS, DPS, catalog.Pruning)
+				pruned := assertCoverage(t, full, sets, weights.DPS, DPS, catalog.Pruning)
+				if scenario.Spec == "feral_cat_druid" {
+					// The class-specific effect is registered in the sim and
+					// absent from this item's database effect fields.
+					const markOfUrsEndris = 263435
+					if !slices.ContainsFunc(pruned.BySlot[adapter.Ranged], func(item *pool.Item) bool {
+						return item.Key().ID == markOfUrsEndris
+					}) {
+						t.Fatalf("Feral Cat pruned Mark of Urs'endris (%d)", markOfUrsEndris)
+					}
+				}
 			}
 		})
 	}
 }
 
-func assertCoverage(t *testing.T, full pool.Pool, sets map[int32]bool, weights adapter.GearWeights, metric Metric, cfg config.Pruning) {
+func assertCoverage(t *testing.T, full pool.Pool, sets map[int32]bool, weights adapter.GearWeights, metric Metric, cfg config.Pruning) pool.Pool {
 	t.Helper()
 	if !slices.ContainsFunc(weights.Stats, func(weight float64) bool { return weight != 0 }) {
 		t.Fatalf("%s has no measured stat weights", metric)
@@ -178,6 +188,7 @@ func assertCoverage(t *testing.T, full pool.Pool, sets map[int32]bool, weights a
 	if dropped == 0 {
 		t.Errorf("%s pool was unchanged", metric)
 	}
+	return pruned
 }
 
 func bestByCoverage(t *testing.T, all, kept []*pool.Item, weights adapter.GearWeights, metric Metric, sl adapter.ItemSlot) {
