@@ -14,6 +14,16 @@ import (
 	"google.golang.org/protobuf/testing/protocmp"
 )
 
+func checkRequestUnchanged(t *testing.T, request pb.Message) {
+	t.Helper()
+	original := pb.Clone(request)
+	t.Cleanup(func() {
+		if !pb.Equal(request, original) {
+			t.Errorf("adapter mutated the caller's %T", request)
+		}
+	})
+}
+
 func TestAdapterContract(t *testing.T) {
 	for _, tc := range []struct {
 		class, race, spec string
@@ -58,8 +68,9 @@ func TestAdapterContract(t *testing.T) {
 				Encounter:  &proto.Encounter{Duration: 15, Targets: []*proto.Target{{Level: 63}}},
 				SimOptions: &proto.SimOptions{Iterations: 16},
 			}
-			original := pb.CloneOf(base)
 			t.Run("raid", func(t *testing.T) {
+				repeatRequest := pb.CloneOf(base)
+				checkRequestUnchanged(t, base)
 				result := RaidSim(tc.spec, base)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
@@ -68,17 +79,20 @@ func TestAdapterContract(t *testing.T) {
 				if !(dps > 0) {
 					t.Fatalf("raid DPS = %v", dps)
 				}
-				repeat := RaidSim(tc.spec, base)
+				checkRequestUnchanged(t, repeatRequest)
+				repeat := RaidSim(tc.spec, repeatRequest)
 				if diff := cmp.Diff(result, repeat, protocmp.Transform(), cmpopts.EquateNaNs(),
 					protocmp.SortRepeatedFields(&proto.UnitMetrics{}, "actions", "auras", "resources")); diff != "" {
 					t.Fatalf("seeded raid result changed (-first +second):\n%s", diff)
 				}
 			})
 			t.Run("weights", func(t *testing.T) {
-				result := StatWeights(tc.spec, &StatWeightsRequest{
+				request := &StatWeightsRequest{
 					Player: player, Encounter: base.Encounter, SimOptions: base.SimOptions,
 					StatsToWeigh: []proto.Stat{tc.weight}, EpReferenceStat: tc.weight, HpsReferenceStat: tc.weight,
-				})
+				}
+				checkRequestUnchanged(t, request)
+				result := StatWeights(tc.spec, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
 				}
@@ -90,8 +104,10 @@ func TestAdapterContract(t *testing.T) {
 			t.Run("bulk", func(t *testing.T) {
 				candidate := pb.CloneOf(gear)
 				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929
-				result := BulkSim(tc.spec, &BulkSimRequest{BaseRequest: base,
-					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}})
+				request := &BulkSimRequest{BaseRequest: base,
+					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}}
+				checkRequestUnchanged(t, request)
+				result := BulkSim(tc.spec, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
 				}
@@ -102,39 +118,13 @@ func TestAdapterContract(t *testing.T) {
 				}
 			})
 			t.Run("reforge", func(t *testing.T) {
-				ep := &proto.UnitStats{Stats: make([]float64, len(proto.Stat_name))}
-				ep.Stats[proto.Stat_StatStamina] = 1
-				result := OptimizeReforge(&ReforgeRequest{Raid: base.Raid, PreCapEpWeights: ep,
-					EnchantOptions: []*proto.BulkEnchantSlotOptions{
-						{Slot: proto.ItemSlot_ItemSlotWrist, EffectIds: []int32{66, 929}}, // +3 and +7 stamina
-					}})
-				if err := result.GetError(); err != nil {
-					t.Fatal(err)
-				}
-				expected := pb.CloneOf(gear)
-				expected.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929
-				if !pb.Equal(result.GetOptimizedGear(), expected) || result.GetPassesDone() == 0 {
-					t.Fatalf("expected the +7 stamina enchant: %v", result)
-				}
+				checkReforgeContract(t, base.Raid, gear)
 			})
-			if !pb.Equal(base, original) {
-				t.Fatal("adapter mutated the caller's request")
-			}
 		})
 	}
 }
 
 func TestTankAdapterContract(t *testing.T) {
-	checkRequestUnchanged := func(t *testing.T, request pb.Message) {
-		t.Helper()
-		original := pb.Clone(request)
-		t.Cleanup(func() {
-			if !pb.Equal(request, original) {
-				t.Error("adapter mutated the caller's request")
-			}
-		})
-	}
-
 	for _, tc := range []struct {
 		scenario string
 		player   *proto.Player
@@ -208,6 +198,7 @@ func TestTankAdapterContract(t *testing.T) {
 			}
 
 			t.Run("raid", func(t *testing.T) {
+				repeatRequest := pb.CloneOf(base)
 				checkRequestUnchanged(t, base)
 				result := RaidSim(tc.scenario, base)
 				if err := result.GetError(); err != nil {
@@ -233,7 +224,8 @@ func TestTankAdapterContract(t *testing.T) {
 				if chance := tank.GetChanceOfDeath(); !(chance > 0 && chance <= 1) {
 					t.Errorf("tank chance of death = %v, want a probability in (0, 1]", chance)
 				}
-				repeat := RaidSim(tc.scenario, base)
+				checkRequestUnchanged(t, repeatRequest)
+				repeat := RaidSim(tc.scenario, repeatRequest)
 				if diff := cmp.Diff(result, repeat, protocmp.Transform(), cmpopts.EquateNaNs(),
 					protocmp.SortRepeatedFields(&proto.UnitMetrics{}, "actions", "auras", "resources")); diff != "" {
 					t.Fatalf("seeded raid result changed (-first +second):\n%s", diff)
@@ -301,7 +293,33 @@ func TestTankAdapterContract(t *testing.T) {
 					t.Fatalf("expected a DPS row for tank candidate 7: %v", rows)
 				}
 			})
+
+			t.Run("reforge", func(t *testing.T) {
+				checkReforgeContract(t, base.Raid, gear)
+			})
 		})
+	}
+}
+
+func checkReforgeContract(t *testing.T, raid *proto.Raid, gear *proto.EquipmentSpec) {
+	t.Helper()
+	ep := &proto.UnitStats{Stats: make([]float64, len(proto.Stat_name))}
+	ep.Stats[proto.Stat_StatStamina] = 1
+	request := &ReforgeRequest{
+		Raid: raid, PreCapEpWeights: ep,
+		EnchantOptions: []*proto.BulkEnchantSlotOptions{
+			{Slot: proto.ItemSlot_ItemSlotWrist, EffectIds: []int32{66, 929}}, // +3 and +7 stamina
+		},
+	}
+	checkRequestUnchanged(t, request)
+	result := OptimizeReforge(request)
+	if err := result.GetError(); err != nil {
+		t.Fatal(err)
+	}
+	expected := pb.CloneOf(gear)
+	expected.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929
+	if !pb.Equal(result.GetOptimizedGear(), expected) || result.GetPassesDone() == 0 {
+		t.Fatalf("expected the +7 stamina enchant: %v", result)
 	}
 }
 
