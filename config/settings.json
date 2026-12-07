@@ -1,5 +1,22 @@
 {
   "current_phase": 1,
+  "race_to_faction": {
+    "path": "ui/sim/proto/utils.ts",
+    "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a",
+    "value": {
+      "RaceDwarf": "Alliance",
+      "RaceGnome": "Alliance",
+      "RaceHuman": "Alliance",
+      "RaceNightElf": "Alliance",
+      "RaceHighOrderSkyborne": "Alliance",
+      "RaceBloodElf": "Horde",
+      "RaceOrc": "Horde",
+      "RaceTauren": "Horde",
+      "RaceTroll": "Horde",
+      "RaceUndead": "Horde",
+      "RaceWindshaperSkyborne": "Horde"
+    }
+  },
   "eligible_races": {
     "ClassWarrior": [
       "RaceHuman",

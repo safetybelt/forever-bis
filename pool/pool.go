@@ -19,6 +19,7 @@ type Item struct {
 	DisplayName       string               `json:"display_name"`
 	Stats             adapter.GearStats    `json:"stats"`
 	Sources           []adapter.ItemSource `json:"sources"`
+	Restrictions      []Restriction        `json:"restrictions"`
 	UnsimulatedEffect bool                 `json:"unsimulated_effect"`
 	NewItem           bool                 `json:"new_item"`
 }
@@ -93,6 +94,7 @@ func availableItems(db *adapter.ItemDatabase, catalog *config.Catalog, tracking 
 		age := asOf.Sub(seen)
 		item := Item{
 			Gear: gear, Sources: sources[id], DisplayName: gear.GetName(),
+			Restrictions:      itemRestrictions(gear, sources[id], tracking.SetProfessions),
 			UnsimulatedEffect: tracking.Missing[id] || tracking.MissingSets[gear.GetSetId()],
 			NewItem:           known && age >= 0 && age <= newItemWindow,
 		}

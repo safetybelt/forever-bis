@@ -80,6 +80,7 @@ type Scenario struct {
 	Role                   Role
 	DefaultRace            adapter.Race
 	EligibleRaces          []adapter.Race
+	RaceFactions           map[adapter.Race]adapter.Faction // Shared across scenarios; read-only.
 	FightProfile           string
 	FightProfileVersion    string
 	FightProfileProvenance FightProfileProvenance
@@ -109,6 +110,13 @@ type ItemOverride struct {
 type projectSettings struct {
 	CurrentPhase  int                 `json:"current_phase"`
 	EligibleRaces map[string][]string `json:"eligible_races"`
+	RaceToFaction raceFactionConfig   `json:"race_to_faction"`
+}
+
+type raceFactionConfig struct {
+	Path   string                     `json:"path"`
+	Commit string                     `json:"commit"`
+	Value  map[string]adapter.Faction `json:"value"`
 }
 
 // Load resolves every supported spec against the supplied pinned source tree.
@@ -119,6 +127,10 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	}
 	if settings.CurrentPhase <= 0 {
 		return nil, fmt.Errorf("settings.json: current_phase must be positive")
+	}
+	factions, err := settings.RaceToFaction.resolve(upstream)
+	if err != nil {
+		return nil, fmt.Errorf("settings.json: race_to_faction: %w", err)
 	}
 	var overrides []ItemOverride
 	if err := readJSON(files, "item_overrides.json", &overrides); err != nil {
@@ -147,7 +159,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		if err := readJSON(files, name, &cfg); err != nil {
 			return nil, err
 		}
-		scenario, err := loadScenario(upstream, def, cfg, profiles, settings.EligibleRaces[def.class])
+		scenario, err := loadScenario(upstream, def, cfg, profiles, settings.EligibleRaces[def.class], factions)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
@@ -156,7 +168,25 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	return catalog, nil
 }
 
-func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConfig, profiles profileCatalog, raceNames []string) (Scenario, error) {
+func (cfg raceFactionConfig) resolve(upstream adapter.Presets) (map[adapter.Race]adapter.Faction, error) {
+	if cfg.Path != "ui/sim/proto/utils.ts" || !commitID.MatchString(cfg.Commit) {
+		return nil, fmt.Errorf("expected the upstream raceToFaction path and full commit")
+	}
+	if _, err := fs.Stat(upstream, cfg.Path); err != nil {
+		return nil, fmt.Errorf("upstream citation: %w", err)
+	}
+	factions := make(map[adapter.Race]adapter.Faction, len(cfg.Value))
+	for name, faction := range cfg.Value {
+		race, ok := adapter.ParseRace(name)
+		if !ok || faction != adapter.Alliance && faction != adapter.Horde {
+			return nil, fmt.Errorf("invalid race or faction in %q: %q", name, faction)
+		}
+		factions[race] = faction
+	}
+	return factions, nil
+}
+
+func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConfig, profiles profileCatalog, raceNames []string, factions map[adapter.Race]adapter.Faction) (Scenario, error) {
 	if cfg.Spec != def.id || cfg.Role != def.role {
 		return Scenario{}, fmt.Errorf("expected spec %q and role %q", def.id, def.role)
 	}
@@ -172,7 +202,7 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	if err != nil {
 		return Scenario{}, err
 	}
-	races, err := validateRaces(raceNames, base.Player.Race)
+	races, err := validateRaces(raceNames, base.Player.Race, factions)
 	if err != nil {
 		return Scenario{}, err
 	}
@@ -184,7 +214,7 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 		return Scenario{}, err
 	}
 	return Scenario{
-		Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races,
+		Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races, RaceFactions: factions,
 		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
 		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
 		Base: provenance, Builds: builds,
@@ -207,12 +237,15 @@ func scenarioWarnings(cfg scenarioConfig, base Base) []string {
 	return warnings
 }
 
-func validateRaces(names []string, defaultRace adapter.Race) ([]adapter.Race, error) {
+func validateRaces(names []string, defaultRace adapter.Race, factions map[adapter.Race]adapter.Faction) ([]adapter.Race, error) {
 	var races []adapter.Race
 	for _, name := range names {
 		race, ok := adapter.ParseRace(name)
 		if !ok || slices.Contains(races, race) {
 			return nil, fmt.Errorf("invalid or duplicate eligible race %q", name)
+		}
+		if _, ok := factions[race]; !ok {
+			return nil, fmt.Errorf("eligible race %s has no faction in race_to_faction", race)
 		}
 		races = append(races, race)
 	}

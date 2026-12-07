@@ -22,9 +22,10 @@ const (
 )
 
 type ItemTracking struct {
-	FirstSeen   map[int32]time.Time
-	Missing     map[int32]bool
-	MissingSets map[int32]bool
+	FirstSeen      map[int32]time.Time
+	Missing        map[int32]bool
+	MissingSets    map[int32]bool
+	SetProfessions map[int32]string
 }
 
 // TrackItems reads item and set notices from the same pin as the item database.
@@ -48,10 +49,11 @@ func (p Presets) TrackItems() (ItemTracking, error) {
 	if err := addManualProcs(p.FS, items); err != nil {
 		return ItemTracking{}, err
 	}
-	if err := addManualSets(p.FS, sets); err != nil {
+	professions, err := readSets(p.FS, sets)
+	if err != nil {
 		return ItemTracking{}, err
 	}
-	return ItemTracking{firstSeen, items, sets}, nil
+	return ItemTracking{FirstSeen: firstSeen, Missing: items, MissingSets: sets, SetProfessions: professions}, nil
 }
 
 func readFirstSeen(files fs.FS) (map[int32]time.Time, error) {
@@ -148,26 +150,39 @@ func addManualProcs(files fs.FS, items map[int32]bool) error {
 	return nil
 }
 
-func addManualSets(files fs.FS, sets map[int32]bool) error {
+func readSets(files fs.FS, sets map[int32]bool) (map[int32]string, error) {
 	data, err := fs.ReadFile(files, manualSetsFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, manualSetsFile, data, parser.ParseComments)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var calls []*ast.CallExpr
-	ast.Inspect(file, func(node ast.Node) bool {
-		if call, ok := node.(*ast.CallExpr); ok {
-			if selector, ok := call.Fun.(*ast.SelectorExpr); ok &&
-				(selector.Sel.Name == "NewParsedItemSet" || selector.Sel.Name == "NewParsedProfessionItemSet") {
-				calls = append(calls, call)
-			}
+	professions := make(map[int32]string)
+	for node := range ast.Preorder(file) {
+		call, ok := node.(*ast.CallExpr)
+		if !ok {
+			continue
 		}
-		return true
-	})
+		selector, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok {
+			continue
+		}
+		switch selector.Sel.Name {
+		case "NewParsedProfessionItemSet":
+			id, profession, err := parseProfessionSet(call)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", fset.Position(call.Pos()), err)
+			}
+			professions[id] = profession
+			calls = append(calls, call)
+		case "NewParsedItemSet":
+			calls = append(calls, call)
+		}
+	}
 	for _, comment := range file.Comments {
 		body := comment.Text()
 		if !strings.Contains(body, manualMarker) {
@@ -176,7 +191,7 @@ func addManualSets(files fs.FS, sets map[int32]bool) error {
 		if match := commentedSet.FindStringSubmatch(body); match != nil {
 			id, err := positiveID(match[1])
 			if err != nil {
-				return err
+				return nil, err
 			}
 			sets[id] = true
 			continue
@@ -187,18 +202,18 @@ func addManualSets(files fs.FS, sets map[int32]bool) error {
 				if literal, ok := call.Args[0].(*ast.BasicLit); ok {
 					id, err = positiveID(literal.Value)
 					if err != nil {
-						return err
+						return nil, err
 					}
 				}
 				break
 			}
 		}
 		if id == 0 {
-			return fmt.Errorf("%s: manual set bonus has no set ID", fset.Position(comment.Pos()))
+			return nil, fmt.Errorf("%s: manual set bonus has no set ID", fset.Position(comment.Pos()))
 		}
 		sets[id] = true
 	}
-	return nil
+	return professions, nil
 }
 
 func positiveID(raw string) (int32, error) {

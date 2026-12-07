@@ -40,7 +40,7 @@ type ItemSource struct {
 	FactionID  int32          `json:"faction_id,omitempty"`
 	Faction    string         `json:"faction,omitempty"`
 	Standing   string         `json:"standing,omitempty"`
-	Side       string         `json:"side,omitempty"`
+	Side       Faction        `json:"side,omitempty"`
 }
 
 // ItemSources indexes the pinned source tables once for all spec pools.
@@ -60,9 +60,6 @@ func ItemSources(db *ItemDatabase) map[int32][]ItemSource {
 		id := item.GetId()
 		for _, entry := range item.GetSources() {
 			source := itemSource(entry)
-			if source.Category == SourceUnknown {
-				continue
-			}
 			source.Zone = zones[source.ZoneID]
 			if source.NPC == "" {
 				source.NPC = npcs[source.NPCID]
@@ -111,9 +108,13 @@ func itemSource(entry *proto.UIItemSource) ItemSource {
 	}
 }
 
-func sourceSide(side proto.Faction) string {
-	if side == proto.Faction_Unknown {
+func sourceSide(side proto.Faction) Faction {
+	switch side {
+	case proto.Faction_Alliance:
+		return Alliance
+	case proto.Faction_Horde:
+		return Horde
+	default:
 		return ""
 	}
-	return side.String()
 }
