@@ -76,9 +76,9 @@ Rules for the chain:
 
 **Scenario contents**
 
-- Spec, and the races that can play it, grouped by faction. Every class has eligible races on both factions, and some items can only be equipped or obtained by one faction (see Pool construction), so each faction gets its own BiS. Each faction's BiS is searched on that faction's default race: the upstream base race for its own faction, and for the other faction a race our scenario config names. Every other eligible race is compared within its faction (see Race comparison).
-- Race to faction mapping: a config table that maps every race to Alliance or Horde. Upstream records this mapping only in TypeScript (`raceToFaction` in `ui/sim/proto/utils.ts`), so the table cites that path and the pinned commit, like a bridge value. Config validation fails if an eligible race has no faction, or if a faction with eligible races has no default race.
-- Professions: the scenario's two professions, from its base (or `bridge` block). They decide which profession-restricted items BiS can use (see Pool construction).
+- Spec, and the races that can play it. BiS is searched on the spec's default race (the one upstream presets use) and uses every item the class can equip, whatever faction or profession it needs; restricted items are flagged and the alternatives show the cost of going without them (see Restricted items). Every other eligible race is compared (see Race comparison).
+- Race to faction mapping: a config table that maps every race to Alliance or Horde, used to show which races can use a faction-flagged item. Upstream records this mapping only in TypeScript (`raceToFaction` in `ui/sim/proto/utils.ts`), so the table cites that path and the pinned commit, like a bridge value. Config validation fails if an eligible race has no faction.
+- Professions: the scenario's two professions, from its base (or `bridge` block). They are the starting professions for every sim; a searched set that needs other professions swaps them in (see Restricted items).
 - Candidate talent builds: 2 to 4 per spec, each with a name and a one-line purpose (for example "max damage" or "mana-efficient").
 - Rotation: upstream's default APL for the spec unless a build needs its own.
 - Fight profile reference (below).
@@ -111,19 +111,26 @@ One standard raid profile (full raid buffs, standard consumables) is the default
 
 The search only works if the candidate pool is small, but pruning must never drop an item that could be BiS. Pruning therefore uses stat weights for plain-stat items and keeps every item stat weights can't judge.
 
-**Pool construction (per spec and faction)**
-
-Each spec gets one pool per faction that has eligible races for it.
+**Pool construction (per spec)**
 
 1. Start from upstream's item database (shipped inside the Go module).
-2. Keep items the class can equip, in slots the spec uses, that pass the availability rules and the faction and profession rules below.
-   - Faction: drop items whose `faction_restriction` is the other faction (232 available items at the pin, 50 of them epic). Also drop items whose every listed source is locked to the other faction (a quest, vendor or reputation source whose side is the other faction; 468 available items at the pin, mostly quest rewards). An item with any source that has no side, or with no listed source (`unknown`), stays in both factions' pools. Until upstream supplies binding (#50), a side-locked BoE item that could cross factions through the neutral auction house is still dropped; once binding is available, other-faction BoE items stay in the pool.
-   - Profession: items with `required_profession` stay in the pool with a `requires_profession` flag holding the profession and skill rank. Only items whose profession is one of the scenario's two professions can be part of a searched set. The others are measured in the alternatives step only (see Search), so readers see what a profession item would be worth.
+2. Keep items the class can equip, in slots the spec uses, that pass the availability rules. Faction and profession restrictions never remove an item: they become flags (see Restricted items).
 3. Random suffixes: an item with `random_suffix_options` enters the pool once per suffix option, as its own candidate identified by item id and suffix id. It never enters without a suffix, because in game the item always has one and upstream sims a missing suffix as no suffix stats. A candidate's stats are what upstream computes for that item and suffix: the suffix's stat allocation scaled by the item's random property points and rounded, its flat pseudo-stats, and the reduced caster weapon damage when the suffix calls for it. The adapter gets these from upstream's `ComputeStats` entry point, or computes them from upstream's database fields and proves them equal to `ComputeStats` in an adapter contract test. Every suffix id an item lists must exist in upstream's suffix table, or pool construction fails loudly. Unique-equipped and unique-category rules apply per item id, whatever the suffix.
 4. Attach source metadata from the database. Categories: raid (with boss), dungeon, crafted (with profession), PvP, reputation (with faction and standing), world drop, quest, vendor, and `unknown` for items upstream lists no source for. An item can have several sources.
    - Binding (BoP or BoE) for crafted items and PvP rank for PvP items are shown only when upstream's item database supplies them. At the pinned commit it supplies neither, so binding is recorded as `unknown` and PvP rank is left out. We take both from upstream only, never from a hand-kept list or another site (#50 watches for them).
 5. Attach an `unsimulated_effect` flag from upstream's missing-effects list and its "manual implementation required" markers.
 6. Apply unique-equipped and unique-category rules.
+7. Attach restriction flags (see Restricted items).
+
+**Restricted items**
+
+Some items can't be used by every player of a spec. BiS still includes them when they are best, because readers want true BiS, and the per-slot alternatives show how much worse the next best item is for a player who can't get one. Each item carries a `restrictions` list, empty for most items:
+
+- `faction`: the item's `faction_restriction` is Alliance or Horde (232 available items at the pin, 50 of them epic, such as the Arathi Basin sets).
+- `faction_source`: the item has no faction restriction, but every listed source is locked to one faction (a quest, vendor or reputation source with a side; 468 available items at the pin, mostly quest rewards). An item with any source that has no side, or with no listed source (`unknown`), doesn't get this flag. Once upstream supplies binding (#50), BoE items lose it, since they can cross factions through the neutral auction house.
+- `profession`: the item has `required_profession` (with its skill rank; 3 available items at the pin, such as Robe of the Archmage), or it belongs to a set whose bonus upstream activates only for that profession (such as Bloodvine Garb).
+
+Professions in search: upstream applies a profession set bonus only when the player has the profession, and may gate other effects (such as Engineering explosives) on it. Each candidate set is therefore simmed with the professions it needs: the professions its `profession` items and active profession set bonuses require, then the scenario's professions in order to fill two. A set that needs more than two professions is invalid. Ranking requests hold one player setup, so candidate sets that need different professions are ranked in separate requests, one per profession pair. The BiS records the professions it was simmed with, and the site shows them when they differ from the scenario's.
 
 **Pruning**
 
@@ -131,7 +138,7 @@ Each spec gets one pool per faction that has eligible races for it.
 2. Score every candidate by stat weights. Keep the top K items per slot (K = 8 to start, configurable; 16 for rings and trinkets). The suffix candidates of one item count as one item toward K, and a kept item keeps its top S suffix candidates by score (S = 3, configurable), so one item's suffixes can't crowd other items out and a near-tie between suffixes (for example near a hit cap) survives to the sim.
 3. Always keep, regardless of score: items with procs or on-use effects, set pieces whose set could be completed, weapons (speed matters), and every item with the `unsimulated_effect` flag. A must-keep item with suffixes keeps its top S suffix candidates.
 4. Always keep the best candidate from each source category per slot, so the alternatives list covers every source. `unknown` counts as a category here.
-5. Items flagged `requires_profession` whose profession the scenario lacks skip pruning: they never enter search and are always kept for the alternatives step.
+5. Always keep, per slot, the best candidate with no restrictions, and the best candidate each faction can use, so every restricted BiS item has a measured next-best alternative.
 6. Re-run pruning once with weights computed at the new BiS. If the pool changes, search again (at most 2 rounds).
 
 **Enchants**
@@ -159,26 +166,26 @@ Our ranker is an interface: `Rank(candidates, metric, constraints)`. Implementat
 
 **Pipeline per scenario**
 
-The pipeline runs once per scenario and faction, on that faction's pool and default race. A candidate is always an item id plus its suffix id (zero for items without suffixes): ranking requests, reforge requests, swaps and outputs all carry both, using upstream's `ItemSpec.random_suffix` field.
+A candidate is always an item id plus its suffix id (zero for items without suffixes): ranking requests, reforge requests, swaps and outputs all carry both, using upstream's `ItemSpec.random_suffix` field.
 
 1. Build and prune the pool.
 2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.1% on the metric).
 3. Run upstream's reforge optimizer on the top 5 and re-sim them.
 4. Pick the winner. Ties within the error margin are both shown, flagged as a tie.
-5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner, re-optimize enchant and reforge for that slot, and sim at high precision. Record % change on the objective metric and on the secondary metrics. Profession items the scenario can't use are swapped in the same way and flagged `requires_profession`; they never become BiS.
+5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner, re-optimize enchant and reforge for that slot, and sim at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
 6. Set bonuses: a swap that breaks a set records the bonus lost. For each set, also sim "best set without this set bonus" so the cost of skipping the set is explicit.
 
 **Talent comparison**
 
-Run the pipeline for each candidate build, per faction. Publish the best build's BiS as that faction's BiS. For every other build, show its BiS result as % behind on the objective, plus secondary metrics: mana left at fight end, time spent out of mana, TPS (DPS specs) or DPS (tanks).
+Run the pipeline for each candidate build. Publish the best build's BiS as the spec's BiS. For every other build, show its BiS result as % behind on the objective, plus secondary metrics: mana left at fight end, time spent out of mana, TPS (DPS specs) or DPS (tanks).
 
 **Race comparison**
 
-For each spec and faction, every eligible race of that faction is simmed on that faction's BiS from the winning talent build, with reforges re-optimized for that race (racials can shift hit and expertise caps). Races never borrow the other faction's set, because it may hold items they can't equip or obtain. Each race shows its % difference on the objective metric, with the error margin. If another race beats its faction's default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search per faction.
+For each spec, every eligible race is simmed on the winning talent build's BiS, with reforges re-optimized for that race (racials can shift hit and expertise caps). Upstream doesn't enforce faction restrictions in the sim, so every race is simmed on the same set and the comparison measures racials alone. Each race also lists the BiS items its faction can't use (from the race to faction table), and the site links them to their alternatives. Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search.
 
 **Determinism**
 
-Every sim sets a fixed random seed derived from the scenario id and faction, so a rerun with the same inputs gives identical numbers.
+Every sim sets a fixed random seed derived from the scenario id, so a rerun with the same inputs gives identical numbers.
 
 ## Outputs and data model
 
@@ -189,7 +196,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 | File | Contents |
 | --- | --- |
 | `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase |
-| `specs/<spec>/<faction>/<list>.json` | One per spec, faction (`alliance`, `horde`) and list (dps, tank-threat, tank-survival): winning set, metrics with error, talent build, race, alternatives, talent comparison, race comparison within the faction |
+| `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, professions simmed, metrics with error, talent build, race, alternatives (with the best unrestricted alternative for each restricted item), talent comparison, race comparison |
 | `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties |
 | `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change) |
 | `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
@@ -200,11 +207,11 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 - Item id, random suffix id and suffix name (for items with suffixes), display name (item name plus suffix name, for example "Runed Ring of the Tiger"), slot, ilvl, enchant, reforge. Results and `changes.json` identify an item by item id plus suffix id.
 - Source: category, and the raid and boss, dungeon, profession (with BoP or BoE when upstream supplies it), faction and standing, vendor, or PvP rank (when upstream supplies it).
 - For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
-- Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `requires_profession` (with profession and skill rank) on profession-restricted items.
+- Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `restrictions` (each with its kind, `faction`, `faction_source` or `profession`, and its faction or profession and skill rank).
 
 **Tier list**
 
-One ranking of DPS specs by DPS at BiS, and one of tank specs by TPS on the threat list, each showing the error margin. A spec ranks on its better faction's BiS, and the tier list shows both factions' values and which is better. Specs whose difference is inside the error margin share a tier. Tier boundaries are config, not hand-picked per run.
+One ranking of DPS specs by DPS at BiS, and one of tank specs by TPS on the threat list, each showing the error margin. Specs whose difference is inside the error margin share a tier. Tier boundaries are config, not hand-picked per run.
 
 **History**
 
@@ -217,7 +224,7 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 **Compute: GitHub Actions**
 
 - The code repository is public, because standard GitHub-hosted runners are free in public repositories ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
-- A nightly workflow fans out one job per spec and faction using a build matrix, so they run in parallel.
+- A nightly workflow fans out one job per spec using a build matrix, so specs run in parallel.
 - Run order respects dependencies: DPS specs first, then the tier list's top DPS sets the tanks' TPS floor, then tank survivability lists, then tank threat lists.
 - A run is skipped when nothing relevant changed (same upstream commit, same item database, same config).
 - A manual "run now" trigger exists for config changes.
@@ -225,7 +232,7 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 **Site: Vercel**
 
 - A static site built from the JSON and deployed by Vercel's Git integration on every push to the main branch. Hobby allows 100 deploys a day and 100 MB per deploy; we deploy only the latest results, and full run history stays in the repo ([Vercel limits](https://vercel.com/docs/limits)). Hobby can't connect to repos owned by a GitHub organization, so the repo lives under a personal account. Hobby is non-commercial only; adding ads or donations-for-perks later would need Pro or another host.
-- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings, with an Alliance/Horde toggle that opens on the faction of upstream's default race (item names include their suffix, and profession items show "Requires <profession> <rank>"); a changes page; a methodology page listing fight profiles and assumptions.
+- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring 300", next to the best alternative without that restriction and its % loss); a changes page; a methodology page listing fight profiles and assumptions.
 - Every page shows the upstream wowsims version it was simmed with and a visible link to wowsims, as their MIT license notice asks.
 - During development the subdomain simply isn't shared. Launch means announcing it.
 
@@ -276,8 +283,8 @@ Tests prove two things: the code does what this spec says, and the published BiS
 
 | Test | What it checks | Pass criterion |
 | --- | --- | --- |
-| Unit: pool rules | Class, slot, phase, overrides, unique-equipped (per item id across suffixes), faction restriction, other-faction-only sources, profession flag, one candidate per random suffix | Fixture items land in or out of each faction's pool, with the right suffix candidates and flags, exactly as expected; an unknown suffix id fails pool construction |
-| Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source, unusable profession items), suffix candidates counting once toward K with the top S kept | No must-keep item is ever pruned, on fixture pools |
+| Unit: pool rules | Class, slot, phase, overrides, unique-equipped (per item id across suffixes), restriction flags (faction, faction-only sources, profession items and profession sets), one candidate per random suffix | Fixture items land in or out of the pool, with the right suffix candidates and restriction flags, exactly as expected; an unknown suffix id fails pool construction |
+| Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source, best unrestricted and best per faction), suffix candidates counting once toward K with the top S kept | No must-keep item is ever pruned, on fixture pools |
 | Unit: ranker | Successive halving with constraints | On a synthetic scoring function, finds the known optimum and respects constraints |
 | Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and reforge request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
 | Beat the preset | Our BiS vs upstream's preset BiS gear set, where one exists | Ours sims at least as high, within the error margin. Lower = search bug |
@@ -342,5 +349,5 @@ Each open item has a recommendation; the spec assumes the recommendation until d
 | Rotation quality | Tier list partly measures APL quality, not only class strength | Show upstream known issues per spec; spot checks against logs |
 | Missing upstream defaults | 8 of 14 specs have no `defaults.siml`, so their bridge values can drift from upstream's UI defaults | Fallback chain with cited bridge values; watch list flags changes to the cited files; automatic switch once `defaults.siml` lands |
 | Upstream churn | A pin bump breaks our build | Single adapter package; keep old pin on failure; issue opened automatically |
-| Compute time | A spec exceeds GitHub's 6-hour job limit; per-faction BiS doubles the work | One matrix job per spec and faction; tune pruning K, S and precision; split talent builds into separate jobs |
+| Compute time | A spec exceeds GitHub's 6-hour job limit | Tune pruning K, S and precision; split talent builds into separate jobs |
 | Tank floor circularity | Tank floors depend on DPS and on each other | Fixed run order: DPS, tier list, tank survivability, tank threat |
