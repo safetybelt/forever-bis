@@ -56,6 +56,7 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 		active = append(active, Result{Index: i})
 	}
 	finalists := int(cfg.Finalists)
+	var reserves [][]Result
 	for budget := int64(cfg.InitialIterations); len(active) > finalists && budget < int64(cfg.MaxIterations); budget *= 2 {
 		var err error
 		active, err = rankStage(active, candidates, metric, constraints, simulate, int32(budget), 0)
@@ -63,10 +64,36 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 			return nil, err
 		}
 		keep := min(len(active), max(finalists, (len(active)+1)/2))
-		active = active[:keep]
+		if keep < len(active) && (constraints.MinTPS != nil || constraints.MaxTMI != nil) {
+			reserves = append(reserves, active[keep:])
+		}
+		active = active[:keep:keep]
 	}
 	results, err := rankStage(active, candidates, metric, constraints, simulate, cfg.MaxIterations, cfg.TargetErrorPct)
-	return results[:min(finalists, len(results))], err
+	if err != nil {
+		return nil, err
+	}
+	if len(results) >= finalists {
+		return results[:finalists], nil
+	}
+	// Later rounds used larger budgets. Within each reserve, try the best
+	// provisional scores first and measure only as many as we still need.
+	for _, reserve := range slices.Backward(reserves) {
+		for len(results) < finalists && len(reserve) > 0 {
+			n := min(finalists-len(results), len(reserve))
+			rows, err := rankStage(reserve[:n], candidates, metric, constraints, simulate, cfg.MaxIterations, cfg.TargetErrorPct)
+			if err != nil {
+				return nil, err
+			}
+			results = append(results, rows...)
+			reserve = reserve[n:]
+		}
+	}
+	if len(results) == 0 && (constraints.Eligible != nil || constraints.MinTPS != nil || constraints.MaxTMI != nil) {
+		return nil, fmt.Errorf("no candidate passed the ranking constraints")
+	}
+	sortResults(results, metric)
+	return results, nil
 }
 
 func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints, simulate measure, iterations int32, targetErrorPct float64) ([]Result, error) {
@@ -84,7 +111,12 @@ func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metr
 			kept = append(kept, Result{Index: candidate.Index, Metrics: metrics})
 		}
 	}
-	slices.SortFunc(kept, func(a, b Result) int {
+	sortResults(kept, metric)
+	return kept, nil
+}
+
+func sortResults(results []Result, metric Metric) {
+	slices.SortFunc(results, func(a, b Result) int {
 		order := cmp.Compare(objective(a.Metrics, metric).Mean, objective(b.Metrics, metric).Mean)
 		if order == 0 {
 			return cmp.Compare(a.Index, b.Index)
@@ -94,7 +126,6 @@ func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metr
 		}
 		return -order
 	})
-	return kept, nil
 }
 
 func objective(metrics adapter.RankMetrics, metric Metric) adapter.Estimate {

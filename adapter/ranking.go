@@ -3,7 +3,9 @@ package adapter
 import (
 	"fmt"
 	"math"
+	"slices"
 
+	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
@@ -71,6 +73,10 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 	request := SoloRaidRequest(settings, iterations)
 	player := pb.CloneOf(settings.Player)
 	player.Equipment = gear
+	if consumes := player.GetConsumables(); consumes != nil {
+		consumes.MhImbueId = fitStone(gear, MainHand, consumes.MhImbueId)
+		consumes.OhImbueId = fitStone(gear, OffHand, consumes.OhImbueId)
+	}
 	request.Raid.Parties[0].Players[0] = player
 	if targetErrorPct > 0 {
 		request.SimOptions.Precision = &proto.SimPrecision{Metric: metric, TargetErrorPct: targetErrorPct}
@@ -89,6 +95,28 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
 		ChanceOfDeath: unit.GetChanceOfDeath(),
 	}, nil
+}
+
+func fitStone(gear *EquipmentSpec, hand ItemSlot, imbue int32) int32 {
+	if imbue != core.DenseWeightstoneID && imbue != core.DenseSharpeningStoneID {
+		return imbue
+	}
+	items := gear.GetItems()
+	if int(hand) >= len(items) || items[hand].GetId() == 0 {
+		return 0
+	}
+	item := core.GetItemByID(items[hand].GetId())
+	if item == nil {
+		return 0
+	}
+	switch {
+	case slices.Contains(core.BluntWeaponTypes, item.WeaponType):
+		return core.DenseWeightstoneID
+	case slices.Contains(core.SharpWeaponTypes, item.WeaponType):
+		return core.DenseSharpeningStoneID
+	default:
+		return 0
+	}
 }
 
 func estimate(metric *proto.DistributionMetrics) Estimate {

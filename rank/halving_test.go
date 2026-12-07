@@ -93,6 +93,59 @@ func TestSuccessiveHalvingReturnsSimErrors(t *testing.T) {
 	}
 }
 
+func TestSuccessiveHalvingBackfillsAtFinalPrecision(t *testing.T) {
+	limit := 100.0
+	for _, tc := range []struct {
+		name        string
+		metric      Metric
+		constraints Constraints
+		finalists   int32
+		want        []int
+	}{
+		{"TPS floor", DPS, Constraints{MinTPS: &limit}, 1, []int{2}},
+		{"TMI ceiling", TPS, Constraints{MaxTMI: &limit}, 1, []int{2}},
+		{"two replacements", DPS, Constraints{MinTPS: &limit}, 2, []int{3, 2}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			gear := syntheticGear(4)
+			cfg := config.Ranking{InitialIterations: 20, MaxIterations: 200, TargetErrorPct: 0.1, Finalists: tc.finalists}
+			rows, err := halve(gear, tc.metric, tc.constraints, cfg, func(item *adapter.EquipmentSpec, budget int32, precision float64) (adapter.RankMetrics, error) {
+				i := slices.Index(gear, item)
+				score := float64(10 - i)
+				if i == 3 && precision > 0 {
+					score = 20 // Re-sort replacements by their final measurements.
+				}
+				tps, tmi := 150.0, 90.0
+				if i < 2 {
+					tps, tmi = 99, 101
+				}
+				if tc.metric == TPS {
+					tps = score
+				}
+				return adapter.RankMetrics{
+					DPS: sample(score, budget),
+					TPS: adapter.Estimate{Mean: tps, Error95: 2, Samples: budget},
+					TMI: adapter.Estimate{Mean: tmi, Error95: 2, Samples: budget},
+				}, nil
+			})
+			if err != nil || !slices.Equal(indices(rows), tc.want) {
+				t.Fatalf("got %v, %v, want %v", indices(rows), err, tc.want)
+			}
+		})
+	}
+}
+
+func TestSuccessiveHalvingErrorsWhenNoFinalistPasses(t *testing.T) {
+	minTPS := 100.0
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 200, TargetErrorPct: 0.1, Finalists: 1}
+	rows, err := halve(syntheticGear(4), TPS, Constraints{MinTPS: &minTPS}, cfg, func(_ *adapter.EquipmentSpec, budget int32, _ float64) (adapter.RankMetrics, error) {
+		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: 99, Error95: 2, Samples: budget}}, nil
+	})
+	if err == nil || len(rows) != 0 {
+		t.Fatalf("all candidates missed the floor: got %v, %v", rows, err)
+	}
+}
+
 func syntheticGear(n int) []*adapter.EquipmentSpec {
 	gear := make([]*adapter.EquipmentSpec, n)
 	for i := range gear {
