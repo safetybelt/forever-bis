@@ -73,6 +73,7 @@ type Catalog struct {
 	CurrentPhase  int
 	ItemOverrides []ItemOverride
 	Pruning       Pruning
+	Ranking       Ranking
 	Scenarios     []Scenario
 }
 
@@ -111,6 +112,7 @@ type ItemOverride struct {
 type projectSettings struct {
 	CurrentPhase  int                 `json:"current_phase"`
 	Pruning       Pruning             `json:"pruning"`
+	Ranking       Ranking             `json:"ranking"`
 	EligibleRaces map[string][]string `json:"eligible_races"`
 	RaceToFaction raceFactionConfig   `json:"race_to_faction"`
 }
@@ -133,6 +135,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err := settings.Pruning.Validate(); err != nil {
 		return nil, fmt.Errorf("settings.json: %w", err)
 	}
+	if err := settings.Ranking.Validate(); err != nil {
+		return nil, fmt.Errorf("settings.json: %w", err)
+	}
 	factions, err := settings.RaceToFaction.resolve(upstream)
 	if err != nil {
 		return nil, fmt.Errorf("settings.json: race_to_faction: %w", err)
@@ -148,7 +153,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning}
+	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning, Ranking: settings.Ranking}
 	entries, err := fs.ReadDir(files, "scenarios")
 	if err != nil {
 		return nil, err
