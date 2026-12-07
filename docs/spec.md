@@ -34,10 +34,10 @@ The engine is a separate Go project that imports `github.com/wowsims/forever` as
 ```mermaid
 flowchart LR
   subgraph nightly["Nightly GitHub Actions run, one job per spec"]
-    S[Scenarios<br/>builds, profiles] --> P[Item pool<br/>phase + overrides] --> PR[Pruning<br/>stat weights, top K] --> SE[Search<br/>rank, then reforge]
+    S[Scenarios<br/>builds, profiles] --> P[Item pool<br/>phase + overrides] --> PR[Pruning<br/>stat weights, top K] --> SE[Search<br/>rank, then enchants]
     SE --> A[Alternatives<br/>slot swaps, talents, races] --> T[Tier list<br/>ties by error margin] --> J[JSON results<br/>versioned per run] --> W[Static site<br/>Vercel]
   end
-  nightly <-->|all upstream calls| AD[Upstream adapter: wowsims/forever, pinned Go module<br/>item database · stat weights · raid sim · bulk ranker · reforge optimizer]
+  nightly <-->|all upstream calls| AD[Upstream adapter: wowsims/forever, pinned Go module<br/>item database · stat weights · raid sim · bulk ranker · enchant optimizer]
 ```
 
 Each nightly job runs the pipeline for one spec. The tier list step waits for every spec, then the site is rebuilt from the JSON.
@@ -145,7 +145,9 @@ Professions in search: upstream applies a profession set bonus only when the pla
 
 **Enchants**
 
-Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. The search treats enchants as part of each candidate.
+Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. The search treats enchants as part of each candidate, and upstream's enchant optimizer then refines the enchants of the top sets (Search, step 3).
+
+WoW Forever has no reforging, so no item carries a reforge. Upstream's optimizer keeps the name it had in the Cata-era sims (`ReforgeOptimize`, `sim/core/reforge_optimizer`), but at the pin it changes only enchants: `ItemSpec` has no reforge field, and its reserved fields are old gem fields. This spec calls it the enchant optimizer.
 
 ## Search
 
@@ -168,13 +170,13 @@ Our ranker is an interface: `Rank(candidates, metric, constraints)`. Implementat
 
 **Pipeline per scenario**
 
-A candidate is always an item id plus its suffix id (zero for items without suffixes): ranking requests, reforge requests, swaps and outputs all carry both, using upstream's `ItemSpec.random_suffix` field.
+A candidate is always an item id plus its suffix id (zero for items without suffixes): ranking requests, enchant optimizer requests, swaps and outputs all carry both, using upstream's `ItemSpec.random_suffix` field.
 
 1. Build and prune the pool.
 2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.1% on the metric).
-3. Run upstream's reforge optimizer on the top 5 and re-sim them.
+3. Run upstream's enchant optimizer on the top 5, with the scenario's stat weights for the objective metric (pruning step 1) as its pre-cap weights, and re-sim each optimized set at high precision with the same seed. The optimizer scores by stat weights and caps, not by simming, so each set keeps whichever of its searched or optimized enchants sims higher.
 4. Pick the winner. Ties within the error margin are both shown, flagged as a tie.
-5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner, re-optimize enchant and reforge for that slot, and sim at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
+5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner, re-optimize that slot's enchant (the enchant optimizer with only that slot's enchant options), and sim at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
 6. Set bonuses: a swap that breaks a set records the bonus lost. For each set, also sim "best set without this set bonus" so the cost of skipping the set is explicit.
 
 **Talent comparison**
@@ -183,7 +185,7 @@ Run the pipeline for each candidate build. Publish the best build's BiS as the s
 
 **Race comparison**
 
-For each spec, every eligible race is simmed on the winning talent build's BiS, with reforges re-optimized for that race (racials can shift hit and expertise caps). Upstream doesn't enforce faction restrictions in the sim, so every race is simmed on the same set and the comparison measures racials alone. Each race also lists the BiS items its faction can't use (from the race to faction table), and the site links them to their alternatives. Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search.
+For each spec, every eligible race is simmed on the winning talent build's BiS, with enchants re-optimized for that race (racials can shift hit and expertise caps). Upstream doesn't enforce faction restrictions in the sim, so every race is simmed on the same set and the comparison measures racials alone. Each race also lists the BiS items its faction can't use (from the race to faction table), and the site links them to their alternatives. Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search.
 
 **Determinism**
 
@@ -206,7 +208,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 
 **Each item entry carries**
 
-- Item id, random suffix id and suffix name (for items with suffixes), display name (item name plus suffix name, for example "Runed Ring of the Tiger"), slot, ilvl, enchant, reforge. Results and `changes.json` identify an item by item id plus suffix id.
+- Item id, random suffix id and suffix name (for items with suffixes), display name (item name plus suffix name, for example "Runed Ring of the Tiger"), slot, ilvl, enchant. Results and `changes.json` identify an item by item id plus suffix id.
 - Source: category, and the raid and boss, dungeon, profession (with BoP or BoE when upstream supplies it), faction and standing, vendor, or PvP rank (when upstream supplies it).
 - For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
 - Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `restrictions` (each with its kind, `faction`, `faction_source` or `profession`, and its faction or profession, plus the profession's skill rank when upstream supplies it).
@@ -248,7 +250,7 @@ We depend on [wowsims/forever](https://github.com/wowsims/forever) as a pinned G
 
 **Rules**
 
-- Import only upstream's public request and result types (protobuf messages) and top-level entry points: raid sim, stat weights, compute stats, bulk sim, reforge optimizer, item database loader. All upstream calls go through one adapter package in our repo.
+- Import only upstream's public request and result types (protobuf messages) and top-level entry points: raid sim, stat weights, compute stats, bulk sim, enchant optimizer (upstream's `ReforgeOptimize`), item database loader. All upstream calls go through one adapter package in our repo.
 - Never copy upstream code into our repo. If we need a change upstream, we propose it there.
 - The nightly job bumps the pin to upstream's latest commit, runs our tests, and only then runs sims.
 - If the bump breaks the build or tests, the run keeps the old pin, publishes nothing new, and opens a GitHub issue with the failure.
@@ -261,7 +263,7 @@ Each run reports changes since the last pin in these upstream areas:
 | --- | --- |
 | `proto/api.proto`, `proto/common.proto` | Our adapter's contract |
 | `sim/core/bulk` | Bulk ranker; watch for tank metric support (the TODO in `ranking.go`) |
-| `sim/core/reforge_optimizer` | Reforge results |
+| `sim/core/reforge_optimizer` | Enchant optimizer results; a reforge or gem field returning to `ItemSpec` needs a spec change |
 | `assets/database` | New items, phase changes, first-seen dates |
 | `ui/sim/constants/missing_effects_auto_gen.ts` | Items gaining or losing simulated effects |
 | `ui/specs/*/*` presets, APLs, known issues | Default rotations and builds; spec caveats we surface |
@@ -288,7 +290,7 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Unit: pool rules | Class, slot, phase, overrides, unique-equipped (per item id across suffixes), restriction flags (faction, faction-only sources, profession items and profession sets), one candidate per random suffix | Fixture items land in or out of the pool, with the right suffix candidates and restriction flags, exactly as expected; an unknown suffix id fails pool construction |
 | Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source, best unrestricted and best per faction), suffix candidates counting once toward K with the top S kept | No must-keep item is ever pruned, on fixture pools |
 | Unit: ranker | Successive halving with constraints | On a synthetic scoring function, finds the known optimum and respects constraints |
-| Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and reforge request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
+| Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and enchant optimizer request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
 | Beat the preset | Our BiS vs upstream's preset BiS gear set, where one exists | Ours sims at least as high, within the error margin. Lower = search bug |
 | Local optimum | Every single-slot swap of the winner | No swap beats it by more than the error margin |
 | Determinism | Same inputs, two runs | Identical JSON output |
