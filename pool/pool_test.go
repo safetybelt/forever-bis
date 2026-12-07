@@ -120,16 +120,16 @@ func testLoadouts(t *testing.T, rogue, mage Pool) {
 	for _, tc := range []struct {
 		name  string
 		pool  Pool
-		items map[adapter.ItemSlot]int32
+		items map[adapter.ItemSlot]ItemKey
 		err   string
 	}{
-		{"repeat unique ring", rogue, map[adapter.ItemSlot]int32{slots["Finger1"]: 1, slots["Finger2"]: 1}, "unique-equipped"},
-		{"repeat ordinary ring", rogue, map[adapter.ItemSlot]int32{slots["Finger1"]: 2, slots["Finger2"]: 2}, ""},
-		{"cross-slot category", rogue, map[adapter.ItemSlot]int32{slots["Finger1"]: 3, slots["Trinket1"]: 4}, "unique category"},
-		{"different unique items", rogue, map[adapter.ItemSlot]int32{slots["Finger1"]: 1, slots["Finger2"]: 3}, ""},
-		{"wrong slot", rogue, map[adapter.ItemSlot]int32{slots["Trinket2"]: 1}, "not available"},
-		{"two-hander with off-hand", mage, map[adapter.ItemSlot]int32{adapter.MainHand: 14, adapter.OffHand: 13}, "two-handed"},
-		{"two-hander with empty slot", mage, map[adapter.ItemSlot]int32{adapter.MainHand: 14, adapter.OffHand: 0}, ""},
+		{"repeat unique ring", rogue, map[adapter.ItemSlot]ItemKey{slots["Finger1"]: {ID: 1}, slots["Finger2"]: {ID: 1}}, "unique-equipped"},
+		{"repeat ordinary ring", rogue, map[adapter.ItemSlot]ItemKey{slots["Finger1"]: {ID: 2}, slots["Finger2"]: {ID: 2}}, ""},
+		{"cross-slot category", rogue, map[adapter.ItemSlot]ItemKey{slots["Finger1"]: {ID: 3}, slots["Trinket1"]: {ID: 4}}, "unique category"},
+		{"different unique items", rogue, map[adapter.ItemSlot]ItemKey{slots["Finger1"]: {ID: 1}, slots["Finger2"]: {ID: 3}}, ""},
+		{"wrong slot", rogue, map[adapter.ItemSlot]ItemKey{slots["Trinket2"]: {ID: 1}}, "not available"},
+		{"two-hander with off-hand", mage, map[adapter.ItemSlot]ItemKey{adapter.MainHand: {ID: 14}, adapter.OffHand: {ID: 13}}, "two-handed"},
+		{"two-hander with empty slot", mage, map[adapter.ItemSlot]ItemKey{adapter.MainHand: {ID: 14}, adapter.OffHand: {}}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := tc.pool.ValidateLoadout(tc.items)
@@ -137,6 +137,104 @@ func testLoadouts(t *testing.T, rogue, mage Pool) {
 				t.Errorf("ValidateLoadout() = %v, want %q", err, tc.err)
 			}
 		})
+	}
+}
+
+func TestRandomSuffixPool(t *testing.T) {
+	db := fromJSON(t, &adapter.ItemDatabase{}, `{
+		"items": [
+			{"id":1,"name":"Ring","type":"ItemTypeFinger","phase":1,"unique":true,"randomSuffixOptions":[12,11]},
+			{"id":2,"name":"Band","type":"ItemTypeFinger","phase":1,"limitCategory":8,"randomSuffixOptions":[11,12]},
+			{"id":3,"name":"Loop","type":"ItemTypeFinger","phase":1,"randomSuffixOptions":[11,12]},
+			{"id":4,"name":"Sword","type":"ItemTypeWeapon","weaponType":"WeaponTypeSword","handType":"HandTypeOneHand",
+			 "phase":1,"randomSuffixOptions":[12,11,11],"pseudoStats":[0,0,0,0,0.5],"scalingOptions":{"0":{
+			 "randPropPoints":6,"stats":{"0":2},"weaponDamageMin":40,"weaponDamageMax":60,"unroundedDps":20,
+			 "reducedCasterWeaponDamage":{"weaponDamageMin":30,"weaponDamageMax":45,"unroundedDps":15}}}},
+			{"id":5,"name":"Future ring","type":"ItemTypeFinger","phase":2,"randomSuffixOptions":[11,12]}
+		],
+		"randomSuffixes": [
+			{"id":11,"name":"of Power","stats":[47500],"pseudoStats":[0,0,0,0,1.25]},
+			{"id":12,"name":"of Magic","stats":[2500],"reducedCasterDps":true}
+		]
+	}`)
+	catalog := &config.Catalog{
+		CurrentPhase: 1,
+		Scenarios: []config.Scenario{
+			{Spec: "rogue", Builds: []config.TalentBuild{{Settings: fromJSON(t, &adapter.Settings{}, `{"player":{"class":"ClassRogue"}}`)}}},
+		},
+	}
+	upstream := adapter.Presets{FS: fixtureFiles()}
+	asOf := time.Unix(1_700_604_800, 0)
+	pools, err := build(catalog, upstream, db, asOf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pools["rogue"]
+	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+		items := p.BySlot[slot]
+		if len(items) != 2 {
+			t.Fatalf("%s: got %d candidates, want 2", slot, len(items))
+		}
+		for i, want := range []struct {
+			id                     int32
+			name                   string
+			stat, pseudo, min, max float64
+			dps                    float32
+		}{
+			{11, "of Power", 31, 1.75, 40, 60, 20},
+			{12, "of Magic", 4, 0.5, 30, 45, 15},
+		} {
+			item := items[i]
+			if item.Key() != (ItemKey{ID: 4, SuffixID: want.id}) || item.SuffixName != want.name || item.DisplayName != "Sword "+want.name {
+				t.Errorf("%s: candidate %d = %+v", slot, i, item)
+			}
+			stats := item.Stats
+			if stats.Stats[0] != want.stat || stats.PseudoStats[4] != want.pseudo || stats.WeaponDamageMin != want.min ||
+				stats.WeaponDamageMax != want.max || stats.UnroundedDPS != want.dps {
+				t.Errorf("%s: candidate %d stats = %+v, want %+v", slot, i, stats, want)
+			}
+		}
+	}
+	var rings []adapter.ItemSlot
+	for _, slot := range slices.Sorted(maps.Keys(p.BySlot)) {
+		if strings.HasPrefix(slot.String(), "ItemSlotFinger") {
+			rings = append(rings, slot)
+			var keys []ItemKey
+			for _, item := range p.BySlot[slot] {
+				keys = append(keys, item.Key())
+			}
+			if want := []ItemKey{{1, 11}, {1, 12}, {2, 11}, {2, 12}, {3, 11}, {3, 12}}; !slices.Equal(keys, want) {
+				t.Errorf("%s candidates = %v, want %v", slot, keys, want)
+			}
+		}
+	}
+	if len(rings) != 2 {
+		t.Fatalf("got %d ring slots, want 2", len(rings))
+	}
+	for _, tc := range []struct {
+		name  string
+		first ItemKey
+		other ItemKey
+		err   string
+	}{
+		{"unique across suffixes", ItemKey{1, 11}, ItemKey{1, 12}, "unique-equipped item 1"},
+		{"shared category across suffixes", ItemKey{2, 11}, ItemKey{2, 12}, "unique category 8"},
+		{"ordinary across suffixes", ItemKey{3, 11}, ItemKey{3, 12}, ""},
+		{"omitted suffix", ItemKey{ID: 3}, ItemKey{}, "item 3 with suffix 0 is not available"},
+		{"unlisted suffix", ItemKey{3, 13}, ItemKey{}, "item 3 with suffix 13 is not available"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := p.ValidateLoadout(map[adapter.ItemSlot]ItemKey{rings[0]: tc.first, rings[1]: tc.other})
+			if tc.err == "" && err != nil || tc.err != "" && (err == nil || !strings.Contains(err.Error(), tc.err)) {
+				t.Errorf("ValidateLoadout() = %v, want %q", err, tc.err)
+			}
+		})
+	}
+
+	db.Items[0].RandomSuffixOptions = []int32{11, 99}
+	if pools, err := build(catalog, upstream, db, asOf); pools != nil || err == nil ||
+		!strings.Contains(err.Error(), "item 1 (Ring) references unknown random suffix 99") {
+		t.Errorf("build with missing suffix = %v, %v", pools, err)
 	}
 }
 
@@ -162,14 +260,26 @@ func TestPinnedPools(t *testing.T) {
 			t.Errorf("%s has an empty pool", spec)
 		}
 		for slot, items := range p.BySlot {
-			var lastID int32
+			var last ItemKey
+			counts := make(map[*adapter.GearItem]int)
 			for _, item := range items {
-				if item.Gear.GetId() <= lastID {
-					t.Fatalf("%s %s: unordered or duplicate item %d", spec, slot, item.Gear.GetId())
+				key := item.Key()
+				if compareItemKeys(last, key) >= 0 {
+					t.Fatalf("%s %s: unordered or duplicate item %+v", spec, slot, key)
 				}
-				lastID = item.Gear.GetId()
+				last = key
+				options := item.Gear.GetRandomSuffixOptions()
+				if len(options) == 0 && key.SuffixID != 0 || len(options) > 0 && !slices.Contains(options, key.SuffixID) {
+					t.Fatalf("%s %s: invalid suffix on item %+v", spec, slot, key)
+				}
+				counts[item.Gear]++
 				if len(item.Sources) == 0 || slices.ContainsFunc(item.Sources, func(s adapter.ItemSource) bool { return s.Category == "" }) {
-					t.Fatalf("%s item %d has no source category", spec, lastID)
+					t.Fatalf("%s item %+v has no source category", spec, key)
+				}
+			}
+			for item, count := range counts {
+				if want := max(1, len(item.GetRandomSuffixOptions())); count != want {
+					t.Fatalf("%s %s: %d candidates for item %d, want %d", spec, slot, count, item.GetId(), want)
 				}
 			}
 		}

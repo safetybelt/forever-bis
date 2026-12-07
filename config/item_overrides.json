@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "item_id": 6266,
+    "action": "exclude",
+    "reason": "The pinned upstream database lists Disciple's Vest with random suffix IDs 12688–12691 but supplies none of their definitions.",
+    "date": "2026-12-06"
+  }
+]
