@@ -61,6 +61,11 @@ func StatWeights(scenario string, request *StatWeightsRequest) *StatWeightsResul
 		return &StatWeightsResult{Error: &proto.ErrorOutcome{Message: "missing stat weights request"}}
 	}
 	req := pb.CloneOf(request)
+	// Older saved settings can contain a shorter bonus stat vector. Upstream
+	// indexes a non-nil vector directly when perturbing a newly added stat.
+	if bonus := req.GetPlayer().GetBonusStats(); bonus != nil && len(bonus.Stats) > 0 && len(bonus.Stats) < len(proto.Stat_name) {
+		bonus.Stats = append(bonus.Stats, make([]float64, len(proto.Stat_name)-len(bonus.Stats))...)
+	}
 	req.SimOptions = seededOptions(scenario, req.SimOptions)
 	return core.StatWeights(req)
 }

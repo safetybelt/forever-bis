@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 )
 
@@ -15,7 +16,17 @@ type ItemSlot = proto.ItemSlot
 const (
 	MainHand = proto.ItemSlot_ItemSlotMainHand
 	OffHand  = proto.ItemSlot_ItemSlotOffHand
+	Ranged   = proto.ItemSlot_ItemSlotRanged
 )
+
+func IsRingOrTrinketSlot(slot ItemSlot) bool {
+	switch slot {
+	case proto.ItemSlot_ItemSlotFinger1, proto.ItemSlot_ItemSlotFinger2,
+		proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotTrinket2:
+		return true
+	}
+	return false
+}
 
 const capabilitiesFile = "ui/sim/player/classes/capabilities_auto_gen.ts"
 
@@ -204,3 +215,24 @@ func (r EquipRules) weaponSlots(item *GearItem) []ItemSlot {
 }
 
 func IsTwoHanded(item *GearItem) bool { return item.GetHandType() == proto.HandType_HandTypeTwoHand }
+
+func IsWeapon(item *GearItem) bool {
+	switch item.GetType() {
+	case proto.ItemType_ItemTypeWeapon:
+		return true
+	case proto.ItemType_ItemTypeRanged:
+		switch item.GetRangedWeaponType() {
+		case proto.RangedWeaponType_RangedWeaponTypeBow, proto.RangedWeaponType_RangedWeaponTypeCrossbow,
+			proto.RangedWeaponType_RangedWeaponTypeGun, proto.RangedWeaponType_RangedWeaponTypeThrown,
+			proto.RangedWeaponType_RangedWeaponTypeWand:
+			return true
+		}
+	}
+	return false
+}
+
+// HasItemEffects protects game effects whose value is absent from the item's stat vector.
+func HasItemEffects(item *GearItem) bool {
+	return core.HasItemEffect(item.GetId()) || len(item.GetItemEffects()) != 0 || item.GetProcRate() != nil ||
+		len(item.GetAreaTypes()) != 0 || len(item.GetMobTypes()) != 0 || len(item.GetCreatureFamilies()) != 0
+}

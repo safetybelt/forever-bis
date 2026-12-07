@@ -1,5 +1,11 @@
 {
   "current_phase": 1,
+  "pruning": {
+    "items_per_slot": 8,
+    "items_per_ring_or_trinket_slot": 16,
+    "suffixes_per_item": 3,
+    "stat_weight_iterations": 200
+  },
   "race_to_faction": {
     "path": "ui/sim/proto/utils.ts",
     "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a",
