@@ -2,6 +2,7 @@
 package rank
 
 import (
+	"errors"
 	"fmt"
 	"math"
 
@@ -16,6 +17,9 @@ const (
 	TPS = adapter.RankTPS
 	TMI = adapter.RankTMI
 )
+
+// ErrNoFeasibleCandidates indicates that no candidate passed the ranking constraints.
+var ErrNoFeasibleCandidates = errors.New("no candidate passed the ranking constraints")
 
 type Ranker interface {
 	// Rank returns up to the configured number of finalists, best first.

@@ -91,6 +91,9 @@ func TestSuccessiveHalvingReturnsSimErrors(t *testing.T) {
 	if !errors.Is(err, want) || len(results) != 0 {
 		t.Fatalf("got %v, %v, want the sim error and no results", results, err)
 	}
+	if errors.Is(err, ErrNoFeasibleCandidates) {
+		t.Fatalf("simulator failure reported as infeasible: %v", err)
+	}
 }
 
 func TestSuccessiveHalvingBackfillsAtFinalPrecision(t *testing.T) {
@@ -141,7 +144,7 @@ func TestSuccessiveHalvingErrorsWhenNoFinalistPasses(t *testing.T) {
 	rows, err := halve(syntheticGear(4), TPS, Constraints{MinTPS: &minTPS}, cfg, func(_ *adapter.EquipmentSpec, budget int32, _ float64) (adapter.RankMetrics, error) {
 		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: 99, Error95: 2, Samples: budget}}, nil
 	})
-	if err == nil || len(rows) != 0 {
+	if !errors.Is(err, ErrNoFeasibleCandidates) || len(rows) != 0 {
 		t.Fatalf("all candidates missed the floor: got %v, %v", rows, err)
 	}
 }

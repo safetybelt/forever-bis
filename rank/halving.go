@@ -90,7 +90,7 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 		}
 	}
 	if len(results) == 0 && (constraints.Eligible != nil || constraints.MinTPS != nil || constraints.MaxTMI != nil) {
-		return nil, fmt.Errorf("no candidate passed the ranking constraints")
+		return nil, ErrNoFeasibleCandidates
 	}
 	sortResults(results, metric)
 	return results, nil

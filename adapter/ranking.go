@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"sync"
 
 	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
@@ -97,6 +98,15 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 	}, nil
 }
 
+var weaponTypesByID = sync.OnceValue(func() map[int32]proto.WeaponType {
+	items := LoadItemDatabase().GetItems()
+	types := make(map[int32]proto.WeaponType, len(items))
+	for _, item := range items {
+		types[item.GetId()] = item.GetWeaponType()
+	}
+	return types
+})
+
 func fitStone(gear *EquipmentSpec, hand ItemSlot, imbue int32) int32 {
 	if imbue != core.DenseWeightstoneID && imbue != core.DenseSharpeningStoneID {
 		return imbue
@@ -105,14 +115,14 @@ func fitStone(gear *EquipmentSpec, hand ItemSlot, imbue int32) int32 {
 	if int(hand) >= len(items) || items[hand].GetId() == 0 {
 		return 0
 	}
-	item := core.GetItemByID(items[hand].GetId())
-	if item == nil {
+	weaponType, ok := weaponTypesByID()[items[hand].GetId()]
+	if !ok {
 		return 0
 	}
 	switch {
-	case slices.Contains(core.BluntWeaponTypes, item.WeaponType):
+	case slices.Contains(core.BluntWeaponTypes, weaponType):
 		return core.DenseWeightstoneID
-	case slices.Contains(core.SharpWeaponTypes, item.WeaponType):
+	case slices.Contains(core.SharpWeaponTypes, weaponType):
 		return core.DenseSharpeningStoneID
 	default:
 		return 0
