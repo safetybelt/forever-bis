@@ -35,8 +35,13 @@ type Constraints struct {
 }
 
 type Result struct {
-	Index   int // Index into the caller's candidate slice.
-	Metrics adapter.RankMetrics
+	Index        int // Index into the caller's candidate slice.
+	Metrics      adapter.RankMetrics
+	MetPrecision bool // The final objective's 95% error margin is within the configured percentage of its mean.
+}
+
+func meetsPrecision(estimate adapter.Estimate, targetErrorPct float64) bool {
+	return estimate.Error95 <= math.Abs(estimate.Mean)*(targetErrorPct/100)
 }
 
 // Bulk ranks unconstrained DPS using the simulator's bulk endpoint. Its results
@@ -62,7 +67,10 @@ func (r Bulk) Rank(candidates []*adapter.EquipmentSpec, metric Metric, constrain
 	}
 	results := make([]Result, 0, len(rows))
 	for _, row := range rows {
-		results = append(results, Result{Index: row.Index, Metrics: adapter.RankMetrics{DPS: row.DPS}})
+		results = append(results, Result{
+			Index: row.Index, Metrics: adapter.RankMetrics{DPS: row.DPS},
+			MetPrecision: meetsPrecision(row.DPS, r.Config.TargetErrorPct),
+		})
 	}
 	return results, nil
 }

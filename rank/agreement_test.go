@@ -61,6 +61,10 @@ func TestBulkAndSuccessiveHalvingAgreeOnDPSWinner(t *testing.T) {
 				if err != nil || len(rows) != 1 || rows[0].Metrics.DPS.Mean <= 0 || rows[0].Metrics.DPS.Samples <= cfg.InitialIterations {
 					t.Fatalf("%T results = %v, %v", ranker, rows, err)
 				}
+				dps := rows[0].Metrics.DPS
+				if want := 100*dps.Error95/dps.Mean <= cfg.TargetErrorPct; rows[0].MetPrecision != want {
+					t.Fatalf("%T MetPrecision = %t for DPS %+v at target %g%%", ranker, rows[0].MetPrecision, dps, cfg.TargetErrorPct)
+				}
 				winners = append(winners, rows[0].Index)
 			}
 			if winners[0] != winners[1] {

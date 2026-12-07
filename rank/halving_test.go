@@ -64,6 +64,26 @@ func TestSuccessiveHalvingFindsConstrainedOptimum(t *testing.T) {
 	}
 }
 
+func TestSuccessiveHalvingReportsFinalObjectivePrecision(t *testing.T) {
+	gear := syntheticGear(3)
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 200, TargetErrorPct: 0.1, Finalists: 2}
+	rows, err := halve(gear, TMI, Constraints{}, cfg, func(item *adapter.EquipmentSpec, budget int32, target float64) (adapter.RankMetrics, error) {
+		i := slices.Index(gear, item)
+		metrics := adapter.RankMetrics{DPS: sample(100, budget), TMI: sample(float64(i+1)*1000, budget)}
+		if target > 0 {
+			// Both finals reach the cap. The first misses the target and the second meets it exactly.
+			metrics.TMI.Error95 = 2
+		}
+		return metrics, nil
+	})
+	if err != nil || !slices.Equal(indices(rows), []int{0, 1}) {
+		t.Fatalf("got finalists %v, %v, want [0 1]", indices(rows), err)
+	}
+	if rows[0].MetPrecision || !rows[1].MetPrecision {
+		t.Fatalf("MetPrecision = [%t %t], want [false true]", rows[0].MetPrecision, rows[1].MetPrecision)
+	}
+}
+
 func TestSuccessiveHalvingRechecksConstraintsAtFinalPrecision(t *testing.T) {
 	candidates := syntheticGear(4)
 	minTPS := 100.0
