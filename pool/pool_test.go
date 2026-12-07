@@ -254,6 +254,13 @@ func TestPinnedPools(t *testing.T) {
 	if len(pools) != len(catalog.Scenarios) {
 		t.Fatalf("got %d pools for %d specs", len(pools), len(catalog.Scenarios))
 	}
+	t.Run("pinned set bonus threshold", func(t *testing.T) {
+		// The pinned Embrace of the Viper table has bonuses at two and three pieces.
+		const viperSetID = 162
+		if got := pools["rogue"].SetBonusPieces[viperSetID]; got != 2 {
+			t.Fatalf("Embrace of the Viper first bonus requires %d pieces, want 2", got)
+		}
+	})
 	for _, spec := range slices.Sorted(maps.Keys(pools)) {
 		p := pools[spec]
 		if len(p.BySlot) == 0 {

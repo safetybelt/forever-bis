@@ -17,7 +17,7 @@ import (
 )
 
 func TestPruningPreservesCoverageAndMustKeepItems(t *testing.T) {
-	head, chest, ring := slot(t, "Head"), slot(t, "Chest"), slot(t, "Finger1")
+	head, chest, ring, shoulder := slot(t, "Head"), slot(t, "Chest"), slot(t, "Finger1"), slot(t, "Shoulder")
 	item := func(id int32, score float64, gear string) *pool.Item {
 		return candidate(t, id, score, gear)
 	}
@@ -41,13 +41,24 @@ func TestPruningPreservesCoverageAndMustKeepItems(t *testing.T) {
 	base[9].UnsimulatedEffect = true
 	base[10].Sources = []adapter.ItemSource{{Category: adapter.SourcePvP}}
 	base[11].Sources = []adapter.ItemSource{{Category: adapter.SourcePvP}}
+
+	// Item 24 wins only for Alliance. Item 26 wins only for the unknown source.
+	shoulders := []*pool.Item{item(23, 100, "{}"), item(24, 90, "{}"), item(25, 80, "{}"), item(26, 70, "{}"), item(27, 60, "{}")}
+	shoulders[0].Restrictions = []pool.Restriction{horde}
+	shoulders[1].Restrictions = []pool.Restriction{alliance}
+	shoulders[3].Restrictions = []pool.Restriction{horde}
+	shoulders[4].Restrictions = []pool.Restriction{horde}
+	for _, item := range []*pool.Item{shoulders[0], shoulders[1], shoulders[2], shoulders[4]} {
+		item.Sources = []adapter.ItemSource{{Category: adapter.SourceDungeon}}
+	}
 	full := pool.Pool{
 		BySlot: map[adapter.ItemSlot][]*pool.Item{
 			head: base, chest: {item(14, 3, `{"setId":80}`)},
 			adapter.MainHand: {item(15, 10, `{"type":"ItemTypeWeapon"}`), item(16, 1, `{"type":"ItemTypeWeapon"}`)},
 			adapter.Ranged: {item(17, 5, `{"type":"ItemTypeRanged","rangedWeaponType":"RangedWeaponTypeBow"}`),
 				item(18, 1, `{"type":"ItemTypeRanged","rangedWeaponType":"RangedWeaponTypeGun"}`)},
-			ring: {item(19, 80, "{}"), item(20, 70, "{}"), item(21, 60, "{}"), item(22, 50, "{}")},
+			ring:     {item(19, 80, "{}"), item(20, 70, "{}"), item(21, 60, "{}"), item(22, 50, "{}")},
+			shoulder: shoulders,
 		},
 		SetBonusPieces: map[int32]int{80: 2, 81: 2},
 	}
@@ -56,6 +67,7 @@ func TestPruningPreservesCoverageAndMustKeepItems(t *testing.T) {
 	for sl, want := range map[adapter.ItemSlot][]int32{
 		head: {1, 2, 4, 5, 6, 7, 8, 9, 10, 11}, chest: {14},
 		adapter.MainHand: {15, 16}, adapter.Ranged: {17, 18}, ring: {19, 20, 21},
+		shoulder: {23, 24, 25, 26},
 	} {
 		var ids []int32
 		for _, item := range got.BySlot[sl] {
@@ -180,6 +192,9 @@ func bestByCoverage(t *testing.T, all, kept []*pool.Item, weights adapter.GearWe
 			categories := []string{}
 			for _, source := range item.Sources {
 				categories = append(categories, string(source.Category))
+			}
+			if len(item.Sources) == 0 {
+				categories = append(categories, string(adapter.SourceUnknown))
 			}
 			if len(item.Restrictions) == 0 {
 				categories = append(categories, "unrestricted")
