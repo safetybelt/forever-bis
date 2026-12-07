@@ -284,6 +284,40 @@ func TestPinnedPools(t *testing.T) {
 			}
 		}
 	}
+	t.Run("pinned profession ranks", func(t *testing.T) {
+		phaseTwo := *catalog
+		phaseTwo.CurrentPhase = 2
+		pools, err := Build(&phaseTwo, upstream, time.Unix(1_796_592_000, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		items := make(map[int32]*Item)
+		for _, p := range pools {
+			for _, candidates := range p.BySlot {
+				for _, item := range candidates {
+					items[item.Gear.GetId()] = item
+				}
+			}
+		}
+		for _, want := range []struct {
+			id, setID, rank int32
+			profession      string
+		}{
+			{14152, 0, 0, "Tailoring"},     // Robe of the Archmage
+			{14153, 0, 0, "Tailoring"},     // Robe of the Void
+			{14154, 0, 0, "Tailoring"},     // Truefaith Vestments
+			{19682, 421, 300, "Tailoring"}, // Bloodvine Garb
+			{19688, 442, 300, "Leatherworking"},
+			{19693, 444, 300, "Blacksmithing"},
+		} {
+			item := items[want.id]
+			if item == nil || !slices.ContainsFunc(item.Restrictions, func(r Restriction) bool {
+				return r.Kind == ProfessionRestriction && r.Profession == want.profession && r.SetID == want.setID && r.SkillRank != nil && *r.SkillRank == want.rank
+			}) {
+				t.Errorf("item %d = %+v, want profession %s with rank %d for set %d", want.id, item, want.profession, want.rank, want.setID)
+			}
+		}
+	})
 }
 
 func fromJSON[T pb.Message](t *testing.T, message T, data string) T {

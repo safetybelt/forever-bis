@@ -67,6 +67,26 @@ func TestPinnedCatalog(t *testing.T) {
 	if len(catalog.Scenarios) != 14 {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
+	var settings projectSettings
+	if err := readJSON(os.DirFS("."), "settings.json", &settings); err != nil {
+		t.Fatal(err)
+	}
+	if got := settings.RaceToFaction.Commit; got != wantCommit {
+		t.Errorf("race_to_faction commit = %s, want %s", got, wantCommit)
+	}
+	t.Run("missing eligible race faction", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.CopyFS(dir, os.DirFS(".")); err != nil {
+			t.Fatal(err)
+		}
+		delete(settings.RaceToFaction.Value, "RaceOrc")
+		if err := writeJSON(filepath.Join(dir, "settings.json"), settings); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(os.DirFS(dir), upstream); err == nil || !strings.Contains(err.Error(), "eligible race RaceOrc has no faction") {
+			t.Fatalf("Load with a missing faction: %v", err)
+		}
+	})
 	dir := t.TempDir()
 	if err := catalog.WriteMetadata(dir); err != nil {
 		t.Fatal(err)
