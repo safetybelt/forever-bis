@@ -53,6 +53,9 @@ func RaidSim(scenario string, request *RaidSimRequest) *RaidSimResult {
 	}
 	req := pb.CloneOf(request)
 	req.SimOptions = seededOptions(scenario, req.SimOptions)
+	if req.SimOptions.GetPrecision() != nil {
+		return core.RunRaidSimConcurrent(req)
+	}
 	return core.RunRaidSim(req)
 }
 

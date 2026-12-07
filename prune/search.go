@@ -11,7 +11,7 @@ import (
 )
 
 // Search receives the current player settings and the pruned pool. It returns
-// the winning settings with the equipment, enchants, reforges and professions
+// the winning settings with the equipment, enchants and professions
 // used to simulate the winner. In the second round the incumbent is its baseline.
 type Search func(current *adapter.Settings, candidates pool.Pool) (*adapter.Settings, error)
 
@@ -25,6 +25,22 @@ func Run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg
 type measureWeights func(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error)
 
 func run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search Search, measure measureWeights) (*adapter.Settings, error) {
+	if search == nil {
+		return nil, fmt.Errorf("pruning requires a search")
+	}
+	return weightedRun(scenario, build, full, cfg, metric, func(s *adapter.Settings, p pool.Pool, _ adapter.GearWeights) (*adapter.Settings, error) {
+		return search(s, p)
+	}, measure)
+}
+
+type WeightedSearch func(*adapter.Settings, pool.Pool, adapter.GearWeights) (*adapter.Settings, error)
+
+// RunWeighted shares the pruning measurement with the finalist gear optimizer.
+func RunWeighted(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch) (*adapter.Settings, error) {
+	return weightedRun(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights)
+}
+
+func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, measure measureWeights) (*adapter.Settings, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
@@ -55,7 +71,7 @@ func run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg
 		if round == 2 && sameCandidates(previous, next) {
 			break
 		}
-		winner, err := search(current, next)
+		winner, err := search(current, next, selected)
 		if err != nil {
 			return nil, fmt.Errorf("%s/%s search round %d: %w", scenario.Spec, build.ID, round, err)
 		}
@@ -80,6 +96,12 @@ func gearStats(full pool.Pool) []adapter.GearStats {
 		}
 	}
 	return stats
+}
+
+// WeightsAt measures the same candidate stats as pruning for a different
+// player setup, such as the winning gear on another race.
+func WeightsAt(id string, settings *adapter.Settings, iterations int32, full pool.Pool) (adapter.MetricWeights, error) {
+	return adapter.MeasureGearWeights(id, settings, iterations, gearStats(full))
 }
 
 func sameCandidates(a, b pool.Pool) bool {

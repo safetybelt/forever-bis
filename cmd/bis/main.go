@@ -2,23 +2,31 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/search"
 )
 
 func main() {
 	configDir := flag.String("config", "config", "configuration directory")
 	outputDir := flag.String("output", "", "directory for run.json and specs/<spec>/base.json")
+	dps := flag.String("dps", "", "search one configured DPS spec")
+	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
 	flag.Parse()
 	log.SetFlags(0)
 	if flag.NArg() != 0 {
-		log.Fatal("usage: bis [-config directory] [-output directory]")
+		flag.Usage()
+		os.Exit(2)
 	}
 	upstream, err := adapter.PinnedPresets()
 	if err != nil {
@@ -33,6 +41,11 @@ func main() {
 			log.Printf("warning: scenarios/%s.json: %s", scenario.Spec, warning)
 		}
 	}
+	if *dps != "" {
+		if err := writeDPS(catalog, upstream, *dps, *outputDir, *asOf); err != nil {
+			log.Fatal(err)
+		}
+	}
 	if *outputDir != "" {
 		if err := catalog.WriteMetadata(*outputDir); err != nil {
 			log.Fatal(err)
@@ -42,4 +55,43 @@ func main() {
 		log.Printf("Review newly available defaults.siml and remove unused bridge values for %s", strings.Join(bridges, ", "))
 	}
 	fmt.Printf("Validated %d scenarios.\n", len(catalog.Scenarios))
+}
+
+func writeDPS(c *config.Catalog, upstream adapter.Presets, spec, dir, timestamp string) error {
+	if dir == "" {
+		return fmt.Errorf("-dps requires an output directory")
+	}
+	now := time.Now()
+	if timestamp != "" {
+		t, err := time.Parse(time.RFC3339, timestamp)
+		if err != nil {
+			return fmt.Errorf("-as-of: %w", err)
+		}
+		now = t
+	}
+	for _, scenario := range c.Scenarios {
+		if scenario.Spec != spec || scenario.Role != config.DPS {
+			continue
+		}
+		one := *c
+		one.Scenarios = []config.Scenario{scenario}
+		pools, err := pool.Build(&one, upstream, now)
+		if err != nil {
+			return err
+		}
+		result, err := search.DPS(scenario, pools[spec], c.Pruning, c.Ranking)
+		if err != nil {
+			return err
+		}
+		data, err := json.MarshalIndent(result, "", "  ")
+		if err != nil {
+			return err
+		}
+		path := filepath.Join(dir, "specs", spec)
+		if err := os.MkdirAll(path, 0755); err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(path, "dps.json"), append(data, '\n'), 0644)
+	}
+	return fmt.Errorf("unknown DPS spec %q", spec)
 }

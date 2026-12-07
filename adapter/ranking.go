@@ -33,6 +33,7 @@ type Estimate struct {
 type RankMetrics struct {
 	DPS, TPS, TMI Estimate
 	ChanceOfDeath float64
+	SecondsOOM    float64
 }
 
 type BulkDPSRow struct {
@@ -94,7 +95,7 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 	unit := parties[0].GetPlayers()[0]
 	return RankMetrics{
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
-		ChanceOfDeath: unit.GetChanceOfDeath(),
+		ChanceOfDeath: unit.GetChanceOfDeath(), SecondsOOM: unit.GetSecondsOomAvg(),
 	}, nil
 }
 
