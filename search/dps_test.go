@@ -98,3 +98,12 @@ func TestRestrictionOptionsAndBonusThreshold(t *testing.T) {
 		t.Fatalf("unexpected bonus: %+v %v", bonus, err)
 	}
 }
+
+func TestSecondaryMetricChanges(t *testing.T) {
+	base := Metrics{DPS: adapter.Estimate{Mean: 100}, TPS: adapter.Estimate{Mean: 50}, ManaLeft: 20}
+	other := Metrics{DPS: base.DPS, TPS: adapter.Estimate{Mean: 75}, ManaLeft: 5, SecondsOOM: 3}
+	c := difference(other, base)
+	if *c.TPSPct != 50 || *c.ManaLeftPct != -75 || c.SecondsOOMPct != nil || c.SecondsOOM != 3 {
+		t.Fatalf("secondary changes: %+v", c)
+	}
+}

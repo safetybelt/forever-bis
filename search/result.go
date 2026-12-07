@@ -18,12 +18,14 @@ type Metrics struct {
 }
 
 type Change struct {
-	DPSPct     float64  `json:"dps_pct"`
-	ErrorPct   float64  `json:"error_pct"`
-	Tie        bool     `json:"tie_with_bis"`
-	TPSPct     *float64 `json:"tps_pct,omitempty"`
-	ManaLeft   float64  `json:"mana_left_delta"`
-	SecondsOOM float64  `json:"seconds_oom_delta"`
+	DPSPct        float64  `json:"dps_pct"`
+	ErrorPct      float64  `json:"error_pct"`
+	Tie           bool     `json:"tie_with_bis"`
+	TPSPct        *float64 `json:"tps_pct,omitempty"`
+	ManaLeftPct   *float64 `json:"mana_left_pct,omitempty"`
+	SecondsOOMPct *float64 `json:"seconds_oom_pct,omitempty"`
+	ManaLeft      float64  `json:"mana_left_delta"`
+	SecondsOOM    float64  `json:"seconds_oom_delta"`
 }
 
 func difference(m, base Metrics) Change {
@@ -31,11 +33,18 @@ func difference(m, base Metrics) Change {
 	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
 		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
 	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
-	if base.TPS.Mean != 0 {
-		pct := 100 * (m.TPS.Mean/base.TPS.Mean - 1)
-		change.TPSPct = &pct
-	}
+	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
+	change.ManaLeftPct = percentChange(m.ManaLeft, base.ManaLeft)
+	change.SecondsOOMPct = percentChange(m.SecondsOOM, base.SecondsOOM)
 	return change
+}
+
+func percentChange(value, baseline float64) *float64 {
+	if baseline == 0 {
+		return nil
+	}
+	pct := 100 * (value/baseline - 1)
+	return &pct
 }
 
 type Item struct {
