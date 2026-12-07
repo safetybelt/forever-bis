@@ -104,11 +104,15 @@ func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metr
 		if err != nil {
 			return nil, fmt.Errorf("candidate %d: %w", candidate.Index, err)
 		}
-		if objective(metrics, metric).Samples == 0 || constraints.MinTPS != nil && metrics.TPS.Samples == 0 || constraints.MaxTMI != nil && metrics.TMI.Samples == 0 {
+		estimate := objective(metrics, metric)
+		if estimate.Samples == 0 || constraints.MinTPS != nil && metrics.TPS.Samples == 0 || constraints.MaxTMI != nil && metrics.TMI.Samples == 0 {
 			return nil, fmt.Errorf("candidate %d: missing metric for objective or constraints", candidate.Index)
 		}
 		if constraints.passes(metrics, final) {
-			kept = append(kept, Result{Index: candidate.Index, Metrics: metrics})
+			kept = append(kept, Result{
+				Index: candidate.Index, Metrics: metrics,
+				MetPrecision: final && meetsPrecision(estimate, targetErrorPct),
+			})
 		}
 	}
 	sortResults(kept, metric)
