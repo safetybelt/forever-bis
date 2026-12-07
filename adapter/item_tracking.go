@@ -1,0 +1,210 @@
+package adapter
+
+import (
+	"encoding/json"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const (
+	firstSeenFile   = "assets/database/item_first_seen.json"
+	missingFile     = "ui/sim/constants/missing_effects_auto_gen.ts"
+	manualProcsFile = "sim/common/forever/stat_bonus_procs_auto_gen.go"
+	manualSetsFile  = "sim/common/forever/item_sets_auto_gen.go"
+	manualMarker    = "TODO: Manual implementation required"
+)
+
+type ItemTracking struct {
+	FirstSeen   map[int32]time.Time
+	Missing     map[int32]bool
+	MissingSets map[int32]bool
+}
+
+// TrackItems reads item and set notices from the same pin as the item database.
+func (p Presets) TrackItems() (ItemTracking, error) {
+	firstSeen, err := readFirstSeen(p.FS)
+	if err != nil {
+		return ItemTracking{}, err
+	}
+	data, err := fs.ReadFile(p.FS, missingFile)
+	if err != nil {
+		return ItemTracking{}, err
+	}
+	items, err := missingIDs(string(data), "MISSING_ITEM_EFFECTS")
+	if err != nil {
+		return ItemTracking{}, fmt.Errorf("%s: %w", missingFile, err)
+	}
+	sets, err := missingIDs(string(data), "MISSING_SET_BONUSES")
+	if err != nil {
+		return ItemTracking{}, fmt.Errorf("%s: %w", missingFile, err)
+	}
+	if err := addManualProcs(p.FS, items); err != nil {
+		return ItemTracking{}, err
+	}
+	if err := addManualSets(p.FS, sets); err != nil {
+		return ItemTracking{}, err
+	}
+	return ItemTracking{firstSeen, items, sets}, nil
+}
+
+func readFirstSeen(files fs.FS) (map[int32]time.Time, error) {
+	data, err := fs.ReadFile(files, firstSeenFile)
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		ID        int32 `json:"id"`
+		FirstSeen int64 `json:"firstSeen"`
+	}
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return nil, fmt.Errorf("%s: %w", firstSeenFile, err)
+	}
+	if rows == nil {
+		return nil, fmt.Errorf("%s: expected an array", firstSeenFile)
+	}
+	stamps := make(map[int32]time.Time, len(rows))
+	for _, row := range rows {
+		if _, exists := stamps[row.ID]; exists || row.ID <= 0 || row.FirstSeen <= 0 {
+			return nil, fmt.Errorf("%s: invalid or duplicate stamp for item %d", firstSeenFile, row.ID)
+		}
+		stamps[row.ID] = time.Unix(row.FirstSeen, 0)
+	}
+	return stamps, nil
+}
+
+var mapKey = regexp.MustCompile(`(?m)^\t\[\r?\n\t\t([0-9]+),`)
+
+func missingIDs(data, name string) (map[int32]bool, error) {
+	body, err := generatedTSBlock(data, name, "([", "])")
+	if err != nil {
+		return nil, err
+	}
+	matches := mapKey.FindAllStringSubmatch(body, -1)
+	entryCount := strings.Count(strings.ReplaceAll(body, "\r\n", "\n"), "\n\t[\n")
+	if len(matches) != entryCount || strings.TrimSpace(body) != "" && entryCount == 0 {
+		return nil, fmt.Errorf("unrecognized %s entries", name)
+	}
+	ids := make(map[int32]bool)
+	for _, match := range matches {
+		id, err := positiveID(match[1])
+		if err != nil {
+			return nil, err
+		}
+		ids[id] = true
+	}
+	return ids, nil
+}
+
+// Only the generated data declarations are read. Their TypeScript is never run.
+func generatedTSBlock(data, name, open, close string) (string, error) {
+	_, rest, found := strings.Cut(data, "export const "+name)
+	header, body, _ := strings.Cut(rest, "\n")
+	if !found || (!strings.HasPrefix(header, " =") && !strings.HasPrefix(header, ":")) || !strings.HasSuffix(strings.TrimSpace(header), open) {
+		return "", fmt.Errorf("unrecognized %s declaration", name)
+	}
+	block, _, found := strings.Cut("\n"+body, "\n"+close)
+	if !found {
+		return "", fmt.Errorf("unterminated %s declaration", name)
+	}
+	return block, nil
+}
+
+var itemVariant = regexp.MustCompile(`\bItemID:\s*([0-9]+),`)
+var commentedSet = regexp.MustCompile(`\bNewParsed(?:Profession)?ItemSet\(\s*([0-9]+),`)
+
+func addManualProcs(files fs.FS, items map[int32]bool) error {
+	data, err := fs.ReadFile(files, manualProcsFile)
+	if err != nil {
+		return err
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), manualProcsFile, data, parser.ParseComments)
+	if err != nil {
+		return err
+	}
+	for _, comment := range file.Comments {
+		body := comment.Text()
+		if !strings.Contains(body, manualMarker) {
+			continue
+		}
+		matches := itemVariant.FindAllStringSubmatch(body, -1)
+		if len(matches) == 0 {
+			return fmt.Errorf("%s: manual item effect has no item IDs", manualProcsFile)
+		}
+		for _, match := range matches {
+			id, err := positiveID(match[1])
+			if err != nil {
+				return err
+			}
+			items[id] = true
+		}
+	}
+	return nil
+}
+
+func addManualSets(files fs.FS, sets map[int32]bool) error {
+	data, err := fs.ReadFile(files, manualSetsFile)
+	if err != nil {
+		return err
+	}
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, manualSetsFile, data, parser.ParseComments)
+	if err != nil {
+		return err
+	}
+	var calls []*ast.CallExpr
+	ast.Inspect(file, func(node ast.Node) bool {
+		if call, ok := node.(*ast.CallExpr); ok {
+			if selector, ok := call.Fun.(*ast.SelectorExpr); ok &&
+				(selector.Sel.Name == "NewParsedItemSet" || selector.Sel.Name == "NewParsedProfessionItemSet") {
+				calls = append(calls, call)
+			}
+		}
+		return true
+	})
+	for _, comment := range file.Comments {
+		body := comment.Text()
+		if !strings.Contains(body, manualMarker) {
+			continue
+		}
+		if match := commentedSet.FindStringSubmatch(body); match != nil {
+			id, err := positiveID(match[1])
+			if err != nil {
+				return err
+			}
+			sets[id] = true
+			continue
+		}
+		var id int32
+		for _, call := range calls {
+			if call.Pos() < comment.Pos() && comment.End() < call.End() && len(call.Args) != 0 {
+				if literal, ok := call.Args[0].(*ast.BasicLit); ok {
+					id, err = positiveID(literal.Value)
+					if err != nil {
+						return err
+					}
+				}
+				break
+			}
+		}
+		if id == 0 {
+			return fmt.Errorf("%s: manual set bonus has no set ID", fset.Position(comment.Pos()))
+		}
+		sets[id] = true
+	}
+	return nil
+}
+
+func positiveID(raw string) (int32, error) {
+	id, err := strconv.ParseInt(raw, 10, 32)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("invalid upstream ID %q", raw)
+	}
+	return int32(id), nil
+}
