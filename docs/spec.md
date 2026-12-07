@@ -126,9 +126,11 @@ The search only works if the candidate pool is small, but pruning must never dro
 
 Some items can't be used by every player of a spec. BiS still includes them when they are best, because readers want true BiS, and the per-slot alternatives show how much worse the next best item is for a player who can't get one. Each item carries a `restrictions` list, empty for most items:
 
-- `faction`: the item's `faction_restriction` is Alliance or Horde (232 available items at the pin, 50 of them epic, such as the Arathi Basin sets).
-- `faction_source`: the item has no faction restriction, but every listed source is locked to one faction (a quest, vendor or reputation source with a side; 468 available items at the pin, mostly quest rewards). An item with any source that has no side, or with no listed source (`unknown`), doesn't get this flag. Once upstream supplies binding (#50), BoE items lose it, since they can cross factions through the neutral auction house.
-- `profession`: the item has `required_profession` (with its skill rank; 3 available items at the pin, such as Robe of the Archmage), or it belongs to a set whose bonus upstream activates only for that profession (such as Bloodvine Garb).
+- `faction`: the item's `faction_restriction` is Alliance or Horde (233 items at the pin, 50 of them epic, such as the Arathi Basin sets).
+- `faction_source`: the item has no faction restriction, but every listed source is locked to one faction (a quest, vendor or reputation source with a side; 1,254 items at the pin: 1,155 only from quests, 98 only from vendors and 1 from both). An item with any source that has no side, or with no listed source (`unknown`), doesn't get this flag. Once upstream supplies binding (#50), BoE items lose it, since they can cross factions through the neutral auction house.
+- `profession`: the item has `required_profession` (3 items at the pin, such as Robe of the Archmage), or it belongs to a set whose bonus upstream activates only for that profession (such as Bloodvine Garb). The flag carries the required skill rank only when upstream's item database supplies it. At the pinned commit it supplies the profession but not the rank, so `skill_rank` is left out. Like binding and PvP rank, we take the rank from upstream only, never from a hand-kept table or another site (#50 watches for it, and #60 fails the build when upstream adds a rank field we don't read).
+
+Counts above are distinct item ids (an item with random suffixes counts once) in at least one spec's phase 1 pool at the pinned commit.
 
 Professions in search: upstream applies a profession set bonus only when the player has the profession, and may gate other effects (such as Engineering explosives) on it. Each candidate set is therefore simmed with the professions it needs: the professions its `profession` items and active profession set bonuses require, then the scenario's professions in order to fill two. A set that needs more than two professions is invalid. Ranking requests hold one player setup, so candidate sets that need different professions are ranked in separate requests, one per profession pair. The BiS records the professions it was simmed with, and the site shows them when they differ from the scenario's.
 
@@ -207,7 +209,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 - Item id, random suffix id and suffix name (for items with suffixes), display name (item name plus suffix name, for example "Runed Ring of the Tiger"), slot, ilvl, enchant, reforge. Results and `changes.json` identify an item by item id plus suffix id.
 - Source: category, and the raid and boss, dungeon, profession (with BoP or BoE when upstream supplies it), faction and standing, vendor, or PvP rank (when upstream supplies it).
 - For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
-- Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `restrictions` (each with its kind, `faction`, `faction_source` or `profession`, and its faction or profession and skill rank).
+- Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `restrictions` (each with its kind, `faction`, `faction_source` or `profession`, and its faction or profession, plus the profession's skill rank when upstream supplies it).
 
 **Tier list**
 
@@ -232,7 +234,7 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 **Site: Vercel**
 
 - A static site built from the JSON and deployed by Vercel's Git integration on every push to the main branch. Hobby allows 100 deploys a day and 100 MB per deploy; we deploy only the latest results, and full run history stays in the repo ([Vercel limits](https://vercel.com/docs/limits)). Hobby can't connect to repos owned by a GitHub organization, so the repo lives under a personal account. Hobby is non-commercial only; adding ads or donations-for-perks later would need Pro or another host.
-- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring 300", next to the best alternative without that restriction and its % loss); a changes page; a methodology page listing fight profiles and assumptions.
+- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring", with the skill rank added, as in "Requires Tailoring 300", only once upstream supplies it, next to the best alternative without that restriction and its % loss); a changes page; a methodology page listing fight profiles and assumptions.
 - Every page shows the upstream wowsims version it was simmed with and a visible link to wowsims, as their MIT license notice asks.
 - During development the subdomain simply isn't shared. Launch means announcing it.
 
