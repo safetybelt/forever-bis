@@ -2,7 +2,6 @@
 package pool
 
 import (
-	"cmp"
 	"fmt"
 	"slices"
 	"time"
@@ -15,12 +14,16 @@ const newItemWindow = 7 * 24 * time.Hour
 
 type Item struct {
 	Gear              *adapter.GearItem    `json:"gear"`
+	SuffixID          int32                `json:"random_suffix_id,omitempty"`
+	SuffixName        string               `json:"suffix_name,omitempty"`
+	DisplayName       string               `json:"display_name"`
+	Stats             adapter.GearStats    `json:"stats"`
 	Sources           []adapter.ItemSource `json:"sources"`
 	UnsimulatedEffect bool                 `json:"unsimulated_effect"`
 	NewItem           bool                 `json:"new_item"`
 }
 
-// Pool groups candidates by their actual equip slots, ordered by item ID.
+// Pool groups candidates by their actual equip slots, ordered by item and suffix ID.
 // An item that fits two slots appears in both. The entries are read-only.
 type Pool struct {
 	BySlot map[adapter.ItemSlot][]*Item
@@ -41,7 +44,10 @@ func build(catalog *config.Catalog, upstream adapter.Presets, db *adapter.ItemDa
 	if err != nil {
 		return nil, err
 	}
-	gear := availableItems(db, catalog, tracking, asOf)
+	gear, err := availableItems(db, catalog, tracking, asOf)
+	if err != nil {
+		return nil, err
+	}
 	pools := make(map[string]Pool, len(catalog.Scenarios))
 	for _, scenario := range catalog.Scenarios {
 		if len(scenario.Builds) == 0 {
@@ -67,12 +73,16 @@ func forSpec(items []*Item, rules adapter.EquipRules) Pool {
 	return p
 }
 
-func availableItems(db *adapter.ItemDatabase, catalog *config.Catalog, tracking adapter.ItemTracking, asOf time.Time) []*Item {
+func availableItems(db *adapter.ItemDatabase, catalog *config.Catalog, tracking adapter.ItemTracking, asOf time.Time) ([]*Item, error) {
 	overrides := make(map[int32]string, len(catalog.ItemOverrides))
 	for _, override := range catalog.ItemOverrides {
 		overrides[override.ItemID] = override.Action
 	}
 	sources := adapter.ItemSources(db)
+	suffixes := make(map[int32]*adapter.RandomSuffix, len(db.GetRandomSuffixes()))
+	for _, suffix := range db.GetRandomSuffixes() {
+		suffixes[suffix.GetId()] = suffix
+	}
 	items := make([]*Item, 0, len(db.GetItems()))
 	for _, gear := range db.GetItems() {
 		id := gear.GetId()
@@ -81,14 +91,32 @@ func availableItems(db *adapter.ItemDatabase, catalog *config.Catalog, tracking 
 		}
 		seen, known := tracking.FirstSeen[id]
 		age := asOf.Sub(seen)
-		items = append(items, &Item{
-			Gear: gear, Sources: sources[id],
+		item := Item{
+			Gear: gear, Sources: sources[id], DisplayName: gear.GetName(),
 			UnsimulatedEffect: tracking.Missing[id] || tracking.MissingSets[gear.GetSetId()],
 			NewItem:           known && age >= 0 && age <= newItemWindow,
-		})
+		}
+		options := gear.GetRandomSuffixOptions()
+		if len(options) == 0 {
+			item.Stats = adapter.StatsForItem(gear, nil)
+			items = append(items, &item)
+			continue
+		}
+		for _, suffixID := range slices.Compact(slices.Sorted(slices.Values(options))) {
+			suffix := suffixes[suffixID]
+			if suffixID <= 0 || suffix == nil {
+				return nil, fmt.Errorf("item %d (%s) references unknown random suffix %d", id, gear.GetName(), suffixID)
+			}
+			candidate := item
+			candidate.SuffixID = suffixID
+			candidate.SuffixName = suffix.GetName()
+			candidate.DisplayName += " " + candidate.SuffixName
+			candidate.Stats = adapter.StatsForItem(gear, suffix)
+			items = append(items, &candidate)
+		}
 	}
-	slices.SortFunc(items, func(a, b *Item) int { return cmp.Compare(a.Gear.GetId(), b.Gear.GetId()) })
-	return items
+	slices.SortFunc(items, func(a, b *Item) int { return compareItemKeys(a.Key(), b.Key()) })
+	return items, nil
 }
 
 func available(phase, currentPhase int, override string) bool {
