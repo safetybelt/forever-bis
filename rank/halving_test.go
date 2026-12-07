@@ -102,6 +102,65 @@ func TestSuccessiveHalvingRechecksConstraintsAtFinalPrecision(t *testing.T) {
 	}
 }
 
+func TestSuccessiveHalvingKeepsTMIIntervalsThatReachTheCeiling(t *testing.T) {
+	candidates := syntheticGear(3)
+	ceiling := 100.0
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 40, TargetErrorPct: 0.1, Finalists: 1}
+	results, err := halve(candidates, DPS, Constraints{MaxTMI: &ceiling}, cfg, func(gear *adapter.EquipmentSpec, budget int32, precision float64) (adapter.RankMetrics, error) {
+		i := slices.Index(candidates, gear)
+		dps := []float64{20, 10, 30}[i]
+		tmi := []float64{102, 90, 103}[i]
+		if precision > 0 {
+			if i != 0 {
+				t.Fatalf("candidate %d reached final precision, want only candidate 0", i)
+			}
+			tmi = ceiling
+		}
+		return adapter.RankMetrics{
+			DPS: sample(dps, budget),
+			TMI: adapter.Estimate{Mean: tmi, Error95: 2, Samples: budget},
+		}, nil
+	})
+	if err != nil || !slices.Equal(indices(results), []int{0}) {
+		t.Fatalf("got finalists %v, %v, want [0]", indices(results), err)
+	}
+}
+
+func TestSuccessiveHalvingBreaksTiesByIndexAndCapsFinalists(t *testing.T) {
+	// The single early round leaves three candidates for two finalist spots.
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 40, TargetErrorPct: 0.1, Finalists: 2}
+	results, err := halve(syntheticGear(6), DPS, Constraints{}, cfg, func(_ *adapter.EquipmentSpec, budget int32, _ float64) (adapter.RankMetrics, error) {
+		return adapter.RankMetrics{DPS: sample(100, budget)}, nil
+	})
+	if err != nil || !slices.Equal(indices(results), []int{0, 1}) {
+		t.Fatalf("got finalists %v, %v, want [0 1]", indices(results), err)
+	}
+}
+
+func TestSuccessiveHalvingRejectsMissingMetrics(t *testing.T) {
+	minTPS, maxTMI := 90.0, 100.0
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 40, TargetErrorPct: 0.1, Finalists: 1}
+	for _, tc := range []struct {
+		name        string
+		metric      Metric
+		constraints Constraints
+		metrics     adapter.RankMetrics
+	}{
+		{"missing objective", TMI, Constraints{}, adapter.RankMetrics{DPS: sample(100, 40)}},
+		{"missing constrained TPS", DPS, Constraints{MinTPS: &minTPS}, adapter.RankMetrics{DPS: sample(100, 40)}},
+		{"missing constrained TMI", DPS, Constraints{MaxTMI: &maxTMI}, adapter.RankMetrics{DPS: sample(100, 40)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			results, err := halve(syntheticGear(1), tc.metric, tc.constraints, cfg, func(*adapter.EquipmentSpec, int32, float64) (adapter.RankMetrics, error) {
+				return tc.metrics, nil
+			})
+			if err == nil || err.Error() != "candidate 0: missing metric for objective or constraints" || len(results) != 0 {
+				t.Fatalf("got finalists %v, %v, want a missing-metric error and no results", indices(results), err)
+			}
+		})
+	}
+}
+
 func TestSuccessiveHalvingReturnsSimErrors(t *testing.T) {
 	want := errors.New("sim failed")
 	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 200, TargetErrorPct: 0.1, Finalists: 1}
@@ -155,6 +214,35 @@ func TestSuccessiveHalvingBackfillsAtFinalPrecision(t *testing.T) {
 				t.Fatalf("got %v, %v, want %v", indices(rows), err, tc.want)
 			}
 		})
+	}
+}
+
+func TestSuccessiveHalvingBackfillsFromLatestThenEarlierReserve(t *testing.T) {
+	candidates := syntheticGear(8)
+	floor := 100.0
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 80, TargetErrorPct: 0.1, Finalists: 3}
+	// The early rounds cut 8 to 4 to 3. Two finalists miss the TPS floor,
+	// so the ranker needs candidate 3 from the later round and 4 from the first.
+	var finalCalls []int
+	results, err := halve(candidates, DPS, Constraints{MinTPS: &floor}, cfg, func(gear *adapter.EquipmentSpec, budget int32, precision float64) (adapter.RankMetrics, error) {
+		i := slices.Index(candidates, gear)
+		dps, tps := float64(10-i), floor
+		if precision > 0 {
+			finalCalls = append(finalCalls, i)
+			switch i {
+			case 1, 2:
+				tps--
+			case 3, 4:
+				dps = float64(30 - i)
+			}
+		}
+		return adapter.RankMetrics{DPS: sample(dps, budget), TPS: sample(tps, budget)}, nil
+	})
+	if err != nil || !slices.Equal(indices(results), []int{3, 4, 0}) {
+		t.Fatalf("got finalists %v, %v, want [3 4 0] sorted by final DPS", indices(results), err)
+	}
+	if !slices.Equal(finalCalls, []int{0, 1, 2, 3, 4}) {
+		t.Fatalf("final sims ran in order %v, want [0 1 2 3 4]", finalCalls)
 	}
 }
 

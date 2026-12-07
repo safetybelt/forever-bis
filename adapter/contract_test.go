@@ -242,6 +242,36 @@ func TestTankAdapterContract(t *testing.T) {
 				}
 			})
 
+			if tc.scenario == "protectionWarrior" {
+				t.Run("TMI precision", func(t *testing.T) {
+					// At this target the seeded fixture reaches TMI precision before DPS precision.
+					const capIterations, targetErrorPct = 2000, 1.0
+					settings := &Settings{Player: player, Encounter: base.Encounter, Tanks: base.Raid.Tanks}
+					request := SoloRaidRequest(settings, capIterations)
+					request.SimOptions.Precision = &proto.SimPrecision{Metric: RankTMI, TargetErrorPct: targetErrorPct}
+					tmiRun := RaidSim(tc.scenario, request)
+					if err := tmiRun.GetError(); err != nil {
+						t.Fatal(err)
+					}
+					request.SimOptions.Precision.Metric = RankDPS
+					dpsRun := RaidSim(tc.scenario, request)
+					if err := dpsRun.GetError(); err != nil {
+						t.Fatal(err)
+					}
+					if tmiRun.GetIterationsDone() == dpsRun.GetIterationsDone() {
+						t.Fatalf("precision fixture did not distinguish TMI and DPS: both stopped at %d iterations (TMI error %.3f%%, DPS error %.3f%%)",
+							tmiRun.GetIterationsDone(), tmiRun.GetErrorPct(), dpsRun.GetErrorPct())
+					}
+					metrics, err := SimulateLoadout(tc.scenario, settings, gear, RankTMI, capIterations, targetErrorPct)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if got, want := metrics.TMI.Samples, tmiRun.GetIterationsDone(); got != want {
+						t.Fatalf("TMI loadout used %d iterations, want %d from TMI precision (DPS precision used %d)", got, want, dpsRun.GetIterationsDone())
+					}
+				})
+			}
+
 			t.Run("weights", func(t *testing.T) {
 				const attackPower, armor = proto.Stat_StatAttackPower, proto.Stat_StatArmor
 				request := &StatWeightsRequest{
