@@ -4,7 +4,19 @@ import (
 	"testing"
 
 	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
 )
+
+func TestEstimateReports95PercentHalfWidth(t *testing.T) {
+	// Samples [2, 2, 2, 2, 12] have mean 4 and standard error 2.
+	metric := &proto.DistributionMetrics{
+		Avg: 4, Stdev: 4,
+		AggregatorData: &proto.AggregatorData{N: 5, SumSq: 160},
+	}
+	if got, want := estimate(metric), (Estimate{Mean: 4, Error95: 3.92, Samples: 5}); got != want {
+		t.Fatalf("estimate = %+v, want %+v", got, want)
+	}
+}
 
 func TestFitStone(t *testing.T) {
 	const sharp, blunt = core.DenseSharpeningStoneID, core.DenseWeightstoneID
