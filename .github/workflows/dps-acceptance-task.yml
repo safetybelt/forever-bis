@@ -43,3 +43,40 @@ jobs:
       task: ${{ inputs.task }}
       segment: 4
       resume: ${{ needs.third.outputs.resume }}
+
+  fifth:
+    needs: fourth
+    if: needs.fourth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 5
+      resume: ${{ needs.fourth.outputs.resume }}
+
+  sixth:
+    needs: fifth
+    if: needs.fifth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 6
+      resume: ${{ needs.fifth.outputs.resume }}
+
+  seventh:
+    needs: sixth
+    if: needs.sixth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 7
+      resume: ${{ needs.sixth.outputs.resume }}
+
+  eighth:
+    needs: seventh
+    if: needs.seventh.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 8
+      resume: ${{ needs.seventh.outputs.resume }}
+      last: true

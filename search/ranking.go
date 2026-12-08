@@ -172,6 +172,34 @@ func (e *engine) optimize(g loadout, only *adapter.ItemSlot) (contender, error) 
 	return contender{g, best.metrics.DPS.Mean}, nil
 }
 
+// All weapons survive pruning. Rank each parent's weapon combinations before
+// comparing the shortlisted full sets together, so one bulk request does not
+// contain the entire beam crossed with every weapon, suffix and enchant.
+func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool.Item) ([]contender, error) {
+	partition := len(beam) > 1 && (slot == adapter.MainHand || slot == adapter.OffHand)
+	var choices, survivors []loadout
+	for _, current := range beam {
+		choices = append(choices, current.gear)
+		for _, item := range items {
+			choices = append(choices, e.all.swaps(current.gear, slot, item)...)
+		}
+		if partition {
+			rows, err := e.rank(choices)
+			if err != nil {
+				return nil, err
+			}
+			for _, row := range rows {
+				survivors = append(survivors, row.gear)
+			}
+			choices = choices[:0]
+		}
+	}
+	if partition {
+		return e.rank(survivors)
+	}
+	return e.rank(choices)
+}
+
 // Grow complete loadouts one slot at a time, carrying the configured number
 // of finalists so multi-slot combinations can survive intermediate rankings.
 func (e *engine) search(start loadout) ([]contender, error) {
@@ -183,14 +211,7 @@ func (e *engine) search(start loadout) ([]contender, error) {
 		if len(items) == 0 {
 			continue
 		}
-		var choices []loadout
-		for _, current := range beam {
-			choices = append(choices, current.gear)
-			for _, item := range items {
-				choices = append(choices, e.all.swaps(current.gear, slot, item)...)
-			}
-		}
-		rows, err := e.rank(choices)
+		rows, err := e.rankSlot(beam, slot, items)
 		if err != nil {
 			return nil, err
 		}

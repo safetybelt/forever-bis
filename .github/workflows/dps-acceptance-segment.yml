@@ -11,6 +11,9 @@ on:
         type: number
       resume:
         type: string
+      last:
+        type: boolean
+        default: false
     outputs:
       resume:
         value: ${{ jobs.simulate.outputs.resume }}
@@ -59,7 +62,7 @@ jobs:
           if [[ $status -ne 124 ]]; then exit "$status"; fi
           after=$(count_results)
           echo "Runner deadline reached with $after completed simulations ($before restored)."
-          if [[ $after -le $before || $SEGMENT -eq 4 ]]; then exit 1; fi
+          if [[ $after -le $before ]]; then exit 1; fi
           tar -cf "$DPS_ACCEPTANCE_DIR/simulations.tar" --exclude='*.tmp' -C "$DPS_ACCEPTANCE_DIR/simulations" .
           key=$(printf '%s' "$DPS_ACCEPTANCE_TASK" | sha256sum | cut -d' ' -f1)
           echo "resume=resume-$key-$SEGMENT-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -71,6 +74,11 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 7
+      - name: Check the final segment finished
+        if: inputs.last && steps.check.outputs.resume != ''
+        run: |
+          echo "The full search exceeded the workflow budget. Its completed simulations are in the resume artifact."
+          exit 1
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.resume == '' && fromJSON(inputs.task).kind != 'bonus'
         with:
