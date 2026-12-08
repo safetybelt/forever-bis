@@ -22,6 +22,10 @@ func TestDPSAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if task := os.Getenv("DPS_ACCEPTANCE_TASK"); task != "" {
+		runAcceptanceTask(t, c, upstream, task, os.Getenv("DPS_ACCEPTANCE_DIR"))
+		return
+	}
 	pools, err := pool.Build(c, upstream, time.Unix(0, 0))
 	if err != nil {
 		t.Fatal(err)
@@ -36,19 +40,25 @@ func TestDPSAcceptance(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i, b := range s.Builds {
-				preset, err := adapter.SimulateLoadout(s.Spec+"/"+b.ID, b.Settings, b.Settings.Player.Equipment, adapter.RankDPS, c.Ranking.MaxIterations, c.Ranking.TargetErrorPct)
-				if err != nil || preset.DPS.Samples == 0 {
-					t.Fatalf("%s preset: %+v, %v", b.ID, preset, err)
-				}
-				change := difference(r.Builds[i].Best.Metrics, Metrics{DPS: preset.DPS})
-				if change.DPSPct < -change.ErrorPct {
-					t.Errorf("%s loses to preset by %g%% ±%g%%", b.ID, -change.DPSPct, change.ErrorPct)
-				}
+				checkPreset(t, s, b, r.Builds[i].Best.Metrics, c.Ranking)
 			}
 			checkSwaps(t, r.BuildSearch)
 			if r.OtherRace != nil {
 				checkSwaps(t, *r.OtherRace)
 			}
 		})
+	}
+}
+
+func checkPreset(t *testing.T, s config.Scenario, b config.TalentBuild, best Metrics, cfg config.Ranking) {
+	t.Helper()
+	preset, err := adapter.SimulateLoadout(s.Spec+"/"+b.ID, b.Settings, b.Settings.Player.Equipment, adapter.RankDPS, cfg.MaxIterations, cfg.TargetErrorPct)
+	if err != nil || preset.DPS.Samples == 0 {
+		t.Fatalf("%s preset: %+v, %v", b.ID, preset.DPS, err)
+	}
+	change := difference(best, Metrics{DPS: preset.DPS})
+	t.Logf("%s/%s: %.3f DPS vs preset %.3f (%+.3f%% ±%.3f%%)", s.Spec, b.ID, best.DPS.Mean, preset.DPS.Mean, change.DPSPct, change.ErrorPct)
+	if change.DPSPct < -change.ErrorPct {
+		t.Errorf("%s loses to preset by %g%% ±%g%%", b.ID, -change.DPSPct, change.ErrorPct)
 	}
 }

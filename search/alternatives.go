@@ -125,21 +125,29 @@ func parseBonus(label string) (bonusLimit, error) {
 
 func (e *engine) withoutBonuses(report *BuildSearch, winner loadout) error {
 	for _, name := range report.Best.Bonuses {
-		limit, err := parseBonus(name)
+		row, err := e.withoutBonus(name, winner, report.Best.Metrics)
 		if err != nil {
 			return err
 		}
-		constrained := *e
-		constrained.limit = limit
-		rows, err := constrained.search(winner)
-		if err != nil {
-			return err
-		}
-		best := constrained.set(rows[0].gear)
-		if slices.Contains(best.Bonuses, name) {
-			return fmt.Errorf("best set without %s still activates bonus", name)
-		}
-		report.Without = append(report.Without, WithoutBonus{name, best, difference(best.Metrics, report.Best.Metrics)})
+		report.Without = append(report.Without, row)
 	}
 	return nil
+}
+
+func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics) (WithoutBonus, error) {
+	limit, err := parseBonus(name)
+	if err != nil {
+		return WithoutBonus{}, err
+	}
+	constrained := *e
+	constrained.limit = limit
+	rows, err := constrained.search(winner)
+	if err != nil {
+		return WithoutBonus{}, err
+	}
+	best := constrained.set(rows[0].gear)
+	if slices.Contains(best.Bonuses, name) {
+		return WithoutBonus{}, fmt.Errorf("best set without %s still activates bonus", name)
+	}
+	return WithoutBonus{name, best, difference(best.Metrics, baseline)}, nil
 }

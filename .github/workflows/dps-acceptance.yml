@@ -11,31 +11,20 @@ permissions:
   contents: read
 
 jobs:
-  scenarios:
+  plan-specs:
     if: github.event_name != 'pull_request' || github.event.label.name == 'run:dps-acceptance'
-    runs-on: ubuntu-latest
-    outputs:
-      specs: ${{ steps.catalog.outputs.specs }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: catalog
-        run: echo "specs=$(jq -sc '[.[] | select(.role == "dps") | .spec]' config/scenarios/*.json)" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/dps-acceptance-plan.yml
+    with:
+      stage: specs
 
-  search:
-    needs: scenarios
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
+  specs:
+    needs: plan-specs
+    name: ${{ matrix.spec }}
     strategy:
       fail-fast: false
       matrix:
-        spec: ${{ fromJSON(needs.scenarios.outputs.specs) }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: make prepare
-      - name: Check preset and single-slot swaps
-        env:
-          SPEC: ${{ matrix.spec }}
-        run: GOWORK="$PWD/.build/go.work" go test -tags=with_db,nightly -count=1 -timeout=6h -run "^TestDPSAcceptance$/^${SPEC}$" ./search
+        include: ${{ fromJSON(needs.plan-specs.outputs.tasks) }}
+    uses: ./.github/workflows/dps-acceptance-spec.yml
+    with:
+      spec: ${{ matrix.spec }}
+      builds: ${{ toJSON(matrix.builds) }}
