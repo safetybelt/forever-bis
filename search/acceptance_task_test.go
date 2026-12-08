@@ -50,7 +50,7 @@ func snapshotBuild(s config.Scenario, r *buildRun) acceptanceSnapshot {
 	return out
 }
 
-func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.TalentBuild, all *catalog, rc config.Ranking, bonus string) (WithoutBonus, error) {
+func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.TalentBuild, all *catalog, rc config.Ranking, bonus string, sims simulations) (WithoutBonus, error) {
 	if !slices.Contains(snap.Bonuses, bonus) {
 		return WithoutBonus{}, fmt.Errorf("bonus %q is absent on %s/%s", bonus, s.Spec, b.ID)
 	}
@@ -70,7 +70,7 @@ func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.
 			choices.BySlot[slot] = append(choices.BySlot[slot], item)
 		}
 	}
-	e := engine{id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, measured: map[loadout]measurement{}}
+	e := engine{id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
 	return e.withoutBonus(bonus, fromProto(snap.Gear), snap.Metrics)
 }
 
@@ -97,9 +97,13 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		t.Fatal(err)
 	}
 	all := indexPool(pools[s.Spec])
+	sims := recordedSimulations{dir: filepath.Join(dir, "simulations"), source: liveSimulations{}}
+	if err := os.MkdirAll(sims.dir, 0755); err != nil {
+		t.Fatal(err)
+	}
 	var run *buildRun
 	if task.Kind == "build" {
-		run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking)
+		run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {
@@ -114,7 +118,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		}
 		switch task.Kind {
 		case "bonus":
-			row, err := snap.simulateWithoutBonus(s, b, &all, c.Ranking, task.Bonus)
+			row, err := snap.simulateWithoutBonus(s, b, &all, c.Ranking, task.Bonus, sims)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -124,7 +128,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 			if snap.ChallengerGear == nil || snap.ChallengerRace == s.DefaultRace {
 				t.Fatal("missing winning challenger")
 			}
-			result, runErr := rerunRace(s, b, snap.ChallengerRace, fromProto(snap.ChallengerGear), &all, c.Pruning, c.Ranking)
+			result, runErr := rerunRace(s, b, snap.ChallengerRace, fromProto(snap.ChallengerGear), &all, c.Pruning, c.Ranking, sims)
 			if runErr != nil {
 				t.Fatal(runErr)
 			}

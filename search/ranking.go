@@ -25,6 +25,24 @@ type engine struct {
 	selected pool.Pool
 	limit    bonusLimit
 	measured map[loadout]measurement
+	sims     simulations
+}
+
+// Acceptance runners can persist the results of these two expensive calls.
+// The search, optimizer and comparisons use the same path on every runner.
+type simulations interface {
+	bulk(rank.Bulk, []*adapter.EquipmentSpec) ([]rank.Result, error)
+	loadout(string, *adapter.Settings, config.Ranking) (adapter.RankMetrics, error)
+}
+
+type liveSimulations struct{}
+
+func (liveSimulations) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+	return r.Rank(gear, rank.DPS, rank.Constraints{})
+}
+
+func (liveSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.RankMetrics, error) {
+	return adapter.SimulateLoadout(id, settings, settings.Player.Equipment, rank.DPS, cfg.MaxIterations, cfg.TargetErrorPct)
 }
 
 func (e *engine) pair(g loadout) (professions, bool) {
@@ -63,7 +81,7 @@ func (e *engine) rank(gear []loadout) ([]contender, error) {
 			input[i] = g.equipment()
 		}
 		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: e.cfg}
-		rows, err := r.Rank(input, rank.DPS, rank.Constraints{})
+		rows, err := e.sims.bulk(r, input)
 		if err != nil {
 			return nil, err
 		}
@@ -90,7 +108,7 @@ func (e *engine) measure(g loadout) (measurement, error) {
 		return measurement{}, fmt.Errorf("invalid professions for loadout")
 	}
 	settings := withGear(e.base, g, pair)
-	m, err := adapter.SimulateLoadout(e.id, settings, settings.Player.Equipment, rank.DPS, e.cfg.MaxIterations, e.cfg.TargetErrorPct)
+	m, err := e.sims.loadout(e.id, settings, e.cfg)
 	if err != nil {
 		return measurement{}, err
 	}

@@ -11,30 +11,35 @@ permissions:
   contents: read
 
 jobs:
-  simulate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: make prepare
-      - uses: actions/download-artifact@v4
-        if: fromJSON(inputs.task).checkpoint != ''
-        with:
-          name: ${{ fromJSON(inputs.task).checkpoint }}
-          path: .build/acceptance/input
-      - name: Simulate and check
-        env:
-          DPS_ACCEPTANCE_TASK: ${{ inputs.task }}
-          DPS_ACCEPTANCE_DIR: ${{ github.workspace }}/.build/acceptance
-        run: GOWORK="$PWD/.build/go.work" go test -v -tags=with_db,nightly -count=1 -timeout=6h -run '^TestDPSAcceptance$' ./search
-      - uses: actions/upload-artifact@v4
-        if: fromJSON(inputs.task).kind != 'bonus'
-        with:
-          name: dps-${{ fromJSON(inputs.task).kind }}-${{ fromJSON(inputs.task).spec }}-${{ fromJSON(inputs.task).build }}
-          path: .build/acceptance/output/snapshot.json
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 2
+  first:
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 1
+
+  second:
+    needs: first
+    if: needs.first.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 2
+      resume: ${{ needs.first.outputs.resume }}
+
+  third:
+    needs: second
+    if: needs.second.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 3
+      resume: ${{ needs.second.outputs.resume }}
+
+  fourth:
+    needs: third
+    if: needs.third.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 4
+      resume: ${{ needs.third.outputs.resume }}

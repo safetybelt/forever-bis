@@ -1,0 +1,81 @@
+name: Simulate a DPS acceptance segment
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        required: true
+        type: string
+      segment:
+        required: true
+        type: number
+      resume:
+        type: string
+    outputs:
+      resume:
+        value: ${{ jobs.simulate.outputs.resume }}
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    outputs:
+      resume: ${{ steps.check.outputs.resume }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make prepare
+      - uses: actions/download-artifact@v4
+        if: fromJSON(inputs.task).checkpoint != ''
+        with:
+          name: ${{ fromJSON(inputs.task).checkpoint }}
+          path: .build/acceptance/input
+      - uses: actions/download-artifact@v4
+        if: inputs.resume != ''
+        with:
+          name: ${{ inputs.resume }}
+          path: .build/acceptance
+      - name: Simulate and check
+        id: check
+        env:
+          DPS_ACCEPTANCE_TASK: ${{ inputs.task }}
+          DPS_ACCEPTANCE_DIR: ${{ github.workspace }}/.build/acceptance
+          SEGMENT: ${{ inputs.segment }}
+        run: |
+          mkdir -p "$DPS_ACCEPTANCE_DIR/simulations"
+          if [[ -f "$DPS_ACCEPTANCE_DIR/simulations.tar" ]]; then
+            tar -xf "$DPS_ACCEPTANCE_DIR/simulations.tar" -C "$DPS_ACCEPTANCE_DIR/simulations"
+          fi
+          count_results() { find "$DPS_ACCEPTANCE_DIR/simulations" -name '*.json' | wc -l; }
+          before=$(count_results)
+          status=0
+          GOWORK="$PWD/.build/go.work" timeout --kill-after=30s 330m \
+            go test -v -tags=with_db,nightly -count=1 -timeout=0 -run '^TestDPSAcceptance$' ./search || status=$?
+          if [[ $status -ne 124 ]]; then exit "$status"; fi
+          after=$(count_results)
+          echo "Runner deadline reached with $after completed simulations ($before restored)."
+          if [[ $after -le $before || $SEGMENT -eq 4 ]]; then exit 1; fi
+          tar -cf "$DPS_ACCEPTANCE_DIR/simulations.tar" --exclude='*.tmp' -C "$DPS_ACCEPTANCE_DIR/simulations" .
+          key=$(printf '%s' "$DPS_ACCEPTANCE_TASK" | sha256sum | cut -d' ' -f1)
+          echo "resume=resume-$key-$SEGMENT-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.resume != ''
+        with:
+          name: ${{ steps.check.outputs.resume }}
+          path: .build/acceptance/simulations.tar
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.resume == '' && fromJSON(inputs.task).kind != 'bonus'
+        with:
+          name: dps-${{ fromJSON(inputs.task).kind }}-${{ fromJSON(inputs.task).spec }}-${{ fromJSON(inputs.task).build }}
+          path: .build/acceptance/output/snapshot.json
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
