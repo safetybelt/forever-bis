@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -123,11 +124,17 @@ func TestSeededProcessResume(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer closeSession()
-		for i := 1; i <= end; i++ {
+		for i := 1; i <= 4; i++ {
 			req := &RaidSimRequest{SimOptions: seededOptions("fixture", &proto.SimOptions{Iterations: int32(i)})}
 			r, err := cachedCall("raid", req, &RaidSimResult{}, 1, func(q *RaidSimRequest) *RaidSimResult { return &RaidSimResult{IterationsDone: q.SimOptions.Iterations} }, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) })
+			if i > end && errors.Is(err, errSegmentDeadline) {
+				break
+			}
 			if err != nil || r.IterationsDone != int32(i) {
 				t.Fatalf("call %d: %v %v", i, r, err)
+			}
+			if i == end {
+				s.Deadline = time.Now()
 			}
 		}
 		t.Logf("sims_run=%d hits=%d", calls, hits)

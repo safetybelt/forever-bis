@@ -121,6 +121,21 @@ function simulate() {
   writeFileSync(join(state, "complete"), "");
 }
 
+// Sum serial work at either the target or the stage level. Pipeline target
+// labels include the source snapshot for default- and challenger-race bonuses.
+function totals(rows, field) {
+  const groups = new Map();
+  for (const row of rows) {
+    const label = row[field];
+    const total = groups.get(label) || { [field]: label };
+    for (const [name, value] of Object.entries(row)) {
+      if (typeof value === "number") total[name] = (total[name] || 0) + value;
+    }
+    groups.set(label, total);
+  }
+  return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
+}
+
 function measure() {
   mkdirSync(reports, { recursive: true });
   const stages = new Map();
@@ -128,10 +143,11 @@ function measure() {
   if (existsSync(journal)) {
     for (const line of readFileSync(journal, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
-      const id = [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.stage].filter(Boolean).join(" / ");
+      const target = [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
+      const id = target + " / " + e.stage;
       if (e.at && active) active.wall_seconds += (e.at - started) / 1000;
       if (!e.stage) { active = undefined; continue; }
-      if (!stages.has(id)) stages.set(id, { target_stage: id, wall_seconds: 0, runner_seconds: 0, sims_run: 0, iterations: 0, cache_hits: 0, prior_run_hits: 0 });
+      if (!stages.has(id)) stages.set(id, { target, target_stage: id, wall_seconds: 0, runner_seconds: 0, sims_run: 0, iterations: 0, cache_hits: 0, prior_run_hits: 0 });
       const row = stages.get(id);
       if (e.at) { active = row; started = e.at; continue; }
       if (e.hit) { row.cache_hits++; if (e.created_run !== env.GITHUB_RUN_ID) row.prior_run_hits++; }
@@ -142,14 +158,14 @@ function measure() {
   // One target occupies this runner at a time.
   for (const row of stages.values()) row.runner_seconds = row.wall_seconds;
   const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
-  const report = { run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1], spec: env.SPEC, segment: Number(env.SEGMENT), status, stages: [...stages.values()] };
+  const report = { run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1], spec: env.SPEC, segment: Number(env.SEGMENT), status, targets: totals(stages.values(), "target"), stages: [...stages.values()] };
   save(join(reports, "run.json"), report);
   const history = join(state,"measurements");
   mkdirSync(history, {recursive:true});
   save(join(history,[env.GITHUB_RUN_ID,env.GITHUB_RUN_ATTEMPT,env.SEGMENT].join("-")+".json"),report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
-  for (const r of stages.values()) lines.push("| "+[r.target_stage,r.wall_seconds.toFixed(2),r.runner_seconds.toFixed(2),r.sims_run,r.iterations,r.cache_hits,r.prior_run_hits].join(" | ")+" |");
+  for (const r of [...report.targets,...report.stages]) lines.push("| "+[r.target_stage || r.target,r.wall_seconds.toFixed(2),r.runner_seconds.toFixed(2),r.sims_run,r.iterations,r.cache_hits,r.prior_run_hits].join(" | ")+" |");
   console.log(lines.join("\n"));
   appendFileSync(env.GITHUB_STEP_SUMMARY, lines.join("\n")+"\n");
 }
@@ -174,18 +190,19 @@ function finish() {
   });
   const original = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+env.LOGICAL));
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
-  const stages = new Map();
-  for (const segment of segments) for (const row of segment.stages) {
-    const total = stages.get(row.target_stage) || {target_stage:row.target_stage};
-    for (const [field,value] of Object.entries(row)) if (typeof value === "number") total[field]=(total[field]||0)+value;
-    stages.set(row.target_stage,total);
-  }
-  const slowest = [...stages.values()].sort((a,b)=>b.runner_seconds-a.runner_seconds);
-  save(join(root,"run.json"),{run_id:env.LOGICAL,revision:env.REVISION,pin:segments[0]?.pin,status:pending.length?"incomplete":"complete",wall_seconds:wall,runner_seconds:slowest.reduce((sum,r)=>sum+r.runner_seconds,0),stages:slowest,segments});
+  const rows = segments.flatMap(segment => segment.stages);
+  const targets = totals(rows, "target");
+  const slowest = totals(rows, "target_stage");
+  save(join(root,"run.json"), {
+    run_id: env.LOGICAL, revision: env.REVISION, pin: segments[0]?.pin,
+    status: pending.length ? "incomplete" : "complete",
+    wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
+    targets, stages: slowest, segments
+  });
   if (wall > settings.nightly.target_hours*3600) {
     const title = "DPS acceptance "+env.LOGICAL+" exceeded "+settings.nightly.target_hours+" hours";
     const existing = JSON.parse(gh("issue","list","--state","all","--search",title+" in:title","--json","title"));
-    if (!existing.some(i=>i.title===title)) gh("issue","create","--label","type:automated","--title",title,"--body",slowest.slice(0,10).map(r=>r.target_stage+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
+    if (!existing.some(i=>i.title===title)) gh("issue","create","--label","type:automated","--title",title,"--body",[...targets.slice(0,5),...slowest.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
   }
   if (action === "complete") return;
   if (action === "issue") {

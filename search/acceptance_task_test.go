@@ -18,10 +18,11 @@ import (
 )
 
 type acceptanceTask struct {
-	Kind  string
-	Spec  string
-	Build string
-	Bonus string
+	Kind       string
+	Spec       string
+	Build      string
+	Bonus      string
+	Checkpoint string
 }
 
 // A later job needs the exact retained suffixes and weights of the last

@@ -43,6 +43,7 @@ type CallEvent struct {
 }
 
 var currentSession atomic.Pointer[SimulationSession]
+var errSegmentDeadline = errors.New("segment deadline reached")
 
 func (s *SimulationSession) Install() (func(), error) {
 	if err := os.MkdirAll(s.Directory, 0755); err != nil {
@@ -160,8 +161,10 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
 	}
 	if !s.Deadline.IsZero() && !time.Now().Before(s.Deadline) {
-		s.OnBoundary(kind, estimate)
-		return blank, fmt.Errorf("segment deadline reached")
+		if s.OnBoundary != nil {
+			s.OnBoundary(kind, estimate)
+		}
+		return blank, fmt.Errorf("%w before %s (estimated %s)", errSegmentDeadline, kind, estimate)
 	}
 	started := time.Now()
 	result := call(req)
