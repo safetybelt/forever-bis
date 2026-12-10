@@ -154,7 +154,7 @@ test("partial failure continues only unfinished healthy specs, including after a
   assert.equal(resumeContext(fresh, { ...report, pending: [] }), fresh);
 });
 
-function finishFixture(t, measurements) {
+function finishFixture(t, measurements, prepareMeasurements) {
   const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, "config"));
@@ -168,6 +168,7 @@ function finishFixture(t, measurements) {
     const stages = [{ target: spec, target_stage: spec + " pruning", iterations, runner_seconds: 2 }];
     writeFileSync(join(path, "run.json"), JSON.stringify({ spec, segment, status, stages }));
   }
+  if (prepareMeasurements) prepareMeasurements(dir, root);
   const outputs = join(dir, "outputs");
   const script = new URL("./dps-segment.mjs", import.meta.url).href;
   const run = (code, extra = {}) => execFileSync(process.execPath, ["--input-type=module", "-e",
@@ -177,6 +178,34 @@ function finishFixture(t, measurements) {
   const report = JSON.parse(readFileSync(join(root, "run.json"), "utf8"));
   return { report, outputs, run };
 }
+
+test("a failed checkpoint upload reaches the final report even when simulation completed", t => {
+  const workflow = readFileSync(".github/workflows/dps-acceptance-spec.yml", "utf8");
+  const steps = workflow.split(/^      - /m).slice(1);
+  const checkpoint = steps.findIndex(step => step.includes("path: .build/acceptance/state"));
+  const measure = steps.findIndex(step => step.includes("run: node scripts/dps-segment.mjs measure"));
+  const upload = steps.findIndex(step => step.includes("name: measurements-"));
+  assert.ok(checkpoint >= 0 && measure >= 0 && upload > measure);
+  assert.match(steps[checkpoint], /uses: actions\/upload-artifact@/);
+  assert.doesNotMatch(steps[checkpoint], /continue-on-error: true/);
+  for (const step of [steps[measure], steps[upload]]) assert.match(step, /if: always\(\)\s*$/m);
+  assert.ok(steps[measure].includes("JOB_STATUS: ${{ job.status }}"));
+
+  const { report } = finishFixture(t, [["warlock", 1, 1, "incomplete", 100]], (dir, root) => {
+    mkdirSync(join(root, "state"));
+    writeFileSync(join(root, "state/complete"), "");
+    // Actions exposes the failed upload in job.status only to subsequent steps.
+    execFileSync(process.execPath, [resolve("scripts/dps-segment.mjs"), "measure"], {
+      cwd: dir, env: { ...process.env, JOB_STATUS: checkpoint < measure ? "failure" : "success",
+        SPEC: "mage", SEGMENT: "1", GITHUB_STEP_SUMMARY: join(dir, "summary") }
+    });
+    cpSync(join(root, "reports"), join(root, "measurements/measurements-mage-1-1"), { recursive: true });
+  });
+  assert.equal(report.segments.find(row => row.spec === "mage").status, "failure");
+  assert.equal(report.status, "failure");
+  assert.deepEqual(report.failed, ["mage"]);
+  assert.deepEqual(report.pending, ["warlock"]);
+});
 
 test("finish writes partial measurements and dispatches the frozen run after a sibling failure", t => {
   const { report, outputs, run } = finishFixture(t, [["mage", 1, 1, "failure", 100], ["warlock", 1, 1, "incomplete", 7900]]);

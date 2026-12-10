@@ -83,6 +83,14 @@ jobs:
           PREFIX: ${{ steps.prepare.outputs.prefix }}
           KEY: ${{ steps.prepare.outputs.key }}
         run: node scripts/dps-segment.mjs cleanRemote
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.state.outcome == 'success' && steps.state.outputs.done == 'false'
+        with:
+          name: ${{ steps.state.outputs.artifact }}
+          path: .build/acceptance/state
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
       # A recovered complete checkpoint or a successful retry still needs an
       # outcome for this attempt, even if it executed zero simulation calls.
       - if: always()
@@ -96,13 +104,5 @@ jobs:
           path: |
             .build/acceptance/reports/run.json
             .build/acceptance/reports/calls.jsonl
-          include-hidden-files: true
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always() && steps.state.outcome == 'success' && steps.state.outputs.done == 'false'
-        with:
-          name: ${{ steps.state.outputs.artifact }}
-          path: .build/acceptance/state
-          overwrite: true
           include-hidden-files: true
           if-no-files-found: error
