@@ -136,8 +136,8 @@ func TestPinnedCatalog(t *testing.T) {
 							}
 						}
 					case "mage/fire":
-						if !slices.Equal(files, []string{"ui/specs/mage/dps/apls/deepFire.apl.json"}) {
-							t.Errorf("incorrect rotation provenance: %v", files)
+						if !slices.Equal(files, []string{"ui/specs/mage/dps/apls/deepFire.apl.json", "ui/specs/mage/dps/gear_sets/preraidFire.gear.json"}) {
+							t.Errorf("incorrect rotation or preset gear provenance: %v", files)
 						}
 					case "retribution_paladin/holy-shock":
 						const prefix = "ui/specs/paladin/retribution/"

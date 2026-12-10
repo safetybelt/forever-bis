@@ -1,0 +1,64 @@
+name: Check a DPS spec
+
+on:
+  workflow_call:
+    inputs:
+      spec:
+        required: true
+        type: string
+      builds:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  builds:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.builds) }}
+    uses: ./.github/workflows/dps-acceptance-task.yml
+    with:
+      task: ${{ toJSON(matrix) }}
+
+  plan-races:
+    needs: builds
+    uses: ./.github/workflows/dps-acceptance-plan.yml
+    with:
+      stage: races
+      spec: ${{ inputs.spec }}
+
+  races:
+    needs: plan-races
+    if: needs.plan-races.outputs.tasks != '[]'
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan-races.outputs.tasks) }}
+    uses: ./.github/workflows/dps-acceptance-task.yml
+    with:
+      task: ${{ toJSON(matrix) }}
+
+  plan-bonuses:
+    needs: [plan-races, races]
+    if: always() && needs.plan-races.result == 'success' && (needs.races.result == 'success' || needs.races.result == 'skipped')
+    uses: ./.github/workflows/dps-acceptance-plan.yml
+    with:
+      stage: bonuses
+      spec: ${{ inputs.spec }}
+
+  bonuses:
+    needs: plan-bonuses
+    if: always() && needs.plan-bonuses.result == 'success' && needs.plan-bonuses.outputs.tasks != '[]'
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan-bonuses.outputs.tasks) }}
+    uses: ./.github/workflows/dps-acceptance-task.yml
+    with:
+      task: ${{ toJSON(matrix) }}

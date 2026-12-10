@@ -61,12 +61,13 @@ type scenarioConfig struct {
 }
 
 type buildConfig struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Purpose   string `json:"purpose"`
-	Talents   string `json:"talents,omitempty"`
-	BuildFile string `json:"build_file,omitempty"`
-	Rotation  string `json:"rotation,omitempty"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Purpose    string `json:"purpose"`
+	Talents    string `json:"talents,omitempty"`
+	BuildFile  string `json:"build_file,omitempty"`
+	PresetGear string `json:"preset_gear,omitempty"`
+	Rotation   string `json:"rotation,omitempty"`
 }
 
 type Catalog struct {
@@ -99,6 +100,7 @@ type TalentBuild struct {
 	Name          string
 	Purpose       string
 	Settings      *adapter.Settings
+	PresetGear    *adapter.EquipmentSpec
 	UpstreamFiles []string
 }
 
@@ -299,6 +301,7 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (TalentBuild, error) {
 	settings := pb.CloneOf(base)
 	files := []string{}
+	preset := base.Player.Equipment
 	if cfg.BuildFile != "" {
 		if cfg.Talents != "" {
 			return TalentBuild{}, fmt.Errorf("talents and build_file are mutually exclusive")
@@ -309,6 +312,9 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		if err := adapter.ApplyBuild(settings, build, def.id); err != nil {
 			return TalentBuild{}, err
+		}
+		if gear := build.GetPlayer().GetEquipment(); len(gear.GetItems()) > 0 {
+			preset = gear
 		}
 		files = uniqueFiles(files, buildFiles)
 		if cfg.Rotation == "" {
@@ -329,7 +335,18 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		files = uniqueFiles(files, rotationFiles)
 	}
-	return TalentBuild{ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
+	if cfg.PresetGear != "" {
+		gear, gearFiles, err := readSpecFile(upstream, def, cfg.PresetGear, "gear_sets", ".gear.json", ".gear.siml")
+		if err != nil {
+			return TalentBuild{}, err
+		}
+		preset = gear.GetPlayer().GetEquipment()
+		if len(preset.GetItems()) == 0 {
+			return TalentBuild{}, fmt.Errorf("%s: empty preset gear", cfg.PresetGear)
+		}
+		files = uniqueFiles(files, gearFiles)
+	}
+	return TalentBuild{PresetGear: preset, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
 }
 
 func validateOverrides(overrides []ItemOverride) error {

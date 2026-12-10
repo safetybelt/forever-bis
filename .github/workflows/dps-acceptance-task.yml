@@ -1,0 +1,82 @@
+name: Run a DPS acceptance job
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  first:
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 1
+
+  second:
+    needs: first
+    if: needs.first.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 2
+      resume: ${{ needs.first.outputs.resume }}
+
+  third:
+    needs: second
+    if: needs.second.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 3
+      resume: ${{ needs.second.outputs.resume }}
+
+  fourth:
+    needs: third
+    if: needs.third.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 4
+      resume: ${{ needs.third.outputs.resume }}
+
+  fifth:
+    needs: fourth
+    if: needs.fourth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 5
+      resume: ${{ needs.fourth.outputs.resume }}
+
+  sixth:
+    needs: fifth
+    if: needs.fifth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 6
+      resume: ${{ needs.fifth.outputs.resume }}
+
+  seventh:
+    needs: sixth
+    if: needs.sixth.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 7
+      resume: ${{ needs.sixth.outputs.resume }}
+
+  eighth:
+    needs: seventh
+    if: needs.seventh.outputs.resume != ''
+    uses: ./.github/workflows/dps-acceptance-segment.yml
+    with:
+      task: ${{ inputs.task }}
+      segment: 8
+      resume: ${{ needs.seventh.outputs.resume }}
+      last: true

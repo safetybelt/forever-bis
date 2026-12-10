@@ -1,0 +1,32 @@
+name: DPS acceptance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan-specs:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'run:dps-acceptance'
+    uses: ./.github/workflows/dps-acceptance-plan.yml
+    with:
+      stage: specs
+
+  specs:
+    needs: plan-specs
+    name: ${{ matrix.spec }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan-specs.outputs.tasks) }}
+    uses: ./.github/workflows/dps-acceptance-spec.yml
+    with:
+      spec: ${{ matrix.spec }}
+      builds: ${{ toJSON(matrix.builds) }}

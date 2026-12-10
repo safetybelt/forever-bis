@@ -11,6 +11,7 @@
     },
     {
       "id": "hybrid",
+      "preset_gear": "gear_sets/hybrid.gear.siml",
       "name": "Hybrid",
       "purpose": "Keep a Cat rotation while investing in Bear Form tools.",
       "talents": "050012-50230302123110125011-055"

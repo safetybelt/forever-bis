@@ -1,0 +1,197 @@
+package search
+
+import (
+	"math"
+	"slices"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/pool"
+)
+
+type Metrics struct {
+	scenario     string
+	iterations   []float64
+	DPS          adapter.Estimate `json:"dps"`
+	TPS          adapter.Estimate `json:"tps"`
+	ManaLeft     float64          `json:"mana_left"`
+	ManaSamples  int              `json:"mana_left_samples"`
+	SecondsOOM   float64          `json:"seconds_oom"`
+	MetPrecision bool             `json:"met_precision"`
+}
+
+type Change struct {
+	DPSPct        float64  `json:"dps_pct"`
+	ErrorPct      float64  `json:"error_pct"`
+	Tie           bool     `json:"tie_with_bis"`
+	TPSPct        *float64 `json:"tps_pct,omitempty"`
+	ManaLeftPct   *float64 `json:"mana_left_pct,omitempty"`
+	SecondsOOMPct *float64 `json:"seconds_oom_pct,omitempty"`
+	ManaLeft      float64  `json:"mana_left_delta"`
+	SecondsOOM    float64  `json:"seconds_oom_delta"`
+}
+
+func difference(m, base Metrics) Change {
+	ratio := m.DPS.Mean / base.DPS.Mean
+	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
+		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
+	if m.scenario != "" && m.scenario == base.scenario {
+		change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
+	}
+	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
+	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
+	change.ManaLeftPct = percentChange(m.ManaLeft, base.ManaLeft)
+	change.SecondsOOMPct = percentChange(m.SecondsOOM, base.SecondsOOM)
+	return change
+}
+
+// Adaptive precision can stop at different iterations. Compare the ratio of
+// means on the shared seed prefix, with its paired delta-method half-width.
+func pairedDifference(a, b []float64) (float64, float64) {
+	n := min(len(a), len(b))
+	var sumA, sumB float64
+	for i := range n {
+		sumA += a[i]
+		sumB += b[i]
+	}
+	ratio := sumA / sumB
+	var squares float64
+	for i := range n {
+		residual := a[i] - ratio*b[i]
+		squares += residual * residual
+	}
+	errorPct := 196 * math.Sqrt(squares*float64(n)/float64(n-1)) / sumB
+	return 100 * (ratio - 1), errorPct
+}
+
+func percentChange(value, baseline float64) *float64 {
+	if baseline == 0 {
+		return nil
+	}
+	pct := 100 * (value/baseline - 1)
+	return &pct
+}
+
+type Item struct {
+	Slot              string               `json:"slot"`
+	ID                int32                `json:"id"`
+	SuffixID          int32                `json:"random_suffix_id,omitempty"`
+	SuffixName        string               `json:"suffix_name,omitempty"`
+	Name              string               `json:"name"`
+	Ilvl              int32                `json:"ilvl"`
+	Enchant           int32                `json:"enchant"`
+	Sources           []adapter.ItemSource `json:"sources"`
+	Restrictions      []pool.Restriction   `json:"restrictions"`
+	NewItem           bool                 `json:"new_item"`
+	UnsimulatedEffect bool                 `json:"unsimulated_effect"`
+}
+
+func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
+	i := c.items[slot][p.ItemKey]
+	ilvl := i.Gear.GetIlvl()
+	if scaling := i.Gear.GetScalingOptions()[0]; scaling != nil {
+		ilvl = scaling.GetIlvl()
+	}
+	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: ilvl, Enchant: p.enchant,
+		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect}
+}
+
+type Set struct {
+	Gear        []Item   `json:"gear"`
+	Professions []string `json:"professions"`
+	Metrics     Metrics  `json:"metrics"`
+	Bonuses     []string `json:"set_bonuses"`
+}
+
+func (e *engine) set(g loadout) Set {
+	m := e.measured[g]
+	s := Set{Metrics: m.metrics, Bonuses: m.sets}
+	for _, prof := range m.pair {
+		if prof != 0 {
+			s.Professions = append(s.Professions, prof.String())
+		}
+	}
+	for i, p := range g {
+		if p.ID != 0 {
+			s.Gear = append(s.Gear, e.all.entry(adapter.ItemSlot(i), p))
+		}
+	}
+	return s
+}
+
+type Alternative struct {
+	Item    Item     `json:"item"`
+	Metrics Metrics  `json:"metrics"`
+	Change  Change   `json:"change"`
+	Lost    []string `json:"set_bonuses_lost,omitempty"`
+}
+
+type RestrictedOption struct {
+	Slot        string           `json:"slot"`
+	Restriction pool.Restriction `json:"restriction"`
+	Best        *Alternative     `json:"best_without"`
+}
+
+func usableWithout(item Item, r pool.Restriction) bool {
+	for _, other := range item.Restrictions {
+		switch r.Kind {
+		case pool.FactionRestriction, pool.FactionSourceRestriction:
+			if other.Faction != "" && r.Faction == other.Faction {
+				return false
+			}
+		case pool.ProfessionRestriction:
+			if other.Profession == r.Profession {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+type WithoutBonus struct {
+	Bonus  string `json:"bonus"`
+	Best   Set    `json:"best"`
+	Change Change `json:"change"`
+}
+
+type BuildResult struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Purpose string `json:"purpose"`
+	Best    Set    `json:"best"`
+	Change  Change `json:"change"`
+}
+
+type RaceResult struct {
+	Race        string `json:"race"`
+	Gear        Set    `json:"set"`
+	Change      Change `json:"change"`
+	Unavailable []Item `json:"unavailable_items"`
+}
+
+type BuildSearch struct {
+	Build        string                   `json:"build"`
+	Race         string                   `json:"race"`
+	Best         Set                      `json:"best"`
+	Ties         []Set                    `json:"ties,omitempty"`
+	Alternatives map[string][]Alternative `json:"alternatives"`
+	Restricted   []RestrictedOption       `json:"restricted_alternatives,omitempty"`
+	Without      []WithoutBonus           `json:"without_bonus,omitempty"`
+}
+
+type Result struct {
+	Spec string `json:"spec"`
+	BuildSearch
+	Builds    []BuildResult `json:"talent_comparison"`
+	Races     []RaceResult  `json:"race_comparison"`
+	OtherRace *BuildSearch  `json:"other_race_bis,omitempty"`
+}
+
+func lost(before, after []string) []string {
+	var result []string
+	for _, bonus := range before {
+		if !slices.Contains(after, bonus) {
+			result = append(result, bonus)
+		}
+	}
+	return result
+}

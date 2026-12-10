@@ -1,0 +1,307 @@
+package search
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/rank"
+)
+
+type contender struct {
+	gear  loadout
+	score float64
+}
+
+type engine struct {
+	id       string
+	base     *adapter.Settings
+	all      *catalog
+	cfg      config.Ranking
+	weights  adapter.GearWeights
+	selected pool.Pool
+	limit    bonusLimit
+	measured map[loadout]measurement
+	sims     simulations
+}
+
+// Acceptance runners can persist the results of these two expensive calls.
+// The search, optimizer and comparisons use the same path on every runner.
+type simulations interface {
+	bulk(rank.Bulk, []*adapter.EquipmentSpec) ([]rank.Result, error)
+	loadout(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error)
+}
+
+type liveSimulations struct{}
+
+func (liveSimulations) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+	return r.Rank(gear, rank.DPS, rank.Constraints{})
+}
+
+func (liveSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.DPSMeasurement, error) {
+	return adapter.MeasureDPS(id, settings, settings.Player.Equipment, cfg.MaxIterations, cfg.TargetErrorPct)
+}
+
+func (e *engine) pair(g loadout) (professions, bool) {
+	p := e.base.Player
+	return e.all.professions(g, professions{p.Profession1, p.Profession2})
+}
+
+// Each bulk request shares one player. Merge its finalists with the other
+// profession groups before choosing the global finalists.
+func (e *engine) rank(gear []loadout) ([]contender, error) {
+	groups := map[professions][]loadout{}
+	var order []professions
+	seen := map[loadout]bool{}
+	for _, g := range gear {
+		if seen[g] {
+			continue
+		}
+		seen[g] = true
+		if !e.all.legal(g, e.limit) {
+			continue
+		}
+		pair, ok := e.pair(g)
+		if !ok {
+			continue
+		}
+		if len(groups[pair]) == 0 {
+			order = append(order, pair)
+		}
+		groups[pair] = append(groups[pair], g)
+	}
+	var results []contender
+	for _, pair := range order {
+		candidates := groups[pair]
+		input := make([]*adapter.EquipmentSpec, len(candidates))
+		for i, g := range candidates {
+			input[i] = g.equipment()
+		}
+		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: e.cfg}
+		rows, err := e.sims.bulk(r, input)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			results = append(results, contender{candidates[row.Index], row.Metrics.DPS.Mean})
+		}
+	}
+	slices.SortStableFunc(results, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+	return results[:min(len(results), int(e.cfg.Finalists))], nil
+}
+
+type measurement struct {
+	metrics Metrics
+	sets    []string
+	pair    professions
+}
+
+func (e *engine) measure(g loadout) (measurement, error) {
+	if m, ok := e.measured[g]; ok {
+		return m, nil
+	}
+	pair, ok := e.pair(g)
+	if !ok {
+		return measurement{}, fmt.Errorf("invalid professions for loadout")
+	}
+	settings := withGear(e.base, g, pair)
+	m, err := e.sims.loadout(e.id, settings, e.cfg)
+	if err != nil {
+		return measurement{}, err
+	}
+	if m.DPS.Samples == 0 || m.DPS.Mean <= 0 {
+		return measurement{}, fmt.Errorf("%s: no positive DPS measurement", e.id)
+	}
+	mana, sets, err := adapter.GearDetails(settings)
+	if err != nil {
+		return measurement{}, err
+	}
+	end, err := adapter.EndMana(e.id, settings, mana)
+	if err != nil {
+		return measurement{}, err
+	}
+	result := measurement{Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets, pair}
+	e.measured[g] = result
+	return result, nil
+}
+
+// Finalists keep their simulated proc enchants as a competing option because
+// the optimizer selects static enchants by weight.
+func (e *engine) optimize(g loadout, only *adapter.ItemSlot) (contender, error) {
+	pair, _ := e.pair(g)
+	var options []*adapter.SlotEnchants
+	for i, p := range g {
+		slot := adapter.ItemSlot(i)
+		if only != nil && slot != *only {
+			continue
+		}
+		item := e.all.items[i][p.ItemKey]
+		if item == nil {
+			continue
+		}
+		var ids []int32
+		for _, enchant := range e.all.enchants[slot][p.ID] {
+			prof := enchant.GetRequiredProfession()
+			if prof == 0 || slices.Contains(pair[:], prof) {
+				ids = append(ids, enchant.GetEffectId())
+			}
+		}
+		if len(ids) > 0 {
+			options = append(options, &adapter.SlotEnchants{Slot: slot, EffectIds: slices.Compact(ids)})
+		}
+	}
+	best, err := e.measure(g)
+	if err != nil {
+		return contender{}, err
+	}
+	gear, err := adapter.OptimizeGear(withGear(e.base, g, pair), e.weights, options)
+	if err != nil {
+		return contender{}, err
+	}
+	opt := fromProto(gear)
+	m, err := e.measure(opt)
+	if err != nil {
+		return contender{}, err
+	}
+	if m.metrics.DPS.Mean > best.metrics.DPS.Mean {
+		return contender{opt, m.metrics.DPS.Mean}, nil
+	}
+	return contender{g, best.metrics.DPS.Mean}, nil
+}
+
+// All weapons survive pruning. Rank each parent's weapon combinations before
+// comparing the shortlisted full sets together, so one bulk request does not
+// contain the entire beam crossed with every weapon, suffix and enchant.
+func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool.Item) ([]contender, error) {
+	partition := len(beam) > 1 && (slot == adapter.MainHand || slot == adapter.OffHand)
+	var choices, survivors []loadout
+	for _, current := range beam {
+		choices = append(choices, current.gear)
+		for _, item := range items {
+			choices = append(choices, e.all.swaps(current.gear, slot, item)...)
+		}
+		if partition {
+			rows, err := e.rank(choices)
+			if err != nil {
+				return nil, err
+			}
+			for _, row := range rows {
+				survivors = append(survivors, row.gear)
+			}
+			choices = choices[:0]
+		}
+	}
+	if partition {
+		return e.rank(survivors)
+	}
+	return e.rank(choices)
+}
+
+// Expand both hands before narrowing either one. Partition by enchanted main
+// hand so a bulk request need only hold one set of off-hand variants.
+func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
+	var finalists []loadout
+	for _, parent := range beam {
+		rows, err := e.rankWeaponPairs(parent.gear)
+		if err != nil || len(beam) == 1 {
+			return rows, err
+		}
+		for _, row := range rows {
+			finalists = append(finalists, row.gear)
+		}
+	}
+	return e.rank(finalists)
+}
+
+func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
+	mainHands := []loadout{parent}
+	for _, item := range e.selected.BySlot[adapter.MainHand] {
+		mainHands = append(mainHands, e.all.swaps(parent, adapter.MainHand, item)...)
+	}
+	var shortlist []loadout
+	seen := map[piece]bool{}
+	for _, g := range mainHands {
+		main := g[adapter.MainHand]
+		if seen[main] {
+			continue
+		}
+		seen[main] = true
+		item := e.all.items[adapter.MainHand][main.ItemKey]
+		if item != nil && adapter.IsTwoHanded(item.Gear) {
+			shortlist = append(shortlist, g)
+			continue
+		}
+		choices := []loadout{g}
+		g[adapter.OffHand] = piece{}
+		choices = append(choices, g)
+		for _, off := range e.selected.BySlot[adapter.OffHand] {
+			choices = append(choices, e.all.swaps(g, adapter.OffHand, off)...)
+		}
+		rows, err := e.rank(choices)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			shortlist = append(shortlist, row.gear)
+		}
+	}
+	return e.rank(shortlist)
+}
+
+// Grow complete loadouts one slot at a time, carrying the configured number
+// of finalists so multi-slot combinations can survive intermediate rankings.
+func (e *engine) search(start loadout) ([]contender, error) {
+	seed := e.all.seed(start, e.limit)
+	beam := []contender{{gear: seed}}
+	pairedHands := len(e.selected.BySlot[adapter.MainHand]) > 0 && len(e.selected.BySlot[adapter.OffHand]) > 0
+	for i := range seed {
+		slot := adapter.ItemSlot(i)
+		items := e.selected.BySlot[slot]
+		if len(items) == 0 || (pairedHands && slot == adapter.OffHand) {
+			continue
+		}
+		var rows []contender
+		var err error
+		if pairedHands && slot == adapter.MainHand {
+			rows, err = e.rankWeapons(beam)
+		} else {
+			rows, err = e.rankSlot(beam, slot, items)
+		}
+		if err != nil {
+			return nil, err
+		}
+		if len(rows) == 0 {
+			return nil, fmt.Errorf("%s: no legal candidates at %s", e.id, slot)
+		}
+		beam = rows
+	}
+	// Compare the legal incumbent too. Only the ranked finalists go through
+	// the enchant optimizer.
+	var finalists []contender
+	seen := map[loadout]bool{}
+	for _, row := range beam {
+		if seen[row.gear] {
+			continue
+		}
+		best, err := e.optimize(row.gear, nil)
+		if err != nil {
+			return nil, err
+		}
+		finalists = append(finalists, best)
+		seen[row.gear] = true
+	}
+	if !seen[seed] {
+		if _, ok := e.pair(seed); ok {
+			incumbent, err := e.measure(seed)
+			if err != nil {
+				return nil, err
+			}
+			finalists = append(finalists, contender{seed, incumbent.metrics.DPS.Mean})
+		}
+	}
+	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+	return finalists, nil
+}
