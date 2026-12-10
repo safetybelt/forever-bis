@@ -139,7 +139,11 @@ func OptimizeReforge(request *ReforgeRequest) *ReforgeResult {
 }
 
 func computeStats(req *proto.ComputeStatsRequest) *proto.ComputeStatsResult {
-	result, err := cachedCall("stats", req, &proto.ComputeStatsResult{}, 0, core.ComputeStats, func(*proto.ComputeStatsResult) int64 { return 0 })
+	// Environment construction normalizes the supplied raid. The caller may reuse
+	// it for a stat perturbation, including when the baseline is a cache hit.
+	result, err := cachedCall("stats", req, &proto.ComputeStatsResult{}, 0, func(input *proto.ComputeStatsRequest) *proto.ComputeStatsResult {
+		return core.ComputeStats(pb.CloneOf(input))
+	}, func(*proto.ComputeStatsResult) int64 { return 0 })
 	if err != nil {
 		return &proto.ComputeStatsResult{ErrorResult: err.Error()}
 	}
