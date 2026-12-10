@@ -78,22 +78,28 @@ func StatWeights(scenario string, request *StatWeightsRequest) *StatWeightsResul
 	req.SimOptions = seededOptions(scenario, req.SimOptions)
 	n := int64(req.SimOptions.Iterations)
 	planned := n * int64(len(req.StatsToWeigh)+len(req.PseudoStatsToWeigh)+4)
-	answer, err := cachedCall("weights", req, &StatWeightsResult{}, planned, core.StatWeights, func(r *StatWeightsResult) int64 {
-		count := max(int64(1), n/2)
-		for _, ns := range [][]float64{r.GetSampleCounts().GetStats(), r.GetSampleCounts().GetPseudoStats()} {
-			for _, v := range ns {
-				count += int64(v)
+	var iterations int64
+	answer, err := cachedCall("weights", req, &StatWeightsResult{}, planned, func(req *StatWeightsRequest) *StatWeightsResult {
+		if currentSession.Load() == nil {
+			return core.StatWeights(req)
+		}
+		progress := make(chan *proto.ProgressMetrics, 1)
+		core.StatWeightsAsync(req, progress, fmt.Sprintf("forever-bis-weights-%d", requestID.Add(1)))
+		for update := range progress {
+			iterations = max(iterations, int64(update.GetCompletedIterations()))
+			if result := update.GetFinalWeightResult(); result != nil {
+				return result
 			}
 		}
-		return count
-	})
+		return &StatWeightsResult{Error: &proto.ErrorOutcome{Message: "stat weights ended without a result"}}
+	}, func(*StatWeightsResult) int64 { return iterations })
 	if err != nil {
 		return &StatWeightsResult{Error: &proto.ErrorOutcome{Message: err.Error()}}
 	}
 	return answer
 }
 
-var bulkRequestID atomic.Uint64
+var requestID atomic.Uint64
 
 func BulkSim(scenario string, request *BulkSimRequest) *BulkSimResult {
 	if request.GetBaseRequest() == nil {
@@ -105,7 +111,7 @@ func BulkSim(scenario string, request *BulkSimRequest) *BulkSimResult {
 	answer, err := cachedCall("bulk", req, &BulkSimResult{}, bulkIterations(len(req.Candidates), int(req.TopResults)), func(req *BulkSimRequest) *BulkSimResult {
 		// The upstream cancellation registry requires a unique ID for in-flight calls,
 		// including simultaneous rankings of the same scenario.
-		id := fmt.Sprintf("forever-bis-%d", bulkRequestID.Add(1))
+		id := fmt.Sprintf("forever-bis-%d", requestID.Add(1))
 		progress := make(chan *proto.ProgressMetrics, 1)
 		bulk.BulkSimAsync(req, progress, id)
 		for update := range progress {

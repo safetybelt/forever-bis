@@ -45,8 +45,11 @@ func TestDestructionWeightsReplay(t *testing.T) {
 				t.Errorf("pass %d: %s %s hit=%t", pass, e.Kind, e.Key, e.Hit)
 			}
 			calls = append(calls, e.Key)
+			if pass == 0 && e.Kind == "weights" && e.Iterations != 7900 {
+				t.Errorf("Destruction pruning ran %d iterations, want 7900", e.Iterations)
+			}
 		}
-		_, err := prune.WeightsAt("warlock/destruction", pb.CloneOf(b.Settings), 12, pools[s.Spec])
+		_, err := prune.WeightsAt("warlock/destruction", pb.CloneOf(b.Settings), c.Pruning.StatWeightIterations, pools[s.Spec])
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -9,15 +9,17 @@ on:
       segments:
         required: true
         type: string
+      context:
+        required: true
+        type: string
 
 env:
   SPEC: ${{ inputs.spec }}
   BUILD: ${{ github.event.inputs.build }}
-  MINUTES: ${{ github.event.inputs.minutes }}
-  PREVIOUS: ${{ github.event.inputs.previous }}
-  LOGICAL: ${{ github.event.inputs.logical || github.run_id }}
-  REVISION: ${{ github.event.inputs.revision || github.sha }}
-  GH_TOKEN: ${{ github.token }}
+  MINUTES: ${{ fromJSON(inputs.context).minutes }}
+  PREVIOUS: ${{ fromJSON(inputs.context).previous }}
+  LOGICAL: ${{ fromJSON(inputs.context).logical }}
+  REVISION: ${{ fromJSON(inputs.context).revision }}
 
 jobs:
   segment:
@@ -32,10 +34,15 @@ jobs:
     env:
       SEGMENT: ${{ matrix.segment }}
     steps:
+      - name: Start segment clock
+        run: echo "SEGMENT_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REVISION }}
+          persist-credentials: false
       - id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/dps-segment.mjs restoreState
       - uses: actions/setup-go@v5
         if: steps.state.outputs.done == 'false'
@@ -70,17 +77,18 @@ jobs:
         with:
           path: .build/simulations
           key: ${{ steps.prepare.outputs.key }}
-      - if: always() && steps.save.outcome == 'success'
+      - if: always() && github.event_name == 'workflow_dispatch' && steps.save.outcome == 'success'
         env:
+          GH_TOKEN: ${{ github.token }}
           PREFIX: ${{ steps.prepare.outputs.prefix }}
           KEY: ${{ steps.prepare.outputs.key }}
         run: node scripts/dps-segment.mjs cleanRemote
-      - if: always() && steps.simulate.outcome != 'skipped' && steps.prepare.outcome == 'success'
+      - if: always() && steps.state.outputs.done != 'true'
         env:
           JOB_STATUS: ${{ job.status }}
         run: node scripts/dps-segment.mjs measure
       - uses: actions/upload-artifact@v4
-        if: always() && steps.prepare.outcome == 'success'
+        if: always() && steps.state.outputs.done != 'true'
         with:
           name: measurements-${{ inputs.spec }}-${{ github.run_attempt }}-${{ matrix.segment }}
           path: |
@@ -89,10 +97,13 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: success() && (steps.state.outputs.done == 'false' || github.event.inputs.previous != '')
+        if: always() && steps.state.outcome == 'success' && steps.state.outputs.done == 'false'
         with:
           name: state-${{ inputs.spec }}
           path: .build/acceptance/state
           overwrite: true
           include-hidden-files: true
           if-no-files-found: error
+      - name: Check fork acceptance finished
+        if: github.event_name == 'pull_request' && matrix.segment == strategy.job-total
+        run: test -f .build/acceptance/state/complete

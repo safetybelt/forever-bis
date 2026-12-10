@@ -1,7 +1,9 @@
 package adapter
 
 import (
+	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -126,7 +128,13 @@ func TestSeededProcessResume(t *testing.T) {
 		defer closeSession()
 		for i := 1; i <= 4; i++ {
 			req := &RaidSimRequest{SimOptions: seededOptions("fixture", &proto.SimOptions{Iterations: int32(i)})}
-			r, err := cachedCall("raid", req, &RaidSimResult{}, 1, func(q *RaidSimRequest) *RaidSimResult { return &RaidSimResult{IterationsDone: q.SimOptions.Iterations} }, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) })
+			r, err := cachedCall("raid", req, &RaidSimResult{}, 1, func(q *RaidSimRequest) *RaidSimResult {
+				if i == 2 && os.Getenv("BIS_FIXTURE_CANCEL") == "1" {
+					fmt.Println("inside second upstream call")
+					time.Sleep(time.Minute)
+				}
+				return &RaidSimResult{IterationsDone: q.SimOptions.Iterations}
+			}, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) })
 			if i > end && errors.Is(err, errSegmentDeadline) {
 				break
 			}
@@ -153,6 +161,37 @@ func TestSeededProcessResume(t *testing.T) {
 			t.Fatalf("%s %v", out, err)
 		}
 		t.Log(strings.TrimSpace(string(out)))
+	}
+}
+
+func TestCancelDuringCall(t *testing.T) {
+	dir := t.TempDir()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestSeededProcessResume$", "-test.v")
+	child.Env = append(os.Environ(), "BIS_FIXTURE_CACHE="+dir, "BIS_FIXTURE_END=3", "BIS_FIXTURE_CANCEL=1")
+	stdout, err := child.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := child.Start(); err != nil {
+		t.Fatal(err)
+	}
+	lines := bufio.NewScanner(stdout)
+	for lines.Scan() && lines.Text() != "inside second upstream call" {
+	}
+	if lines.Text() != "inside second upstream call" {
+		t.Fatalf("upstream call never started: %v", child.Wait())
+	}
+	cancel()
+	if err := child.Wait(); err == nil {
+		t.Fatal("expected the in-flight call to be interrupted")
+	}
+	resumed := exec.Command(os.Args[0], "-test.run=^TestSeededProcessResume$", "-test.v")
+	resumed.Env = append(os.Environ(), "BIS_FIXTURE_CACHE="+dir, "BIS_FIXTURE_END=4")
+	out, err := resumed.CombinedOutput()
+	if err != nil || !strings.Contains(string(out), "sims_run=3 hits=1") {
+		t.Fatalf("resume after cancellation: %s %v", out, err)
 	}
 }
 

@@ -167,6 +167,7 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, fmt.Errorf("%w before %s (estimated %s)", errSegmentDeadline, kind, estimate)
 	}
 	started := time.Now()
+	log.Printf("starting %s call %s (estimated %s)", kind, key, estimate)
 	result := call(req)
 	s.lastDuration = max(time.Nanosecond, time.Since(started))
 	// All five upstream result types report failures on one of these fields.
