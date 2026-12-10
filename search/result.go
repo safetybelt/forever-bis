@@ -154,11 +154,12 @@ type WithoutBonus struct {
 }
 
 type BuildResult struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Purpose string `json:"purpose"`
-	Best    Set    `json:"best"`
-	Change  Change `json:"change"`
+	Screened bool   `json:"screened,omitempty"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Purpose  string `json:"purpose"`
+	Best     Set    `json:"best"`
+	Change   Change `json:"change"`
 }
 
 type RaceResult struct {
@@ -169,6 +170,7 @@ type RaceResult struct {
 }
 
 type BuildSearch struct {
+	Screened     bool                     `json:"screened,omitempty"`
 	Build        string                   `json:"build"`
 	Race         string                   `json:"race"`
 	Best         Set                      `json:"best"`

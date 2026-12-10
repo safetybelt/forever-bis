@@ -33,6 +33,20 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 					continue
 				}
 			}
+			if e.policy != nil {
+				opt, err := e.optimizedGear(g, &slot)
+				if err != nil {
+					return nil, err
+				}
+				if opt != winner {
+					m, err := e.measure(opt)
+					if err != nil {
+						return nil, err
+					}
+					results = append(results, swapResult{slot, contender{opt, m.metrics.DPS.Mean}})
+				}
+				continue
+			}
 			best, err := e.optimize(g, &slot)
 			if err != nil {
 				return nil, err
@@ -67,6 +81,30 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 // finalist. Repeat around the improved winner until every legal swap ties or loses.
 func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 	winner := finalists[0].gear
+	if e.policy != nil {
+		for {
+			var err error
+			winner, err = e.fastRefine(winner)
+			if err != nil {
+				return loadout{}, nil, err
+			}
+			adapter.SimulationStage("alternatives")
+			swaps, err := e.alternatives(winner)
+			if err != nil {
+				return loadout{}, nil, err
+			}
+			best := winner
+			for _, row := range swaps {
+				if row.score > e.measured[best].metrics.DPS.Mean && e.beats(row.gear, winner) {
+					best = row.gear
+				}
+			}
+			if best == winner {
+				return winner, swaps, nil
+			}
+			winner = best
+		}
+	}
 	for {
 		swaps, err := e.alternatives(winner)
 		if err != nil {
@@ -176,14 +214,25 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	}
 	constrained := *e
 	constrained.limit = limit
-	rows, err := constrained.search(winner)
+	var rows []contender
+	if constrained.policy != nil {
+		start := constrained.breakBonus(winner)
+		rows, err = constrained.localSearch(start, constrained.selected)
+	} else {
+		rows, err = constrained.search(winner)
+	}
 	if err != nil {
 		return WithoutBonus{}, err
 	}
 	if breaking.score > rows[0].score && constrained.all.legal(breaking.gear, limit) {
 		rows = append([]contender{breaking}, rows...)
 	}
-	g, _, err := constrained.refine(rows)
+	g := rows[0].gear
+	if constrained.policy == nil {
+		g, _, err = constrained.refine(rows)
+	} else {
+		g, err = constrained.fastRefine(g)
+	}
 	if err != nil {
 		return WithoutBonus{}, err
 	}

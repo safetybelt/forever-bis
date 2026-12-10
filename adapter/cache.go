@@ -29,17 +29,19 @@ type SimulationSession struct {
 	OnStage          func(string)
 	Observe          func(CallEvent)
 	Stage            string
+	BulkPerIteration time.Duration
 	perIteration     time.Duration
 	lastDuration     time.Duration
 }
 type CallEvent struct {
-	Key        string  `json:"key"`
-	Kind       string  `json:"kind"`
-	Stage      string  `json:"stage"`
-	Created    string  `json:"created_run"`
-	Hit        bool    `json:"hit"`
-	Iterations int64   `json:"iterations"`
-	Seconds    float64 `json:"seconds"`
+	EstimatedSeconds float64 `json:"estimated_seconds"`
+	Key              string  `json:"key"`
+	Kind             string  `json:"kind"`
+	Stage            string  `json:"stage"`
+	Created          string  `json:"created_run"`
+	Hit              bool    `json:"hit"`
+	Iterations       int64   `json:"iterations"`
+	Seconds          float64 `json:"seconds"`
 }
 
 var currentSession atomic.Pointer[SimulationSession]
@@ -130,9 +132,14 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, err
 	}
 	path := filepath.Join(s.Directory, key+".sim")
+	cost := s.perIteration
+	if kind == "bulk" && s.BulkPerIteration > 0 {
+		cost = s.BulkPerIteration
+	}
+	estimate := time.Duration(planned) * cost
 	observe := func(hit bool, created string, n int64) {
 		if s.Observe != nil {
-			s.Observe(CallEvent{key, kind, s.Stage, created, hit, n, time.Since(start).Seconds()})
+			s.Observe(CallEvent{estimate.Seconds(), key, kind, s.Stage, created, hit, n, time.Since(start).Seconds()})
 		}
 	}
 	data, err := os.ReadFile(path)
@@ -156,7 +163,7 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return blank, err
 	}
-	estimate := time.Duration(planned) * s.perIteration
+
 	if estimate > s.MaxCall {
 		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
 	}

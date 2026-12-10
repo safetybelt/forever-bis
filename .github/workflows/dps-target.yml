@@ -1,0 +1,131 @@
+name: DPS search target
+on:
+  workflow_call:
+    inputs:
+      task: {required: true, type: string}
+      context: {required: true, type: string}
+    outputs:
+      id: {value: "${{ jobs.target.outputs.id }}"}
+      done: {value: "${{ jobs.target.outputs.done }}"}
+      full: {value: "${{ jobs.target.outputs.full }}"}
+      local: {value: "${{ jobs.target.outputs.local }}"}
+      leader: {value: "${{ jobs.target.outputs.leader }}"}
+      races: {value: "${{ jobs.target.outputs.races }}"}
+      bonuses: {value: "${{ jobs.target.outputs.bonuses }}"}
+
+env:
+  TASK: ${{ inputs.task }}
+  SPEC: ${{ fromJSON(inputs.task).spec }}
+  LOGICAL: ${{ fromJSON(inputs.context).logical }}
+  REVISION: ${{ fromJSON(inputs.context).revision }}
+  MINUTES: ${{ fromJSON(inputs.context).minutes }}
+  SEGMENT: ${{ github.run_number }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    outputs:
+      id: ${{ steps.name.outputs.id }}
+      done: ${{ steps.sim.outputs.done }}
+      full: ${{ steps.sim.outputs.full }}
+      local: ${{ steps.sim.outputs.local }}
+      leader: ${{ steps.sim.outputs.leader }}
+      races: ${{ steps.sim.outputs.races }}
+      bonuses: ${{ steps.sim.outputs.bonuses }}
+      entries: ${{ steps.collect.outputs.entries }}
+      fingerprint: ${{ steps.prepare.outputs.fingerprint }}
+    steps:
+      - run: echo "SEGMENT_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.REVISION }}", persist-credentials: false}
+      - id: name
+        run: node scripts/dps-target.mjs identify
+      - id: state
+        run: node scripts/dps-target.mjs restore
+      - uses: actions/setup-go@v5
+        if: steps.state.outputs.restored != 'true'
+        with: {go-version-file: go.mod}
+      - id: prepare
+        if: steps.state.outputs.restored != 'true'
+        run: |
+          make prepare
+          export GOWORK="$PWD/.build/go.work"
+          go test -c -tags=with_db,nightly -o .build/acceptance.test ./search
+          fingerprint=$(go run -tags=with_db ./cmd/bis -sim-fingerprint "$SPEC")
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "SIM_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        if: steps.prepare.outcome == 'success'
+        with:
+          path: .build/simulations
+          key: sims-v1-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-restore-${{ github.run_id }}
+          restore-keys: sims-v1-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-
+      - uses: actions/download-artifact@v4
+        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).input
+        with:
+          name: winner-${{ env.LOGICAL }}-${{ fromJSON(inputs.task).input }}
+          path: .build/acceptance/reports/input
+      - uses: actions/download-artifact@v4
+        with: {name: baseline-pr83, path: .build/baseline-pr83}
+      - id: sim
+        run: node scripts/dps-target.mjs run
+      - id: collect
+        if: always() && steps.state.outcome == 'success'
+        run: node scripts/dps-target.mjs collect
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.collect.outputs.entries != '0' && steps.collect.outcome == 'success'
+        with:
+          name: checkpoint-${{ env.LOGICAL }}-${{ fromJSON(steps.name.outputs.id) }}
+          path: .build/acceptance/saved
+          overwrite: true
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        if: steps.sim.outputs.done == 'true'
+        with:
+          name: winner-${{ env.LOGICAL }}-${{ fromJSON(steps.name.outputs.id) }}
+          path: .build/acceptance/reports/output
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
+      - if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          TARGET_ID: ${{ steps.name.outputs.id && fromJSON(steps.name.outputs.id) }}
+        run: node scripts/dps-target.mjs measure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurements-${{ fromJSON(steps.name.outputs.id) }}-${{ github.run_attempt }}-${{ env.SEGMENT }}
+          path: |
+            .build/acceptance/reports/run.json
+            .build/acceptance/reports/calls.jsonl
+            .build/acceptance/reports/gap.json
+            .build/acceptance/reports/winner.json
+          include-hidden-files: true
+          if-no-files-found: error
+
+  cache:
+    needs: target
+    if: always() && needs.target.outputs.fingerprint && needs.target.outputs.entries && needs.target.outputs.entries != '0'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sim-cache-${{ github.ref }}-${{ fromJSON(inputs.task).spec }}
+      queue: max
+    env:
+      PREFIX: sims-v1-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-
+      KEY: sims-v1-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ fromJSON(needs.target.outputs.id) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.REVISION }}", persist-credentials: false}
+      - uses: actions/cache/restore@v4
+        with: {path: .build/simulations, key: "${{ env.KEY }}", restore-keys: "${{ env.PREFIX }}"}
+      - uses: actions/download-artifact@v4
+        with:
+          name: checkpoint-${{ env.LOGICAL }}-${{ fromJSON(needs.target.outputs.id) }}
+          path: .build/simulations
+      - run: node scripts/dps-segment.mjs trim
+      - uses: actions/cache/save@v4
+        with: {path: .build/simulations, key: "${{ env.KEY }}"}
+      - run: node scripts/dps-segment.mjs cleanRemote

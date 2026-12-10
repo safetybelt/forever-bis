@@ -3,6 +3,11 @@ name: DPS acceptance
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Search mode
+        type: choice
+        default: fast
+        options: [fast, exhaustive]
       spec:
         description: DPS spec (empty runs every spec)
         type: string
@@ -37,6 +42,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  SEARCH_MODE: ${{ inputs.mode || 'fast' }}
   SPEC: ${{ inputs.spec }}
   BUILD: ${{ inputs.build }}
   MINUTES: ${{ inputs.minutes }}
@@ -83,6 +89,22 @@ jobs:
         with:
           ref: ${{ fromJSON(steps.context.outputs.context).revision }}
           persist-credentials: false
+      - name: Read frozen exhaustive reference
+        if: fromJSON(steps.context.outputs.context).parallel
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release download baseline-pr83 -p baseline-pr83.zip -D .build
+          unzip -q .build/baseline-pr83.zip -d .build
+          pin=$(awk '$1=="github.com/wowsims/forever" {print $4}' go.mod)
+          grep -F "$pin" .build/baseline-pr83/upstream-pin.txt
+          test "$(find .build/baseline-pr83/results -name snapshot.json | wc -l)" = 30
+      - uses: actions/upload-artifact@v4
+        if: fromJSON(steps.context.outputs.context).parallel
+        with:
+          name: baseline-pr83
+          path: .build/baseline-pr83
+          include-hidden-files: true
+          overwrite: true
       - id: plan
         env:
           RUN_CONTEXT: ${{ steps.context.outputs.context }}
@@ -90,7 +112,7 @@ jobs:
 
   specs:
     needs: plan
-    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.specs != '[]'
+    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.specs != '[]' && !fromJSON(needs.plan.outputs.context).parallel
     permissions:
       contents: read
       actions: write
@@ -102,6 +124,21 @@ jobs:
     with:
       spec: ${{ matrix.spec }}
       segments: ${{ needs.plan.outputs.segments }}
+      context: ${{ needs.plan.outputs.context }}
+
+  fast-specs:
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.specs != '[]' && fromJSON(needs.plan.outputs.context).parallel
+    permissions:
+      actions: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: ${{ fromJSON(needs.plan.outputs.specs) }}
+    uses: ./.github/workflows/dps-fast-spec.yml
+    with:
+      spec: ${{ matrix.spec }}
       context: ${{ needs.plan.outputs.context }}
 
   fork-specs:
@@ -121,7 +158,7 @@ jobs:
       context: ${{ needs.plan.outputs.context }}
 
   finish:
-    needs: [plan, specs, fork-specs]
+    needs: [plan, specs, fork-specs, fast-specs]
     if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.specs != '[]'
     outputs:
       next: ${{ steps.report.outputs.next }}
@@ -138,6 +175,11 @@ jobs:
         with:
           pattern: measurements-*
           path: .build/acceptance/measurements
+      - uses: actions/download-artifact@v4
+        if: fromJSON(env.RUN_CONTEXT).parallel
+        with:
+          pattern: finished-*
+          path: .build/acceptance/measurements
       - id: report
         env:
           GH_TOKEN: ${{ github.token }}
@@ -146,7 +188,10 @@ jobs:
         with:
           name: run-measurements
           overwrite: true
-          path: .build/acceptance/run.json
+          path: |
+            .build/acceptance/run.json
+            .build/acceptance/gaps.md
+            .build/acceptance/gaps.json
           include-hidden-files: true
           if-no-files-found: error
       - name: Check fork acceptance finished

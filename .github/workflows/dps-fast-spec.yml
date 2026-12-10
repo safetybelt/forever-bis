@@ -1,0 +1,84 @@
+name: Full fast DPS search
+on:
+  workflow_call:
+    inputs:
+      spec: {required: true, type: string}
+      context: {required: true, type: string}
+
+env:
+  SPEC: ${{ inputs.spec }}
+  LOGICAL: ${{ fromJSON(inputs.context).logical }}
+  REVISION: ${{ fromJSON(inputs.context).revision }}
+jobs:
+  screen:
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ format('{{"spec":"{0}","kind":"screen"}}',inputs.spec) }}
+      context: ${{ inputs.context }}
+  full:
+    needs: screen
+    if: needs.screen.outputs.full && needs.screen.outputs.full != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.screen.outputs.full) }}"}
+    uses: ./.github/workflows/dps-build.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  best-full:
+    needs: [screen,full]
+    runs-on: ubuntu-latest
+    outputs:
+      best: ${{ steps.pick.outputs.best }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.REVISION }}", persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: winner-${{ env.LOGICAL }}-${{ inputs.spec }}-*
+          path: .build/acceptance/winners
+      - id: pick
+        env: {BUILDS: "${{ needs.screen.outputs.full }}"}
+        run: node scripts/dps-target.mjs select
+  local:
+    needs: [screen,best-full]
+    if: needs.best-full.outputs.best && needs.screen.outputs.local != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.screen.outputs.local) }}"}
+    uses: ./.github/workflows/dps-build.yml
+    with:
+      task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}',inputs.spec,matrix.task.build,needs.best-full.outputs.best) }}
+      context: ${{ inputs.context }}
+  winner:
+    needs: [screen,full,local,best-full]
+    if: always() && needs.best-full.outputs.best && (needs.local.result == 'skipped' || needs.local.result == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      races: ${{ steps.pick.outputs.races }}
+      ready: ${{ steps.pick.outputs.complete }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.REVISION }}", persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: winner-${{ env.LOGICAL }}-${{ inputs.spec }}-*
+          path: .build/acceptance/winners
+      - id: pick
+        env:
+          FULL: ${{ needs.screen.outputs.full }}
+          LOCAL: ${{ needs.screen.outputs.local }}
+        run: BUILDS=$(jq -cn --argjson a "$FULL" --argjson b "$LOCAL" '$a+$b') node scripts/dps-target.mjs select
+  final-race:
+    needs: winner
+    if: needs.winner.outputs.races && needs.winner.outputs.races != '[]'
+    strategy:
+      matrix: {task: "${{ fromJSON(needs.winner.outputs.races) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  finished:
+    needs: [winner,final-race]
+    if: always() && needs.winner.outputs.ready == 'true' && (needs.final-race.result == 'skipped' || needs.final-race.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$REVISION" > complete
+      - uses: actions/upload-artifact@v4
+        with: {name: "finished-${{ inputs.spec }}", path: complete, overwrite: true}

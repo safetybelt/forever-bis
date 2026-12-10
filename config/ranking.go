@@ -11,6 +11,7 @@ type Ranking struct {
 	InitialIterations int32   `json:"initial_iterations"`
 	MaxIterations     int32   `json:"max_iterations"`
 	TargetErrorPct    float64 `json:"target_error_pct"`
+	TMITargetErrorPct float64 `json:"tmi_target_error_pct"`
 	Finalists         int32   `json:"finalists"`
 }
 

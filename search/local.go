@@ -1,0 +1,297 @@
+package search
+
+import (
+	"cmp"
+	"slices"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/pool"
+)
+
+func addedCandidates(previous, current pool.Pool) pool.Pool {
+	focus := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{}}
+	for slot, items := range current.BySlot {
+		seen := map[pool.ItemKey]bool{}
+		for _, item := range previous.BySlot[slot] {
+			seen[item.Key()] = true
+		}
+		for _, item := range items {
+			if !seen[item.Key()] {
+				focus.BySlot[slot] = append(focus.BySlot[slot], item)
+			}
+		}
+	}
+	return focus
+}
+
+func (e *engine) beats(g, base loadout) bool {
+	d := difference(e.measured[g].metrics, e.measured[base].metrics)
+	return d.DPSPct > d.ErrorPct
+}
+
+func (e *engine) breakBonus(g loadout) loadout {
+	var slots []adapter.ItemSlot
+	for i, p := range g {
+		item := e.all.items[i][p.ItemKey]
+		if item != nil && item.Gear.GetSetName() == e.limit.name {
+			slots = append(slots, adapter.ItemSlot(i))
+		}
+	}
+	value := func(s adapter.ItemSlot, item *pool.Item) float64 { return e.weights.Score(s, item.Gear, item.Stats) }
+	slices.SortStableFunc(slots, func(a, b adapter.ItemSlot) int {
+		return cmp.Compare(value(a, e.all.items[a][g[a].ItemKey]), value(b, e.all.items[b][g[b].ItemKey]))
+	})
+	for _, slot := range slots {
+		if e.all.legal(g, e.limit) {
+			break
+		}
+		g[slot] = piece{}
+		var best *pool.Item
+		for _, item := range e.selected.BySlot[slot] {
+			if item.Gear.GetSetName() == e.limit.name {
+				continue
+			}
+			candidate := e.all.swapItem(g, slot, item)
+			if _, ok := e.pair(candidate); !ok || !e.all.legal(candidate, bonusLimit{}) {
+				continue
+			}
+			if best == nil || value(slot, item) > value(slot, best) {
+				best = item
+			}
+		}
+		if best != nil {
+			g = e.all.swapItem(g, slot, best)
+		}
+	}
+	return g
+}
+
+func (e *engine) moves(start loadout, focus pool.Pool, interactions bool) []loadout {
+	choices := []loadout{start}
+	together := start
+	for i := range start {
+		slot := adapter.ItemSlot(i)
+		items := focus.BySlot[slot]
+		var best *pool.Item
+		for _, item := range items {
+			variants := e.swaps(start, slot, item)
+			choices = append(choices, variants...)
+			if !interactions {
+				continue
+			}
+			if best == nil || e.weights.Score(slot, item.Gear, item.Stats) > e.weights.Score(slot, best.Gear, best.Stats) {
+				best = item
+			}
+			for _, g := range variants {
+				if e.all.legal(g, e.limit) {
+					continue
+				}
+				for j, p := range start {
+					if j == i || p.ID == 0 {
+						continue
+					}
+					cleared := g
+					cleared[j] = piece{}
+					if !e.all.legal(cleared, e.limit) {
+						continue
+					}
+					other := adapter.ItemSlot(j)
+					for _, replacement := range e.selected.BySlot[other] {
+						choices = append(choices, e.swaps(cleared, other, replacement)...)
+					}
+				}
+			}
+			if item.Gear.GetSetId() != 0 {
+				choices = append(choices, e.setCombinations(start, slot, item, item.Gear.GetSetId())...)
+			}
+			if old := e.all.items[i][start[i].ItemKey]; old != nil && old.Gear.GetSetId() != 0 && old.Gear.GetSetId() != item.Gear.GetSetId() {
+				choices = append(choices, e.setCombinations(start, slot, item, old.Gear.GetSetId())...)
+			}
+		}
+		if best != nil {
+			if v := e.swaps(together, slot, best); len(v) > 0 {
+				together = v[0]
+			}
+		}
+	}
+	if interactions {
+		choices = append(choices, together)
+	}
+	// The weapon screen defines which weapons enter a combinatorial gear search.
+	for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+		focusKeys := map[pool.ItemKey]bool{}
+		for _, it := range focus.BySlot[hand] {
+			focusKeys[it.Key()] = true
+		}
+		var focused []*pool.Item
+		for _, it := range e.hands[hand] {
+			if focusKeys[it.Key()] {
+				focused = append(focused, it)
+			}
+		}
+		if hand == adapter.OffHand && len(focus.BySlot[adapter.MainHand]) == len(e.selected.BySlot[adapter.MainHand]) {
+			continue
+		}
+		if len(focused) == 0 {
+			continue
+		}
+		if hand == adapter.MainHand {
+			choices = append(choices, e.weaponPairs(start, focused, e.hands[adapter.OffHand])...)
+		} else {
+			choices = append(choices, e.weaponPairs(start, e.hands[adapter.MainHand], focused)...)
+		}
+	}
+	return choices
+}
+
+// Keep the best weighted combinations at each piece count with the focus slot fixed.
+func (e *engine) setCombinations(start loadout, fixed adapter.ItemSlot, item *pool.Item, id int32) []loadout {
+	seed := e.all.swapItem(start, fixed, item)
+	states := [][]contender{{{gear: seed}}}
+	for i := range start {
+		slot := adapter.ItemSlot(i)
+		if slot == fixed {
+			continue
+		}
+		var pieces []*pool.Item
+		for _, it := range e.selected.BySlot[slot] {
+			if it.Gear.GetSetId() == id {
+				pieces = append(pieces, it)
+			}
+		}
+		if len(pieces) == 0 {
+			continue
+		}
+		next := make([][]contender, len(states)+1)
+		for count, group := range states {
+			for _, r := range group {
+				original := e.all.items[i][r.gear[i].ItemKey]
+				if original == nil || original.Gear.GetSetId() != id {
+					next[count] = append(next[count], r)
+				}
+				for _, it := range pieces {
+					g := e.all.swapItem(r.gear, slot, it)
+					if !e.all.legal(g, e.limit) {
+						continue
+					}
+					score := e.weights.Score(slot, it.Gear, it.Stats)
+					if original != nil {
+						score -= e.weights.Score(slot, original.Gear, original.Stats)
+					}
+					next[count+1] = append(next[count+1], contender{g, r.score + score})
+				}
+			}
+		}
+		for n, group := range next {
+			slices.SortStableFunc(group, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+			next[n] = group[:min(len(group), e.policy.Local.SetCombos)]
+		}
+		states = next
+	}
+	var out []loadout
+	for _, group := range states {
+		for _, r := range group {
+			out = append(out, r.gear)
+		}
+	}
+	return out
+}
+
+func (e *engine) improve(start loadout, choices []loadout) (loadout, error) {
+	rows, err := e.rankWith(choices, 1)
+	if err != nil || len(rows) == 0 {
+		return start, err
+	}
+	best := rows[0].gear
+	if best == start {
+		return start, nil
+	}
+	if _, err = e.measure(start); err != nil {
+		return start, err
+	}
+	if _, err = e.measure(best); err != nil {
+		return start, err
+	}
+	if e.beats(best, start) {
+		return best, nil
+	}
+	return start, nil
+}
+
+func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error) {
+	start = e.all.seed(start, e.limit)
+	if err := e.prepareScreens(start); err != nil {
+		return nil, err
+	}
+	seeds, err := e.rankWith(e.moves(start, focus, true), int32(e.policy.Local.Seeds))
+	if err != nil {
+		return nil, err
+	}
+	ends := []loadout{start}
+	for _, seed := range seeds {
+		g := seed.gear
+		for range e.policy.Local.Rounds {
+			next, err := e.improve(g, e.moves(g, e.selected, false))
+			if err != nil {
+				return nil, err
+			}
+			if next == g {
+				break
+			}
+			g = next
+		}
+		ends = append(ends, g)
+	}
+	rows, err := e.rank(ends)
+	if err != nil {
+		return nil, err
+	}
+	finals, err := e.finish(rows, start)
+	if err != nil {
+		return nil, err
+	}
+	if !e.beats(finals[0].gear, start) {
+		m, err := e.measure(start)
+		if err != nil {
+			return nil, err
+		}
+		finals = append([]contender{{start, m.metrics.DPS.Mean}}, finals...)
+	}
+	return finals, nil
+}
+
+func (e *engine) fastRefine(start loadout) (loadout, error) {
+	for {
+		adapter.SimulationStage("enchant check")
+		choices := []loadout{start}
+		for i, p := range start {
+			for _, en := range remaining(e.all.enchants[i][p.ID]) {
+				g := start
+				g[i].enchant = en.EffectId
+				choices = append(choices, g)
+			}
+		}
+		next, err := e.improve(start, choices)
+		if err != nil {
+			return start, err
+		}
+		adapter.SimulationStage("refine")
+		// Weapon pairings are considered in local search. Here the local-optimum gate
+		// compares each legal single swap, including every weapon hidden by the screen.
+		choices = []loadout{next}
+		for i := range next {
+			slot := adapter.ItemSlot(i)
+			for _, item := range e.selected.BySlot[slot] {
+				choices = append(choices, e.swaps(next, slot, item)...)
+			}
+		}
+		g, err := e.improve(next, choices)
+		if err != nil {
+			return start, err
+		}
+		if g == start {
+			return g, nil
+		}
+		start = g
+	}
+}
