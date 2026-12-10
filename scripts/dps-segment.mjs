@@ -12,6 +12,7 @@ const reports = join(root, "reports");
 const journal = join(reports, "calls.jsonl");
 const cache = resolve(".build/simulations");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
+const readPin = () => readFileSync("go.mod", "utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
 const save = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
 const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + value + "\n");
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
@@ -98,57 +99,65 @@ function setup() {
   const segments = settings.resume.segments_per_run;
   output("segments", JSON.stringify(Array.from({ length: segments }, (_, i) => i + 1)));
   const context = jsonContext();
-  const specs = context.pending ?? plan("specs", env.SPEC || "").map(s => s.spec);
-  if (env.BUILD && (!env.SPEC || !plan("specs", env.SPEC)[0].builds.some(b => b.build === env.BUILD))) throw Error("Unknown build");
+  const available = plan("specs", context.spec);
+  const specs = context.pending ?? available.map(s => s.spec);
+  if (context.build && (!context.spec || !available[0].builds.some(b => b.build === context.build))) throw Error("Unknown build");
   const minutes = Number(context.minutes || settings.resume.segment_minutes);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > settings.resume.segment_minutes) throw Error("Invalid segment duration");
   output("specs", JSON.stringify(specs));
 }
 
 const jsonContext = () => JSON.parse(env.RUN_CONTEXT);
-const reportName = () => "run-measurements-" + createHash("sha256")
-  .update(JSON.stringify([env.GITHUB_REF, env.SPEC || "", env.BUILD || ""])).digest("hex").slice(0, 24);
+const reportName = "run-measurements";
+// A fresh run may recover an interrupted target only with identical code and
+// build selection. The reusable simulation cache remains fingerprint-scoped.
+const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
+  .update(JSON.stringify([env.REVISION, env.BUILD || ""])).digest("hex").slice(0, 24);
 
 function previousReport(run) {
   const dir = join(root, "previous");
-  gh("run", "download", run, "--name", reportName(), "--dir", dir);
+  gh("run", "download", run, "--name", reportName, "--dir", dir);
   return json(join(dir, "run.json"));
 }
 
 // An uploaded report is the durable handoff. Only consume reports produced by
 // this branch's dispatch workflow; fork/PR artifacts never select a revision.
-function latestReport() {
+function latestDispatchArtifact(name) {
   const pages = JSON.parse(gh("api", "--paginate", "--slurp", "--method", "GET",
-    "repos/{owner}/{repo}/actions/artifacts", "-f", "name=" + reportName(), "-f", "per_page=100"));
-  const workflow = JSON.parse(gh("api", "repos/{owner}/{repo}/actions/workflows/dps-acceptance.yml"));
+    "repos/{owner}/{repo}/actions/artifacts", "-f", "name=" + name, "-f", "per_page=100"));
   for (const artifact of pages.flatMap(page => page.artifacts).sort((a,b) => b.id - a.id)) {
     const run = artifact.workflow_run;
-    if (artifact.expired || run?.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
+    if (artifact.expired || String(run?.id) === env.GITHUB_RUN_ID || run?.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
     const source = JSON.parse(gh("api", "repos/{owner}/{repo}/actions/runs/" + run.id));
-    if (source.event === "workflow_dispatch" && source.workflow_id === workflow.id) return previousReport(String(run.id));
+    if (source.event === "workflow_dispatch" && source.path === ".github/workflows/dps-acceptance.yml") return String(run.id);
   }
 }
 
 export function resumeContext(request, report, requestedRevision) {
-  if (!report || (requestedRevision && requestedRevision !== report.revision) ||
-      (request.previous && request.logical !== report.run_id)) return request;
+  if (!Array.isArray(report?.pending)) return request;
+  // A delayed automatic continuation can arrive after another dispatch has
+  // consumed its handoff and the branch has started a newer logical run.
+  if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
+  if (requestedRevision && requestedRevision !== report.revision) return request;
   if (!request.previous && !report.pending.length) return request;
   return { logical: report.run_id, revision: report.revision, previous: report.workflow_run,
-    minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
+    spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
     pending: report.pending };
 }
 
 function resolveRun() {
   const request = { logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
-    minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
-  const report = env.GITHUB_EVENT_NAME === "workflow_dispatch" ? latestReport() : undefined;
+    spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
+  const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && latestDispatchArtifact(reportName);
+  const report = prior ? previousReport(prior) : undefined;
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
   output("context", JSON.stringify(context));
 }
 
 function restoreState() {
   mkdirSync(state, { recursive: true });
-  const name = "state-" + env.SPEC;
+  const name = stateName();
+  output("artifact", name);
   // Segment matrix jobs for a spec are serialized. Each snapshot is cumulative.
   for (const id of [env.GITHUB_RUN_ID, env.PREVIOUS].filter(Boolean)) {
     if (!/^\d+$/.test(id)) throw Error("Invalid previous workflow run");
@@ -158,6 +167,19 @@ function restoreState() {
     const meta = json(join(state, "context.json"));
     if (meta.revision !== env.REVISION || meta.logical !== env.LOGICAL || meta.build !== env.BUILD) throw Error("Checkpoint belongs to a different run, revision or target");
     break;
+  }
+  // Cancellation can prevent finish from publishing a handoff. Recover the
+  // last unfinished snapshot, including answers spilled before cache upload.
+  if (!existsSync(join(state, "context.json")) && !env.PREVIOUS && env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    const prior = latestDispatchArtifact(name);
+    if (prior) {
+      const dir = join(root, "recovered");
+      gh("run", "download", prior, "--name", name, "--dir", dir);
+      const meta = json(join(dir, "context.json"));
+      if (meta.revision === env.REVISION && meta.build === env.BUILD && existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"))) {
+        for (const file of readdirSync(dir)) renameSync(join(dir, file), join(state, file));
+      }
+    }
   }
   save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD });
   output("done", String(existsSync(join(state, "complete"))));
@@ -243,7 +265,7 @@ function measure() {
   // One target occupies this runner at a time.
   for (const row of stages.values()) row.runner_seconds = row.wall_seconds;
   const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
-  const report = { run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1], spec: env.SPEC, segment: Number(env.SEGMENT), status, targets: totals(stages.values(), "target"), stages: [...stages.values()] };
+  const report = { run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, targets: totals(stages.values(), "target"), stages: [...stages.values()] };
   save(join(reports, "run.json"), report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
@@ -271,46 +293,45 @@ export function specOutcomes(specs, segments, previousFailures = []) {
   return { pending, failed };
 }
 
-function finish() {
+export function finish(github = gh) {
   const context = jsonContext();
   const previous = context.previous && context.pending ? previousReport(context.previous) : undefined;
-  const specs = context.pending ?? plan("specs", env.SPEC || "").map(s => s.spec);
+  const specs = context.pending ?? plan("specs", context.spec).map(s => s.spec);
   const dir = join(root, "measurements");
   const current = (existsSync(dir) ? readdirSync(dir) : []).map(name => join(dir, name, "run.json"))
     .filter(existsSync).map(json);
   const { pending, failed } = specOutcomes(specs, current, previous?.failed);
   const segments = [...(previous?.segments ?? []), ...current];
-  const original = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
+  const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
   const targets = totals(rows, "target");
   const slowest = totals(rows, "target_stage");
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {
-    run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: segments[0]?.pin,
-    pending, failed, minutes: context.minutes, continuation: context.continuation,
+    run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
+    pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
     targets, stages: slowest, segments
   });
-  output("artifact", reportName());
   output("failed", String(failed.length > 0));
   output("next", continuation(!pending.length,context.continuation,settings.resume.max_continuations));
 }
 
-function dispatch() {
+export function dispatch(github = gh) {
   const report = json(join(root, "run.json"));
   if (report.wall_seconds > settings.nightly.target_hours*3600) {
     const title = "DPS acceptance "+report.run_id+" exceeded "+settings.nightly.target_hours+" hours";
-    const existing = JSON.parse(gh("issue","list","--state","all","--search",title+" in:title","--json","title"));
-    if (!existing.some(i=>i.title===title)) gh("issue","create","--label","type:automated","--title",title,"--body",[...report.targets.slice(0,5),...report.stages.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
+    const existing = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
+    if (!existing.some(i=>i.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",[...report.targets.slice(0,5),...report.stages.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
   }
   if (env.NEXT === "complete") return;
   if (env.NEXT === "issue") {
-    gh("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
+    github("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
     return;
   }
-  gh("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,"-f","spec="+(env.SPEC||""),"-f","build="+(env.BUILD||""),"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
+  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

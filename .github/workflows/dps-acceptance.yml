@@ -121,12 +121,11 @@ jobs:
       context: ${{ needs.plan.outputs.context }}
 
   finish:
-    needs: [plan, specs]
-    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && needs.plan.result == 'success' && needs.plan.outputs.specs != '[]'
-    permissions:
-      contents: read
-      actions: write
-      issues: write
+    needs: [plan, specs, fork-specs]
+    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.specs != '[]'
+    outputs:
+      next: ${{ steps.report.outputs.next }}
+      failed: ${{ steps.report.outputs.failed }}
     env:
       RUN_CONTEXT: ${{ needs.plan.outputs.context }}
     runs-on: ubuntu-latest
@@ -142,19 +141,40 @@ jobs:
       - id: report
         env:
           GH_TOKEN: ${{ github.token }}
-          DISPATCH_REF: ${{ github.ref_name }}
         run: node scripts/dps-segment.mjs finish
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.report.outputs.artifact }}
+          name: run-measurements
+          overwrite: true
           path: .build/acceptance/run.json
           include-hidden-files: true
           if-no-files-found: error
-      - if: steps.report.outputs.next != ''
+      - name: Check fork acceptance finished
+        if: github.event_name == 'pull_request' && (steps.report.outputs.next != 'complete' || steps.report.outputs.failed == 'true')
+        run: exit 1
+
+  handoff:
+    needs: [plan, finish]
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && needs.finish.result == 'success'
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ fromJSON(needs.plan.outputs.context).revision }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: run-measurements
+          path: .build/acceptance
+      - name: Continue unfinished specs
         env:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_REF: ${{ github.ref_name }}
-          NEXT: ${{ steps.report.outputs.next }}
+          NEXT: ${{ needs.finish.outputs.next }}
         run: node scripts/dps-segment.mjs dispatch
-      - if: steps.report.outputs.failed == 'true'
+      - if: needs.finish.outputs.failed == 'true'
         run: exit 1

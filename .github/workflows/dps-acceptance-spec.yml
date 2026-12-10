@@ -15,7 +15,7 @@ on:
 
 env:
   SPEC: ${{ inputs.spec }}
-  BUILD: ${{ github.event.inputs.build }}
+  BUILD: ${{ fromJSON(inputs.context).build }}
   MINUTES: ${{ fromJSON(inputs.context).minutes }}
   PREVIOUS: ${{ fromJSON(inputs.context).previous }}
   LOGICAL: ${{ fromJSON(inputs.context).logical }}
@@ -99,11 +99,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.state.outcome == 'success' && steps.state.outputs.done == 'false'
         with:
-          name: state-${{ inputs.spec }}
+          name: ${{ steps.state.outputs.artifact }}
           path: .build/acceptance/state
           overwrite: true
           include-hidden-files: true
           if-no-files-found: error
-      - name: Check fork acceptance finished
-        if: github.event_name == 'pull_request' && matrix.segment == strategy.job-total
-        run: test -f .build/acceptance/state/complete

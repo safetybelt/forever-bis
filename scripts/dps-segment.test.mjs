@@ -35,7 +35,7 @@ test("unfinished target finishes across segments with room for less than one ans
   writeFileSync(join(dir, "config/settings.json"), JSON.stringify({ cache: { keep_runs: 2, max_mb_per_spec: budget / 2**20 } }));
   const requests = ["a", "b", "c"].map(id => id.repeat(64));
   const executed = [];
-  const answers = requests.map(key => JSON.stringify({ LastUsed: "first" }) + "\n" + key.repeat(3));
+  const answers = requests.map(key => key.repeat(3));
   // Each runner has time for one new call. On the fourth pass the target
   // must reach its final snapshot entirely through replay.
   for (let segment = 0; segment <= requests.length; segment++) {
@@ -47,10 +47,11 @@ test("unfinished target finishes across segments with room for less than one ans
       if (!existsSync(path)) {
         if (ran) break;
         executed.push(key);
-        writeFileSync(path, answers[index]);
         ran = true;
+      } else {
+        assert.equal(readFileSync(path, "utf8").split("\n")[1], answers[index]);
       }
-      assert.equal(readFileSync(path, "utf8"), answers[index]);
+      writeFileSync(path, JSON.stringify({ LastUsed: String(segment) }) + "\n" + answers[index]);
       journal.push(JSON.stringify({ key }));
     }
     assert.equal(journal.length, Math.min(segment + 1, requests.length));
@@ -77,10 +78,41 @@ test("partial failure continues only unfinished healthy specs, including after a
     { spec: "hunter", status: "incomplete" }, { spec: "hunter", status: "complete" }
   ]);
   assert.deepEqual(outcomes, { pending: ["warlock"], failed: ["warrior", "mage"] });
-  const report = { ...outcomes, run_id: "1", workflow_run: "2", revision: "old", continuation: 1, minutes: "120" };
-  const fresh = { logical: "4", revision: "new", previous: "", minutes: "", continuation: 0 };
+  const report = { ...outcomes, run_id: "1", workflow_run: "2", revision: "old", spec: "warlock", build: "destruction", continuation: 1, minutes: "120" };
+  const fresh = { logical: "4", revision: "new", spec: "", build: "", previous: "", minutes: "", continuation: 0 };
   assert.deepEqual(resumeContext(fresh, report), {
-    logical: "1", revision: "old", previous: "2", minutes: "120", continuation: 2, pending: ["warlock"]
+    logical: "1", revision: "old", previous: "2", spec: "warlock", build: "destruction", minutes: "120", continuation: 2, pending: ["warlock"]
   });
   assert.equal(resumeContext(fresh, { ...report, pending: [] }), fresh);
+});
+
+test("finish writes partial measurements and dispatches the frozen run after a sibling failure", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "config"));
+  writeFileSync(join(dir, "config/settings.json"), readFileSync("config/settings.json"));
+  writeFileSync(join(dir, "go.mod"), readFileSync("go.mod"));
+  const context = { logical: "100", revision: "frozen", continuation: 0, minutes: "", spec: "", build: "", pending: ["mage", "warlock"] };
+  const root = join(dir, ".build/acceptance");
+  for (const [spec, status, iterations] of [["mage", "failure", 100], ["warlock", "incomplete", 7900]]) {
+    const path = join(root, "measurements", "measurements-" + spec + "-1-1");
+    mkdirSync(path, { recursive: true });
+    const stages = [{ target: spec, target_stage: spec + " pruning", iterations, runner_seconds: 2 }];
+    writeFileSync(join(path, "run.json"), JSON.stringify({ spec, status, stages }));
+  }
+  const outputs = join(dir, "outputs");
+  const script = new URL("./dps-segment.mjs", import.meta.url).href;
+  const run = (code, extra = {}) => execFileSync(process.execPath, ["--input-type=module", "-e",
+    "import {finish, dispatch} from " + JSON.stringify(script) + "; " + code], { cwd: dir, encoding: "utf8",
+    env: { ...process.env, RUN_CONTEXT: JSON.stringify(context), GITHUB_OUTPUT: outputs, GITHUB_RUN_ID: "101", ...extra } });
+  run("finish(() => JSON.stringify({created_at: new Date().toISOString()}))");
+  const report = JSON.parse(readFileSync(join(root, "run.json"), "utf8"));
+  assert.equal(report.status, "failure");
+  assert.deepEqual(report.pending, ["warlock"]);
+  assert.deepEqual(report.failed, ["mage"]);
+  assert.equal(report.stages.find(row => row.target_stage === "warlock pruning").iterations, 7900);
+  assert.match(readFileSync(outputs, "utf8"), /next=dispatch/);
+  const args = JSON.parse(run("dispatch((...args) => console.log(JSON.stringify(args)))", { NEXT: "dispatch", DISPATCH_REF: "branch" }));
+  assert.deepEqual(args, ["workflow", "run", "dps-acceptance.yml", "--ref", "branch", "-f", "spec=", "-f", "build=",
+    "-f", "minutes=", "-f", "revision=frozen", "-f", "logical=100", "-f", "previous=101", "-f", "continuation=1"]);
 });
