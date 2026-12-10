@@ -3,6 +3,7 @@ package search
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"slices"
 	"testing"
 
@@ -106,4 +107,45 @@ func TestSecondaryMetricChanges(t *testing.T) {
 	if *c.TPSPct != 50 || *c.ManaLeftPct != -75 || c.SecondsOOMPct != nil || c.SecondsOOM != 3 {
 		t.Fatalf("secondary changes: %+v", c)
 	}
+}
+
+func TestDifferenceUsesCommonSeeds(t *testing.T) {
+	base := Metrics{DPS: adapter.Estimate{Mean: 100, Error95: 20}, scenario: "mage/fire", iterations: []float64{80, 100, 120}}
+	if c := difference(base, base); c.ErrorPct != 0 || c.DPSPct != 0 || !c.Tie {
+		t.Fatalf("reference vs itself: %+v", c)
+	}
+	other := Metrics{DPS: adapter.Estimate{Mean: 110, Error95: 22}, scenario: base.scenario, iterations: []float64{88, 110, 132, 300}}
+	if c := difference(other, base); math.Abs(c.DPSPct-10) > 1e-10 || c.ErrorPct > 1e-10 || c.Tie {
+		t.Fatalf("proportional paired iterations: %+v", c)
+	}
+	other.iterations = []float64{90, 108, 132}
+	if c := difference(other, base); math.Abs(c.ErrorPct-1.96*math.Sqrt(4.0/3)) > 1e-10 {
+		t.Fatalf("paired residuals [2,-2,0]: %+v", c)
+	}
+	other.scenario = "mage/frost"
+	if c := difference(other, base); !c.Tie || math.Abs(c.ErrorPct-math.Hypot(22, 22)) > 1e-10 {
+		t.Fatalf("independently seeded builds: %+v", c)
+	}
+}
+
+func TestPublishedItemLevel(t *testing.T) {
+	db := adapter.LoadItemDatabase()
+	for _, gear := range db.Items {
+		if gear.Name != "Spellweaver's Turban" {
+			continue
+		}
+		item := &pool.Item{Gear: gear}
+		c := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {item}}})
+		p := piece{ItemKey: item.Key()}
+		gear.Ilvl = 10
+		if got := c.entry(0, p).Ilvl; got != 63 {
+			t.Fatalf("compact item level = %d, want 63", got)
+		}
+		gear.ScalingOptions = nil
+		if got := c.entry(0, p).Ilvl; got != 10 {
+			t.Fatalf("standalone item level = %d, want 10", got)
+		}
+		return
+	}
+	t.Fatal("pinned database missing Spellweaver's Turban")
 }

@@ -72,7 +72,23 @@ func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, fin
 // SimulateLoadout runs one candidate with fixed iterations, or uses iterations
 // as the cap when a positive target error is supplied.
 func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64) (RankMetrics, error) {
+	m, err := simulateLoadout(scenario, settings, gear, metric, iterations, targetErrorPct, false)
+	return m.RankMetrics, err
+}
+
+// DPSMeasurement retains DPS in seed order for paired gear and race comparisons.
+type DPSMeasurement struct {
+	RankMetrics
+	Iterations []float64
+}
+
+func MeasureDPS(scenario string, settings *Settings, gear *EquipmentSpec, iterations int32, targetErrorPct float64) (DPSMeasurement, error) {
+	return simulateLoadout(scenario, settings, gear, RankDPS, iterations, targetErrorPct, true)
+}
+
+func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64, paired bool) (DPSMeasurement, error) {
 	request := SoloRaidRequest(settings, iterations)
+	request.SimOptions.SaveAllValues = paired
 	player := pb.CloneOf(settings.Player)
 	player.Equipment = gear
 	if consumes := player.GetConsumables(); consumes != nil {
@@ -85,18 +101,22 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 	}
 	result := RaidSim(scenario, request)
 	if failure := result.GetError(); failure != nil {
-		return RankMetrics{}, fmt.Errorf("raid sim: %s", failure.GetMessage())
+		return DPSMeasurement{}, fmt.Errorf("raid sim: %s", failure.GetMessage())
 	}
 	raid := result.GetRaidMetrics()
 	parties := raid.GetParties()
 	if len(parties) != 1 || len(parties[0].GetPlayers()) != 1 || parties[0].GetPlayers()[0] == nil {
-		return RankMetrics{}, fmt.Errorf("raid sim: missing solo player metrics")
+		return DPSMeasurement{}, fmt.Errorf("raid sim: missing solo player metrics")
 	}
 	unit := parties[0].GetPlayers()[0]
-	return RankMetrics{
+	values := raid.GetDps().GetAllValues()
+	if paired && (len(values) < 2 || len(values) != int(raid.GetDps().GetAggregatorData().GetN())) {
+		return DPSMeasurement{}, fmt.Errorf("raid sim: incomplete paired DPS sample (%d values)", len(values))
+	}
+	return DPSMeasurement{Iterations: values, RankMetrics: RankMetrics{
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
 		ChanceOfDeath: unit.GetChanceOfDeath(), SecondsOOM: unit.GetSecondsOomAvg(),
-	}, nil
+	}}, nil
 }
 
 var weaponTypesByID = sync.OnceValue(func() map[int32]proto.WeaponType {

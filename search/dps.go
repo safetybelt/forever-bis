@@ -13,8 +13,9 @@ import (
 
 type buildRun struct {
 	engine
-	best   loadout
-	report BuildSearch
+	best     loadout
+	report   BuildSearch
+	breaking map[string]contender
 }
 
 func runBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {
@@ -40,6 +41,7 @@ func runBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *
 		return nil, err
 	}
 	run.best = g
+	run.breaking = run.bestBreakingSwaps(g, swaps)
 	run.report = run.engine.report(b.ID, g, finalists, swaps)
 	return run, nil
 }
@@ -99,43 +101,53 @@ func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, g
 	return runBuild(s, build, race, all, pc, rc, sims)
 }
 
+func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, loadout, error) {
+	e := winner.engine
+	e.base = pb.CloneOf(e.base)
+	e.base.Player.Race = race
+	if race != winner.base.Player.Race {
+		e.measured = map[loadout]measurement{}
+	}
+	current := withGear(e.base, winner.best, winner.measured[winner.best].pair)
+	w, err := prune.WeightsAt(e.id, current, pc.StatWeightIterations, e.all.Pool)
+	if err != nil {
+		return Set{}, loadout{}, err
+	}
+	e.weights = w.DPS
+	row, err := e.optimize(winner.best, nil)
+	if err != nil {
+		return Set{}, loadout{}, err
+	}
+	return e.set(row.gear), row.gear, nil
+}
+
 func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]RaceResult, adapter.Race, loadout, error) {
+	baseline, baselineGear, err := winner.raceSet(s.DefaultRace, pc)
+	if err != nil {
+		return nil, 0, loadout{}, err
+	}
 	var races []RaceResult
-	all := winner.all
 	bestRace := s.DefaultRace
 	var challenger loadout
-	highest := winner.report.Best.Metrics.DPS.Mean
+	var highest float64
 	for _, race := range s.EligibleRaces {
-		set := winner.report.Best
-		gear := winner.best
+		set, gear := baseline, baselineGear
 		if race != s.DefaultRace {
-			e := winner.engine
-			e.base = pb.CloneOf(e.base)
-			e.base.Player.Race = race
-			e.measured = map[loadout]measurement{}
-			current := withGear(e.base, winner.best, winner.measured[winner.best].pair)
-			w, err := prune.WeightsAt(e.id, current, pc.StatWeightIterations, all.Pool)
+			set, gear, err = winner.raceSet(race, pc)
 			if err != nil {
 				return nil, 0, loadout{}, err
 			}
-			e.weights = w.DPS
-			row, err := e.optimize(winner.best, nil)
-			if err != nil {
-				return nil, 0, loadout{}, err
-			}
-			set = e.set(row.gear)
-			gear = row.gear
 		}
-		r := RaceResult{Race: race.String(), Gear: set, Change: difference(set.Metrics, winner.report.Best.Metrics)}
+		r := RaceResult{Race: race.String(), Gear: set, Change: difference(set.Metrics, baseline.Metrics)}
 		for i, p := range winner.best {
-			item := all.items[i][p.ItemKey]
+			item := winner.all.items[i][p.ItemKey]
 			if item != nil && slices.Contains(item.FactionExcludedRaces(s), race) {
-				r.Unavailable = append(r.Unavailable, all.entry(adapter.ItemSlot(i), p))
+				r.Unavailable = append(r.Unavailable, winner.all.entry(adapter.ItemSlot(i), gear[i]))
 			}
 		}
 		races = append(races, r)
-		if !r.Change.Tie && set.Metrics.DPS.Mean > highest {
-			bestRace, highest = race, set.Metrics.DPS.Mean
+		if !r.Change.Tie && r.Change.DPSPct > highest {
+			bestRace, highest = race, r.Change.DPSPct
 			challenger = gear
 		}
 	}

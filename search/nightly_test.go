@@ -52,11 +52,11 @@ func TestDPSAcceptance(t *testing.T) {
 
 func checkPreset(t *testing.T, s config.Scenario, b config.TalentBuild, best Metrics, cfg config.Ranking) {
 	t.Helper()
-	preset, err := adapter.SimulateLoadout(s.Spec+"/"+b.ID, b.Settings, b.Settings.Player.Equipment, adapter.RankDPS, cfg.MaxIterations, cfg.TargetErrorPct)
+	preset, err := adapter.MeasureDPS(s.Spec+"/"+b.ID, b.Settings, b.PresetGear, cfg.MaxIterations, cfg.TargetErrorPct)
 	if err != nil || preset.DPS.Samples == 0 {
 		t.Fatalf("%s preset: %+v, %v", b.ID, preset.DPS, err)
 	}
-	change := difference(best, Metrics{DPS: preset.DPS})
+	change := difference(best, Metrics{DPS: preset.DPS, scenario: s.Spec + "/" + b.ID, iterations: preset.Iterations})
 	t.Logf("%s/%s: %.3f DPS vs preset %.3f (%+.3f%% ±%.3f%%)", s.Spec, b.ID, best.DPS.Mean, preset.DPS.Mean, change.DPSPct, change.ErrorPct)
 	if change.DPSPct < -change.ErrorPct {
 		t.Errorf("%s loses to preset by %g%% ±%g%%", b.ID, -change.DPSPct, change.ErrorPct)

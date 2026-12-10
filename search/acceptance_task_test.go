@@ -27,6 +27,8 @@ type acceptanceTask struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type acceptanceSnapshot struct {
+	Iterations     []float64                           `json:"dps_iterations"`
+	Breaking       map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
 	Spec           string                              `json:"spec"`
 	Build          string                              `json:"build"`
 	Race           adapter.Race                        `json:"race"`
@@ -42,6 +44,11 @@ type acceptanceSnapshot struct {
 func snapshotBuild(s config.Scenario, r *buildRun) acceptanceSnapshot {
 	out := acceptanceSnapshot{Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
+	out.Iterations = out.Metrics.iterations
+	out.Breaking = make(map[string]*adapter.EquipmentSpec, len(r.breaking))
+	for name, row := range r.breaking {
+		out.Breaking[name] = row.gear.equipment()
+	}
 	for slot, items := range r.selected.BySlot {
 		for _, item := range items {
 			out.Candidates[slot] = append(out.Candidates[slot], item.Key())
@@ -71,7 +78,32 @@ func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.
 		}
 	}
 	e := engine{id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
-	return e.withoutBonus(bonus, fromProto(snap.Gear), snap.Metrics)
+	winner := fromProto(snap.Gear)
+	var breaking contender
+	if gear := snap.Breaking[bonus]; gear != nil {
+		g := fromProto(gear)
+		m, err := e.measure(g)
+		if err != nil {
+			return WithoutBonus{}, err
+		}
+		breaking = contender{g, m.metrics.DPS.Mean}
+	}
+	baseline := snap.Metrics
+	baseline.scenario, baseline.iterations = e.id, snap.Iterations
+	if len(snap.Iterations) == 0 || snap.Breaking == nil {
+		// Older snapshots lack paired iterations and the measured breaking swap.
+		m, err := e.measure(winner)
+		if err != nil {
+			return WithoutBonus{}, err
+		}
+		baseline = m.metrics
+		swaps, err := e.alternatives(winner)
+		if err != nil {
+			return WithoutBonus{}, err
+		}
+		breaking = e.bestBreakingSwaps(winner, swaps)[bonus]
+	}
+	return e.withoutBonus(bonus, winner, baseline, breaking)
 }
 
 func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets, raw, dir string) {

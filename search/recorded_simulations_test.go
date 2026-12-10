@@ -31,8 +31,8 @@ func (s recordedSimulations) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([
 	})
 }
 
-func (s recordedSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.RankMetrics, error) {
-	return recorded(s.dir, "loadout", id, settings, cfg, nil, func() (adapter.RankMetrics, error) {
+func (s recordedSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.DPSMeasurement, error) {
+	return recorded(s.dir, "paired-loadout", id, settings, cfg, nil, func() (adapter.DPSMeasurement, error) {
 		return s.source.loadout(id, settings, cfg)
 	})
 }
@@ -82,9 +82,9 @@ func (s *countingSimulations) bulk(rank.Bulk, []*adapter.EquipmentSpec) ([]rank.
 	return []rank.Result{{Index: s.bulkCalls}}, nil
 }
 
-func (s *countingSimulations) loadout(string, *adapter.Settings, config.Ranking) (adapter.RankMetrics, error) {
+func (s *countingSimulations) loadout(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error) {
 	s.loadoutCalls++
-	return adapter.RankMetrics{DPS: adapter.Estimate{Mean: float64(s.loadoutCalls)}}, nil
+	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: float64(s.loadoutCalls)}}}, nil
 }
 
 func TestRecordedSimulationResumesExactRequests(t *testing.T) {

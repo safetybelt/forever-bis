@@ -9,6 +9,8 @@ import (
 )
 
 type Metrics struct {
+	scenario     string
+	iterations   []float64
 	DPS          adapter.Estimate `json:"dps"`
 	TPS          adapter.Estimate `json:"tps"`
 	ManaLeft     float64          `json:"mana_left"`
@@ -32,11 +34,33 @@ func difference(m, base Metrics) Change {
 	ratio := m.DPS.Mean / base.DPS.Mean
 	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
 		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
+	if m.scenario != "" && m.scenario == base.scenario {
+		change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
+	}
 	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
 	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
 	change.ManaLeftPct = percentChange(m.ManaLeft, base.ManaLeft)
 	change.SecondsOOMPct = percentChange(m.SecondsOOM, base.SecondsOOM)
 	return change
+}
+
+// Adaptive precision can stop at different iterations. Compare the ratio of
+// means on the shared seed prefix, with its paired delta-method half-width.
+func pairedDifference(a, b []float64) (float64, float64) {
+	n := min(len(a), len(b))
+	var sumA, sumB float64
+	for i := range n {
+		sumA += a[i]
+		sumB += b[i]
+	}
+	ratio := sumA / sumB
+	var squares float64
+	for i := range n {
+		residual := a[i] - ratio*b[i]
+		squares += residual * residual
+	}
+	errorPct := 196 * math.Sqrt(squares*float64(n)/float64(n-1)) / sumB
+	return 100 * (ratio - 1), errorPct
 }
 
 func percentChange(value, baseline float64) *float64 {
@@ -63,7 +87,11 @@ type Item struct {
 
 func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 	i := c.items[slot][p.ItemKey]
-	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: i.Gear.GetIlvl(), Enchant: p.enchant,
+	ilvl := i.Gear.GetIlvl()
+	if scaling := i.Gear.GetScalingOptions()[0]; scaling != nil {
+		ilvl = scaling.GetIlvl()
+	}
+	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: ilvl, Enchant: p.enchant,
 		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect}
 }
 

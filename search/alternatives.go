@@ -37,6 +37,24 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 			if err != nil {
 				return nil, err
 			}
+			// A proc can outperform the optimizer's static choice on this item.
+			for _, enchant := range e.all.enchants[slot][item.Key().ID] {
+				if enchant.GetProcKind() == 0 && enchant.GetProcRate() == nil {
+					continue
+				}
+				variant := g
+				variant[slot].enchant = enchant.GetEffectId()
+				if _, ok := e.pair(variant); !ok {
+					continue
+				}
+				m, err := e.measure(variant)
+				if err != nil {
+					return nil, err
+				}
+				if m.metrics.DPS.Mean > best.score {
+					best = contender{variant, m.metrics.DPS.Mean}
+				}
+			}
 			if best.gear != winner {
 				results = append(results, swapResult{slot, best})
 			}
@@ -59,7 +77,7 @@ func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 		highest := base.DPS.Mean
 		for _, swap := range swaps {
 			change := difference(e.measured[swap.gear].metrics, base)
-			if !change.Tie && swap.score > highest {
+			if change.DPSPct > change.ErrorPct && swap.score > highest {
 				best, highest = swap.gear, swap.score
 			}
 		}
@@ -123,9 +141,26 @@ func parseBonus(label string) (bonusLimit, error) {
 	return bonusLimit{}, fmt.Errorf("unrecognized active bonus %q", label)
 }
 
-func (e *engine) withoutBonuses(report *BuildSearch, winner loadout) error {
+func (e *engine) bestBreakingSwaps(winner loadout, swaps []swapResult) map[string]contender {
+	best := map[string]contender{}
+	for _, name := range e.measured[winner].sets {
+		limit, err := parseBonus(name)
+		if err != nil {
+			// withoutBonus reports malformed upstream labels.
+			continue
+		}
+		for _, swap := range swaps {
+			if swap.score > best[name].score && !slices.Contains(e.measured[swap.gear].sets, name) && e.all.legal(swap.gear, limit) {
+				best[name] = swap.contender
+			}
+		}
+	}
+	return best
+}
+
+func (e *buildRun) withoutBonuses(report *BuildSearch, winner loadout) error {
 	for _, name := range report.Best.Bonuses {
-		row, err := e.withoutBonus(name, winner, report.Best.Metrics)
+		row, err := e.withoutBonus(name, winner, report.Best.Metrics, e.breaking[name])
 		if err != nil {
 			return err
 		}
@@ -134,7 +169,7 @@ func (e *engine) withoutBonuses(report *BuildSearch, winner loadout) error {
 	return nil
 }
 
-func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics) (WithoutBonus, error) {
+func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, breaking contender) (WithoutBonus, error) {
 	limit, err := parseBonus(name)
 	if err != nil {
 		return WithoutBonus{}, err
@@ -145,7 +180,14 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics) (Wi
 	if err != nil {
 		return WithoutBonus{}, err
 	}
-	best := constrained.set(rows[0].gear)
+	if breaking.score > rows[0].score && constrained.all.legal(breaking.gear, limit) {
+		rows = append([]contender{breaking}, rows...)
+	}
+	g, _, err := constrained.refine(rows)
+	if err != nil {
+		return WithoutBonus{}, err
+	}
+	best := constrained.set(g)
 	if slices.Contains(best.Bonuses, name) {
 		return WithoutBonus{}, fmt.Errorf("best set without %s still activates bonus", name)
 	}

@@ -11,6 +11,7 @@
     },
     {
       "id": "fire",
+      "preset_gear": "gear_sets/preraidFire.gear.json",
       "name": "Fire",
       "purpose": "Compare sustained Fire damage with the matching APL.",
       "talents": "0502052001001-55500001230133031-003",
@@ -18,6 +19,7 @@
     },
     {
       "id": "frost",
+      "preset_gear": "gear_sets/preraidFrost.gear.json",
       "name": "Frost",
       "purpose": "Compare the Frost Meditation build for mana efficiency.",
       "talents": "2032250100003--053500001121331251",

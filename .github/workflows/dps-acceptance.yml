@@ -1,11 +1,13 @@
 name: DPS acceptance
 
 on:
-  schedule:
-    - cron: '15 3 * * *'
   workflow_dispatch:
   pull_request:
     types: [labeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

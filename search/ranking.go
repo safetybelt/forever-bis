@@ -32,7 +32,7 @@ type engine struct {
 // The search, optimizer and comparisons use the same path on every runner.
 type simulations interface {
 	bulk(rank.Bulk, []*adapter.EquipmentSpec) ([]rank.Result, error)
-	loadout(string, *adapter.Settings, config.Ranking) (adapter.RankMetrics, error)
+	loadout(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error)
 }
 
 type liveSimulations struct{}
@@ -41,8 +41,8 @@ func (liveSimulations) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.
 	return r.Rank(gear, rank.DPS, rank.Constraints{})
 }
 
-func (liveSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.RankMetrics, error) {
-	return adapter.SimulateLoadout(id, settings, settings.Player.Equipment, rank.DPS, cfg.MaxIterations, cfg.TargetErrorPct)
+func (liveSimulations) loadout(id string, settings *adapter.Settings, cfg config.Ranking) (adapter.DPSMeasurement, error) {
+	return adapter.MeasureDPS(id, settings, settings.Player.Equipment, cfg.MaxIterations, cfg.TargetErrorPct)
 }
 
 func (e *engine) pair(g loadout) (professions, bool) {
@@ -123,7 +123,7 @@ func (e *engine) measure(g loadout) (measurement, error) {
 	if err != nil {
 		return measurement{}, err
 	}
-	result := measurement{Metrics{DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets, pair}
+	result := measurement{Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets, pair}
 	e.measured[g] = result
 	return result, nil
 }
@@ -200,18 +200,76 @@ func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool
 	return e.rank(choices)
 }
 
+// Expand both hands before narrowing either one. Partition by enchanted main
+// hand so a bulk request need only hold one set of off-hand variants.
+func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
+	var finalists []loadout
+	for _, parent := range beam {
+		rows, err := e.rankWeaponPairs(parent.gear)
+		if err != nil || len(beam) == 1 {
+			return rows, err
+		}
+		for _, row := range rows {
+			finalists = append(finalists, row.gear)
+		}
+	}
+	return e.rank(finalists)
+}
+
+func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
+	mainHands := []loadout{parent}
+	for _, item := range e.selected.BySlot[adapter.MainHand] {
+		mainHands = append(mainHands, e.all.swaps(parent, adapter.MainHand, item)...)
+	}
+	var shortlist []loadout
+	seen := map[piece]bool{}
+	for _, g := range mainHands {
+		main := g[adapter.MainHand]
+		if seen[main] {
+			continue
+		}
+		seen[main] = true
+		item := e.all.items[adapter.MainHand][main.ItemKey]
+		if item != nil && adapter.IsTwoHanded(item.Gear) {
+			shortlist = append(shortlist, g)
+			continue
+		}
+		choices := []loadout{g}
+		g[adapter.OffHand] = piece{}
+		choices = append(choices, g)
+		for _, off := range e.selected.BySlot[adapter.OffHand] {
+			choices = append(choices, e.all.swaps(g, adapter.OffHand, off)...)
+		}
+		rows, err := e.rank(choices)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			shortlist = append(shortlist, row.gear)
+		}
+	}
+	return e.rank(shortlist)
+}
+
 // Grow complete loadouts one slot at a time, carrying the configured number
 // of finalists so multi-slot combinations can survive intermediate rankings.
 func (e *engine) search(start loadout) ([]contender, error) {
 	seed := e.all.seed(start, e.limit)
 	beam := []contender{{gear: seed}}
+	pairedHands := len(e.selected.BySlot[adapter.MainHand]) > 0 && len(e.selected.BySlot[adapter.OffHand]) > 0
 	for i := range seed {
 		slot := adapter.ItemSlot(i)
 		items := e.selected.BySlot[slot]
-		if len(items) == 0 {
+		if len(items) == 0 || (pairedHands && slot == adapter.OffHand) {
 			continue
 		}
-		rows, err := e.rankSlot(beam, slot, items)
+		var rows []contender
+		var err error
+		if pairedHands && slot == adapter.MainHand {
+			rows, err = e.rankWeapons(beam)
+		} else {
+			rows, err = e.rankSlot(beam, slot, items)
+		}
 		if err != nil {
 			return nil, err
 		}

@@ -11,6 +11,7 @@
     },
     {
       "id": "arms",
+      "preset_gear": "gear_sets/prebis_arms.gear.json",
       "name": "Arms",
       "purpose": "Compare a two-handed Arms build with stance switching.",
       "talents": "30303213132215201-55050000002-2",
@@ -18,6 +19,7 @@
     },
     {
       "id": "fury-two-handed",
+      "preset_gear": "gear_sets/prebis_fury_2h.gear.json",
       "name": "Two-handed Fury",
       "purpose": "Compare a two-handed weapon with the Fury talent tree.",
       "talents": "30303213032-050500350122110231",
