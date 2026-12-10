@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-07. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-10. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -13,7 +13,7 @@ We will build a standalone engine that publishes best-in-slot (BiS) gear lists a
 - For tanks, two lists: max TPS above a survivability floor, and max survivability above a TPS floor.
 - Several talent builds per spec, compared with their trade-offs (damage, threat, mana) shown, plus a comparison of every eligible race.
 - A tier list of all DPS specs and tank specs at their current BiS.
-- Nightly regeneration that tracks upstream wowsims and new items without manual work.
+- Nightly regeneration that tracks upstream wowsims and new items without manual work, finishing overnight: a fast full search, and reuse of earlier work so a night with few changes costs few sims (see Search cost and Incremental runs and simulation cache).
 
 **Non-goals**
 
@@ -141,11 +141,11 @@ Professions in search: upstream applies a profession set bonus only when the pla
 3. Always keep, regardless of score: items with procs or on-use effects, set pieces whose set could be completed, weapons (speed matters), and every item with the `unsimulated_effect` flag. A must-keep item with suffixes keeps its top S suffix candidates.
 4. Always keep the best candidate from each source category per slot, so the alternatives list covers every source. `unknown` counts as a category here.
 5. Always keep, per slot, the best candidate with no restrictions, and the best candidate each faction can use, so every restricted BiS item has a measured next-best alternative.
-6. Re-run pruning once with weights computed at the new BiS. If the pool changes, search again (at most 2 rounds).
+6. Re-run pruning once with weights computed at the new BiS. If the kept pool changes, run a local search (see Search cost) from the current winner with the newly kept candidates as focus candidates, instead of searching again. If the kept pool changes again, repeat once more. If it still changes, fall back to a second full gear search. Exhaustive mode always searches again, at most 2 rounds.
 
 **Enchants**
 
-Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. The search treats enchants as part of each candidate, and upstream's enchant optimizer then refines the enchants of the top sets (Search, step 3).
+Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. Enchants enter the gear search as described in Search cost (Enchants in the gear search), and upstream's enchant optimizer then refines the enchants of the top sets (Search, step 3).
 
 WoW Forever has no reforging, so no item carries a reforge. Upstream's optimizer keeps the name it had in the Cata-era sims (`ReforgeOptimize`, `sim/core/reforge_optimizer`), but at the pin it changes only enchants: `ItemSpec` has no reforge field, and its reserved fields are old gem fields. This spec calls it the enchant optimizer.
 
@@ -173,11 +173,11 @@ Our ranker is an interface: `Rank(candidates, metric, constraints)`. Implementat
 A candidate is always an item id plus its suffix id (zero for items without suffixes): ranking requests, enchant optimizer requests, swaps and outputs all carry both, using upstream's `ItemSpec.random_suffix` field.
 
 1. Build and prune the pool.
-2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.1% on the metric).
+2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.2% on the metric, ±0.25% for TMI, both configurable; see Search cost, Precision).
 3. Run upstream's enchant optimizer on the top 5, with the scenario's stat weights for the objective metric (pruning step 1) as its pre-cap weights, and re-sim each optimized set at high precision with the same seed. The optimizer scores by stat weights and caps, not by simming, so each set keeps whichever of its searched or optimized enchants sims higher.
 4. Pick the winner. Ties within the error margin are both shown, flagged as a tie.
-5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner, re-optimize that slot's enchant (the enchant optimizer with only that slot's enchant options), and sim at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
-6. Set bonuses: a swap that breaks a set records the bonus lost. For each set, also sim "best set without this set bonus" so the cost of skipping the set is explicit.
+5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner and re-optimize that slot's enchant (the enchant optimizer with only that slot's enchant options). Screen swaps as in Search cost (Refine and alternatives), then sim each published alternative at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
+6. Set bonuses: a swap that breaks a set records the bonus lost. For each set bonus active on the winner, also find "best set without this set bonus" with a local search (see Search cost) from the winner, constrained to fewer pieces than the bonus needs, so the cost of skipping the set is explicit. Exhaustive mode runs a full gear search instead.
 
 **Talent comparison**
 
@@ -185,11 +185,87 @@ Run the pipeline for each candidate build. Publish the best build's BiS as the s
 
 **Race comparison**
 
-For each spec, every eligible race is simmed on the winning talent build's BiS, with enchants re-optimized for that race (racials can shift hit and expertise caps). Upstream doesn't enforce faction restrictions in the sim, so every race is simmed on the same set and the comparison measures racials alone. Each race also lists the BiS items its faction can't use (from the race to faction table), and the site links them to their alternatives. Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, the full search is rerun for that race and its own BiS is published alongside. This adds roughly one sim per race per spec, plus at most one extra full search.
+For each spec, every eligible race is simmed on the winning talent build's BiS, with enchants re-optimized for that race (racials can shift hit and expertise caps). Upstream doesn't enforce faction restrictions in the sim, so every race is simmed on the same set and the comparison measures racials alone. Each race also lists the BiS items its faction can't use (from the race to faction table), and the site links them to their alternatives. Each race shows its % difference on the objective metric, with the error margin. If another race beats the default by more than the error margin, a local search (see Search cost) from the default race's BiS, with enchants re-optimized for that race, finds that race's own BiS, which is published alongside. Exhaustive mode runs a full gear search instead. This adds roughly one sim per race per spec, plus at most one local search.
 
 **Determinism**
 
 Every sim sets a fixed random seed derived from the scenario id, so a rerun with the same inputs gives identical numbers.
+
+## Search cost
+
+A nightly run must finish within `nightly.target_hours` (default 8) of wall time on GitHub's free runners, at about 20 jobs at once. Publishing every night comes before a perfect answer: the rules below accept small misses to save real time. Exhaustive mode (below) measures how big those misses are.
+
+What the first full-pool run showed (#6, [run 48185821542](https://github.com/safetybelt/forever-bis/actions/runs/48185821542), upstream pin 9c28cd2): the search as it was before this section ran about 44 hours of wall time and did not finish. One build, Warlock Destruction, used more than 8 segments of 5.5 hours on its own, and its spec's race and set-bonus jobs waited behind it, so wall time was set by the longest chain of jobs, not by the total work. The rules below cut the work per target, and Scheduling keeps one slow build from holding up its spec's other targets.
+
+**Local search**
+
+One procedure serves pruning round 2, set-bonus targets, race targets and incremental nightly runs. Its inputs are a start set, the kept pool, the target's constraints, and a list of focus candidates (new candidates, or every kept candidate).
+
+1. Challengers: for each focus candidate, the challengers listed in Incremental runs and simulation cache (Warm start, step 3): slot swap, weapon pairings, set-bonus combinations, uniqueness conflicts, profession pairs, and all new candidates together.
+2. Rank the challengers and the start set with the bulk ranker and keep the top `local_search.seeds` (default 5).
+3. Descent: for each kept challenger, bulk-rank every legal single-slot swap from the kept pool, with weapon pairing rules, in one call, and apply the best swap that gains more than the error margin. Repeat until none does, at most `local_search.rounds` times (default 3).
+4. Re-rank the results and the start set at high precision, then run the enchant optimizer on the top 5 as in Search, step 3.
+5. The start set stays unless a result beats it by more than the error margin. Ties are shown as in Search, step 4.
+
+For a set-bonus target, the start set is the winner with the bonus's lowest-scoring pieces (by stat weights) swapped for each slot's best non-set candidate, until the bonus is inactive. The focus candidates are every kept candidate, so another set the removal makes reachable is found.
+
+**Enchants in the gear search**
+
+1. Lossless dominance: an enchant is dropped from a slot's options when another available enchant for that slot gives at least as much of every stat and more of one, and neither has an effect beyond stats. Upstream's `HasEnchantEffect`, through the adapter, decides whether an enchant has an effect. Profession-locked enchants are compared only with enchants that need the same profession or none.
+2. In the gear search, each item and suffix candidate enters with its best stat enchant by the objective's stat weights, plus each of the slot's top `search.effect_enchants_per_slot` effect enchants (default 3). Those are picked once per target by one bulk rank of every effect enchant for that slot as a single-slot swap on the start set.
+3. Search, step 3 (enchant optimizer on the top 5) is unchanged.
+4. Enchant check: on the final winner, bulk-rank every remaining enchant option for every slot as a single-slot swap. If any beats the winner by more than the error margin, apply it and run descent again.
+5. Alternatives re-optimize the swapped slot's enchant as in Search, step 5.
+
+**Refine and alternatives**
+
+- While a winner is still being improved (Search, step 5, and the local-optimum check), swaps are screened with the bulk ranker in one call per round. Only the best swap, if it may beat the winner, is simmed at high precision.
+- High-precision sims of the alternative rows run once, at the final winner. Each row is cached, so a row whose set and settings didn't change is never simmed again.
+
+**Talent build screening**
+
+1. Screen: sim every candidate build on the same start set (the incumbent of the spec's best build, or the preset BiS when there is none) at high precision.
+2. Builds within `search.build_screen_pct` (default 3%) of the best screened build get the full gear search.
+3. Every other build gets a local search from the best build's winner, with every kept candidate as focus. Its result is published like any build's, marked "screened" on the talent comparison, with a note that its gear was found by a shorter search.
+4. If a screened build's local search beats the best fully searched build by more than the error margin, it gets the full gear search in the same run.
+
+**Weapon screen**
+
+Weapons stay must-keep in pruning, but the gear search doesn't carry every weapon. Each hand's weapons (with suffixes and enchants as above) are bulk-ranked once as single-slot swaps on the start set (two-handers as both hands). The top `search.weapons_per_hand` (default 12) per hand enter the gear search, plus every weapon with an effect, a set bonus or the `unsimulated_effect` flag. Every weapon still gets an alternatives row.
+
+**Scheduling**
+
+Targets start as soon as their inputs exist, never after a whole spec's other work:
+
+- A build's set-bonus targets start as soon as that build's winner exists, without waiting for the spec's other builds.
+- Race comparison and challenger race targets start from the build that leads the talent build screen, as soon as that build's winner exists. If another build's final result beats it by more than the error margin, race comparison runs again on that build's winner (one sim per race, plus at most one local search).
+- Each of these targets is its own job, so a slow build delays only its own targets.
+
+**Precision**
+
+The high-precision target is ±0.2% on the objective metric (`ranking.target_error_pct`), except TMI, whose target is ±0.25% (`ranking.tmi_target_error_pct`). At the 40,000-iteration cap (`ranking.max_iterations`) TMI finals reach about ±0.20% to ±0.23% (#80), so ±0.25% is always reachable without raising the cap, and every TMI final meets its target. Results within the error margin are ties, as before.
+
+**Nightly budget**
+
+Speed comes before a perfect answer: every night publishes. Before any sim, the planner estimates each target's time from the last run's measurements. If the night's estimate is over `nightly.target_hours`, it downgrades targets in this order until the estimate fits:
+
+1. Full targets in classes whose sim code changed become local searches from the incumbent, with fresh stat weights and every kept candidate as focus ("refresh" mode).
+2. Screened builds keep their last result for one more night, shown with its date.
+3. Weekly full targets move to the next night.
+
+Downgraded targets are recorded in `run.json` with the reason. They run at their original mode on the next night that has room, or at the latest on the weekly full run. A target downgraded 7 nights in a row opens a `type:automated` issue.
+
+**Exhaustive mode**
+
+Exhaustive mode is the search as it was before this section. Every pruning round searches again, every build and every set-bonus and race target runs a full gear search, every weapon and every enchant enters the gear search, and the target is ±0.1% (TMI keeps ±0.25%, which the iteration cap can't take lower). It's an occasional check, not part of nightly runs. It runs only on the manual trigger, as a long continuation run, and is recommended once before launch and after changes to the search rules.
+
+- Gap report: for each target, the fast winner and the exhaustive winner are both simmed again with the same code, seed and precision, and the gap is (fast − exhaustive) / exhaustive on the objective metric. Simming both sets the same way removes differences that come from precision settings or from code changes between the two runs.
+- A gap worse than `exhaustive.alert_pct` (default 1%) opens a `type:automated` issue to tune the settings above. Smaller gaps are expected, and they're published on the methodology page.
+- Saved baseline: the full-pool run from #6 (run 48185821542 at upstream pin 9c28cd2, kept as GitHub release `baseline-pr83`) serves as the exhaustive reference for every target it holds, so the first gap report doesn't run the exhaustive search again. It holds the winner of every DPS build except Warlock Destruction (25 builds) and the 5 challenger race winners it finished. It holds no set-bonus winners (those jobs only passed or failed and saved no set), no Warlock Destruction winner, and no Warrior or Warlock challenger race winner. Those targets get their reference from a later exhaustive-mode run, and that check doesn't block anything. The baseline is valid only at the same upstream pin, so it is compared before the pin moves.
+
+**Measurement**
+
+Every run records wall time, runner time, sims run, iterations and cache hits per target and per stage (gear search rounds, local searches, enchant check, alternatives, set-bonus and race targets) in `run.json`. A run over `nightly.target_hours` opens a `type:automated` issue with the slowest targets and stages.
 
 ## Outputs and data model
 
@@ -199,12 +275,13 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 
 | File | Contents |
 | --- | --- |
-| `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase |
+| `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase, status (`complete` or `incomplete`), wall time and runner time, and per search target: mode, reason, base run, fingerprints, the measurements listed in Search cost (Measurement), and the weekly audit result |
 | `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, professions simmed, metrics with error, talent build, race, alternatives (with the best unrestricted alternative for each restricted item), talent comparison, race comparison |
 | `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties |
-| `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change) |
+| `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change, weekly full run) |
 | `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
 | `specs/<spec>/base.json` | The scenario base source (`siml`, `build` or `presets`), the upstream files it used, and for `presets` every bridge value with its citation |
+| `state/<spec>/<target>.json` | Internal state for incremental runs (see Incremental runs and simulation cache, State); not read by the site |
 
 **Each item entry carries**
 
@@ -230,8 +307,9 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 - The code repository is public, because standard GitHub-hosted runners are free in public repositories ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
 - A nightly workflow fans out one job per spec using a build matrix, so specs run in parallel.
 - Run order respects dependencies: DPS specs first, then the tier list's top DPS sets the tanks' TPS floor, then tank survivability lists, then tank threat lists.
-- A run is skipped when nothing relevant changed (same upstream commit, same item database, same config).
-- A manual "run now" trigger exists for config changes.
+- Each run plans its work per search target before any sim: skip, incremental or full (see Incremental runs and simulation cache). The matrix includes only specs with work, and the run does nothing beyond planning when every target is skipped.
+- Long work resumes instead of restarting: no single upstream call is planned to take more than 30 minutes, every finished call is cached, and a run that runs out of job time hands over to a continuation run (see Resumable work).
+- A manual "run now" trigger exists for config changes. It takes a mode (`auto`, `full` or `exhaustive`) and an optional list of specs.
 
 **Site: Vercel**
 
@@ -244,6 +322,90 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 
 A run publishes automatically only if all tests pass and no result moved more than the drift threshold (see Testing). Otherwise the results go to a review branch and the run opens a GitHub issue summarizing what moved.
 
+## Incremental runs and simulation cache
+
+Most nights little changes. Each run therefore reuses earlier work in four layers (skip, warm start, cache, resumable work). It runs the full search whenever reused work could be wrong, plus once a week as a safety net.
+
+**Terms**
+
+- Search target: one search that produces a winning set. A spec's targets are each talent build's BiS on each of its lists (dps, tank-threat, tank-survival), each challenger race's BiS (Race comparison), and each "best set without this set bonus" (Search, step 6).
+- Incumbent: a search target's winning set in the last published run.
+- Fingerprint: a SHA-256 hash of everything that can change a result. A record hash covers the upstream database record as the adapter loads it, serialized deterministically.
+
+| Fingerprint | What it hashes | Scope |
+| --- | --- | --- |
+| Engine | Every non-test Go file in `adapter/`, `config/` (code, not config data), `pool/`, `prune/`, `rank/`, `search/`, `tierlist/` and `cmd/bis/`; our `go.mod` and `go.sum`; the Go toolchain version | Whole run |
+| Sim | At the pinned upstream module: every non-test `.go` and `.proto` file outside `ui/` and outside the `sim/<class>/` directories of other classes; upstream's `go.sum`; the item database's global tables (everything except item, enchant and random suffix records) | Per class |
+| Settings | The scenario file, the talent build, the fight profile, the buffs and consumables profile, the ranking, pruning, search and local search config, the current phase, the overrides, and the seed | Per target |
+| Pool | The sorted candidates (item id, suffix id) of the pruned pool, each with its record hash: the item record, the suffix record, the records of its candidate enchants, and its flags | Per target |
+| Dependencies | Values the target reads from other specs: for tank lists, the TPS floor and the survivability set's TMI | Per tank target |
+
+Reading upstream files by path to hash them follows the same rule as the scenario base: no upstream code is imported or copied. Which `sim/` directory belongs to which class is a config table. Config validation fails if a class has no directory. A `sim/` directory not in the table counts as shared, so a change there changes every class's sim fingerprint.
+
+**Run modes**
+
+Before any sim, the planner gives every search target one mode and a reason, and records both in `run.json`.
+
+| Mode | When | What runs |
+| --- | --- | --- |
+| Skip | All five fingerprints equal the incumbent's | Nothing. The previous results are copied into the new run, marked with the run they came from |
+| Incremental | The engine, sim and settings fingerprints are unchanged, and the pool or dependencies changed only in safe ways (below) | Warm start |
+| Full | Anything else: the engine, sim or settings fingerprint changed; a candidate in the incumbent set was removed or its record changed; a tank floor loosened; there is no state, or the state is from an unfinished run; the canary failed; the target is due its weekly full run; a manual full run | The full search (Search, with Search cost). When an incumbent exists, pruning step 1 computes stat weights at the incumbent instead of the starting gear |
+| Refresh | Set by the nightly budget only (Search cost) | Local search from the incumbent with fresh stat weights and every kept candidate as focus |
+| Exhaustive | Manual only | Exhaustive mode (Search cost) |
+
+Safe pool changes are added candidates, and removed or changed candidates that are not in the incumbent set (their alternative rows are dropped or re-simmed). A safe dependency change is a tank floor that got stricter (a higher TPS floor or a lower TMI limit) while the incumbent still meets it: the allowed sets can only shrink, so the incumbent is still best. If the incumbent fails the stricter floor, the target runs in full.
+
+**Warm start (incremental mode)**
+
+1. Canary: re-sim the incumbent at high precision with the target's seed. With the same fingerprints and seed, the metric must equal the stored value exactly. If it doesn't, the target runs in full and the run opens a `type:automated` issue naming the target and both values.
+2. Prune the new pool with the stored pruning weights. The kept pool is the previous kept pool, minus removed candidates, plus new candidates that pruning keeps. With the same weights, earlier pruning decisions don't change, and the must-keep rules are applied again to the new candidates.
+3. Challengers, built from the incumbent for each new kept candidate N:
+   1. Slot swap: N in its slot, in each position for rings and trinkets, with enchants as in Search cost (Enchants in the gear search).
+   2. Weapons: a new two-hander replaces both hands. A new main hand is tried with the incumbent off hand and with each kept off hand; a new off hand with the incumbent main hand and each kept main hand. When the incumbent uses a two-hander, a new one-hander is tried with every kept item for the other hand. For dual wield, both hand assignments are tried when the item allows them.
+   3. Set bonuses: if N belongs to a set, for every bonus threshold reachable with kept pieces, the best combinations that reach it with N included, ranked by stat-weight score, up to `local_search.set_combos` (default 8) per threshold, with the other slots from the incumbent. If N replaces a piece of a set bonus active on the incumbent, also the combinations that keep that bonus by moving it to other slots.
+   4. Uniqueness: if N conflicts with an incumbent item (unique-equipped or unique category), the challenger replaces the conflicting item with each kept candidate for that slot.
+   5. Professions: challengers that need another profession pair are ranked in that pair's request (see Restricted items).
+   6. Several new candidates at once: one more challenger applies every new candidate's best single swap together, and the set combinations in step 3.3 may include other new pieces.
+4. Run local search steps 2 to 5 (Search cost) on these challengers, with the incumbent as the start set.
+5. If the winner changed, recompute stat weights at the new winner and prune again (Pruning, step 6). If the kept pool changes beyond the new candidates, run local search again with those changes as focus candidates, once. If the kept pool still changes, the target runs in full.
+6. Alternatives, set-bonus targets, talent comparison and race comparison then run as in Search, with Search cost. With an unchanged winner, almost all of their sims are cache hits, so only rows for new or changed candidates cost sims.
+
+Every result records its mode, and for skipped and incremental results, the run its base came from. The methodology page explains the modes.
+
+**Simulator updates**
+
+Every nightly run bumps to upstream's latest commit, runs our tests on it, reports the watch list, and adopts it (see Upstream sync and watch list). Classes whose sim fingerprint changed run in full; the rest use the planner as usual. `sim_updates: weekly` is available as a fallback if nightly full runs ever exceed `nightly.target_hours`. With it, a nightly run adopts a new pin only when it changes no class's sim fingerprint, and the weekly full run adopts the latest pin.
+
+**Weekly full run and audit**
+
+- Every target runs in full once a week on `full_run.weekday` (default Sunday, UTC), even if nothing changed.
+- Audit: the weekly run compares each target's full winner with the incumbent it replaces. When the incumbent came from an incremental run and the full winner beats it by more than the error margin, the run opens one `type:automated` issue per target ("incremental search missed a better set") with both sets, both metrics and the slots that differ. The audit result is also recorded in `run.json`, so the miss rate is visible over time.
+
+**Simulation cache**
+
+- Every upstream call whose answer we use is cached: raid sims, bulk ranking calls and chunks, stat weights, enchant optimizer calls and compute stats.
+- Cache key: SHA-256 of the call kind, the exact request as deterministically serialized protobuf (which holds the seed, iterations, precision, gear with item, suffix and enchant ids, and every setting), the class's sim fingerprint, and the record hashes of every item, suffix and enchant id in the request. The engine fingerprint is not part of the key, because the key already describes the exact request.
+- Each entry stores the answer, a checksum, the run that created it and the run that last used it. An entry with a bad checksum, or one that doesn't decode, is deleted and recomputed with a warning, never trusted.
+- Writes are atomic (write a temporary file, then rename).
+- Storage is the GitHub Actions cache, one entry per spec and class sim fingerprint, with key `sims-v1-<spec>-<sim fingerprint>-<run id>-<attempt>-<segment>`, restored by the prefix `sims-v1-<spec>-<sim fingerprint>-`. Entries can't be changed once saved, so each save writes the spec's whole cache as one compressed archive, after every segment and also when a job fails or is cancelled. After a successful save, the job deletes older entries with the same prefix through the REST API (the workflow needs `actions: write`). GitHub gives each repository 10 GB of Actions cache by default, evicts entries unused for 7 days, and limits cache uploads to 200 a minute ([GitHub changelog, Nov 2025](https://github.blog/changelog/2025-11-20-github-actions-cache-size-can-now-exceed-10-gb-per-repository/), [Jan 2026](https://github.blog/changelog/2026-01-16-rate-limiting-for-actions-cache-entries/)).
+- Size: each spec's cache stays under `cache.max_mb_per_spec` (default 400 MB, so 14 specs use at most 5.6 GB and an older fingerprint's entries fit beside them during a pin change). Before saving, entries not used in the last `cache.keep_runs` runs (default 14) are dropped, oldest use first, then more by oldest use until the spec is under budget.
+- The cache is never committed to git.
+- Runs on a pull request (the `run:dps-acceptance` label and its tank equivalent) restore the main branch's cache and save their own entries, which GitHub scopes to that branch.
+
+**Resumable work**
+
+- Bounded calls: no upstream call may be planned to take longer than `resume.max_call_minutes` (default 30). Before a bulk ranking call, the planner estimates its time from upstream's bulk cost (about 380 iterations per candidate, plus the finalists' high-precision iterations) times seconds per iteration. Seconds per iteration are measured for that target by a short timed sim, once per sim fingerprint, and cached. A call over the limit is split into chunks of candidates in a fixed order (sorted by item id, suffix id, enchant ids). Each chunk keeps its top M, where M is at least the number of finalists the unsplit call keeps, and then the union of chunk finalists is ranked in one call, split again if needed. This can't lose the true best set: a set in the overall top M is in its own chunk's top M. The fixed order means a rerun asks the same questions and hits the cache.
+- Each finished call is written to the cache at once, so a timeout loses at most one call's work.
+- Segments: a job stops starting new calls after `resume.segment_minutes` (default 320 of GitHub's 360), saves the cache, and hands over to the next segment in the same workflow run. A segment that finishes no call fails with a message naming the call and its estimate; with bounded calls this means a single sim exceeded the limit, which is a bug.
+- Continuation runs: if a workflow run uses all its segments (`resume.segments_per_run`, default 8) with work left, it saves the cache, marks our run `incomplete` in `run.json`, publishes nothing, and starts a continuation run through `workflow_dispatch` with the same run id, pin and config. No job fails because it ran out of segments: work left after a workflow run's last segment always moves to a continuation run, and the fixed per-job segment chain of the #6 acceptance workflow goes away. After `resume.max_continuations` (default 3, or 10 in exhaustive mode) continuations, it opens a `type:automated` issue and stops, keeping the cache, so a manual rerun resumes where it stopped.
+- Any later workflow run with the same fingerprints restores the cache and resumes, because work is keyed by request, not by run. This includes a manual rerun after a fix.
+- Pin freeze: while a run is incomplete, later runs keep its pin and config so its cached work stays valid. Runs share the concurrency group `nightly` without cancelling, so a scheduled run that starts while a continuation is running waits, then continues the incomplete run instead of starting a new one.
+
+**State**
+
+Every published run commits `results/state/<spec>/<target>.json` per search target: the five fingerprints, the mode and its reason, the base run, the incumbent set with its metric and error, the stored pruning weights, the kept pool with record hashes, the finalists, the last full run id, and for tanks the floor values used. A run held by the drift gate puts its state on the review branch with its results, and the next run starts from the last published state. State files are internal: the site doesn't read them.
+
 ## Upstream sync and watch list
 
 We depend on [wowsims/forever](https://github.com/wowsims/forever) as a pinned Go module and bump the pin nightly behind tests. Upstream ships roughly 2,500 to 3,400 commits a month (Sep to Nov 2026), so the code must touch as few upstream internals as possible.
@@ -252,7 +414,7 @@ We depend on [wowsims/forever](https://github.com/wowsims/forever) as a pinned G
 
 - Import only upstream's public request and result types (protobuf messages) and top-level entry points: raid sim, stat weights, compute stats, bulk sim, enchant optimizer (upstream's `ReforgeOptimize`), item database loader. All upstream calls go through one adapter package in our repo.
 - Never copy upstream code into our repo. If we need a change upstream, we propose it there.
-- The nightly job bumps the pin to upstream's latest commit, runs our tests, and only then runs sims.
+- The nightly job bumps the pin to upstream's latest commit, runs our tests, and only then runs sims. Classes whose sim fingerprint changed run in full (see Simulator updates). It never bumps while an incomplete run holds the pin.
 - If the bump breaks the build or tests, the run keeps the old pin, publishes nothing new, and opens a GitHub issue with the failure.
 
 **Watch list**
@@ -270,6 +432,7 @@ Each run reports changes since the last pin in these upstream areas:
 | `ui/specs/*/*/defaults.siml`, `builds/`, `spec.ts`, `presets.ts` for specs on `build` or `presets` bases | A new `defaults.siml` switches the spec's base; a changed `spec.ts` or `presets.ts` may make bridge values stale |
 | Tank class files (druid, warrior, paladin) | Threat values still awaiting in-game verification |
 | `ui/sim/proto/utils.ts` (`raceToFaction`) | Source of our cited race to faction table |
+| `sim/core/item_effects.go` (`HasEnchantEffect`) | Decides which enchants are stat-only for enchant dominance |
 
 **Open upstream issues to track**
 
@@ -293,11 +456,24 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and enchant optimizer request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
 | Beat the preset | Our BiS vs upstream's preset BiS gear set, where one exists | Ours sims at least as high, within the error margin. Lower = search bug |
 | Local optimum | Every single-slot swap of the winner | No swap beats it by more than the error margin |
-| Determinism | Same inputs, two runs | Identical JSON output |
+| Determinism | Same inputs, two runs; inputs include the base state for incremental targets | Identical JSON output, whether a target ran in full, incrementally, or from the cache |
 | Tank constraints | Tank list winners | Crit-immune; meets the TMI or TPS floor stated for its list |
 | Drift gate | Each run vs the last published run | Any metric moving more than 3% (configurable) holds publishing for review |
 | Unit: scenario base | Fallback chain on fixture spec directories | Picks `siml`, then `build`, then `presets`; fails on a missing named file or an uncited bridge value; ignores the bridge once `defaults.siml` exists |
 | Golden scenarios | 3 fixed scenarios (one caster, one melee, one tank) with frozen pins | Exact match to stored results; updated only on purpose |
+| Unit: enchant dominance | Dominance on fixture enchants | Drops only enchants another enchant beats on every stat; never drops an effect enchant or compares across professions |
+| Unit: local search | Local search on a synthetic scoring function with planted cases (a better set two swaps away that needs a set bonus, a weapon pairing, a knock-on cap swap, and a start set that is already best) | Finds the planted best set in every case and keeps an already-best start set |
+| Fast vs exhaustive | Fast full search vs exhaustive mode (or the saved baseline, for targets it holds at the same pin), every DPS and tank spec, once before launch and after search-rule changes. Both winners are simmed again with the same code, seed and precision | Each target's gap is recorded and published; a gap over `exhaustive.alert_pct` opens exactly one issue |
+| Unit: nightly budget | Planner downgrades on fixture estimates | Downgrades follow the stated order, stop once the estimate fits, and a target downgraded 7 nights in a row opens one issue |
+| Unit: build screening | Screening on a synthetic scoring function | Builds within the threshold get the full search; a screened build that beats them triggers its own full search |
+| Unit: fingerprints | Fingerprints on fixture upstream trees, databases and configs | A change under another class's `sim/` directory leaves a class's sim fingerprint unchanged; a change under `sim/core` or an unknown `sim/` directory changes every class's; a changed item record changes only the pool fingerprints of targets with that item |
+| Unit: run planner | Mode and reason for fixture states | Every row of the Run modes table, including a stricter tank floor the incumbent meets (incremental) and fails (full), and a removed incumbent item (full) |
+| Unit: challengers | Challenger generation on fixture pools | A new set piece yields combinations reaching each reachable threshold; new weapons yield the pairings listed; unique conflicts and profession pairs are handled |
+| Unit: warm start | Incremental vs full on a synthetic scoring function with planted new items (one that wins only through a set bonus, one through a weapon pairing, one through a knock-on cap swap, and one that doesn't win) | Incremental picks the same winner as full in every case and keeps the incumbent when nothing beats it beyond the margin |
+| Unit: cache | Key stability, atomic writes, corrupt entries, size budget | Same request gives the same key across processes; a corrupt entry is recomputed; replaying a target from cache gives byte-identical JSON; the budget drops entries in the stated order |
+| Unit: resumable work | Call splitting, segments, continuation | No planned call exceeds the limit; chunked ranking finds the same top M as unsplit ranking on a synthetic function; a run interrupted after any call resumes in a new process without repeating a finished call (counted sims); work left after the last segment moves to a continuation run instead of failing |
+| Weekly audit | A seeded incremental winner worse than the full winner beyond the margin | The weekly run opens exactly one issue for that target, and none on a second run with the same state |
+| Nightly time budget | A full run of every spec | Finishes within `nightly.target_hours` |
 
 **Spot checks before launch**
 
@@ -309,11 +485,11 @@ Compare our BiS for each spec against Mythicsims and community guides. Every dis
 
 **Test runtime**
 
-Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, local-optimum and golden scenarios run nightly as part of the publishing gate.
+Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, local-optimum and golden scenarios run nightly as part of the publishing gate. Nightly runs also check that a night with no changes plans every target as skip and runs no sims.
 
 ## Milestones
 
-Ten milestones, each one Codex prompt and one GitHub issue (#1 to #10), built in order and each to final spec. A milestone is done only when its acceptance criteria pass in CI.
+Thirteen milestones, each one Codex prompt and one GitHub issue, built in order and each to final spec. A milestone is done only when its acceptance criteria pass in CI.
 
 | # | Milestone | Depends on | Acceptance criteria |
 | --- | --- | --- | --- |
@@ -326,7 +502,14 @@ Ten milestones, each one Codex prompt and one GitHub issue (#1 to #10), built in
 | 7 | Tank pipeline: threat and survivability lists | 6 | Tank constraint tests pass; local optimum holds per list |
 | 8 | Tier list and output JSON | 6, 7 | JSON matches the data model; tier ties follow the error margin rule |
 | 9 | Static site | 8 | Every page in Site renders from fixture JSON; wowsims credit link present |
-| 10 | Nightly automation, drift gate, publishing | 8, 9 | Full nightly run completes on GitHub Actions; drift gate holds a seeded regression; issue opened on failure |
+| 10 | Nightly automation, drift gate, publishing | 8, 9, 13 | Full nightly run completes on GitHub Actions; drift gate holds a seeded regression; issue opened on failure |
+| 12 | Simulation cache, resumable work and measurement | 6 | A seeded run cancelled partway and resumed by a new workflow run repeats no finished call; a real full-pool Warlock Destruction job, cancelled after one segment and resumed by a new workflow run, repeats no finished call; no job fails for lack of segments; cache replay is byte-identical; per-stage measurements recorded |
+| 13 | Fast full search | 12 | Local search, enchant handling, weapon screen, build screening, scheduling, warm-started pruning round 2, set-bonus and race targets, screened refine, ±0.2% (±0.25% TMI), nightly budget; a full fast DPS run, including Warlock Destruction and every race and set-bonus target, fits `nightly.target_hours` with beat-the-preset and local-optimum passing; gaps vs the saved baseline recorded for every target it holds |
+| 14 | Incremental nightly runs | 10, 13 | A seeded night with no change skips every target with zero sims; a seeded new item runs only the affected targets incrementally; planner, warm start and audit tests pass; one weekly full run completes on GitHub Actions |
+
+If #7 (tank pipeline) hasn't started when 13 merges, #7 builds on 13's search. If it has, 13's scope includes the tank pipeline and the tank half of fast vs exhaustive.
+
+Pin freeze for 12 and 13: the `wowsims/forever` pin stays at 9c28cd2, the pin of the saved baseline, until 13's comparison against that baseline passes. The upstream bump is a separate PR after it.
 
 **Planned follow-up milestone**
 
@@ -353,5 +536,7 @@ Each open item has a recommendation; the spec assumes the recommendation until d
 | Rotation quality | Tier list partly measures APL quality, not only class strength | Show upstream known issues per spec; spot checks against logs |
 | Missing upstream defaults | 8 of 14 specs have no `defaults.siml`, so their bridge values can drift from upstream's UI defaults | Fallback chain with cited bridge values; watch list flags changes to the cited files; automatic switch once `defaults.siml` lands |
 | Upstream churn | A pin bump breaks our build | Single adapter package; keep old pin on failure; issue opened automatically |
-| Compute time | A spec exceeds GitHub's 6-hour job limit | Tune pruning K, S and precision; split talent builds into separate jobs |
+| Compute time | A full run misses the overnight budget, or a job exceeds GitHub's 6-hour limit | Fast full search; per-stage measurement and an issue on overruns; bounded calls, segments and continuation runs; simulation cache; incremental nightly runs; `sim_updates: weekly` as a fallback |
+| Fast search misses a better set | A published BiS is slightly worse than the true BiS | Accepted for nightly speed (Jonathan, 2026-12-09); exhaustive mode measures the gap and opens an issue over 1%; enchant check and local-optimum test on every winner; gaps shown on the methodology page |
+| Warm start misses a better set | A published BiS is wrong until the next weekly full run | Full run on any engine, sim or settings change; weekly full run with an audit that opens an issue on every miss |
 | Tank floor circularity | Tank floors depend on DPS and on each other | Fixed run order: DPS, tier list, tank survivability, tank threat |
