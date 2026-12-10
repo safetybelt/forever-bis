@@ -70,12 +70,27 @@ type buildConfig struct {
 	Rotation   string `json:"rotation,omitempty"`
 }
 
+type Cache struct {
+	MaxMBPerSpec int `json:"max_mb_per_spec"`
+	KeepRuns     int `json:"keep_runs"`
+}
+type Resume struct {
+	MaxCallMinutes             int `json:"max_call_minutes"`
+	SegmentMinutes             int `json:"segment_minutes"`
+	SegmentsPerRun             int `json:"segments_per_run"`
+	MaxContinuations           int `json:"max_continuations"`
+	ExhaustiveMaxContinuations int `json:"exhaustive_max_continuations"`
+}
+
 type Catalog struct {
-	CurrentPhase  int
-	ItemOverrides []ItemOverride
-	Pruning       Pruning
-	Ranking       Ranking
-	Scenarios     []Scenario
+	Cache            Cache
+	Resume           Resume
+	ClassDirectories map[string]string
+	CurrentPhase     int
+	ItemOverrides    []ItemOverride
+	Pruning          Pruning
+	Ranking          Ranking
+	Scenarios        []Scenario
 }
 
 type Scenario struct {
@@ -112,11 +127,17 @@ type ItemOverride struct {
 }
 
 type projectSettings struct {
-	CurrentPhase  int                 `json:"current_phase"`
-	Pruning       Pruning             `json:"pruning"`
-	Ranking       Ranking             `json:"ranking"`
-	EligibleRaces map[string][]string `json:"eligible_races"`
-	RaceToFaction raceFactionConfig   `json:"race_to_faction"`
+	Nightly struct {
+		TargetHours int `json:"target_hours"`
+	} `json:"nightly"`
+	Cache            Cache               `json:"cache"`
+	Resume           Resume              `json:"resume"`
+	ClassDirectories map[string]string   `json:"class_directories"`
+	CurrentPhase     int                 `json:"current_phase"`
+	Pruning          Pruning             `json:"pruning"`
+	Ranking          Ranking             `json:"ranking"`
+	EligibleRaces    map[string][]string `json:"eligible_races"`
+	RaceToFaction    raceFactionConfig   `json:"race_to_faction"`
 }
 
 type raceFactionConfig struct {
@@ -130,6 +151,19 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	var settings projectSettings
 	if err := readJSON(files, "settings.json", &settings); err != nil {
 		return nil, err
+	}
+	if settings.Nightly.TargetHours < 1 || settings.Cache.MaxMBPerSpec < 1 || settings.Cache.KeepRuns < 1 || settings.Resume.MaxCallMinutes < 1 || settings.Resume.SegmentMinutes < 1 || settings.Resume.MaxCallMinutes+settings.Resume.SegmentMinutes >= 360 || settings.Resume.SegmentsPerRun < 1 || settings.Resume.SegmentsPerRun > 256 || settings.Resume.MaxContinuations < 0 || settings.Resume.ExhaustiveMaxContinuations < settings.Resume.MaxContinuations {
+		return nil, fmt.Errorf("settings.json: invalid cache budget or segment limits")
+	}
+	for _, def := range specs {
+		dir := settings.ClassDirectories[def.class]
+		if !fs.ValidPath(dir) || path.Dir(dir) != "sim" {
+			return nil, fmt.Errorf("invalid simulation directory for %s", def.class)
+		}
+		info, err := fs.Stat(upstream, dir)
+		if err != nil || !info.IsDir() {
+			return nil, fmt.Errorf("missing simulation directory %s for %s", dir, def.class)
+		}
 	}
 	if settings.CurrentPhase <= 0 {
 		return nil, fmt.Errorf("settings.json: current_phase must be positive")
@@ -155,7 +189,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog := &Catalog{CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning, Ranking: settings.Ranking}
+	catalog := &Catalog{Cache: settings.Cache, Resume: settings.Resume, ClassDirectories: settings.ClassDirectories, CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning, Ranking: settings.Ranking}
 	entries, err := fs.ReadDir(files, "scenarios")
 	if err != nil {
 		return nil, err

@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
@@ -23,7 +22,7 @@ func ParseProfession(name string) (Profession, bool) {
 // from the same player and encounter used for the DPS measurement.
 func GearDetails(settings *Settings) (float64, []string, error) {
 	base := SoloRaidRequest(settings, 0)
-	result := core.ComputeStats(&proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true})
+	result := computeStats(&proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true})
 	if failure := result.GetErrorResult(); failure != "" {
 		return 0, nil, fmt.Errorf("gear stats: %s", failure)
 	}
@@ -36,7 +35,8 @@ func GearDetails(settings *Settings) (float64, []string, error) {
 	if len(stats) <= int(proto.Stat_StatMana) {
 		return 0, nil, fmt.Errorf("gear stats: missing mana stat")
 	}
-	sets := slices.Clone(player.GetSets())
+	// Protobuf round trips omit empty repeated fields. Keep the published JSON array.
+	sets := append([]string{}, player.GetSets()...)
 	slices.Sort(sets)
 	return stats[proto.Stat_StatMana], sets, nil
 }

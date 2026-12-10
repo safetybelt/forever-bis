@@ -17,4 +17,5 @@ check-fast: prepare
 check: check-fast
 	sh scripts/test-prepare.sh
 	go test -tags=with_db -count=1 ./...
+	node --test scripts/dps-segment.test.mjs
 	@sh -c "echo All checks passed."

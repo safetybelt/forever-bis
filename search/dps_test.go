@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -47,7 +48,27 @@ func TestDeterministicDPS(t *testing.T) {
 	pc := config.Pruning{ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}
 	rc := config.Ranking{InitialIterations: 10, MaxIterations: 200, TargetErrorPct: 5, Finalists: 2}
 	var first []byte
-	for i := range 2 {
+	session := &adapter.SimulationSession{Identity: &adapter.SimIdentity{Fingerprint: "fixture"}, Directory: t.TempDir(), RunID: "warm", MaxCall: time.Hour}
+	// Keep the original two independent live searches. The second fills the
+	// cache, the third must replay the same JSON without any upstream work.
+	hits := 0
+	for i := range 3 {
+		if i == 1 {
+			closeSession, err := session.Install()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer closeSession()
+		}
+		if i == 2 {
+			session.RunID = "replay"
+			session.Observe = func(e adapter.CallEvent) {
+				if !e.Hit {
+					t.Errorf("repeated %s %s", e.Kind, e.Key)
+				}
+				hits++
+			}
+		}
 		r, err := DPS(s, full, pc, rc)
 		if err != nil {
 			t.Fatal(err)
@@ -71,6 +92,9 @@ func TestDeterministicDPS(t *testing.T) {
 			t.Fatalf("missing secondary metrics: %+v", r.Best.Metrics)
 		}
 		checkSwaps(t, r.BuildSearch)
+	}
+	if hits == 0 {
+		t.Fatal("expected replayed calls")
 	}
 }
 

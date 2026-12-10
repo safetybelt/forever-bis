@@ -22,13 +22,18 @@ func runBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	adapter.SimulationStage("pruning weights")
+	round := 0
 	var finalists []contender
 	_, err := prune.RunWeighted(s, b, full.Pool, pc, prune.DPS, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
+		round++
+		adapter.SimulationStage(fmt.Sprintf("gear search round %d", round))
 		run.selected, run.weights = p, w
 		rows, err := run.search(fromProto(current.Player.Equipment))
 		if err != nil {
 			return nil, err
 		}
+		adapter.SimulationStage("pruning weights")
 		finalists = rows
 		g := rows[0].gear
 		return withGear(run.base, g, run.measured[g].pair), nil
@@ -36,6 +41,7 @@ func runBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *
 	if err != nil {
 		return nil, err
 	}
+	adapter.SimulationStage("alternatives")
 	g, swaps, err := run.refine(finalists)
 	if err != nil {
 		return nil, err

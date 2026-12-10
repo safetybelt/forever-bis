@@ -1,0 +1,235 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import { continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim } from "./dps-segment.mjs";
+
+test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
+  assert.equal(continuation(false, 0, 3), "dispatch");
+  assert.equal(continuation(false, 2, 3), "dispatch");
+  assert.equal(continuation(false, 3, 3), "issue");
+  assert.equal(continuation(true, 3, 3), "complete");
+});
+
+test("trim expires unused runs then removes oldest use until under budget", t => {
+  const dir = mkdtempSync(join(tmpdir(),"bis-cache-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  writeFileSync(join(dir,"runs.json"), JSON.stringify(["old","prior"]));
+  for (const [id,bytes] of [["old",10],["prior",600000],["current",600000]]) {
+    writeFileSync(join(dir,id+".sim"), JSON.stringify({LastUsed:id})+"\n"+"x".repeat(bytes));
+  }
+  trim(dir,"current",{keep_runs:2,max_mb_per_spec:1});
+  assert.deepEqual(readdirSync(dir).sort(), ["current.sim","runs.json"]);
+});
+
+test("unfinished target finishes across segments with room for less than one answer", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-resume-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cache = join(dir, ".build/simulations");
+  const state = join(dir, ".build/acceptance/state");
+  const reports = join(dir, ".build/acceptance/reports");
+  for (const path of [cache, state, reports, join(dir, "config")]) mkdirSync(path, { recursive: true });
+  const budget = 128;
+  writeFileSync(join(dir, "config/settings.json"), JSON.stringify({ cache: { keep_runs: 2, max_mb_per_spec: budget / 2**20 } }));
+  const requests = ["a", "b", "c"].map(id => id.repeat(64));
+  const executed = [];
+  const answers = requests.map(key => key.repeat(3));
+  // Each runner has time for one new call. On the fourth pass the target
+  // must reach its final snapshot entirely through replay.
+  for (let segment = 0; segment <= requests.length; segment++) {
+    restoreTarget(join(state, "active-answers"), cache);
+    const journal = [];
+    let ran = false;
+    for (const [index, key] of requests.entries()) {
+      const path = join(cache, key + ".sim");
+      if (!existsSync(path)) {
+        if (ran) break;
+        executed.push(key);
+        ran = true;
+      } else {
+        assert.equal(readFileSync(path, "utf8").split("\n")[1], answers[index]);
+      }
+      writeFileSync(path, JSON.stringify({ LastUsed: String(segment) }) + "\n" + answers[index]);
+      journal.push(JSON.stringify({ key }));
+    }
+    assert.equal(journal.length, Math.min(segment + 1, requests.length));
+    writeFileSync(join(state, "active.json"), JSON.stringify({ id: "target", offset: 0 }));
+    writeFileSync(join(reports, "calls.jsonl"), journal.join("\n") + "\n");
+    execFileSync(process.execPath, [resolve("scripts/dps-segment.mjs"), "trim"], {
+      cwd: dir, env: { ...process.env, GITHUB_RUN_ID: String(segment) }
+    });
+    const bytes = readdirSync(cache).reduce((sum, file) => sum + statSync(join(cache, file)).size, 0);
+    assert.ok(bytes <= budget);
+  }
+  assert.deepEqual(executed, requests);
+});
+
+test("segment clock includes setup and restore", () => {
+  const start = Date.parse("2026-12-10T00:00:00Z");
+  const simulateStarts = start + 20 * 60000;
+  assert.equal(Date.parse(segmentDeadline(start, 320)) - simulateStarts, 300 * 60000);
+});
+
+test("recovery replays moved answers from a cancelled continuation newer than its handoff", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-checkpoint-"));
+  const cwd = process.cwd();
+  const originalEnv = process.env;
+  t.after(() => {
+    process.env = originalEnv;
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  mkdirSync(join(dir, "config"));
+  cpSync("config/settings.json", join(dir, "config/settings.json"));
+  process.chdir(dir);
+  const context = { logical: "100", revision: "frozen", build: "frost" };
+  const handoff = { ...context, run_id: "100", workflow_run: "100", spec: "mage", pending: ["mage"], continuation: 0 };
+  const resumed = resumeContext({ logical: "104" }, handoff);
+  process.env = { ...originalEnv, GITHUB_RUN_ID: "104", GITHUB_REPOSITORY_ID: "1",
+    GITHUB_REF_NAME: "branch", GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_OUTPUT: join(dir, "outputs"),
+    SPEC: resumed.spec, BUILD: resumed.build, LOGICAL: resumed.logical, REVISION: resumed.revision, PREVIOUS: resumed.previous };
+
+  const cache = join(dir, "cache");
+  mkdirSync(cache);
+  const keys = ["a".repeat(64), "b".repeat(64)];
+  const executed = [];
+  function replay(key, run) {
+    const file = join(cache, key + ".sim");
+    if (!existsSync(file)) {
+      executed.push(key);
+      writeFileSync(file, JSON.stringify({ LastUsed: run }) + "\nanswer for " + key);
+    }
+    return readFileSync(file, "utf8").split("\n")[1];
+  }
+  const answers = run => join(dir, run, "active-answers");
+  function checkpoint(run, keys) {
+    mkdirSync(join(dir, run), { recursive: true });
+    writeFileSync(join(dir, run, "context.json"), JSON.stringify(context));
+    writeFileSync(join(dir, run, "active.json"), JSON.stringify({ id: "target", offset: 0 }));
+    for (const key of keys) replay(key, run);
+    trim(cache, run, { keep_runs: 2, max_mb_per_spec: 0 }, answers(run), new Set(keys));
+  }
+  checkpoint("100", keys.slice(0, 1));
+  cpSync(answers("100"), answers("101"), { recursive: true });
+  restoreTarget(answers("101"), cache);
+  checkpoint("101", keys); // B saves state and is cancelled before publishing a report.
+  cpSync(join(dir, "101"), join(dir, "102"), { recursive: true });
+  writeFileSync(join(dir, "102/context.json"), JSON.stringify({ ...context, logical: "102" }));
+  const name = "state-mage-" + createHash("sha256").update(JSON.stringify(["frozen", "frost"])).digest("hex").slice(0, 24);
+  const downloads = [];
+  const { restoreState } = await import("./dps-segment.mjs?checkpoint-test");
+  restoreState((...args) => {
+    if (args.includes("repos/{owner}/{repo}/actions/artifacts")) {
+      assert.ok(args.includes("name=" + name));
+      return JSON.stringify([{ artifacts: [100, 102, 101].map(id => ({
+        id, workflow_run: { id, head_branch: "branch", head_repository_id: 1 }
+      })) }]);
+    }
+    if (args[0] === "api") return JSON.stringify({ event: "workflow_dispatch", path: ".github/workflows/dps-acceptance.yml" });
+    const [, , run, , artifact, , dest] = args;
+    assert.equal(artifact, name);
+    downloads.push(run);
+    cpSync(join(dir, run), dest, { recursive: true });
+  });
+  assert.deepEqual(downloads, ["102", "101"]);
+  restoreTarget(join(dir, ".build/acceptance/state/active-answers"), cache);
+  for (const key of keys) assert.equal(replay(key, "104"), "answer for " + key);
+  assert.deepEqual(executed, keys);
+});
+
+test("partial failure continues only unfinished healthy specs, including after a lost dispatch", () => {
+  const outcomes = specOutcomes(["warrior", "warlock", "hunter", "mage"], [
+    { spec: "warrior", status: "failure" }, { spec: "warlock", status: "incomplete" },
+    { spec: "hunter", segment: 1, status: "incomplete" }, { spec: "hunter", segment: 2, status: "complete" }
+  ]);
+  assert.deepEqual(outcomes, { pending: ["warlock"], failed: ["warrior", "mage"] });
+  const report = { ...outcomes, run_id: "1", workflow_run: "2", revision: "old", spec: "warlock", build: "destruction", continuation: 1, minutes: "120" };
+  const fresh = { logical: "4", revision: "new", spec: "", build: "", previous: "", minutes: "", continuation: 0 };
+  assert.deepEqual(resumeContext(fresh, report), {
+    logical: "1", revision: "old", previous: "2", spec: "warlock", build: "destruction", minutes: "120", continuation: 2, pending: ["warlock"]
+  });
+  assert.equal(resumeContext(fresh, { ...report, pending: [] }), fresh);
+});
+
+function finishFixture(t, measurements, prepareMeasurements) {
+  const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "config"));
+  writeFileSync(join(dir, "config/settings.json"), readFileSync("config/settings.json"));
+  writeFileSync(join(dir, "go.mod"), readFileSync("go.mod"));
+  const context = { logical: "100", revision: "frozen", continuation: 0, minutes: "", spec: "", build: "", pending: ["mage", "warlock"] };
+  const root = join(dir, ".build/acceptance");
+  for (const [spec, segment, attempt, status, iterations] of measurements) {
+    const path = join(root, "measurements", `measurements-${spec}-${attempt}-${segment}`);
+    mkdirSync(path, { recursive: true });
+    const stages = [{ target: spec, target_stage: spec + " pruning", iterations, runner_seconds: 2 }];
+    writeFileSync(join(path, "run.json"), JSON.stringify({ spec, segment, status, stages }));
+  }
+  if (prepareMeasurements) prepareMeasurements(dir, root);
+  const outputs = join(dir, "outputs");
+  const script = new URL("./dps-segment.mjs", import.meta.url).href;
+  const run = (code, extra = {}) => execFileSync(process.execPath, ["--input-type=module", "-e",
+    "import {finish, dispatch} from " + JSON.stringify(script) + "; " + code], { cwd: dir, encoding: "utf8",
+    env: { ...process.env, RUN_CONTEXT: JSON.stringify(context), GITHUB_OUTPUT: outputs, GITHUB_RUN_ID: "101", ...extra } });
+  run("finish(() => JSON.stringify({created_at: new Date().toISOString()}))");
+  const report = JSON.parse(readFileSync(join(root, "run.json"), "utf8"));
+  return { report, outputs, run };
+}
+
+test("a failed checkpoint upload reaches the final report even when simulation completed", t => {
+  const workflow = readFileSync(".github/workflows/dps-acceptance-spec.yml", "utf8");
+  const steps = workflow.split(/^      - /m).slice(1);
+  const checkpoint = steps.findIndex(step => step.includes("path: .build/acceptance/state"));
+  const measure = steps.findIndex(step => step.includes("run: node scripts/dps-segment.mjs measure"));
+  const upload = steps.findIndex(step => step.includes("name: measurements-"));
+  assert.ok(checkpoint >= 0 && measure >= 0 && upload > measure);
+  assert.match(steps[checkpoint], /uses: actions\/upload-artifact@/);
+  assert.doesNotMatch(steps[checkpoint], /continue-on-error: true/);
+  for (const step of [steps[measure], steps[upload]]) assert.match(step, /if: always\(\)\s*$/m);
+  assert.ok(steps[measure].includes("JOB_STATUS: ${{ job.status }}"));
+
+  const { report } = finishFixture(t, [["warlock", 1, 1, "incomplete", 100]], (dir, root) => {
+    mkdirSync(join(root, "state"));
+    writeFileSync(join(root, "state/complete"), "");
+    // Actions exposes the failed upload in job.status only to subsequent steps.
+    execFileSync(process.execPath, [resolve("scripts/dps-segment.mjs"), "measure"], {
+      cwd: dir, env: { ...process.env, JOB_STATUS: checkpoint < measure ? "failure" : "success",
+        SPEC: "mage", SEGMENT: "1", GITHUB_STEP_SUMMARY: join(dir, "summary") }
+    });
+    cpSync(join(root, "reports"), join(root, "measurements/measurements-mage-1-1"), { recursive: true });
+  });
+  assert.equal(report.segments.find(row => row.spec === "mage").status, "failure");
+  assert.equal(report.status, "failure");
+  assert.deepEqual(report.failed, ["mage"]);
+  assert.deepEqual(report.pending, ["warlock"]);
+});
+
+test("finish writes partial measurements and dispatches the frozen run after a sibling failure", t => {
+  const { report, outputs, run } = finishFixture(t, [["mage", 1, 1, "failure", 100], ["warlock", 1, 1, "incomplete", 7900]]);
+  assert.equal(report.status, "failure");
+  assert.deepEqual(report.pending, ["warlock"]);
+  assert.deepEqual(report.failed, ["mage"]);
+  assert.equal(report.stages.find(row => row.target_stage === "warlock pruning").iterations, 7900);
+  assert.match(readFileSync(outputs, "utf8"), /next=dispatch/);
+  const args = JSON.parse(run("dispatch((...args) => console.log(JSON.stringify(args)))", { NEXT: "dispatch", DISPATCH_REF: "branch" }));
+  assert.deepEqual(args, ["workflow", "run", "dps-acceptance.yml", "--ref", "branch", "-f", "spec=", "-f", "build=",
+    "-f", "minutes=", "-f", "revision=frozen", "-f", "logical=100", "-f", "previous=101", "-f", "continuation=1"]);
+});
+
+test("finish uses each segment's latest attempt for status and every attempt for cost", t => {
+  const { report } = finishFixture(t, [
+    ["mage", 1, 2, "failure", 100], ["mage", 1, 10, "complete", 200],
+    ["warlock", 1, 1, "incomplete", 300], ["warlock", 2, 1, "failure", 400],
+    ["warlock", 2, 2, "incomplete", 500]
+  ]);
+  assert.equal(report.status, "incomplete");
+  assert.deepEqual(report.failed, []);
+  assert.deepEqual(report.pending, ["warlock"]);
+  assert.equal(report.segments.length, 5);
+  assert.equal(report.runner_seconds, 10);
+  assert.equal(report.targets.find(row => row.target === "mage").iterations, 300);
+  assert.equal(report.stages.find(row => row.target_stage === "warlock pruning").iterations, 1200);
+});

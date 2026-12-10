@@ -22,6 +22,7 @@ func main() {
 	outputDir := flag.String("output", "", "directory for run.json and specs/<spec>/base.json")
 	dps := flag.String("dps", "", "search one configured DPS spec")
 	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
+	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	flag.Parse()
 	log.SetFlags(0)
 	if flag.NArg() != 0 {
@@ -35,6 +36,19 @@ func main() {
 	catalog, err := config.Load(os.DirFS(*configDir), upstream)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *fingerprint != "" {
+		for _, s := range catalog.Scenarios {
+			if s.Spec == *fingerprint {
+				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
+				if err != nil {
+					log.Fatal(err)
+				}
+				fmt.Println(identity.Fingerprint)
+				return
+			}
+		}
+		log.Fatalf("unknown spec %s", *fingerprint)
 	}
 	for _, scenario := range catalog.Scenarios {
 		for _, warning := range scenario.Warnings {

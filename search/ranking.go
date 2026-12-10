@@ -28,8 +28,6 @@ type engine struct {
 	sims     simulations
 }
 
-// Acceptance runners can persist the results of these two expensive calls.
-// The search, optimizer and comparisons use the same path on every runner.
 type simulations interface {
 	bulk(rank.Bulk, []*adapter.EquipmentSpec) ([]rank.Result, error)
 	loadout(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error)

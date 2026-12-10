@@ -104,5 +104,30 @@
       "RaceTauren",
       "RaceWindshaperSkyborne"
     ]
+  },
+  "nightly": {
+    "target_hours": 8
+  },
+  "cache": {
+    "max_mb_per_spec": 400,
+    "keep_runs": 14
+  },
+  "resume": {
+    "max_call_minutes": 30,
+    "segment_minutes": 320,
+    "segments_per_run": 8,
+    "max_continuations": 3,
+    "exhaustive_max_continuations": 10
+  },
+  "class_directories": {
+    "ClassDruid": "sim/druid",
+    "ClassHunter": "sim/hunter",
+    "ClassMage": "sim/mage",
+    "ClassPaladin": "sim/paladin",
+    "ClassPriest": "sim/priest",
+    "ClassRogue": "sim/rogue",
+    "ClassShaman": "sim/shaman",
+    "ClassWarlock": "sim/warlock",
+    "ClassWarrior": "sim/warrior"
   }
 }

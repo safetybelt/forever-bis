@@ -1,6 +1,7 @@
 package adapter
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -44,6 +45,19 @@ type BulkDPSRow struct {
 // RankBulkDPS passes complete gear sets to upstream's DPS ranker. Indices
 // refer to gear in the input slice, which excludes the bulk baseline row.
 func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
+	s := currentSession.Load()
+	if s != nil && s.perIteration > 0 {
+		budget := int64(s.MaxCall / s.perIteration)
+		if bulkIterations(len(gear), int(finalists)) > budget {
+			return chunkedRanking(gear, int(finalists), budget, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
+				return rankBulk(scenario, settings, chunk, finalists, targetErrorPct)
+			})
+		}
+	}
+	return rankBulk(scenario, settings, gear, finalists, targetErrorPct)
+}
+
+func rankBulk(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
 	base := SoloRaidRequest(settings, 0)
 	base.SimOptions.Precision = &proto.SimPrecision{TargetErrorPct: targetErrorPct}
 	request := &BulkSimRequest{BaseRequest: base, TopResults: finalists}
@@ -156,4 +170,46 @@ func estimate(metric *proto.DistributionMetrics) Estimate {
 		return Estimate{}
 	}
 	return Estimate{Mean: mean, Error95: 1.96 * (deviation / math.Sqrt(float64(n-1))), Samples: n}
+}
+
+func bulkIterations(n, m int) int64 { return 380*int64(n) + 10000*int64(min(n, m)+1) }
+
+// Rank equally sized, deterministically ordered chunks, preserving original
+// indices. Repeat over their finalists until the union fits a single call.
+func chunkedRanking(gear []*EquipmentSpec, m int, budget int64, rank func([]*EquipmentSpec) ([]BulkDPSRow, error)) ([]BulkDPSRow, error) {
+	capacity := int((budget - int64(m+1)*10000) / 380)
+	if m < 1 || capacity <= m {
+		return nil, fmt.Errorf("bulk estimate cannot fit %d finalists and a challenger in %d iterations", m, budget)
+	}
+	indices := make([]int, len(gear))
+	for i := range indices {
+		indices[i] = i
+	}
+	compare := func(i, j int) int {
+		return slices.CompareFunc(gear[i].GetItems(), gear[j].GetItems(), func(a, b *ItemSpec) int {
+			return cmp.Or(cmp.Compare(a.GetId(), b.GetId()), cmp.Compare(a.GetRandomSuffix(), b.GetRandomSuffix()), cmp.Compare(a.GetEnchant(), b.GetEnchant()))
+		})
+	}
+	for {
+		slices.SortStableFunc(indices, compare)
+		var survivors []int
+		for group := range slices.Chunk(indices, capacity) {
+			chunk := make([]*EquipmentSpec, len(group))
+			for i, index := range group {
+				chunk[i] = gear[index]
+			}
+			rows, err := rank(chunk)
+			if err != nil {
+				return nil, err
+			}
+			for i, r := range rows {
+				rows[i].Index = group[r.Index]
+				survivors = append(survivors, rows[i].Index)
+			}
+			if len(indices) <= capacity {
+				return rows, nil
+			}
+		}
+		indices = survivors
+	}
 }

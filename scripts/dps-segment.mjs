@@ -1,0 +1,354 @@
+import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const settings = JSON.parse(readFileSync("config/settings.json"));
+const env = process.env;
+const root = resolve(".build/acceptance");
+const state = join(root, "state");
+const reports = join(root, "reports");
+const journal = join(reports, "calls.jsonl");
+const cache = resolve(".build/simulations");
+const json = path => JSON.parse(readFileSync(path, "utf8"));
+const readPin = () => readFileSync("go.mod", "utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
+const save = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
+const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + value + "\n");
+const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
+const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
+
+export function continuation(complete, used, limit) {
+  if (complete) return "complete";
+  return used < limit ? "dispatch" : "issue";
+}
+
+// The active target replays deterministic requests. Only its evicted answers
+// travel in the state artifact, which is discarded when its snapshot is ready.
+export function trim(directory, run, limits, checkpoint, keys = new Set()) {
+  const historyPath = join(directory, "runs.json");
+  const history = existsSync(historyPath) ? json(historyPath) : [];
+  const recent = [...history.filter(id => id !== run), run].slice(-limits.keep_runs);
+  save(historyPath, recent);
+  let bytes = statSync(historyPath).size;
+  const entries = [];
+  for (const file of readdirSync(directory)) {
+    const path = join(directory, file);
+    if (file.startsWith(".call-")) { rmSync(path); continue; }
+    if (!file.endsWith(".sim")) continue;
+    const fd = openSync(path, "r");
+    const buffer = Buffer.alloc(1024);
+    let end;
+    try {
+      const size = readSync(fd, buffer);
+      end = buffer.subarray(0, size).indexOf(10);
+    } finally { closeSync(fd); }
+    let used;
+    try {
+      if (end < 0) throw Error("missing header");
+      used = JSON.parse(buffer.toString("utf8", 0, end)).LastUsed;
+    } catch (err) { console.warn("Invalid cache entry", file, err.message); }
+    const age = recent.indexOf(used);
+    const size = statSync(path).size;
+    entries.push({ file, path, age, size });
+    bytes += size;
+  }
+  entries.sort((a,b) => a.age - b.age || a.path.localeCompare(b.path));
+  for (const entry of entries) {
+    if (entry.age >= 0 && bytes <= limits.max_mb_per_spec * 1024 * 1024) break;
+    if (checkpoint && keys.has(entry.file.slice(0, -4))) {
+      mkdirSync(checkpoint, { recursive: true });
+      renameSync(entry.path, join(checkpoint, entry.file));
+    } else {
+      rmSync(entry.path);
+    }
+    bytes -= entry.size;
+  }
+}
+
+export function restoreTarget(checkpoint, directory) {
+  if (!existsSync(checkpoint)) return;
+  for (const file of readdirSync(checkpoint)) {
+    if (/^[a-f0-9]{64}\.sim$/.test(file)) renameSync(join(checkpoint, file), join(directory, file));
+  }
+}
+
+function trimSegment() {
+  const active = join(state, "active.json");
+  if (!existsSync(active)) return trim(cache, env.GITHUB_RUN_ID, settings.cache);
+  const { offset } = json(active);
+  const keysFile = join(state, "active-keys.json");
+  const keys = new Set(existsSync(keysFile) ? json(keysFile) : []);
+  if (existsSync(journal)) {
+    const lines = readFileSync(journal).subarray(offset).toString("utf8").split("\n").filter(Boolean);
+    for (const line of lines) {
+      const event = JSON.parse(line);
+      if (event.key) keys.add(event.key);
+    }
+  }
+  save(keysFile, [...keys]);
+  trim(cache, env.GITHUB_RUN_ID, settings.cache, join(state, "active-answers"), keys);
+}
+
+export function segmentDeadline(started, minutes) {
+  if (!Number.isSafeInteger(started) || started <= 0 || !Number.isInteger(minutes) || minutes < 1) throw Error("Invalid segment clock");
+  return new Date(started + 60000 * minutes).toISOString();
+}
+
+function setup() {
+  const segments = settings.resume.segments_per_run;
+  output("segments", JSON.stringify(Array.from({ length: segments }, (_, i) => i + 1)));
+  const context = jsonContext();
+  const available = plan("specs", context.spec);
+  const specs = context.pending ?? available.map(s => s.spec);
+  if (context.build && (!context.spec || !available[0].builds.some(b => b.build === context.build))) throw Error("Unknown build");
+  const minutes = Number(context.minutes || settings.resume.segment_minutes);
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > settings.resume.segment_minutes) throw Error("Invalid segment duration");
+  output("specs", JSON.stringify(specs));
+}
+
+const jsonContext = () => JSON.parse(env.RUN_CONTEXT);
+const reportName = "run-measurements";
+// A fresh run may recover an interrupted target only with identical code and
+// build selection. The reusable simulation cache remains fingerprint-scoped.
+const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
+  .update(JSON.stringify([env.REVISION, env.BUILD || ""])).digest("hex").slice(0, 24);
+
+function previousReport(run) {
+  const dir = join(root, "previous");
+  gh("run", "download", run, "--name", reportName, "--dir", dir);
+  return json(join(dir, "run.json"));
+}
+
+// Cross-run reports and checkpoints must come from this branch's dispatch workflow.
+function* dispatchArtifactRuns(name, github, excludeRun) {
+  const pages = JSON.parse(github("api", "--paginate", "--slurp", "--method", "GET",
+    "repos/{owner}/{repo}/actions/artifacts", "-f", "name=" + name, "-f", "per_page=100"));
+  for (const artifact of pages.flatMap(page => page.artifacts).sort((a,b) => b.id - a.id)) {
+    const run = artifact.workflow_run;
+    if (artifact.expired || !run || String(run.id) === excludeRun || run.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
+    const source = JSON.parse(github("api", "repos/{owner}/{repo}/actions/runs/" + run.id));
+    if (source.event === "workflow_dispatch" && source.path === ".github/workflows/dps-acceptance.yml") yield String(run.id);
+  }
+}
+
+export function resumeContext(request, report, requestedRevision) {
+  if (!Array.isArray(report?.pending)) return request;
+  // A delayed automatic continuation can arrive after another dispatch has
+  // consumed its handoff and the branch has started a newer logical run.
+  if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
+  if (requestedRevision && requestedRevision !== report.revision) return request;
+  if (!request.previous && !report.pending.length) return request;
+  return { logical: report.run_id, revision: report.revision, previous: report.workflow_run,
+    spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
+    pending: report.pending };
+}
+
+function resolveRun() {
+  const request = { logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
+    spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
+  const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
+  const report = prior ? previousReport(prior) : undefined;
+  const context = resumeContext(request, report, env.REQUESTED_REVISION);
+  output("context", JSON.stringify(context));
+}
+
+function* checkpointRuns(name, github) {
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    yield* dispatchArtifactRuns(name, github);
+  } else {
+    const id = env.GITHUB_RUN_ID;
+    const page = JSON.parse(github("api", "--method", "GET", "repos/{owner}/{repo}/actions/runs/" + id + "/artifacts", "-f", "name=" + name));
+    if (page.artifacts.some(a => !a.expired)) yield id;
+  }
+}
+
+export function restoreState(github = gh) {
+  mkdirSync(root, { recursive: true });
+  const name = stateName();
+  output("artifact", name);
+  // Checkpoint uploads can be newer than the last published report.
+  const dir = join(root, "recovered");
+  for (const id of checkpointRuns(name, github)) {
+    github("run", "download", id, "--name", name, "--dir", dir);
+    const meta = json(join(dir, "context.json"));
+    const sameTarget = meta.revision === env.REVISION && meta.build === env.BUILD;
+    const fresh = !env.PREVIOUS && env.LOGICAL === env.GITHUB_RUN_ID && id !== env.GITHUB_RUN_ID;
+    const unfinished = existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"));
+    if (sameTarget && (meta.logical === env.LOGICAL || (fresh && unfinished))) {
+      renameSync(dir, state);
+      break;
+    }
+    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint belongs to a different run, revision or target");
+    rmSync(dir, { recursive: true });
+    // Without a handoff, only adopt the most recent target if interrupted.
+    if (fresh) break;
+  }
+  mkdirSync(state, { recursive: true });
+  save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD });
+  output("done", String(existsSync(join(state, "complete"))));
+}
+
+function simulate() {
+  mkdirSync(reports, { recursive: true });
+  mkdirSync(cache, { recursive: true });
+  const minutes = Number(env.MINUTES || settings.resume.segment_minutes);
+  const deadline = segmentDeadline(Number(env.SEGMENT_STARTED_MS), minutes);
+  const builds = plan("specs", env.SPEC)[0].builds.filter(b => !env.BUILD || env.BUILD === b.build);
+  for (const stage of ["builds", ...(env.BUILD ? [] : ["races", "bonuses"])]) {
+    const tasks = stage === "builds" ? builds : plan(stage, env.SPEC);
+    for (const task of tasks) {
+      const id = createHash("sha256").update(JSON.stringify(task)).digest("hex");
+      const marker = join(state, id + ".done");
+      if (existsSync(marker)) continue;
+      const active = join(state, "active.json");
+      if (existsSync(active) && json(active).id !== id) throw Error("Unfinished target changed");
+      save(active, { id, offset: existsSync(journal) ? statSync(journal).size : 0 });
+      restoreTarget(join(state, "active-answers"), cache);
+      if (task.checkpoint) {
+        mkdirSync(join(reports, "input"), { recursive: true });
+        copyFileSync(join(state, task.checkpoint, "snapshot.json"), join(reports, "input/snapshot.json"));
+      }
+      const proc = spawnSync(resolve(".build/acceptance.test"), ["-test.v", "-test.timeout=0", "-test.run=^TestDPSAcceptance$"], {
+        cwd: "search", stdio: "inherit", env: { ...env, DPS_ACCEPTANCE_TASK: JSON.stringify(task), DPS_ACCEPTANCE_DIR: reports, SIM_CACHE: cache, SEGMENT_DEADLINE: deadline }
+      });
+      if (proc.error || proc.status !== 0) throw proc.error || Error("Acceptance failed for " + task.name);
+      if (existsSync(join(reports, "incomplete"))) {
+        const events = readFileSync(journal, "utf8").trim().split("\n").map(JSON.parse);
+        if (!events.some(e => e.hit === false)) throw Error("No completed call: " + readFileSync(join(reports, "incomplete"), "utf8"));
+        return;
+      }
+      if (task.kind !== "bonus") {
+        const snapshot = join(state, ["dps",task.kind,task.spec,task.build].join("-"));
+        mkdirSync(snapshot, { recursive: true });
+        copyFileSync(join(reports, "output/snapshot.json"), join(snapshot, "snapshot.json"));
+      }
+      writeFileSync(marker, "");
+      rmSync(active);
+      rmSync(join(state, "active-keys.json"), { force: true });
+      rmSync(join(state, "active-answers"), { force: true, recursive: true });
+    }
+  }
+  writeFileSync(join(state, "complete"), "");
+}
+
+// Sum serial work at either the target or the stage level. Pipeline target
+// labels include the source snapshot for default- and challenger-race bonuses.
+function totals(rows, field) {
+  const groups = new Map();
+  for (const row of rows) {
+    const label = row[field];
+    const total = groups.get(label) || { [field]: label };
+    for (const [name, value] of Object.entries(row)) {
+      if (typeof value === "number") total[name] = (total[name] || 0) + value;
+    }
+    groups.set(label, total);
+  }
+  return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
+}
+
+function measure() {
+  mkdirSync(reports, { recursive: true });
+  const stages = new Map();
+  let active, started;
+  if (existsSync(journal)) {
+    for (const line of readFileSync(journal, "utf8").trim().split("\n").filter(Boolean)) {
+      const e = JSON.parse(line);
+      const target = [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
+      const id = target + " / " + e.stage;
+      if (e.at && active) active.wall_seconds += (e.at - started) / 1000;
+      if (!e.stage) { active = undefined; continue; }
+      if (!stages.has(id)) stages.set(id, { target, target_stage: id, wall_seconds: 0, runner_seconds: 0, sims_run: 0, iterations: 0, cache_hits: 0, prior_run_hits: 0 });
+      const row = stages.get(id);
+      if (e.at) { active = row; started = e.at; continue; }
+      if (e.hit) { row.cache_hits++; if (e.created_run !== env.GITHUB_RUN_ID) row.prior_run_hits++; }
+      else { row.sims_run++; row.iterations += e.iterations; }
+    }
+    if (active) active.wall_seconds += Math.max(0, Date.now()-started)/1000;
+  }
+  // One target occupies this runner at a time.
+  for (const row of stages.values()) row.runner_seconds = row.wall_seconds;
+  const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
+  const report = { run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, targets: totals(stages.values(), "target"), stages: [...stages.values()] };
+  save(join(reports, "run.json"), report);
+  const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
+    "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
+  for (const r of [...report.targets,...report.stages]) lines.push("| "+[r.target_stage || r.target,r.wall_seconds.toFixed(2),r.runner_seconds.toFixed(2),r.sims_run,r.iterations,r.cache_hits,r.prior_run_hits].join(" | ")+" |");
+  console.log(lines.join("\n"));
+  appendFileSync(env.GITHUB_STEP_SUMMARY, lines.join("\n")+"\n");
+}
+
+function cleanRemote() {
+  const endpoint = "repos/{owner}/{repo}/actions/caches";
+  const pages = JSON.parse(gh("api","--paginate","--slurp","--method","GET",endpoint,"-f","ref="+env.GITHUB_REF,"-f","key="+env.PREFIX,"-f","per_page=100"));
+  const entries = pages.flatMap(page => page.actions_caches).filter(c => c.ref === env.GITHUB_REF && c.key.startsWith(env.PREFIX));
+  const saved = entries.find(c => c.key === env.KEY);
+  if (!saved) throw Error("Cache service did not confirm save of " + env.KEY);
+  for (const entry of entries.filter(c => c.id < saved.id)) gh("api","--method","DELETE",endpoint+"/"+entry.id);
+}
+
+export function specOutcomes(specs, segments, previousFailures = []) {
+  const pending = [], failed = [...previousFailures];
+  for (const spec of specs) {
+    const latest = new Map();
+    for (const row of segments.filter(s => s.spec === spec)) {
+      if (!latest.has(row.segment) || row.attempt > latest.get(row.segment).attempt) latest.set(row.segment, row);
+    }
+    const rows = [...latest.values()];
+    if (!rows.length || rows.some(s => !["incomplete", "complete"].includes(s.status))) failed.push(spec);
+    else if (!rows.some(s => s.status === "complete")) pending.push(spec);
+  }
+  return { pending, failed };
+}
+
+export function finish(github = gh) {
+  const context = jsonContext();
+  const previous = context.previous && context.pending ? previousReport(context.previous) : undefined;
+  const specs = context.pending ?? plan("specs", context.spec).map(s => s.spec);
+  const dir = join(root, "measurements");
+  const current = [];
+  for (const name of existsSync(dir) ? readdirSync(dir) : []) {
+    const path = join(dir, name, "run.json");
+    if (!existsSync(path)) continue;
+    // The artifact name also identifies attempts from before retry reporting.
+    const [, attempt] = name.match(/^measurements-.+-(\d+)-\d+$/);
+    current.push({ ...json(path), attempt: Number(attempt) });
+  }
+  const { pending, failed } = specOutcomes(specs, current, previous?.failed);
+  const segments = [...(previous?.segments ?? []), ...current];
+  const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
+  const wall = (Date.now()-Date.parse(original.created_at))/1000;
+  const rows = segments.flatMap(segment => segment.stages);
+  const targets = totals(rows, "target");
+  const slowest = totals(rows, "target_stage");
+  mkdirSync(root, { recursive: true });
+  save(join(root,"run.json"), {
+    run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
+    pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
+    status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
+    wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
+    targets, stages: slowest, segments
+  });
+  output("failed", String(failed.length > 0));
+  output("next", continuation(!pending.length,context.continuation,settings.resume.max_continuations));
+}
+
+export function dispatch(github = gh) {
+  const report = json(join(root, "run.json"));
+  if (report.wall_seconds > settings.nightly.target_hours*3600) {
+    const title = "DPS acceptance "+report.run_id+" exceeded "+settings.nightly.target_hours+" hours";
+    const existing = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
+    if (!existing.some(i=>i.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",[...report.targets.slice(0,5),...report.stages.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
+  }
+  if (env.NEXT === "complete") return;
+  if (env.NEXT === "issue") {
+    github("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
+    return;
+  }
+  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const commands = { resolveRun, setup, restoreState, simulate, measure, trim: trimSegment, cleanRemote, finish, dispatch };
+  commands[process.argv[2]]();
+}

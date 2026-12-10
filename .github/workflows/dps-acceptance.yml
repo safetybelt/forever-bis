@@ -2,31 +2,179 @@ name: DPS acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      spec:
+        description: DPS spec (empty runs every spec)
+        type: string
+      build:
+        description: Run one full-pool build target
+        type: string
+      minutes:
+        description: Shorter segment duration in minutes
+        type: string
+      previous:
+        description: Previous workflow run for a continuation
+        type: string
+      logical:
+        description: Original logical run ID
+        type: string
+      revision:
+        description: Frozen revision of a continuation
+        type: string
+      continuation:
+        description: Continuations already started
+        type: string
   pull_request:
     types: [labeled]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.label.name == 'run:dps-acceptance') && 'nightly' || format('label-{0}', github.run_id) }}
+  queue: max
+  cancel-in-progress: false
+
+env:
+  SPEC: ${{ inputs.spec }}
+  BUILD: ${{ inputs.build }}
+  MINUTES: ${{ inputs.minutes }}
+  LOGICAL: ${{ inputs.logical || github.run_id }}
+  REVISION: ${{ inputs.revision || github.sha }}
 
 jobs:
-  plan-specs:
-    if: github.event_name != 'pull_request' || github.event.label.name == 'run:dps-acceptance'
-    uses: ./.github/workflows/dps-acceptance-plan.yml
-    with:
-      stage: specs
+  # Dispatch on the PR branch so its first segment and all continuations
+  # can restore main and write in the same branch-scoped cache.
+  labeled:
+    if: github.event_name == 'pull_request' && github.event.label.name == 'run:dps-acceptance' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.head_ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh workflow run dps-acceptance.yml --ref "$REF" -f revision="$SHA"
+
+  plan:
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'run:dps-acceptance' && github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.plan.outputs.specs }}
+      segments: ${{ steps.plan.outputs.segments }}
+      context: ${{ steps.context.outputs.context }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous }}
+          CONTINUATION: ${{ inputs.continuation }}
+          REQUESTED_REVISION: ${{ inputs.revision }}
+        run: node scripts/dps-segment.mjs resolveRun
+      - uses: actions/checkout@v4
+        if: fromJSON(steps.context.outputs.context).revision != env.REVISION
+        with:
+          ref: ${{ fromJSON(steps.context.outputs.context).revision }}
+          persist-credentials: false
+      - id: plan
+        env:
+          RUN_CONTEXT: ${{ steps.context.outputs.context }}
+        run: node scripts/dps-segment.mjs setup
 
   specs:
-    needs: plan-specs
-    name: ${{ matrix.spec }}
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.specs != '[]'
+    permissions:
+      contents: read
+      actions: write
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan-specs.outputs.tasks) }}
+        spec: ${{ fromJSON(needs.plan.outputs.specs) }}
     uses: ./.github/workflows/dps-acceptance-spec.yml
     with:
       spec: ${{ matrix.spec }}
-      builds: ${{ toJSON(matrix.builds) }}
+      segments: ${{ needs.plan.outputs.segments }}
+      context: ${{ needs.plan.outputs.context }}
+
+  fork-specs:
+    needs: plan
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: ${{ fromJSON(needs.plan.outputs.specs) }}
+    uses: ./.github/workflows/dps-acceptance-spec.yml
+    with:
+      spec: ${{ matrix.spec }}
+      segments: ${{ needs.plan.outputs.segments }}
+      context: ${{ needs.plan.outputs.context }}
+
+  finish:
+    needs: [plan, specs, fork-specs]
+    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.specs != '[]'
+    outputs:
+      next: ${{ steps.report.outputs.next }}
+      failed: ${{ steps.report.outputs.failed }}
+    env:
+      RUN_CONTEXT: ${{ needs.plan.outputs.context }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ fromJSON(env.RUN_CONTEXT).revision }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: measurements-*
+          path: .build/acceptance/measurements
+      - id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/dps-segment.mjs finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-measurements
+          overwrite: true
+          path: .build/acceptance/run.json
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Check fork acceptance finished
+        if: github.event_name == 'pull_request' && (steps.report.outputs.next != 'complete' || steps.report.outputs.failed == 'true')
+        run: exit 1
+
+  handoff:
+    needs: [plan, finish]
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && needs.finish.result == 'success'
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ fromJSON(needs.plan.outputs.context).revision }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: run-measurements
+          path: .build/acceptance
+      - name: Continue unfinished specs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_REF: ${{ github.ref_name }}
+          NEXT: ${{ needs.finish.outputs.next }}
+        run: node scripts/dps-segment.mjs dispatch
+      - if: needs.finish.outputs.failed == 'true'
+        run: exit 1
