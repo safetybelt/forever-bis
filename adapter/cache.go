@@ -1,0 +1,207 @@
+package adapter
+
+import (
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"time"
+
+	pb "google.golang.org/protobuf/proto"
+)
+
+// Each acceptance process serves one target. Calls within that target are sequential.
+// Ordinary library callers never install a session.
+type SimulationSession struct {
+	Identity         *SimIdentity
+	Directory, RunID string
+	Deadline         time.Time
+	MaxCall          time.Duration
+	OnBoundary       func(kind string, estimate time.Duration)
+	OnStage          func(string)
+	Observe          func(CallEvent)
+	Stage            string
+	perIteration     time.Duration
+	lastDuration     time.Duration
+}
+type CallEvent struct {
+	Key        string  `json:"key"`
+	Kind       string  `json:"kind"`
+	Stage      string  `json:"stage"`
+	Created    string  `json:"created_run"`
+	Hit        bool    `json:"hit"`
+	Iterations int64   `json:"iterations"`
+	Seconds    float64 `json:"seconds"`
+}
+
+var currentSession atomic.Pointer[SimulationSession]
+
+func (s *SimulationSession) Install() (func(), error) {
+	if err := os.MkdirAll(s.Directory, 0755); err != nil {
+		return nil, err
+	}
+	if !currentSession.CompareAndSwap(nil, s) {
+		return nil, fmt.Errorf("a simulation target is already active")
+	}
+	return func() { currentSession.CompareAndSwap(s, nil) }, nil
+}
+
+func SimulationStage(name string) {
+	if s := currentSession.Load(); s != nil {
+		s.Stage = name
+		if s.OnStage != nil {
+			s.OnStage(name)
+		}
+	}
+}
+
+type entryHeader struct {
+	Key, Checksum, Created, LastUsed string
+	Duration                         time.Duration
+}
+
+func atomicWrite(path string, data []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".call-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err := os.Remove(f.Name()); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("warning: removing cache temporary file: %v", err)
+		}
+	}()
+	_, err = f.Write(data)
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), path)
+}
+func storeEntry(path string, h entryHeader, zipped []byte) error {
+	header, err := json.Marshal(h)
+	if err != nil {
+		return err
+	}
+	return atomicWrite(path, append(append(header, '\n'), zipped...))
+}
+func decodeEntry(data []byte, key string, answer pb.Message) (entryHeader, []byte, error) {
+	line, compressed, ok := bytes.Cut(data, []byte{'\n'})
+	var h entryHeader
+	if !ok || json.Unmarshal(line, &h) != nil || h.Key != key || h.Created == "" || h.LastUsed == "" || h.Duration <= 0 {
+		return h, nil, fmt.Errorf("invalid entry header")
+	}
+	digest := sha256.Sum256(compressed)
+	if hex.EncodeToString(digest[:]) != h.Checksum {
+		return h, nil, fmt.Errorf("answer checksum mismatch")
+	}
+	reader, err := gzip.NewReader(bytes.NewReader(compressed))
+	if err != nil {
+		return h, nil, err
+	}
+	raw, err := io.ReadAll(reader)
+	if err != nil {
+		return h, nil, err
+	}
+	return h, compressed, pb.Unmarshal(raw, answer)
+}
+
+// The header is separate from the compressed protobuf so eviction can inspect it
+// without decoding answers, and hits can update last use without recompression.
+func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64) (R, error) {
+	s := currentSession.Load()
+	if s == nil {
+		return call(req), nil
+	}
+	start := time.Now()
+	key, err := s.Identity.key(kind, req)
+	if err != nil {
+		return blank, err
+	}
+	path := filepath.Join(s.Directory, key+".sim")
+	observe := func(hit bool, created string, n int64) {
+		if s.Observe != nil {
+			s.Observe(CallEvent{key, kind, s.Stage, created, hit, n, time.Since(start).Seconds()})
+		}
+	}
+	data, err := os.ReadFile(path)
+	if err == nil {
+		h, compressed, decodeErr := decodeEntry(data, key, blank)
+		if decodeErr == nil {
+			if h.LastUsed != s.RunID {
+				h.LastUsed = s.RunID
+				if err := storeEntry(path, h, compressed); err != nil {
+					return blank, err
+				}
+			}
+			s.lastDuration = h.Duration
+			observe(true, h.Created, 0)
+			return blank, nil
+		}
+		log.Printf("warning: deleting corrupt %s entry %s: %v", kind, key, decodeErr)
+		if err := os.Remove(path); err != nil {
+			return blank, err
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return blank, err
+	}
+	estimate := time.Duration(planned) * s.perIteration
+	if estimate > s.MaxCall {
+		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
+	}
+	if !s.Deadline.IsZero() && !time.Now().Before(s.Deadline) {
+		s.OnBoundary(kind, estimate)
+		return blank, fmt.Errorf("segment deadline reached")
+	}
+	started := time.Now()
+	result := call(req)
+	s.lastDuration = max(time.Nanosecond, time.Since(started))
+	// All five upstream result types report failures on one of these fields.
+	m := result.ProtoReflect()
+	for _, fd := range []string{"error", "error_result"} {
+		if f := m.Descriptor().Fields().ByTextName(fd); f != nil && m.Has(f) {
+			return result, nil
+		}
+	}
+	raw, err := deterministic.Marshal(result)
+	if err != nil {
+		return blank, err
+	}
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	if _, err := zw.Write(raw); err != nil {
+		return blank, err
+	}
+	if err := zw.Close(); err != nil {
+		return blank, err
+	}
+	sum := sha256.Sum256(buf.Bytes())
+	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration}, buf.Bytes())
+	if err == nil {
+		observe(false, s.RunID, iterations(result))
+	}
+	return result, err
+}
+
+func (s *SimulationSession) Calibrate(id string, settings *Settings) error {
+	const iterations = 100
+	r := RaidSim(id, SoloRaidRequest(settings, iterations))
+	if r.GetError() != nil {
+		return fmt.Errorf("time calibration: %s", r.Error.Message)
+	}
+	if r.GetIterationsDone() != iterations {
+		return fmt.Errorf("calibration returned %d iterations", r.GetIterationsDone())
+	}
+	s.perIteration = max(time.Nanosecond, s.lastDuration/iterations)
+	return nil
+}

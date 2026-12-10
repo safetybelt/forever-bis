@@ -5,7 +5,6 @@ import (
 	"math"
 	"slices"
 
-	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
@@ -131,7 +130,7 @@ func selectGearStats(req *StatWeightsRequest, gear []GearStats) (bool, error) {
 func measureDodgeConversion(raid *RaidSimRequest) (float64, error) {
 	req := &proto.ComputeStatsRequest{Raid: pb.CloneOf(raid.Raid), Encounter: raid.Encounter, SkipRotation: true}
 	getDodge := func() (float64, error) {
-		result := core.ComputeStats(req)
+		result := computeStats(req)
 		if reason := result.GetErrorResult(); reason != "" {
 			return 0, fmt.Errorf("dodge conversion: %s", reason)
 		}

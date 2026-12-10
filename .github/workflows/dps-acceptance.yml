@@ -2,31 +2,104 @@ name: DPS acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      spec:
+        description: DPS spec (empty runs every spec)
+        type: string
+      build:
+        description: Run one full-pool build target
+        type: string
+      minutes:
+        description: Shorter segment duration in minutes
+        type: string
+      previous:
+        description: Previous workflow run for a continuation
+        type: string
+      logical:
+        description: Original logical run ID
+        type: string
+      revision:
+        description: Frozen revision of a continuation
+        type: string
+      continuation:
+        description: Continuations already started
+        type: string
   pull_request:
     types: [labeled]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  SPEC: ${{ inputs.spec }}
+  BUILD: ${{ inputs.build }}
+  MINUTES: ${{ inputs.minutes }}
+  LOGICAL: ${{ inputs.logical || github.run_id }}
+  REVISION: ${{ inputs.revision || github.sha }}
 
 jobs:
-  plan-specs:
-    if: github.event_name != 'pull_request' || github.event.label.name == 'run:dps-acceptance'
-    uses: ./.github/workflows/dps-acceptance-plan.yml
-    with:
-      stage: specs
+  # Dispatch on the PR branch so its first segment and all continuations
+  # can restore main and write in the same branch-scoped cache.
+  labeled:
+    if: github.event_name == 'pull_request' && github.event.label.name == 'run:dps-acceptance' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.head_ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh workflow run dps-acceptance.yml --ref "$REF" -f revision="$SHA"
+
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.plan.outputs.specs }}
+      segments: ${{ steps.plan.outputs.segments }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+      - id: plan
+        run: node scripts/dps-segment.mjs setup
 
   specs:
-    needs: plan-specs
-    name: ${{ matrix.spec }}
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan-specs.outputs.tasks) }}
+        spec: ${{ fromJSON(needs.plan.outputs.specs) }}
     uses: ./.github/workflows/dps-acceptance-spec.yml
     with:
       spec: ${{ matrix.spec }}
-      builds: ${{ toJSON(matrix.builds) }}
+      segments: ${{ needs.plan.outputs.segments }}
+
+  finish:
+    needs: specs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: .build/acceptance/states
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_REF: ${{ github.ref_name }}
+          CONTINUATION: ${{ inputs.continuation }}
+        run: node scripts/dps-segment.mjs finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-measurements
+          path: .build/acceptance/run.json
+          include-hidden-files: true
+          if-no-files-found: error

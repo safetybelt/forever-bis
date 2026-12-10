@@ -129,10 +129,20 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		t.Fatal(err)
 	}
 	all := indexPool(pools[s.Spec])
-	sims := recordedSimulations{dir: filepath.Join(dir, "simulations"), source: liveSimulations{}}
-	if err := os.MkdirAll(sims.dir, 0755); err != nil {
-		t.Fatal(err)
-	}
+	defer func() {
+		if r := recover(); r != nil {
+			boundary, ok := r.(segmentBoundary)
+			if !ok {
+				panic(r)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "incomplete"), []byte(boundary), 0644); err != nil {
+				t.Fatal(err)
+			}
+			t.Log(string(boundary))
+		}
+	}()
+	startSegment(t, c, upstream, b, dir, task)
+	sims := liveSimulations{}
 	var run *buildRun
 	if task.Kind == "build" {
 		run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims)
@@ -150,6 +160,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		}
 		switch task.Kind {
 		case "bonus":
+			adapter.SimulationStage("set bonus")
 			row, err := snap.simulateWithoutBonus(s, b, &all, c.Ranking, task.Bonus, sims)
 			if err != nil {
 				t.Fatal(err)
@@ -176,7 +187,9 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 	checkSwapCoverage(t, run)
 	snap := snapshotBuild(s, run)
 	if task.Kind == "build" {
+		adapter.SimulationStage("preset check")
 		checkPreset(t, s, b, run.report.Best.Metrics, c.Ranking)
+		adapter.SimulationStage("race comparison")
 		races, race, gear, err := run.compareRaces(s, c.Pruning)
 		if err != nil {
 			t.Fatal(err)

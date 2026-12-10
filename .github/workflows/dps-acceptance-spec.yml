@@ -6,59 +6,93 @@ on:
       spec:
         required: true
         type: string
-      builds:
+      segments:
         required: true
         type: string
 
-permissions:
-  contents: read
+env:
+  SPEC: ${{ inputs.spec }}
+  BUILD: ${{ github.event.inputs.build }}
+  MINUTES: ${{ github.event.inputs.minutes }}
+  PREVIOUS: ${{ github.event.inputs.previous }}
+  LOGICAL: ${{ github.event.inputs.logical || github.run_id }}
+  REVISION: ${{ github.event.inputs.revision || github.sha }}
+  GH_TOKEN: ${{ github.token }}
 
 jobs:
-  builds:
-    name: ${{ matrix.name }}
+  segment:
     strategy:
-      fail-fast: false
+      fail-fast: true
+      max-parallel: 1
       matrix:
-        include: ${{ fromJSON(inputs.builds) }}
-    uses: ./.github/workflows/dps-acceptance-task.yml
-    with:
-      task: ${{ toJSON(matrix) }}
-
-  plan-races:
-    needs: builds
-    uses: ./.github/workflows/dps-acceptance-plan.yml
-    with:
-      stage: races
-      spec: ${{ inputs.spec }}
-
-  races:
-    needs: plan-races
-    if: needs.plan-races.outputs.tasks != '[]'
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan-races.outputs.tasks) }}
-    uses: ./.github/workflows/dps-acceptance-task.yml
-    with:
-      task: ${{ toJSON(matrix) }}
-
-  plan-bonuses:
-    needs: [plan-races, races]
-    if: always() && needs.plan-races.result == 'success' && (needs.races.result == 'success' || needs.races.result == 'skipped')
-    uses: ./.github/workflows/dps-acceptance-plan.yml
-    with:
-      stage: bonuses
-      spec: ${{ inputs.spec }}
-
-  bonuses:
-    needs: plan-bonuses
-    if: always() && needs.plan-bonuses.result == 'success' && needs.plan-bonuses.outputs.tasks != '[]'
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan-bonuses.outputs.tasks) }}
-    uses: ./.github/workflows/dps-acceptance-task.yml
-    with:
-      task: ${{ toJSON(matrix) }}
+        segment: ${{ fromJSON(inputs.segments) }}
+    name: ${{ inputs.spec }} / segment ${{ matrix.segment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      SEGMENT: ${{ matrix.segment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+      - id: state
+        run: node scripts/dps-segment.mjs restoreState
+      - uses: actions/setup-go@v5
+        if: steps.state.outputs.done == 'false'
+        with:
+          go-version-file: go.mod
+      - id: prepare
+        if: steps.state.outputs.done == 'false'
+        run: |
+          make prepare
+          export GOWORK="$PWD/.build/go.work"
+          go test -c -tags=with_db,nightly -o .build/acceptance.test ./search
+          fingerprint=$(go run -tags=with_db ./cmd/bis -sim-fingerprint "$SPEC")
+          prefix="sims-v1-$SPEC-$fingerprint-"
+          echo "SIM_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+          echo "key=$prefix$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$SEGMENT" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: steps.prepare.outcome == 'success'
+        with:
+          path: .build/simulations
+          key: ${{ steps.prepare.outputs.key }}
+          restore-keys: ${{ steps.prepare.outputs.prefix }}
+      - id: simulate
+        if: steps.prepare.outcome == 'success'
+        run: node scripts/dps-segment.mjs simulate
+      - id: trim
+        if: always() && steps.prepare.outcome == 'success' && steps.simulate.outcome != 'skipped'
+        run: node scripts/dps-segment.mjs trim
+      - id: save
+        if: always() && steps.trim.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .build/simulations
+          key: ${{ steps.prepare.outputs.key }}
+      - if: always() && steps.save.outcome == 'success'
+        env:
+          PREFIX: ${{ steps.prepare.outputs.prefix }}
+          KEY: ${{ steps.prepare.outputs.key }}
+        run: node scripts/dps-segment.mjs cleanRemote
+      - if: always() && steps.simulate.outcome != 'skipped' && steps.prepare.outcome == 'success'
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: node scripts/dps-segment.mjs measure
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.prepare.outcome == 'success'
+        with:
+          name: measurements-${{ inputs.spec }}-${{ github.run_attempt }}-${{ matrix.segment }}
+          path: |
+            .build/acceptance/reports/run.json
+            .build/acceptance/reports/calls.jsonl
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success() && (steps.state.outputs.done == 'false' || github.event.inputs.previous != '')
+        with:
+          name: state-${{ inputs.spec }}
+          path: .build/acceptance/state
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: error
