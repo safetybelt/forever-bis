@@ -120,16 +120,15 @@ function previousReport(run) {
   return json(join(dir, "run.json"));
 }
 
-// An uploaded report is the durable handoff. Only consume reports produced by
-// this branch's dispatch workflow; fork/PR artifacts never select a revision.
-function latestDispatchArtifact(name) {
-  const pages = JSON.parse(gh("api", "--paginate", "--slurp", "--method", "GET",
+// Cross-run reports and checkpoints must come from this branch's dispatch workflow.
+function* dispatchArtifactRuns(name, github, excludeRun) {
+  const pages = JSON.parse(github("api", "--paginate", "--slurp", "--method", "GET",
     "repos/{owner}/{repo}/actions/artifacts", "-f", "name=" + name, "-f", "per_page=100"));
   for (const artifact of pages.flatMap(page => page.artifacts).sort((a,b) => b.id - a.id)) {
     const run = artifact.workflow_run;
-    if (artifact.expired || String(run?.id) === env.GITHUB_RUN_ID || run?.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
-    const source = JSON.parse(gh("api", "repos/{owner}/{repo}/actions/runs/" + run.id));
-    if (source.event === "workflow_dispatch" && source.path === ".github/workflows/dps-acceptance.yml") return String(run.id);
+    if (artifact.expired || !run || String(run.id) === excludeRun || run.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
+    const source = JSON.parse(github("api", "repos/{owner}/{repo}/actions/runs/" + run.id));
+    if (source.event === "workflow_dispatch" && source.path === ".github/workflows/dps-acceptance.yml") yield String(run.id);
   }
 }
 
@@ -148,39 +147,44 @@ export function resumeContext(request, report, requestedRevision) {
 function resolveRun() {
   const request = { logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
     spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
-  const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && latestDispatchArtifact(reportName);
+  const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
   const report = prior ? previousReport(prior) : undefined;
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
   output("context", JSON.stringify(context));
 }
 
-function restoreState() {
-  mkdirSync(state, { recursive: true });
+function* checkpointRuns(name, github) {
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+    yield* dispatchArtifactRuns(name, github);
+  } else {
+    const id = env.GITHUB_RUN_ID;
+    const page = JSON.parse(github("api", "--method", "GET", "repos/{owner}/{repo}/actions/runs/" + id + "/artifacts", "-f", "name=" + name));
+    if (page.artifacts.some(a => !a.expired)) yield id;
+  }
+}
+
+export function restoreState(github = gh) {
+  mkdirSync(root, { recursive: true });
   const name = stateName();
   output("artifact", name);
-  // Segment matrix jobs for a spec are serialized. Each snapshot is cumulative.
-  for (const id of [env.GITHUB_RUN_ID, env.PREVIOUS].filter(Boolean)) {
-    if (!/^\d+$/.test(id)) throw Error("Invalid previous workflow run");
-    const page = JSON.parse(gh("api", "--method", "GET", "repos/{owner}/{repo}/actions/runs/" + id + "/artifacts", "-f", "name=" + name));
-    if (!page.artifacts.some(a => !a.expired)) continue;
-    gh("run", "download", id, "--name", name, "--dir", state);
-    const meta = json(join(state, "context.json"));
-    if (meta.revision !== env.REVISION || meta.logical !== env.LOGICAL || meta.build !== env.BUILD) throw Error("Checkpoint belongs to a different run, revision or target");
-    break;
-  }
-  // Cancellation can prevent finish from publishing a handoff. Recover the
-  // last unfinished snapshot, including answers spilled before cache upload.
-  if (!existsSync(join(state, "context.json")) && !env.PREVIOUS && env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-    const prior = latestDispatchArtifact(name);
-    if (prior) {
-      const dir = join(root, "recovered");
-      gh("run", "download", prior, "--name", name, "--dir", dir);
-      const meta = json(join(dir, "context.json"));
-      if (meta.revision === env.REVISION && meta.build === env.BUILD && existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"))) {
-        for (const file of readdirSync(dir)) renameSync(join(dir, file), join(state, file));
-      }
+  // Checkpoint uploads can be newer than the last published report.
+  const dir = join(root, "recovered");
+  for (const id of checkpointRuns(name, github)) {
+    github("run", "download", id, "--name", name, "--dir", dir);
+    const meta = json(join(dir, "context.json"));
+    const sameTarget = meta.revision === env.REVISION && meta.build === env.BUILD;
+    const fresh = !env.PREVIOUS && env.LOGICAL === env.GITHUB_RUN_ID && id !== env.GITHUB_RUN_ID;
+    const unfinished = existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"));
+    if (sameTarget && (meta.logical === env.LOGICAL || (fresh && unfinished))) {
+      renameSync(dir, state);
+      break;
     }
+    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint belongs to a different run, revision or target");
+    rmSync(dir, { recursive: true });
+    // Without a handoff, only adopt the most recent target if interrupted.
+    if (fresh) break;
   }
+  mkdirSync(state, { recursive: true });
   save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD });
   output("done", String(existsSync(join(state, "complete"))));
 }
@@ -286,7 +290,11 @@ function cleanRemote() {
 export function specOutcomes(specs, segments, previousFailures = []) {
   const pending = [], failed = [...previousFailures];
   for (const spec of specs) {
-    const rows = segments.filter(s => s.spec === spec);
+    const latest = new Map();
+    for (const row of segments.filter(s => s.spec === spec)) {
+      if (!latest.has(row.segment) || row.attempt > latest.get(row.segment).attempt) latest.set(row.segment, row);
+    }
+    const rows = [...latest.values()];
     if (!rows.length || rows.some(s => !["incomplete", "complete"].includes(s.status))) failed.push(spec);
     else if (!rows.some(s => s.status === "complete")) pending.push(spec);
   }
@@ -298,8 +306,14 @@ export function finish(github = gh) {
   const previous = context.previous && context.pending ? previousReport(context.previous) : undefined;
   const specs = context.pending ?? plan("specs", context.spec).map(s => s.spec);
   const dir = join(root, "measurements");
-  const current = (existsSync(dir) ? readdirSync(dir) : []).map(name => join(dir, name, "run.json"))
-    .filter(existsSync).map(json);
+  const current = [];
+  for (const name of existsSync(dir) ? readdirSync(dir) : []) {
+    const path = join(dir, name, "run.json");
+    if (!existsSync(path)) continue;
+    // The artifact name also identifies attempts from before retry reporting.
+    const [, attempt] = name.match(/^measurements-.+-(\d+)-\d+$/);
+    current.push({ ...json(path), attempt: Number(attempt) });
+  }
   const { pending, failed } = specOutcomes(specs, current, previous?.failed);
   const segments = [...(previous?.segments ?? []), ...current];
   const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));

@@ -83,12 +83,14 @@ jobs:
           PREFIX: ${{ steps.prepare.outputs.prefix }}
           KEY: ${{ steps.prepare.outputs.key }}
         run: node scripts/dps-segment.mjs cleanRemote
-      - if: always() && steps.state.outputs.done != 'true'
+      # A recovered complete checkpoint or a successful retry still needs an
+      # outcome for this attempt, even if it executed zero simulation calls.
+      - if: always()
         env:
           JOB_STATUS: ${{ job.status }}
         run: node scripts/dps-segment.mjs measure
       - uses: actions/upload-artifact@v4
-        if: always() && steps.state.outputs.done != 'true'
+        if: always()
         with:
           name: measurements-${{ inputs.spec }}-${{ github.run_attempt }}-${{ matrix.segment }}
           path: |
