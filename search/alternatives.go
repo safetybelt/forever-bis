@@ -214,6 +214,7 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	}
 	constrained := *e
 	constrained.limit = limit
+	constrained.effects = nil
 	var rows []contender
 	if constrained.policy != nil {
 		start := constrained.breakBonus(winner)

@@ -2,10 +2,11 @@ package search
 
 import (
 	"cmp"
+	"slices"
+
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	pb "google.golang.org/protobuf/proto"
-	"slices"
 )
 
 type buildScreen struct {

@@ -54,6 +54,20 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	if err != nil {
 		return nil, err
 	}
+	if s.Policy != nil && b.PresetGear != nil {
+		preset := fromProto(b.PresetGear)
+		if run.all.seed(preset, run.limit) == preset {
+			if _, ok := run.pair(preset); ok {
+				m, err := run.measure(preset)
+				if err != nil {
+					return nil, err
+				}
+				if run.beats(preset, finalists[0].gear) {
+					finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
+				}
+			}
+		}
+	}
 	adapter.SimulationStage("alternatives")
 	g, swaps, err := run.refine(finalists)
 	if err != nil {

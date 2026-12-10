@@ -18,6 +18,7 @@ type contender struct {
 
 type engine struct {
 	policy   *config.SearchPolicy
+	effects  map[adapter.ItemSlot][]int32
 	variants map[adapter.ItemSlot]map[int32][]int32
 	hands    map[adapter.ItemSlot][]*pool.Item
 	id       string
@@ -259,7 +260,11 @@ func (e *engine) search(start loadout) ([]contender, error) {
 		var err error
 		if e.policy != nil && pairedHands && slot == adapter.MainHand {
 			var choices []loadout
-			for _, parent := range beam {
+			parents := beam
+			if width := e.policy.Search.WeaponBeamWidth; width > 0 && len(parents) > width {
+				parents = parents[:width]
+			}
+			for _, parent := range parents {
 				choices = append(choices, e.weaponPairs(parent.gear, e.hands[adapter.MainHand], e.hands[adapter.OffHand])...)
 			}
 			rows, err = e.rank(choices)

@@ -10,7 +10,7 @@ on:
       full: {value: "${{ jobs.target.outputs.full }}"}
       local: {value: "${{ jobs.target.outputs.local }}"}
       leader: {value: "${{ jobs.target.outputs.leader }}"}
-      races: {value: "${{ jobs.target.outputs.races }}"}
+      children: {value: "${{ jobs.target.outputs.children }}"}
       bonuses: {value: "${{ jobs.target.outputs.bonuses }}"}
 
 env:
@@ -32,7 +32,7 @@ jobs:
       full: ${{ steps.sim.outputs.full }}
       local: ${{ steps.sim.outputs.local }}
       leader: ${{ steps.sim.outputs.leader }}
-      races: ${{ steps.sim.outputs.races }}
+      children: ${{ steps.sim.outputs.children }}
       bonuses: ${{ steps.sim.outputs.bonuses }}
       entries: ${{ steps.collect.outputs.entries }}
       fingerprint: ${{ steps.prepare.outputs.fingerprint }}

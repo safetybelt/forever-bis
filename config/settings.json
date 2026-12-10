@@ -136,11 +136,13 @@
     "effect_enchants_per_slot": 3,
     "weapons_per_hand": 12,
     "build_screen_pct": 3,
-    "screen_error_pct": 1
+    "screen_error_pct": 1,
+    "weapon_beam_width": 1,
+    "weapon_effect_enchants_per_slot": 0
   },
   "local_search": {
-    "seeds": 5,
-    "rounds": 3,
+    "seeds": 1,
+    "rounds": 1,
     "set_combos": 8,
     "pruning_retries": 2
   },

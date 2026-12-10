@@ -57,6 +57,19 @@ func (s *SimulationSession) Install() (func(), error) {
 	return func() { currentSession.CompareAndSwap(s, nil) }, nil
 }
 
+func currentStage() string {
+	if s := currentSession.Load(); s != nil {
+		return s.Stage
+	}
+	return ""
+}
+
+func StageScope(name string) func() {
+	previous := currentStage()
+	SimulationStage(name)
+	return func() { SimulationStage(previous) }
+}
+
 func SimulationStage(name string) {
 	if s := currentSession.Load(); s != nil {
 		s.Stage = name

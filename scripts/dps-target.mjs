@@ -68,14 +68,16 @@ function run() {
   }
   if (t.kind === "build" || t.kind === "race") {
     const snap = json(join(dir,"snapshot.json"));
-    out("bonuses",(snap.bonuses || []).map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus})));
+    const children=(snap.bonuses || []).map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus}));
+    out("bonuses",children);
     if (t.kind === "build") {
       const ref = join(baseline,"dps-race-"+t.spec+"-"+t.build,"snapshot.json");
       const races = new Set();
       if (t.leader && snap.challenger_race) races.add(snap.challenger_race);
       if (existsSync(ref)) races.add(json(ref).race);
-      out("races",[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));
+      children.push(...[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));
     }
+    out("children",children);
   }
   out("done",true);
 }

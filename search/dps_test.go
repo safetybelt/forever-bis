@@ -112,7 +112,7 @@ func checkSwaps(t *testing.T, r BuildSearch) {
 	for slot, options := range r.Alternatives {
 		for _, a := range options {
 			if a.Change.DPSPct > a.Change.ErrorPct {
-				t.Errorf("%s %s beats %s by %g%% Â±%g%%", slot, a.Item.Name, r.Build, a.Change.DPSPct, a.Change.ErrorPct)
+				t.Errorf("%s %s beats %s by %g%% ±%g%%", slot, a.Item.Name, r.Build, a.Change.DPSPct, a.Change.ErrorPct)
 			}
 		}
 	}

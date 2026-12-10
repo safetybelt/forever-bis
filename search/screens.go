@@ -1,9 +1,10 @@
 package search
 
 import (
+	"slices"
+
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/pool"
-	"slices"
 )
 
 // Compare each stat independently, including pseudo stats and flat weapon damage.
@@ -80,6 +81,11 @@ func (e *engine) weaponPairs(start loadout, main, off []*pool.Item) []loadout {
 }
 
 func (e *engine) prepareScreens(start loadout) error {
+	restoreStage := adapter.StageScope("enchant screen")
+	defer restoreStage()
+	if e.effects == nil {
+		e.effects = map[adapter.ItemSlot][]int32{}
+	}
 	e.variants = map[adapter.ItemSlot]map[int32][]int32{}
 	for i := range start {
 		slot := adapter.ItemSlot(i)
@@ -108,9 +114,13 @@ func (e *engine) prepareScreens(start loadout) error {
 				seen[en.EffectId] = true
 			}
 		}
-		var effects []int32
-		if len(swaps) > 0 && e.policy.Search.EffectEnchantsPerSlot > 0 {
-			rows, err := e.rankWith(swaps, int32(e.policy.Search.EffectEnchantsPerSlot))
+		effectLimit := e.policy.Search.EffectEnchantsPerSlot
+		if slot == adapter.MainHand || slot == adapter.OffHand || slot == adapter.Ranged {
+			effectLimit = e.policy.Search.WeaponEffectEnchantsPerSlot
+		}
+		effects, screened := e.effects[slot]
+		if !screened && len(swaps) > 0 && effectLimit > 0 {
+			rows, err := e.rankWith(swaps, int32(effectLimit))
 			if err != nil {
 				return err
 			}
@@ -118,6 +128,7 @@ func (e *engine) prepareScreens(start loadout) error {
 				effects = append(effects, r.gear[slot].enchant)
 			}
 		}
+		e.effects[slot] = effects
 		e.variants[slot] = map[int32][]int32{}
 		for _, item := range e.selected.BySlot[slot] {
 			id := item.Gear.Id
@@ -142,6 +153,7 @@ func (e *engine) prepareScreens(start loadout) error {
 			e.variants[slot][id] = append([]int32{best}, allowed...)
 		}
 	}
+	adapter.SimulationStage("weapon screen")
 	e.hands = map[adapter.ItemSlot][]*pool.Item{}
 	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand, adapter.Ranged} {
 		items := e.selected.BySlot[slot]

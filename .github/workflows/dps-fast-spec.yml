@@ -15,16 +15,71 @@ jobs:
     with:
       task: ${{ format('{{"spec":"{0}","kind":"screen"}}',inputs.spec) }}
       context: ${{ inputs.context }}
-  full:
+  # Scenarios have two to four builds. Independent job edges let each winner
+  # release its own bonus and race jobs without imposing a matrix-wide barrier.
+  full-0:
     needs: screen
-    if: needs.screen.outputs.full && needs.screen.outputs.full != '[]'
+    if: needs.screen.outputs.full && fromJSON(needs.screen.outputs.full)[0].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ toJSON(fromJSON(needs.screen.outputs.full)[0]) }}
+      context: ${{ inputs.context }}
+  full-0-children:
+    needs: full-0
+    if: needs.full-0.outputs.children && needs.full-0.outputs.children != '[]'
     strategy:
       fail-fast: false
-      matrix: {task: "${{ fromJSON(needs.screen.outputs.full) }}"}
-    uses: ./.github/workflows/dps-build.yml
+      matrix: {task: "${{ fromJSON(needs.full-0.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  full-1:
+    needs: screen
+    if: needs.screen.outputs.full && fromJSON(needs.screen.outputs.full)[1].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ toJSON(fromJSON(needs.screen.outputs.full)[1]) }}
+      context: ${{ inputs.context }}
+  full-1-children:
+    needs: full-1
+    if: needs.full-1.outputs.children && needs.full-1.outputs.children != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.full-1.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  full-2:
+    needs: screen
+    if: needs.screen.outputs.full && fromJSON(needs.screen.outputs.full)[2].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ toJSON(fromJSON(needs.screen.outputs.full)[2]) }}
+      context: ${{ inputs.context }}
+  full-2-children:
+    needs: full-2
+    if: needs.full-2.outputs.children && needs.full-2.outputs.children != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.full-2.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  full-3:
+    needs: screen
+    if: needs.screen.outputs.full && fromJSON(needs.screen.outputs.full)[3].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ toJSON(fromJSON(needs.screen.outputs.full)[3]) }}
+      context: ${{ inputs.context }}
+  full-3-children:
+    needs: full-3
+    if: needs.full-3.outputs.children && needs.full-3.outputs.children != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.full-3.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
     with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
   best-full:
-    needs: [screen,full]
+    needs: [screen,full-0,full-1,full-2,full-3]
+    if: always() && needs.screen.outputs.full && !failure() && !cancelled()
     runs-on: ubuntu-latest
     outputs:
       best: ${{ steps.pick.outputs.best }}
@@ -38,19 +93,54 @@ jobs:
       - id: pick
         env: {BUILDS: "${{ needs.screen.outputs.full }}"}
         run: node scripts/dps-target.mjs select
-  local:
+  local-0:
     needs: [screen,best-full]
-    if: needs.best-full.outputs.best && needs.screen.outputs.local != '[]'
+    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[0].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[0].build, needs.best-full.outputs.best) }}
+      context: ${{ inputs.context }}
+  local-0-children:
+    needs: local-0
+    if: needs.local-0.outputs.children && needs.local-0.outputs.children != '[]'
     strategy:
       fail-fast: false
-      matrix: {task: "${{ fromJSON(needs.screen.outputs.local) }}"}
-    uses: ./.github/workflows/dps-build.yml
+      matrix: {task: "${{ fromJSON(needs.local-0.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  local-1:
+    needs: [screen,best-full]
+    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[1].build
+    uses: ./.github/workflows/dps-target.yml
     with:
-      task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}',inputs.spec,matrix.task.build,needs.best-full.outputs.best) }}
+      task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[1].build, needs.best-full.outputs.best) }}
       context: ${{ inputs.context }}
+  local-1-children:
+    needs: local-1
+    if: needs.local-1.outputs.children && needs.local-1.outputs.children != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.local-1.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  local-2:
+    needs: [screen,best-full]
+    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[2].build
+    uses: ./.github/workflows/dps-target.yml
+    with:
+      task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[2].build, needs.best-full.outputs.best) }}
+      context: ${{ inputs.context }}
+  local-2-children:
+    needs: local-2
+    if: needs.local-2.outputs.children && needs.local-2.outputs.children != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.local-2.outputs.children) }}"}
+    uses: ./.github/workflows/dps-race.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
   winner:
-    needs: [screen,full,local,best-full]
-    if: always() && needs.best-full.outputs.best && (needs.local.result == 'skipped' || needs.local.result == 'success')
+    needs: [screen,best-full,local-0,local-1,local-2]
+    if: always() && needs.best-full.outputs.best && !failure() && !cancelled()
     runs-on: ubuntu-latest
     outputs:
       races: ${{ steps.pick.outputs.races }}

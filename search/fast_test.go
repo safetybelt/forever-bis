@@ -77,3 +77,40 @@ func TestLocalSearchSetAndIncumbent(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalSearchFindsKnockOnSwap(t *testing.T) {
+	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
+	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}}
+	neck := &pool.Item{Gear: &adapter.GearItem{Id: 15411}}
+	amulet := &pool.Item{Gear: &adapter.GearItem{Id: 22403}}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {head, hood}, 1: {neck, amulet}}}
+	var start, want loadout
+	start[0].ItemKey, start[1].ItemKey = head.Key(), neck.Key()
+	want[0].ItemKey, want[1].ItemKey = hood.Key(), amulet.Key()
+	score := func(g loadout) float64 {
+		if g == want {
+			return 120
+		}
+		if g[0] == want[0] {
+			return 110
+		}
+		if g == start {
+			return 100
+		}
+		return 90
+	}
+	e := fixtureEngine(t, full, score)
+	e.policy = &config.SearchPolicy{Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}, Search: config.Search{WeaponsPerHand: 1, ScreenErrorPct: 1}}
+	for _, h := range []*pool.Item{head, hood} {
+		for _, n := range []*pool.Item{neck, amulet} {
+			g := start
+			g[0].ItemKey = h.Key()
+			g[1].ItemKey = n.Key()
+			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
+		}
+	}
+	rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}})
+	if err != nil || len(rows) == 0 || rows[0].gear != want {
+		t.Fatalf("knock-on swap missed: %v, %v", rows, err)
+	}
+}
