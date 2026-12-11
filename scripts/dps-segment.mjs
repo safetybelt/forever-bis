@@ -373,11 +373,20 @@ export function baselineTimings(jobs,segments) {
   return lines;
 }
 
+export function verifyTargetCoverage(targets) {
+  for (const winner of targets.values()) {
+    for (const id of winner.required || []) {
+      if (!targets.has(id)) throw Error(winner.id + " requires a completed winner for " + id);
+    }
+  }
+}
+
 function gapReport(segments,context,complete) {
   const targets = new Map();
   for (const s of segments) {
     if (s.winner) targets.set(s.winner.id,{...s.winner,gap:s.gap});
   }
+  if (complete) verifyTargetCoverage(targets);
   const results = [...targets.values()].filter(r=>r.kind!=="screen").sort((a,b)=>a.id.localeCompare(b.id));
   const compared = results.filter(r=>r.gap);
   if (complete && !context.reference && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {

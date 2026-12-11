@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import test from "node:test";
 import { referenceTargets } from "./dps-reference.mjs";
 import { taskID } from "./dps-target.mjs";
-import { baselineTimings, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim } from "./dps-segment.mjs";
+import { baselineTimings, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
 
 test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
   assert.equal(continuation(false, 0, 3), "dispatch");
@@ -272,5 +272,23 @@ test("screened builds can run after unused full-build branches are skipped", () 
     assert.match(gate, /always\(\)/, job + " must override GitHub's implicit success()");
     assert.match(gate, /!cancelled\(\)/);
     assert.match(gate, /needs\.[\w-]+\.result == 'success'/);
+  }
+});
+
+test("completion requires screened builds and every scheduled race and bonus winner", () => {
+  const records = [
+    {id: "screen", required: ["leader", "screened"]},
+    {id: "leader", required: ["race"]},
+    {id: "screened", required: ["build-bonus"]},
+    {id: "race", required: ["race-bonus"]},
+    {id: "build-bonus"},
+    {id: "race-bonus"}
+  ];
+  const winners = new Map(records.map(row => [row.id, row]));
+  verifyTargetCoverage(winners);
+  for (const row of records.slice(1)) {
+    const incomplete = new Map(winners);
+    incomplete.delete(row.id);
+    assert.throws(() => verifyTargetCoverage(incomplete), new RegExp("completed winner for " + row.id));
   }
 });

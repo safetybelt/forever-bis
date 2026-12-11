@@ -111,7 +111,9 @@ function collect() {
   if (existsSync(gap)) copyFileSync(gap,join(reports,"gap.json"));
   if (existsSync(join(reports,"output/done"))) {
     const t = task();
-    writeFileSync(join(reports,"winner.json"),JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,
+    const required = [env.FULL_BUILDS, env.LOCAL_BUILDS, env.CHILD_TARGETS]
+      .flatMap(value => JSON.parse(value || "[]")).map(taskID);
+    writeFileSync(join(reports,"winner.json"),JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,
       race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"}));
   }
   out("entries",readdirSync(saved).length);

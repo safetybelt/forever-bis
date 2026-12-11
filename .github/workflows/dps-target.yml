@@ -76,6 +76,10 @@ jobs:
         run: node scripts/dps-target.mjs run
       - id: collect
         if: always() && steps.state.outcome == 'success'
+        env:
+          FULL_BUILDS: ${{ steps.sim.outputs.full }}
+          LOCAL_BUILDS: ${{ steps.sim.outputs.local }}
+          CHILD_TARGETS: ${{ steps.sim.outputs.children }}
         run: node scripts/dps-target.mjs collect
       - uses: actions/upload-artifact@v4
         if: always() && steps.collect.outputs.entries != '0' && steps.collect.outcome == 'success'
