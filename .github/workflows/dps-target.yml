@@ -20,6 +20,7 @@ env:
   REVISION: ${{ fromJSON(inputs.context).revision }}
   MINUTES: ${{ fromJSON(inputs.context).minutes }}
   SEGMENT: ${{ github.run_number }}
+  SEARCH_MODE: ${{ fromJSON(inputs.context).mode }}
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -68,7 +69,7 @@ jobs:
           name: winner-${{ env.LOGICAL }}-${{ fromJSON(inputs.task).input }}
           path: .build/acceptance/reports/input
       - uses: actions/download-artifact@v4
-        with: {name: baseline-pr83, path: .build/baseline-pr83}
+        with: {name: comparison-input, path: .build/comparison}
       - id: sim
         run: node scripts/dps-target.mjs run
       - id: collect

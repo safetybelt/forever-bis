@@ -12,7 +12,8 @@ const reports = join(root, "reports");
 const winners = join(root, "winners");
 const cache = resolve(".build/simulations");
 const saved = join(root, "saved");
-const baseline = resolve(".build/baseline-pr83/results");
+const comparison = resolve(".build/comparison");
+const baseline = join(comparison,"results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
 const out = (key,value) => appendFileSync(env.GITHUB_OUTPUT,key+"="+JSON.stringify(value)+"\n");
@@ -44,10 +45,18 @@ function restore() {
 function run() {
   const t = task();
   const id = taskID(t);
+  const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
+  const expected=audit?.targets.find(row=>row.id===id);
   if (!existsSync(join(reports,"output","done"))) {
     const scenario = json("config/scenarios/"+t.spec+".json");
     const job = {...t, build:t.build || scenario.builds[0].id};
-    const reference = join(baseline,["dps",t.kind,t.spec,t.build].join("-"),"snapshot.json");
+    let reference = join(baseline,["dps",t.kind,t.spec,t.build].join("-"),"snapshot.json");
+    if (expected) {
+      const dir=join(root,"reference");
+      gh("run","download",expected.run,"--name",expected.artifact,"--dir",dir);
+      reference=join(dir,t.kind==="bonus"?"bonus.json":"snapshot.json");
+      if (!existsSync(reference)) throw Error("Missing fast winner for "+id);
+    }
     const match = existsSync(reference) && (t.kind !== "race" || json(reference).race === t.referenceRace);
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
     const result = spawnSync(resolve(".build/acceptance.test"),["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"],{
@@ -68,11 +77,14 @@ function run() {
   }
   if (t.kind === "build" || t.kind === "race") {
     const snap = json(join(dir,"snapshot.json"));
-    const children=(snap.bonuses || []).map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus}));
+    const active=new Set(snap.bonuses || []);
+    for (const row of audit?.targets || []) if (row.kind==="bonus" && row.input===id) active.add(row.bonus);
+    const children=[...active].map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus}));
     out("bonuses",children);
     if (t.kind === "build") {
       const ref = join(baseline,"dps-race-"+t.spec+"-"+t.build,"snapshot.json");
       const races = new Set();
+      for (const row of audit?.targets || []) if (row.kind==="race" && row.input===id) races.add(row.race);
       if (t.leader && snap.challenger_race) races.add(snap.challenger_race);
       if (existsSync(ref)) races.add(json(ref).race);
       children.push(...[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));

@@ -3,6 +3,9 @@ name: DPS acceptance
 on:
   workflow_dispatch:
     inputs:
+      reference_run:
+        description: Completed fast workflow run to compare in exhaustive mode
+        type: string
       mode:
         description: Search mode
         type: choice
@@ -42,6 +45,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  REFERENCE_RUN: ${{ inputs.reference_run }}
   SEARCH_MODE: ${{ inputs.mode || 'fast' }}
   SPEC: ${{ inputs.spec }}
   BUILD: ${{ inputs.build }}
@@ -90,19 +94,27 @@ jobs:
           ref: ${{ fromJSON(steps.context.outputs.context).revision }}
           persist-credentials: false
       - name: Read frozen exhaustive reference
-        if: fromJSON(steps.context.outputs.context).parallel
+        if: fromJSON(steps.context.outputs.context).parallel && !fromJSON(steps.context.outputs.context).reference
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
+          mkdir -p .build/comparison
           gh release download baseline-pr83 -p baseline-pr83.zip -D .build
           unzip -q .build/baseline-pr83.zip -d .build
           pin=$(awk '$1=="github.com/wowsims/forever" {print $4}' go.mod)
           grep -F "$pin" .build/baseline-pr83/upstream-pin.txt
           test "$(find .build/baseline-pr83/results -name snapshot.json | wc -l)" = 30
+          mv .build/baseline-pr83/* .build/comparison/
+      - name: Load fast winners for an exhaustive audit
+        if: fromJSON(steps.context.outputs.context).reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFERENCE_RUN: ${{ fromJSON(steps.context.outputs.context).reference }}
+        run: node scripts/dps-reference.mjs
       - uses: actions/upload-artifact@v4
         if: fromJSON(steps.context.outputs.context).parallel
         with:
-          name: baseline-pr83
-          path: .build/baseline-pr83
+          name: comparison-input
+          path: .build/comparison
           include-hidden-files: true
           overwrite: true
       - id: plan
@@ -180,6 +192,9 @@ jobs:
         with:
           pattern: finished-*
           path: .build/acceptance/measurements
+      - uses: actions/download-artifact@v4
+        if: fromJSON(env.RUN_CONTEXT).parallel
+        with: {name: comparison-input, path: .build/comparison}
       - id: report
         env:
           GH_TOKEN: ${{ github.token }}

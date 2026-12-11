@@ -168,8 +168,11 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 			return nil, fmt.Errorf("missing simulation directory %s for %s", dir, def.class)
 		}
 	}
-	if settings.Search.WeaponBeamWidth < 1 || settings.Search.WeaponEffectEnchantsPerSlot < 0 || settings.Search.WeaponsPerHand < 1 || settings.Search.EffectEnchantsPerSlot < 0 || settings.Search.ScreenErrorPct <= 0 || settings.Search.BuildScreenPct < 0 || settings.Local.Seeds < 1 || settings.Local.Rounds < 1 || settings.Local.SetCombos < 1 || settings.Local.PruningRetries < 1 || settings.Exhaustive.AlertPct <= 0 || settings.Exhaustive.TargetErrorPct <= 0 || settings.Ranking.TMITargetErrorPct <= 0 || settings.Resume.BulkMSPerIteration <= 0 {
-		return nil, fmt.Errorf("settings.json: invalid search policy, precision or bulk cost")
+	if err := settings.Validate(); err != nil {
+		return nil, fmt.Errorf("settings.json: %w", err)
+	}
+	if settings.Ranking.TMITargetErrorPct <= 0 || settings.Resume.BulkMSPerIteration <= 0 {
+		return nil, fmt.Errorf("settings.json: TMI precision and bulk iteration cost must be positive")
 	}
 	if settings.CurrentPhase <= 0 {
 		return nil, fmt.Errorf("settings.json: current_phase must be positive")

@@ -133,20 +133,23 @@ export function* dispatchArtifactRuns(name, github, excludeRun) {
 }
 
 export function resumeContext(request, report, requestedRevision) {
-  if (report && request.mode && (request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
+  if (report && request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (!Array.isArray(report?.pending)) return request;
   // A delayed automatic continuation can arrive after another dispatch has
   // consumed its handoff and the branch has started a newer logical run.
   if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
   if (requestedRevision && requestedRevision !== report.revision) return request;
   if (!request.previous && !report.pending.length) return request;
-  return { ...(request.parallel !== undefined ? {parallel:request.parallel} : {}), ...(request.mode ? {mode: request.mode} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
+  return { ...(request.reference ? {reference:request.reference} : {}), ...(request.parallel !== undefined ? {parallel:request.parallel} : {}), ...(request.mode ? {mode: request.mode} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
     pending: report.pending };
 }
 
 function resolveRun() {
-  const request = { parallel: env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.SEARCH_MODE === "fast" && !env.BUILD, mode: env.SEARCH_MODE || "fast", logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
+  if (env.REFERENCE_RUN && (env.SEARCH_MODE !== "exhaustive" || !/^[0-9]+$/.test(env.REFERENCE_RUN) || env.BUILD)) {
+    throw Error("An exhaustive audit requires a numeric fast workflow run ID and a whole spec or all specs");
+  }
+  const request = { reference:env.REFERENCE_RUN || "",parallel: env.GITHUB_EVENT_NAME === "workflow_dispatch" && (env.SEARCH_MODE === "fast" || !!env.REFERENCE_RUN) && !env.BUILD, mode: env.SEARCH_MODE || "fast", logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
     spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
   const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
   const report = prior ? previousReport(prior) : undefined;
@@ -339,7 +342,7 @@ export function finish(github = gh) {
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
-    parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
+    reference:context.reference, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
@@ -349,6 +352,27 @@ export function finish(github = gh) {
   output("next", continuation(!pending.length,context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
 }
 
+export function baselineTimings(jobs,segments) {
+  const specs=[...new Set(segments.map(s=>s.spec))].sort();
+  const lines=["","## Timing comparison","","| Spec | Baseline measured job hours | Fast measured stage hours |","|---|---:|---:|"];
+  for (const spec of specs) {
+    const before=jobs.filter(j=>j.name.startsWith(spec+" / ") && j.conclusion && j.conclusion!=="skipped" && j.started_at && j.completed_at)
+      .reduce((sum,j)=>sum+Math.max(0,Date.parse(j.completed_at)-Date.parse(j.started_at))/3600000,0);
+    const after=segments.filter(s=>s.spec===spec).reduce((sum,s)=>sum+s.stages.reduce((n,r)=>n+r.runner_seconds,0),0)/3600;
+    lines.push("| "+spec+" | "+before.toFixed(2)+" | "+after.toFixed(2)+" |");
+  }
+  lines.push("","Baseline totals include jobs with a recorded conclusion and both timestamps. Fast stage totals measure simulation workers. The baseline run was cancelled after about 44 hours.",
+    "[Baseline jobs](https://github.com/safetybelt/forever-bis/releases/tag/baseline-pr83)","","### Warlock Destruction",
+    "","#86 measured 510.4 seconds for 152,500 iterations in its first gear-search chunk. Its resumed chunk took 856.2 seconds for 197,600 iterations and reused all five prior calls.",
+    "[Cold segment](https://github.com/safetybelt/forever-bis/actions/runs/48653392977/artifacts/16460140252) · [Resumed segment](https://github.com/safetybelt/forever-bis/actions/runs/48655301542/artifacts/16459993100)","");
+  const stages=totals(segments.flatMap(s=>s.stages).filter(r=>r.target.includes("warlock-destruction-build")),"target_stage");
+  if (stages.length) {
+    lines.push("| Fast Destruction stage | Runner seconds | Iterations | Cache hits |","|---|---:|---:|---:|");
+    for (const r of stages) lines.push("| "+[r.target_stage,r.runner_seconds.toFixed(1),r.iterations,r.cache_hits].join(" | ")+" |");
+  }
+  return lines;
+}
+
 function gapReport(segments,context,complete) {
   const targets = new Map();
   for (const s of segments) {
@@ -356,16 +380,24 @@ function gapReport(segments,context,complete) {
   }
   const results = [...targets.values()].filter(r=>r.kind!=="screen").sort((a,b)=>a.id.localeCompare(b.id));
   const compared = results.filter(r=>r.gap);
-  if (complete && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {
+  if (complete && !context.reference && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {
     throw Error("Complete run requires 25 build and five race gap measurements");
   }
+  if (context.reference && complete) {
+    for (const t of json(".build/comparison/audit.json").targets) if (!targets.get(t.id)?.gap) throw Error("Missing audit comparison for "+t.id);
+  }
+  const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : "baseline-pr83";
   const policy = Object.fromEntries(["pruning","ranking","search","local_search","exhaustive","resume","nightly"].map(name=>[name,settings[name]]));
-  save(join(root,"gaps.json"),{reference:"baseline-pr83",pin:readPin(),revision:context.revision,policy,results});
-  const lines = ["# Fast search compared with baseline-pr83","","| Target | Fast DPS | Reference DPS | Gap | Paired 95% margin | Samples |",
+  const fastPolicy=context.reference ? json(".build/comparison/audit.json").policy : policy;
+  save(join(root,"gaps.json"),{reference,pin:readPin(),revision:context.revision,policy:fastPolicy,results});
+  const lines = ["# Gear gaps against "+reference,"","| Target | Fast DPS | Reference DPS | Gap | Paired 95% margin | Samples |",
     "|---|---:|---:|---:|---:|---:|"];
   for (const {id,gap:g} of compared) lines.push("| "+[id,g.fast_dps.toFixed(2),g.reference_dps.toFixed(2),g.gap_pct.toFixed(3)+"%",g.margin_pct.toFixed(3)+"%",g.samples].join(" | ")+" |");
-  lines.push("","## Awaiting a non-blocking exhaustive reference","",...results.filter(r=>!r.gap).map(r=>"- "+r.id+(r.bonus?" ("+r.bonus+")":"")),
-    "","## Search settings","","```json",JSON.stringify(policy,null,2),"```","");
+  lines.push("",context.reference?"## Exhaustive targets without a fast reference":"## Awaiting a non-blocking exhaustive reference","",...results.filter(r=>!r.gap).map(r=>"- "+r.id+(r.bonus?" ("+r.bonus+")":"")),
+    "","## Search settings","","```json",JSON.stringify(fastPolicy,null,2),"```","");
+  if (!context.reference && existsSync(".build/comparison/jobs.json")) {
+    lines.push(...baselineTimings(json(".build/comparison/jobs.json"),segments));
+  }
   writeFileSync(join(root,"gaps.md"),lines.join("\n"));
   appendFileSync(env.GITHUB_STEP_SUMMARY,lines.join("\n"));
 }
@@ -392,7 +424,7 @@ export function dispatch(github = gh) {
     github("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
     return;
   }
-  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
+  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.reference ? ["-f","reference_run="+report.reference] : []),...(report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

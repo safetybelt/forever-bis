@@ -5,7 +5,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim } from "./dps-segment.mjs";
+import { referenceTargets } from "./dps-reference.mjs";
+import { taskID } from "./dps-target.mjs";
+import { baselineTimings, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim } from "./dps-segment.mjs";
 
 test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
   assert.equal(continuation(false, 0, 3), "dispatch");
@@ -232,4 +234,32 @@ test("finish uses each segment's latest attempt for status and every attempt for
   assert.equal(report.runner_seconds, 10);
   assert.equal(report.targets.find(row => row.target === "mage").iterations, 300);
   assert.equal(report.stages.find(row => row.target_stage === "warlock pruning").iterations, 1200);
+});
+
+
+test("baseline job totals exclude skipped jobs and unfinished intervals",()=>{
+  const job={name:"warlock / build",started_at:"2026-12-10T01:00:00Z",completed_at:"2026-12-10T02:00:00Z",conclusion:"success"};
+  const lines=baselineTimings([job,{...job,conclusion:"skipped"},{...job,completed_at:null}],[{
+    spec:"warlock",stages:[{target:"warlock-destruction-build",target_stage:"descent",runner_seconds:900,iterations:500,cache_hits:4}]
+  }]);
+  assert.ok(lines.includes("| warlock | 1.00 | 0.25 |"));
+  assert.ok(lines.includes("| descent | 900.0 | 500 | 4 |"));
+});
+
+test("exhaustive audits match fast winners by build, race and bonus across continuations",()=>{
+  const build={spec:"warlock",build:"destruction",kind:"build"};
+  const race={...build,kind:"race",referenceRace:4,input:taskID(build)};
+  const bonus={...build,kind:"bonus",bonus:"Fixture (2pc)",input:taskID(build)};
+  const otherBonus={...bonus,input:taskID(race)};
+  assert.notEqual(taskID(bonus),taskID(otherBonus));
+  const results=[build,race,bonus,otherBonus].map(t=>({...t,id:taskID(t)}));
+  const report={run_id:"100",status:"complete",mode:"fast",pin:"pin",revision:"rev",
+    segments:results.map((t,i)=>({target_id:t.id,winner:t,workflow_run:String(100+i)}))};
+  const gaps={results,pin:"pin",revision:"rev"};
+  const targets=referenceTargets(report,gaps,"pin","warlock");
+  assert.equal(targets[3].artifact,"winner-100-"+taskID(otherBonus));
+  assert.equal(targets[3].run,"103");
+  assert.throws(()=>referenceTargets(report,gaps,"another pin","warlock"));
+  assert.throws(()=>referenceTargets({...report,status:"incomplete"},gaps,"pin","warlock"));
+  assert.throws(()=>referenceTargets({...report,segments:[]},gaps,"pin","warlock"));
 });

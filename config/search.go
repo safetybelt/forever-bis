@@ -1,5 +1,7 @@
 package config
 
+import "fmt"
+
 type Search struct {
 	WeaponBeamWidth             int     `json:"weapon_beam_width"`
 	WeaponEffectEnchantsPerSlot int     `json:"weapon_effect_enchants_per_slot"`
@@ -21,4 +23,21 @@ type SearchPolicy struct {
 		TargetErrorPct float64 `json:"target_error_pct"`
 		AlertPct       float64 `json:"alert_pct"`
 	} `json:"exhaustive"`
+}
+
+func (p SearchPolicy) Validate() error {
+	s := p.Search
+	if s.WeaponBeamWidth < 1 || s.WeaponsPerHand < 1 || s.WeaponEffectEnchantsPerSlot < 0 || s.EffectEnchantsPerSlot < 0 {
+		return fmt.Errorf("invalid weapon or enchant screen limits")
+	}
+	if s.ScreenErrorPct <= 0 || s.BuildScreenPct < 0 {
+		return fmt.Errorf("invalid DPS screening thresholds")
+	}
+	if p.Local.Seeds < 1 || p.Local.Rounds < 1 || p.Local.SetCombos < 1 || p.Local.PruningRetries < 1 {
+		return fmt.Errorf("local search requires positive seed, round, combination and pruning limits")
+	}
+	if p.Exhaustive.TargetErrorPct <= 0 || p.Exhaustive.AlertPct <= 0 {
+		return fmt.Errorf("exhaustive precision and gap alert thresholds must be positive")
+	}
+	return nil
 }

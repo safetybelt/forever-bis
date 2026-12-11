@@ -79,6 +79,22 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	return run, nil
 }
 
+// RefreshDPS searches from a previous winner with fresh stat weights and every
+// retained candidate as focus. The caller supplies the target and incumbent.
+func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incumbent *adapter.EquipmentSpec, full pool.Pool, pc config.Pruning, rc config.Ranking) (BuildSearch, error) {
+	if s.Policy == nil || incumbent == nil || s.Role != config.DPS {
+		return BuildSearch{}, fmt.Errorf("refresh requires a DPS target, fast search settings and an incumbent")
+	}
+	b.Settings = pb.CloneOf(b.Settings)
+	b.Settings.Player.Equipment = incumbent
+	all := indexPool(full)
+	result, err := searchBuild(s, b, race, &all, pc, rc, liveSimulations{}, true)
+	if err != nil {
+		return BuildSearch{}, err
+	}
+	return result.report, nil
+}
+
 // DPS runs all configured talent builds on the default race. Race comparisons
 // share the winning items and talents, and the strongest significant challenger
 // gets one additional full gear search.
@@ -117,6 +133,9 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 			}
 			local = false
 		}
+		if err := run.withoutBonuses(&run.report, run.best); err != nil {
+			return nil, err
+		}
 		searches[i] = run
 		run.report.Screened = local
 		if winner == nil || run.report.Best.Metrics.DPS.Mean > winner.report.Best.Metrics.DPS.Mean {
@@ -125,14 +144,11 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	for i, b := range s.Builds {
 		run := searches[i]
-		result.Builds = append(result.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: run.report.Best, Screened: run.report.Screened})
+		result.Builds = append(result.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: run.report.Best, Screened: run.report.Screened, Without: run.report.Without})
 	}
 	result.BuildSearch = winner.report
 	for i := range result.Builds {
 		result.Builds[i].Change = difference(result.Builds[i].Best.Metrics, result.Best.Metrics)
-	}
-	if err := winner.withoutBonuses(&result.BuildSearch, winner.best); err != nil {
-		return nil, err
 	}
 	races, bestRace, challenger, err := winner.compareRaces(s, pc)
 	if err != nil {
