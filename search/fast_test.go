@@ -42,6 +42,36 @@ func TestBuildScreenAndPromotion(t *testing.T) {
 	}
 }
 
+func TestScreenedBuildsUseBestFullSearch(t *testing.T) {
+	base := fixtureEngine(t, pool.Pool{}, nil).base
+	builds := []config.TalentBuild{{ID: "full", Settings: base}, {ID: "narrow", Settings: base}, {ID: "significant", Settings: base}}
+	screen := classifyBuilds([]float64{100, 90, 80}, 3)
+	var calls []string
+	runs, winner, err := searchTalentBuilds(builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
+		calls = append(calls, b.ID)
+		score, item := 100.0, int32(1)
+		if local {
+			if seed := fromProto(b.Settings.Player.Equipment)[0].ID; seed != 1 {
+				t.Errorf("%s started from item %d, want the full winner's item 1", b.ID, seed)
+			}
+			score, item = 100.1, 2
+			if b.ID == "significant" {
+				score = 100.2 // Significant against 100, within the margin against 100.1.
+			}
+		}
+		run := &buildRun{}
+		run.best[0].ID = item
+		run.report.Best.Metrics.DPS = adapter.Estimate{Mean: score, Error95: .1}
+		return run, nil
+	})
+	if err != nil || !slices.Equal(calls, []string{"full", "narrow", "significant", "significant"}) {
+		t.Fatalf("searches %v, error %v", calls, err)
+	}
+	if winner != 1 || !runs[1].report.Screened || runs[2].report.Screened {
+		t.Fatalf("published build %d, screened flags %v, %v", winner, runs[1].report.Screened, runs[2].report.Screened)
+	}
+}
+
 func TestLocalSearchSetAndIncumbent(t *testing.T) {
 	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
 	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267, SetId: 1}}

@@ -23,6 +23,9 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
 		for _, item := range e.selected.BySlot[slot] {
+			if e.policy != nil && item.Key() == winner[slot].ItemKey {
+				continue
+			}
 			g := e.all.swapItem(winner, slot, item)
 			if !e.all.legal(g, e.limit) {
 				continue
@@ -32,20 +35,6 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 				if _, ok = e.pair(g); !ok {
 					continue
 				}
-			}
-			if e.policy != nil {
-				opt, err := e.optimizedGear(g, &slot)
-				if err != nil {
-					return nil, err
-				}
-				if opt != winner {
-					m, err := e.measure(opt)
-					if err != nil {
-						return nil, err
-					}
-					results = append(results, swapResult{slot, contender{opt, m.metrics.DPS.Mean}})
-				}
-				continue
 			}
 			best, err := e.optimize(g, &slot)
 			if err != nil {

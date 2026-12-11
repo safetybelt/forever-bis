@@ -171,7 +171,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		return
 	}
 	if task.Kind == "build" && !task.Local {
-		run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims)
+		run, err = searchBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, false)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {
@@ -194,7 +194,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 				t.Fatal(err)
 			}
 			if promotes(run.report.Best.Metrics, snap.Metrics) {
-				run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims)
+				run, err = searchBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, false)
 			} else {
 				run.report.Screened = true
 			}
@@ -385,6 +385,9 @@ func checkSwapCoverage(t *testing.T, run *buildRun) {
 		seen := map[pool.ItemKey]bool{}
 		for _, row := range run.report.Alternatives[slot.String()] {
 			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
+			if run.policy != nil && key == run.best[slot].ItemKey {
+				t.Fatalf("%s: winner listed as its own alternative %+v", slot, key)
+			}
 			if seen[key] {
 				t.Fatalf("%s: duplicate measured alternative %+v", slot, key)
 			}

@@ -89,6 +89,7 @@ function run() {
       if (existsSync(ref)) races.add(json(ref).race);
       children.push(...[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));
     }
+    writeFileSync(join(dir,"children.json"), JSON.stringify(children.map(taskID)));
     out("children",children);
   }
   out("done",true);
@@ -124,8 +125,9 @@ function select() {
   const spec = env.SPEC;
   const tasks = JSON.parse(env.BUILDS);
   const rows = tasks.map(t=>{
-    const path = join(winners,outputName(taskID(t)),"snapshot.json");
-    return existsSync(path) ? {task:t,snap:json(path)} : null;
+    const dir = join(winners,outputName(taskID(t)));
+    const path = join(dir,"snapshot.json");
+    return existsSync(path) ? {task:t,snap:json(path),children:json(join(dir,"children.json"))} : null;
   });
   if (!rows.length || rows.some(r=>!r)) return;
   rows.sort((a,b)=>b.snap.metrics.dps.Mean-a.snap.metrics.dps.Mean);
@@ -139,7 +141,9 @@ function select() {
     const ratio=b.Mean/a.Mean;
     const significant=b.Mean-a.Mean>Math.hypot(b.Error95,ratio*a.Error95);
     const id = {spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race};
-    if (significant && !existsSync(join(winners,outputName(taskID(id)),"done"))) races.push(id);
+    const raceID = taskID(id);
+    const scheduled = rows.some(row => row.children.includes(raceID));
+    if (significant && !scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
   }
   out("races",races);
 }

@@ -18,10 +18,6 @@ type buildRun struct {
 	breaking map[string]contender
 }
 
-func runBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {
-	return searchBuild(s, b, race, full, pc, rc, sims, false)
-}
-
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, refresh bool) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
@@ -107,41 +103,18 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	all := indexPool(full)
 	result := &Result{Spec: s.Spec}
-	var winner *buildRun
-	var bestBuild config.TalentBuild
 	sims := liveSimulations{}
 	screen, err := screenBuilds(s, rc, sims)
 	if err != nil {
 		return nil, err
 	}
-	searches := make([]*buildRun, len(s.Builds))
-	for _, i := range screen.order {
-		b := s.Builds[i]
-		local := screen.screened[i]
-		if local {
-			b.Settings = pb.CloneOf(b.Settings)
-			b.Settings.Player.Equipment = winner.best.equipment()
-		}
-		run, err := searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, local)
-		if err != nil {
-			return nil, err
-		}
-		if local && promotes(run.report.Best.Metrics, winner.report.Best.Metrics) {
-			run, err = runBuild(s, s.Builds[i], s.DefaultRace, &all, pc, rc, sims)
-			if err != nil {
-				return nil, err
-			}
-			local = false
-		}
-		if err := run.withoutBonuses(&run.report, run.best); err != nil {
-			return nil, err
-		}
-		searches[i] = run
-		run.report.Screened = local
-		if winner == nil || run.report.Best.Metrics.DPS.Mean > winner.report.Best.Metrics.DPS.Mean {
-			winner, bestBuild = run, s.Builds[i]
-		}
+	searches, bestIndex, err := searchTalentBuilds(s.Builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
+		return searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, local)
+	})
+	if err != nil {
+		return nil, err
 	}
+	winner, bestBuild := searches[bestIndex], s.Builds[bestIndex]
 	for i, b := range s.Builds {
 		run := searches[i]
 		result.Builds = append(result.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: run.report.Best, Screened: run.report.Screened, Without: run.report.Without})
@@ -166,6 +139,43 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		}
 	}
 	return result, nil
+}
+
+func searchTalentBuilds(builds []config.TalentBuild, screen buildScreen, search func(config.TalentBuild, bool) (*buildRun, error)) ([]*buildRun, int, error) {
+	var bestFull *buildRun
+	bestIndex := screen.order[0]
+	searches := make([]*buildRun, len(builds))
+	for _, i := range screen.order {
+		b := builds[i]
+		local := screen.screened[i]
+		if local {
+			b.Settings = pb.CloneOf(b.Settings)
+			b.Settings.Player.Equipment = bestFull.best.equipment()
+		}
+		run, err := search(b, local)
+		if err != nil {
+			return nil, 0, err
+		}
+		if local && promotes(run.report.Best.Metrics, bestFull.report.Best.Metrics) {
+			run, err = search(builds[i], false)
+			if err != nil {
+				return nil, 0, err
+			}
+			local = false
+		}
+		if err := run.withoutBonuses(&run.report, run.best); err != nil {
+			return nil, 0, err
+		}
+		searches[i] = run
+		run.report.Screened = local
+		if !local && (bestFull == nil || run.report.Best.Metrics.DPS.Mean > bestFull.report.Best.Metrics.DPS.Mean) {
+			bestFull = run
+		}
+		if run.report.Best.Metrics.DPS.Mean > searches[bestIndex].report.Best.Metrics.DPS.Mean {
+			bestIndex = i
+		}
+	}
+	return searches, bestIndex, nil
 }
 
 func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {

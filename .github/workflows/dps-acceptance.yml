@@ -75,7 +75,7 @@ jobs:
     outputs:
       specs: ${{ steps.plan.outputs.specs }}
       segments: ${{ steps.plan.outputs.segments }}
-      context: ${{ steps.context.outputs.context }}
+      context: ${{ steps.comparison.outputs.context }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,8 +93,12 @@ jobs:
         with:
           ref: ${{ fromJSON(steps.context.outputs.context).revision }}
           persist-credentials: false
+      - id: comparison
+        env:
+          RUN_CONTEXT: ${{ steps.context.outputs.context }}
+        run: node scripts/dps-segment.mjs comparisonContext
       - name: Read frozen exhaustive reference
-        if: fromJSON(steps.context.outputs.context).parallel && !fromJSON(steps.context.outputs.context).reference
+        if: fromJSON(steps.comparison.outputs.context).baseline
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           mkdir -p .build/comparison
@@ -111,7 +115,7 @@ jobs:
           REFERENCE_RUN: ${{ fromJSON(steps.context.outputs.context).reference }}
         run: node scripts/dps-reference.mjs
       - uses: actions/upload-artifact@v4
-        if: fromJSON(steps.context.outputs.context).parallel
+        if: fromJSON(steps.comparison.outputs.context).baseline || fromJSON(steps.comparison.outputs.context).reference
         with:
           name: comparison-input
           path: .build/comparison
@@ -193,7 +197,7 @@ jobs:
           pattern: finished-*
           path: .build/acceptance/measurements
       - uses: actions/download-artifact@v4
-        if: fromJSON(env.RUN_CONTEXT).parallel
+        if: fromJSON(env.RUN_CONTEXT).baseline || fromJSON(env.RUN_CONTEXT).reference
         with: {name: comparison-input, path: .build/comparison}
       - id: report
         env:

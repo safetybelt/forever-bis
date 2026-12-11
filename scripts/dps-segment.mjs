@@ -18,6 +18,17 @@ const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + val
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
 
+// Frozen release metadata from baseline-pr83/upstream-pin.txt, checked again after download.
+export function frozenBaseline(context, pin) {
+  return context.parallel && context.mode === "fast" && !context.reference &&
+    pin === "9c28cd2e220fda3dd04c6506d3bd5140dc36827a" ? "baseline-pr83" : null;
+}
+
+function comparisonContext() {
+  const context = jsonContext();
+  output("context", JSON.stringify({...context, baseline: frozenBaseline(context, readPin())}));
+}
+
 export function continuation(complete, used, limit) {
   if (complete) return "complete";
   return used < limit ? "dispatch" : "issue";
@@ -294,16 +305,22 @@ export function cleanRemote() {
   for (const entry of entries.filter(c => c.id < saved.id)) gh("api","--method","DELETE",endpoint+"/"+entry.id);
 }
 
-export function specOutcomes(specs, segments, previousFailures = []) {
+export function specOutcomes(specs, segments, previousFailures = [], finished) {
   const pending = [], failed = [...previousFailures];
   for (const spec of specs) {
     const latest = new Map();
     for (const row of segments.filter(s => s.spec === spec)) {
-      if (!latest.has(row.segment) || row.attempt > latest.get(row.segment).attempt) latest.set(row.segment, row);
+      const key = finished ? row.target_id : row.segment;
+      if (!latest.has(key) || row.attempt > latest.get(key).attempt) latest.set(key, row);
     }
     const rows = [...latest.values()];
     if (!rows.length || rows.some(s => !["incomplete", "complete"].includes(s.status))) failed.push(spec);
-    else if (!rows.some(s => s.status === "complete")) pending.push(spec);
+    else {
+      const complete = finished
+        ? finished(spec) && rows.every(s => s.status === "complete")
+        : rows.some(s => s.status === "complete");
+      if (!complete) pending.push(spec);
+    }
   }
   return { pending, failed };
 }
@@ -322,17 +339,8 @@ export function finish(github = gh) {
     const optional = file => existsSync(join(dir,name,file)) ? json(join(dir,name,file)) : undefined;
     current.push({ ...json(path), attempt: Number(attempt), gap: optional("gap.json"), winner: optional("winner.json") });
   }
-  const { pending, failed } = specOutcomes(specs, current, previous?.failed);
-  if (context.parallel) {
-    pending.length = 0;
-    failed.length = 0;
-    failed.push(...(previous?.failed ?? []));
-    for (const spec of specs) {
-      const rows = current.filter(r => r.spec === spec);
-      if (!rows.length || rows.some(r => !["incomplete","complete"].includes(r.status))) failed.push(spec);
-      else if (rows.some(r => r.status === "incomplete") || !existsSync(join(dir,"finished-"+spec,"complete"))) pending.push(spec);
-    }
-  }
+  const finished = context.parallel ? spec => existsSync(join(dir,"finished-"+spec,"complete")) : undefined;
+  const { pending, failed } = specOutcomes(specs, current, previous?.failed, finished);
   const segments = [...(previous?.segments ?? []), ...current];
   const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
@@ -342,7 +350,7 @@ export function finish(github = gh) {
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
-    reference:context.reference, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
+    reference:context.reference, comparison_reference: context.reference || context.baseline || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
@@ -389,16 +397,18 @@ function gapReport(segments,context,complete) {
   if (complete) verifyTargetCoverage(targets);
   const results = [...targets.values()].filter(r=>r.kind!=="screen").sort((a,b)=>a.id.localeCompare(b.id));
   const compared = results.filter(r=>r.gap);
-  if (complete && !context.reference && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {
+  if (complete && context.baseline && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {
     throw Error("Complete run requires 25 build and five race gap measurements");
   }
   if (context.reference && complete) {
     for (const t of json(".build/comparison/audit.json").targets) if (!targets.get(t.id)?.gap) throw Error("Missing audit comparison for "+t.id);
   }
-  const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : "baseline-pr83";
+  const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : context.baseline || null;
   const policy = Object.fromEntries(["pruning","ranking","search","local_search","exhaustive","resume","nightly"].map(name=>[name,settings[name]]));
   const fastPolicy=context.reference ? json(".build/comparison/audit.json").policy : policy;
   save(join(root,"gaps.json"),{reference,pin:readPin(),revision:context.revision,policy:fastPolicy,results});
+  // Keep the winner manifest for a later exhaustive audit at this pin.
+  if (!reference) return;
   const lines = ["# Gear gaps against "+reference,"","| Target | Fast DPS | Reference DPS | Gap | Paired 95% margin | Samples |",
     "|---|---:|---:|---:|---:|---:|"];
   for (const {id,gap:g} of compared) lines.push("| "+[id,g.fast_dps.toFixed(2),g.reference_dps.toFixed(2),g.gap_pct.toFixed(3)+"%",g.margin_pct.toFixed(3)+"%",g.samples].join(" | ")+" |");
@@ -437,6 +447,6 @@ export function dispatch(github = gh) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const commands = { resolveRun, setup, restoreState, simulate, measure, trim: trimSegment, cleanRemote, finish, dispatch };
+  const commands = { resolveRun, comparisonContext, setup, restoreState, simulate, measure, trim: trimSegment, cleanRemote, finish, dispatch };
   commands[process.argv[2]]();
 }

@@ -17,29 +17,36 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 		t.Fatal(err)
 	}
 	db := adapter.LoadItemDatabase()
-	var wrist *adapter.GearItem
+	var wrists []*adapter.GearItem
 	var enchants []*adapter.Enchant
 	for _, item := range db.Items {
 		if item.GetType().String() == "ItemTypeWrist" && item.GetId() > 0 && len(item.GetRandomSuffixOptions()) == 0 {
-			wrist = item
-			break
+			wrists = append(wrists, item)
+			if len(wrists) == 2 {
+				break
+			}
 		}
 	}
+	if len(wrists) != 2 {
+		t.Fatal("missing pinned wrist items")
+	}
+	wrist := wrists[0]
 	for _, ench := range db.Enchants {
 		if (ench.EffectId == 66 || ench.EffectId == 929) && adapter.EnchantApplies(ench, wrist) {
 			enchants = append(enchants, ench)
 		}
 	}
-	if wrist == nil || len(enchants) < 2 {
+	if len(enchants) < 2 {
 		t.Fatal("missing pinned wrist/enchant fixtures")
 	}
 	item := &pool.Item{Gear: wrist}
+	replacement := &pool.Item{Gear: wrists[1]}
 	var slotOption adapter.SlotEnchants
 	if err := protojson.Unmarshal([]byte(`{"slot":"ItemSlotWrist"}`), &slotOption); err != nil {
 		t.Fatal(err)
 	}
 	slot := slotOption.Slot
-	index := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item}}, Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}})
+	index := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item, replacement}}, Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}})
 	var searched loadout
 	searched[slot] = piece{item.Key(), 66}
 	optimized := searched
@@ -64,6 +71,32 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 			t.Fatalf("optimizer DPS %g: got enchant %d error %v, want %d", tc.score, row.gear[slot].enchant, err, tc.want[slot].enchant)
 		}
 	}
+	t.Run("fast alternatives retain the better enchant and exclude the winner", func(t *testing.T) {
+		e := engine{policy: &config.SearchPolicy{}, selected: index.Pool, all: &index, base: base, weights: weights, measured: map[loadout]measurement{}}
+		for _, gear := range []*pool.Item{item, replacement} {
+			for _, enchant := range []int32{66, 929} {
+				g := searched
+				g[slot] = piece{gear.Key(), enchant}
+				dps := 90.0
+				if enchant == 66 {
+					dps = 100
+				}
+				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps}}}
+			}
+		}
+		rows, err := e.alternatives(searched)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range rows {
+			if row.gear[row.slot].ItemKey == searched[row.slot].ItemKey {
+				t.Errorf("winner returned as its own alternative: %+v", row)
+			}
+		}
+		if len(rows) != 1 || rows[0].gear[slot] != (piece{replacement.Key(), 66}) || rows[0].score != 100 {
+			t.Fatalf("expected one 100 DPS replacement with retained enchant 66, got %+v", rows)
+		}
+	})
 }
 
 func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
@@ -108,6 +141,11 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 	g, _, err := e.refine([]contender{{winner, 100}})
 	if err != nil || g != swaps[0].gear {
 		t.Fatalf("refinement missed the replacement's proc upgrade: %v, %v", g, err)
+	}
+	e.policy = &config.SearchPolicy{}
+	fast, err := e.alternatives(winner)
+	if err != nil || len(fast) != 1 || fast[0] != swaps[0] {
+		t.Fatalf("fast alternatives missed the proc upgrade: %+v, %v", fast, err)
 	}
 }
 
