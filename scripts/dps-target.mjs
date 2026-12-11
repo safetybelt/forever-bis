@@ -13,7 +13,7 @@ const winners = join(root, "winners");
 const cache = resolve(".build/simulations");
 const saved = join(root, "saved");
 const comparison = resolve(".build/comparison");
-const baseline = join(comparison,"results");
+const baseline = resolve(".build/baseline-pr83/results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
 const out = (key,value) => appendFileSync(env.GITHUB_OUTPUT,key+"="+JSON.stringify(value)+"\n");

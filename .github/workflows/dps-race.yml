@@ -10,7 +10,7 @@ jobs:
     with: {task: "${{ inputs.task }}", context: "${{ inputs.context }}"}
   bonuses:
     needs: winner
-    if: needs.winner.outputs.bonuses && needs.winner.outputs.bonuses != '[]'
+    if: always() && !cancelled() && needs.winner.result == 'success' && needs.winner.outputs.bonuses && needs.winner.outputs.bonuses != '[]'
     strategy:
       fail-fast: false
       matrix: {task: "${{ fromJSON(needs.winner.outputs.bonuses) }}"}

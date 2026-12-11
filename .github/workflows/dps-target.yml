@@ -69,7 +69,9 @@ jobs:
           name: winner-${{ env.LOGICAL }}-${{ fromJSON(inputs.task).input }}
           path: .build/acceptance/reports/input
       - uses: actions/download-artifact@v4
-        with: {name: comparison-input, path: .build/comparison}
+        with:
+          name: comparison-input
+          path: "${{ fromJSON(inputs.context).reference && '.build/comparison' || '.build/baseline-pr83' }}"
       - id: sim
         run: node scripts/dps-target.mjs run
       - id: collect

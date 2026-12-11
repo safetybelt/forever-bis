@@ -93,16 +93,18 @@ jobs:
       - id: pick
         env: {BUILDS: "${{ needs.screen.outputs.full }}"}
         run: node scripts/dps-target.mjs select
+  # Unused full-build branches are skipped. GitHub's implicit success() would
+  # propagate those skips past best-full to otherwise eligible local targets.
   local-0:
     needs: [screen,best-full]
-    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[0].build
+    if: always() && !cancelled() && needs.best-full.result == 'success' && needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[0].build
     uses: ./.github/workflows/dps-target.yml
     with:
       task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[0].build, needs.best-full.outputs.best) }}
       context: ${{ inputs.context }}
   local-0-children:
     needs: local-0
-    if: needs.local-0.outputs.children && needs.local-0.outputs.children != '[]'
+    if: always() && !cancelled() && needs.local-0.result == 'success' && needs.local-0.outputs.children && needs.local-0.outputs.children != '[]'
     strategy:
       fail-fast: false
       matrix: {task: "${{ fromJSON(needs.local-0.outputs.children) }}"}
@@ -110,14 +112,14 @@ jobs:
     with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
   local-1:
     needs: [screen,best-full]
-    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[1].build
+    if: always() && !cancelled() && needs.best-full.result == 'success' && needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[1].build
     uses: ./.github/workflows/dps-target.yml
     with:
       task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[1].build, needs.best-full.outputs.best) }}
       context: ${{ inputs.context }}
   local-1-children:
     needs: local-1
-    if: needs.local-1.outputs.children && needs.local-1.outputs.children != '[]'
+    if: always() && !cancelled() && needs.local-1.result == 'success' && needs.local-1.outputs.children && needs.local-1.outputs.children != '[]'
     strategy:
       fail-fast: false
       matrix: {task: "${{ fromJSON(needs.local-1.outputs.children) }}"}
@@ -125,14 +127,14 @@ jobs:
     with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
   local-2:
     needs: [screen,best-full]
-    if: needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[2].build
+    if: always() && !cancelled() && needs.best-full.result == 'success' && needs.best-full.outputs.best && needs.screen.outputs.local && fromJSON(needs.screen.outputs.local)[2].build
     uses: ./.github/workflows/dps-target.yml
     with:
       task: ${{ format('{{"kind":"build","spec":"{0}","build":"{1}","local":true,"input":{2}}}', inputs.spec, fromJSON(needs.screen.outputs.local)[2].build, needs.best-full.outputs.best) }}
       context: ${{ inputs.context }}
   local-2-children:
     needs: local-2
-    if: needs.local-2.outputs.children && needs.local-2.outputs.children != '[]'
+    if: always() && !cancelled() && needs.local-2.result == 'success' && needs.local-2.outputs.children && needs.local-2.outputs.children != '[]'
     strategy:
       fail-fast: false
       matrix: {task: "${{ fromJSON(needs.local-2.outputs.children) }}"}
@@ -159,14 +161,14 @@ jobs:
         run: BUILDS=$(jq -cn --argjson a "$FULL" --argjson b "$LOCAL" '$a+$b') node scripts/dps-target.mjs select
   final-race:
     needs: winner
-    if: needs.winner.outputs.races && needs.winner.outputs.races != '[]'
+    if: always() && !cancelled() && needs.winner.result == 'success' && needs.winner.outputs.races && needs.winner.outputs.races != '[]'
     strategy:
       matrix: {task: "${{ fromJSON(needs.winner.outputs.races) }}"}
     uses: ./.github/workflows/dps-race.yml
     with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
   finished:
-    needs: [winner,final-race]
-    if: always() && needs.winner.outputs.ready == 'true' && (needs.final-race.result == 'skipped' || needs.final-race.result == 'success')
+    needs: [winner,final-race,full-0-children,full-1-children,full-2-children,full-3-children,local-0-children,local-1-children,local-2-children]
+    if: always() && !failure() && !cancelled() && needs.winner.outputs.ready == 'true' && (needs.final-race.result == 'skipped' || needs.final-race.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - run: echo "$REVISION" > complete

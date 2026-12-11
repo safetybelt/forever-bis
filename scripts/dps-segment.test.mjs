@@ -263,3 +263,14 @@ test("exhaustive audits match fast winners by build, race and bonus across conti
   assert.throws(()=>referenceTargets({...report,status:"incomplete"},gaps,"pin","warlock"));
   assert.throws(()=>referenceTargets({...report,segments:[]},gaps,"pin","warlock"));
 });
+
+test("screened builds can run after unused full-build branches are skipped", () => {
+  const workflow = readFileSync(".github/workflows/dps-fast-spec.yml", "utf8").replaceAll("\r\n", "\n");
+  for (const job of ["local-0", "local-1", "local-2", "local-0-children",
+    "local-1-children", "local-2-children", "final-race"]) {
+    const gate = workflow.split("  " + job + ":\n")[1].match(/    if: (.*)/)[1];
+    assert.match(gate, /always\(\)/, job + " must override GitHub's implicit success()");
+    assert.match(gate, /!cancelled\(\)/);
+    assert.match(gate, /needs\.[\w-]+\.result == 'success'/);
+  }
+});
