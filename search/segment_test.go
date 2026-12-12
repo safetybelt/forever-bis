@@ -48,7 +48,7 @@ func startSegment(t *testing.T, c *config.Catalog, tree adapter.Presets, b confi
 	if run == "" {
 		run = "local"
 	}
-	session := adapter.SimulationSession{Identity: identity, Directory: filepath.Join(dir, "simulations"), RunID: run, MaxCall: time.Duration(c.Resume.MaxCallMinutes) * time.Minute, Deadline: deadline, Stage: "calibration"}
+	session := adapter.SimulationSession{BulkPerIteration: time.Duration(c.Resume.BulkMSPerIteration * float64(time.Millisecond)), Identity: identity, Directory: filepath.Join(dir, "simulations"), RunID: run, MaxCall: time.Duration(c.Resume.MaxCallMinutes) * time.Minute, Deadline: deadline, Stage: "calibration"}
 	if cache := os.Getenv("SIM_CACHE"); cache != "" {
 		session.Directory = cache
 	}

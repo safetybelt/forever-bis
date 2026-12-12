@@ -69,7 +69,11 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 		}
 		active = active[:keep:keep]
 	}
-	results, err := rankStage(active, candidates, metric, constraints, simulate, cfg.MaxIterations, cfg.TargetErrorPct)
+	precision := cfg.TargetErrorPct
+	if metric == TMI && cfg.TMITargetErrorPct > 0 {
+		precision = cfg.TMITargetErrorPct
+	}
+	results, err := rankStage(active, candidates, metric, constraints, simulate, cfg.MaxIterations, precision)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +85,7 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 	for _, reserve := range slices.Backward(reserves) {
 		for len(results) < finalists && len(reserve) > 0 {
 			n := min(finalists-len(results), len(reserve))
-			rows, err := rankStage(reserve[:n], candidates, metric, constraints, simulate, cfg.MaxIterations, cfg.TargetErrorPct)
+			rows, err := rankStage(reserve[:n], candidates, metric, constraints, simulate, cfg.MaxIterations, precision)
 			if err != nil {
 				return nil, err
 			}

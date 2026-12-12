@@ -4,10 +4,13 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
 )
 
 type Enchant = proto.UIEnchant
+
+func HasEnchantEffect(id int32) bool { return core.HasEnchantEffect(id) }
 
 // AvailableEnchants returns the pinned enchant rows available to the class in
 // this phase. The rows carry their required profession for loadout validation.

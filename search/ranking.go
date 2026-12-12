@@ -17,6 +17,10 @@ type contender struct {
 }
 
 type engine struct {
+	policy   *config.SearchPolicy
+	effects  map[adapter.ItemSlot][]int32
+	variants map[adapter.ItemSlot]map[int32][]int32
+	hands    map[adapter.ItemSlot][]*pool.Item
 	id       string
 	base     *adapter.Settings
 	all      *catalog
@@ -51,6 +55,15 @@ func (e *engine) pair(g loadout) (professions, bool) {
 // Each bulk request shares one player. Merge its finalists with the other
 // profession groups before choosing the global finalists.
 func (e *engine) rank(gear []loadout) ([]contender, error) {
+	return e.rankWith(gear, e.cfg.Finalists)
+}
+
+func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
+	cfg := e.cfg
+	cfg.Finalists = count
+	if e.policy != nil {
+		cfg.TargetErrorPct = e.policy.Search.ScreenErrorPct
+	}
 	groups := map[professions][]loadout{}
 	var order []professions
 	seen := map[loadout]bool{}
@@ -78,7 +91,7 @@ func (e *engine) rank(gear []loadout) ([]contender, error) {
 		for i, g := range candidates {
 			input[i] = g.equipment()
 		}
-		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: e.cfg}
+		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
 		rows, err := e.sims.bulk(r, input)
 		if err != nil {
 			return nil, err
@@ -88,7 +101,7 @@ func (e *engine) rank(gear []loadout) ([]contender, error) {
 		}
 	}
 	slices.SortStableFunc(results, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
-	return results[:min(len(results), int(e.cfg.Finalists))], nil
+	return results[:min(len(results), int(count))], nil
 }
 
 type measurement struct {
@@ -129,37 +142,14 @@ func (e *engine) measure(g loadout) (measurement, error) {
 // Finalists keep their simulated proc enchants as a competing option because
 // the optimizer selects static enchants by weight.
 func (e *engine) optimize(g loadout, only *adapter.ItemSlot) (contender, error) {
-	pair, _ := e.pair(g)
-	var options []*adapter.SlotEnchants
-	for i, p := range g {
-		slot := adapter.ItemSlot(i)
-		if only != nil && slot != *only {
-			continue
-		}
-		item := e.all.items[i][p.ItemKey]
-		if item == nil {
-			continue
-		}
-		var ids []int32
-		for _, enchant := range e.all.enchants[slot][p.ID] {
-			prof := enchant.GetRequiredProfession()
-			if prof == 0 || slices.Contains(pair[:], prof) {
-				ids = append(ids, enchant.GetEffectId())
-			}
-		}
-		if len(ids) > 0 {
-			options = append(options, &adapter.SlotEnchants{Slot: slot, EffectIds: slices.Compact(ids)})
-		}
+	opt, err := e.optimizedGear(g, only)
+	if err != nil {
+		return contender{}, err
 	}
 	best, err := e.measure(g)
 	if err != nil {
 		return contender{}, err
 	}
-	gear, err := adapter.OptimizeGear(withGear(e.base, g, pair), e.weights, options)
-	if err != nil {
-		return contender{}, err
-	}
-	opt := fromProto(gear)
 	m, err := e.measure(opt)
 	if err != nil {
 		return contender{}, err
@@ -179,7 +169,7 @@ func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool
 	for _, current := range beam {
 		choices = append(choices, current.gear)
 		for _, item := range items {
-			choices = append(choices, e.all.swaps(current.gear, slot, item)...)
+			choices = append(choices, e.swaps(current.gear, slot, item)...)
 		}
 		if partition {
 			rows, err := e.rank(choices)
@@ -217,7 +207,7 @@ func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
 func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 	mainHands := []loadout{parent}
 	for _, item := range e.selected.BySlot[adapter.MainHand] {
-		mainHands = append(mainHands, e.all.swaps(parent, adapter.MainHand, item)...)
+		mainHands = append(mainHands, e.swaps(parent, adapter.MainHand, item)...)
 	}
 	var shortlist []loadout
 	seen := map[piece]bool{}
@@ -236,7 +226,7 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 		g[adapter.OffHand] = piece{}
 		choices = append(choices, g)
 		for _, off := range e.selected.BySlot[adapter.OffHand] {
-			choices = append(choices, e.all.swaps(g, adapter.OffHand, off)...)
+			choices = append(choices, e.swaps(g, adapter.OffHand, off)...)
 		}
 		rows, err := e.rank(choices)
 		if err != nil {
@@ -253,6 +243,11 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 // of finalists so multi-slot combinations can survive intermediate rankings.
 func (e *engine) search(start loadout) ([]contender, error) {
 	seed := e.all.seed(start, e.limit)
+	if e.policy != nil {
+		if err := e.prepareScreens(seed); err != nil {
+			return nil, err
+		}
+	}
 	beam := []contender{{gear: seed}}
 	pairedHands := len(e.selected.BySlot[adapter.MainHand]) > 0 && len(e.selected.BySlot[adapter.OffHand]) > 0
 	for i := range seed {
@@ -263,9 +258,22 @@ func (e *engine) search(start loadout) ([]contender, error) {
 		}
 		var rows []contender
 		var err error
-		if pairedHands && slot == adapter.MainHand {
+		if e.policy != nil && pairedHands && slot == adapter.MainHand {
+			var choices []loadout
+			parents := beam
+			if width := e.policy.Search.WeaponBeamWidth; width > 0 && len(parents) > width {
+				parents = parents[:width]
+			}
+			for _, parent := range parents {
+				choices = append(choices, e.weaponPairs(parent.gear, e.hands[adapter.MainHand], e.hands[adapter.OffHand])...)
+			}
+			rows, err = e.rank(choices)
+		} else if pairedHands && slot == adapter.MainHand {
 			rows, err = e.rankWeapons(beam)
 		} else {
+			if kept, ok := e.hands[slot]; ok {
+				items = kept
+			}
 			rows, err = e.rankSlot(beam, slot, items)
 		}
 		if err != nil {
@@ -278,6 +286,10 @@ func (e *engine) search(start loadout) ([]contender, error) {
 	}
 	// Compare the legal incumbent too. Only the ranked finalists go through
 	// the enchant optimizer.
+	return e.finish(beam, seed)
+}
+
+func (e *engine) finish(beam []contender, seed loadout) ([]contender, error) {
 	var finalists []contender
 	seen := map[loadout]bool{}
 	for _, row := range beam {
@@ -302,4 +314,31 @@ func (e *engine) search(start loadout) ([]contender, error) {
 	}
 	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	return finalists, nil
+}
+
+func (e *engine) optimizedGear(g loadout, only *adapter.ItemSlot) (loadout, error) {
+	pair, _ := e.pair(g)
+	var options []*adapter.SlotEnchants
+	for i, p := range g {
+		slot := adapter.ItemSlot(i)
+		if only != nil && slot != *only {
+			continue
+		}
+		item := e.all.items[i][p.ItemKey]
+		if item == nil {
+			continue
+		}
+		var ids []int32
+		for _, enchant := range e.all.enchants[slot][p.ID] {
+			prof := enchant.GetRequiredProfession()
+			if prof == 0 || slices.Contains(pair[:], prof) {
+				ids = append(ids, enchant.GetEffectId())
+			}
+		}
+		if len(ids) > 0 {
+			options = append(options, &adapter.SlotEnchants{Slot: slot, EffectIds: slices.Compact(ids)})
+		}
+	}
+	gear, err := adapter.OptimizeGear(withGear(e.base, g, pair), e.weights, options)
+	return fromProto(gear), err
 }

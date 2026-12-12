@@ -64,6 +64,9 @@ func TestPinnedCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if catalog.Ranking.TMITargetErrorPct != 0.25 || catalog.Ranking.TargetErrorPct != 0.2 {
+		t.Fatalf("configured final precision: %+v", catalog.Ranking)
+	}
 	if len(catalog.Scenarios) != 14 {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
