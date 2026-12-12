@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/changes.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "first_run": {"type": "boolean"},
+    "previous_run": {"$ref": "common.schema.json#/$defs/runId"},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "spec": {"$ref": "common.schema.json#/$defs/spec"},
+          "list": {"$ref": "common.schema.json#/$defs/list"},
+          "reason": {"$ref": "common.schema.json#/$defs/changeReason"},
+          "before_metric": {"anyOf": [{"$ref": "common.schema.json#/$defs/estimate"}, {"type": "null"}]},
+          "after_metric": {"anyOf": [{"$ref": "common.schema.json#/$defs/estimate"}, {"type": "null"}]},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {"type": "string", "minLength": 1},
+                "kind": {"enum": ["bis", "alternative"]},
+                "reason": {"$ref": "common.schema.json#/$defs/changeReason"},
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "minimum": 1},
+                        "random_suffix_id": {"type": "integer"},
+                        "name": {"type": "string", "minLength": 1},
+                        "enchant": {"type": "integer", "minimum": 0}
+                      },
+                      "required": ["id", "random_suffix_id", "name", "enchant"],
+                      "additionalProperties": false
+                    },
+                    {"type": "null"}
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {"type": "integer", "minimum": 1},
+                        "random_suffix_id": {"type": "integer"},
+                        "name": {"type": "string", "minLength": 1},
+                        "enchant": {"type": "integer", "minimum": 0}
+                      },
+                      "required": ["id", "random_suffix_id", "name", "enchant"],
+                      "additionalProperties": false
+                    },
+                    {"type": "null"}
+                  ]
+                }
+              },
+              "required": ["slot", "kind", "reason", "before", "after"],
+              "additionalProperties": false,
+              "anyOf": [{"properties": {"before": {"type": "object"}}}, {"properties": {"after": {"type": "object"}}}]
+            }
+          }
+        },
+        "required": ["spec", "list", "reason", "before_metric", "after_metric", "items"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema_version", "first_run", "changes"],
+  "additionalProperties": false,
+  "if": {"properties": {"first_run": {"const": true}}},
+  "then": {"not": {"required": ["previous_run"]}, "properties": {"changes": {"maxItems": 0}}},
+  "else": {"required": ["previous_run"]}
+}

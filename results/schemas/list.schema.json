@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/list.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "spec": {"$ref": "common.schema.json#/$defs/spec"},
+    "screened": {"type": "boolean"},
+    "build": {"type": "string", "minLength": 1},
+    "race": {"type": "string", "minLength": 1},
+    "best": {
+      "$ref": "#/$defs/setFields",
+      "properties": {"constraints": {"type": "object"}},
+      "unevaluatedProperties": false
+    },
+    "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+    "alternatives": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/alternative"}}, {"type": "null"}]}
+        },
+        {"type": "null"}
+      ]
+    },
+    "restricted_alternatives": {"type": "array", "items": {"$ref": "#/$defs/restrictedOption"}},
+    "without_bonus": {"type": "array", "items": {"$ref": "#/$defs/withoutBonus"}},
+    "talent_comparison": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/talent"}}, {"type": "null"}]},
+    "race_comparison": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/race"}}, {"type": "null"}]},
+    "other_race_bis": {"$ref": "#/$defs/buildSearch"}
+  },
+  "required": ["schema_version", "spec", "build", "race", "best", "alternatives", "talent_comparison", "race_comparison"],
+  "additionalProperties": false,
+  "$defs": {
+    "metrics": {
+      "$dynamicAnchor": "listMetrics",
+      "type": "object",
+      "properties": {
+        "dps": {"$ref": "common.schema.json#/$defs/estimate"},
+        "tps": {"$ref": "common.schema.json#/$defs/estimate"},
+        "tmi": {"$ref": "common.schema.json#/$defs/estimate"},
+        "chance_of_death": {"type": "number", "minimum": 0, "maximum": 1},
+        "mana_left": {"type": "number"},
+        "mana_left_samples": {"type": "integer", "minimum": 0},
+        "seconds_oom": {"type": "number", "minimum": 0},
+        "met_precision": {"type": "boolean"}
+      },
+      "required": ["dps", "tps", "mana_left", "mana_left_samples", "seconds_oom", "met_precision"],
+      "additionalProperties": false
+    },
+    "change": {
+      "$dynamicAnchor": "listChange",
+      "type": "object",
+      "properties": {
+        "dps_pct": {"type": "number"},
+        "tps_pct": {"type": "number"},
+        "tmi_pct": {"type": "number"},
+        "chance_of_death_delta": {"type": "number", "minimum": -1, "maximum": 1},
+        "error_pct": {"type": "number", "minimum": 0},
+        "tie_with_bis": {"type": "boolean"},
+        "mana_left_pct": {"type": "number"},
+        "seconds_oom_pct": {"type": "number"},
+        "mana_left_delta": {"type": "number"},
+        "seconds_oom_delta": {"type": "number"}
+      },
+      "required": ["dps_pct", "error_pct", "tie_with_bis", "mana_left_delta", "seconds_oom_delta"],
+      "additionalProperties": false
+    },
+    "set": {
+      "$ref": "#/$defs/setFields",
+      "unevaluatedProperties": false
+    },
+    "setFields": {
+      "type": "object",
+      "properties": {
+        "gear": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/item"}, "minItems": 1},
+        "professions": {"anyOf": [{"type": "array", "items": {"type": "string", "minLength": 1}}, {"type": "null"}]},
+        "metrics": {"$dynamicRef": "#listMetrics"},
+        "set_bonuses": {"anyOf": [{"type": "array", "items": {"type": "string", "minLength": 1}}, {"type": "null"}]}
+      },
+      "required": ["gear", "professions", "metrics", "set_bonuses"]
+    },
+    "alternative": {
+      "type": "object",
+      "properties": {
+        "item": {"$ref": "common.schema.json#/$defs/item"},
+        "metrics": {"$dynamicRef": "#listMetrics"},
+        "change": {"$dynamicRef": "#listChange"},
+        "set_bonuses_lost": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      },
+      "required": ["item", "metrics", "change"],
+      "additionalProperties": false
+    },
+    "restrictedOption": {
+      "type": "object",
+      "properties": {
+        "slot": {"type": "string", "minLength": 1},
+        "restriction": {"$ref": "common.schema.json#/$defs/restriction"},
+        "best_without": {"anyOf": [{"$ref": "#/$defs/alternative"}, {"type": "null"}]}
+      },
+      "required": ["slot", "restriction", "best_without"],
+      "additionalProperties": false
+    },
+    "withoutBonus": {
+      "type": "object",
+      "properties": {
+        "bonus": {"type": "string", "minLength": 1},
+        "best": {"$ref": "#/$defs/set"},
+        "change": {"$dynamicRef": "#listChange"}
+      },
+      "required": ["bonus", "best", "change"],
+      "additionalProperties": false
+    },
+    "buildSearch": {
+      "type": "object",
+      "properties": {
+        "screened": {"type": "boolean"},
+        "build": {"type": "string", "minLength": 1},
+        "race": {"type": "string", "minLength": 1},
+        "best": {"$ref": "#/$defs/set"},
+        "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+        "alternatives": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/alternative"}}, {"type": "null"}]}
+            },
+            {"type": "null"}
+          ]
+        },
+        "restricted_alternatives": {"type": "array", "items": {"$ref": "#/$defs/restrictedOption"}},
+        "without_bonus": {"type": "array", "items": {"$ref": "#/$defs/withoutBonus"}}
+      },
+      "required": ["build", "race", "best", "alternatives"],
+      "additionalProperties": false
+    },
+    "talent": {
+      "type": "object",
+      "properties": {
+        "without_bonus": {"type": "array", "items": {"$ref": "#/$defs/withoutBonus"}},
+        "screened": {"type": "boolean"},
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string"},
+        "best": {"$ref": "#/$defs/set"},
+        "change": {"$dynamicRef": "#listChange"}
+      },
+      "required": ["id", "name", "purpose", "best", "change"],
+      "additionalProperties": false
+    },
+    "race": {
+      "type": "object",
+      "properties": {
+        "race": {"type": "string", "minLength": 1},
+        "set": {"$ref": "#/$defs/set"},
+        "change": {"$dynamicRef": "#listChange"},
+        "unavailable_items": {"anyOf": [{"type": "array", "items": {"$ref": "common.schema.json#/$defs/item"}}, {"type": "null"}]}
+      },
+      "required": ["race", "set", "change", "unavailable_items"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/tierlist.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "dps": {
+      "type": "object",
+      "properties": {
+        "metric": {"const": "dps"},
+        "status": {"enum": ["complete", "pending"]},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "spec": {"$ref": "common.schema.json#/$defs/spec"},
+              "value": {"type": "number", "exclusiveMinimum": 0},
+              "error_95": {"type": "number", "minimum": 0},
+              "rank": {"type": "integer", "minimum": 1},
+              "tier": {"type": "string", "minLength": 1},
+              "tie": {"type": "boolean"}
+            },
+            "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["metric", "status", "entries"],
+      "additionalProperties": false,
+      "if": {"properties": {"status": {"const": "pending"}}},
+      "then": {"properties": {"entries": {"maxItems": 0}}},
+      "else": {"properties": {"entries": {"minItems": 1}}}
+    },
+    "tank": {
+      "type": "object",
+      "properties": {
+        "metric": {"const": "tps"},
+        "status": {"enum": ["complete", "pending"]},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "spec": {"$ref": "common.schema.json#/$defs/spec"},
+              "value": {"type": "number", "exclusiveMinimum": 0},
+              "error_95": {"type": "number", "minimum": 0},
+              "rank": {"type": "integer", "minimum": 1},
+              "tier": {"type": "string", "minLength": 1},
+              "tie": {"type": "boolean"}
+            },
+            "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["metric", "status", "entries"],
+      "additionalProperties": false,
+      "if": {"properties": {"status": {"const": "pending"}}},
+      "then": {"properties": {"entries": {"maxItems": 0}}},
+      "else": {"properties": {"entries": {"minItems": 1}}}
+    }
+  },
+  "required": ["schema_version", "dps", "tank"],
+  "additionalProperties": false
+}

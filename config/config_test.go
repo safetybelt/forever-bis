@@ -113,7 +113,7 @@ func TestPinnedCatalog(t *testing.T) {
 	var healing *adapter.HealingModel
 	for _, scenario := range catalog.Scenarios {
 		t.Run(scenario.Spec, func(t *testing.T) {
-			var base baseMetadata
+			var base BaseMetadata
 			if err := readJSON(os.DirFS(dir), "specs/"+scenario.Spec+"/base.json", &base); err != nil {
 				t.Fatal(err)
 			}

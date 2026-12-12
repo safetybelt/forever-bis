@@ -1,0 +1,7 @@
+[
+  { "tier": "S", "min_behind_pct": 0 },
+  { "tier": "A", "min_behind_pct": 3 },
+  { "tier": "B", "min_behind_pct": 7 },
+  { "tier": "C", "min_behind_pct": 12 },
+  { "tier": "D", "min_behind_pct": 20 }
+]

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/dps.schema.json",
+  "$ref": "list.schema.json",
+  "properties": {"best": {"properties": {"constraints": false}}}
+}

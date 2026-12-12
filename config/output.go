@@ -4,7 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+
+	"github.com/safetybelt/forever-bis/adapter"
 )
 
 type RunMetadata struct {
@@ -15,15 +18,37 @@ type RunMetadata struct {
 	SupersededBridges      []string                          `json:"superseded_bridges,omitempty"`
 }
 
+func UpstreamKnownIssues(upstream adapter.Presets) (map[string][]string, error) {
+	issues := make(map[string][]string)
+	for _, def := range specs {
+		messages, err := upstream.KnownIssues(path.Join(def.directory, "spec.ts"))
+		if err != nil {
+			return nil, err
+		}
+		if len(messages) != 0 {
+			issues[def.id] = messages
+		}
+	}
+	return issues, nil
+}
+
 type FightProfileProvenance struct {
 	UpstreamCommit string   `json:"upstream_commit"`
 	UpstreamFiles  []string `json:"upstream_files"`
 }
 
-type baseMetadata struct {
+type BaseMetadata struct {
 	Base
 	// BuildUpstreamFiles lists additional upstream reads by build ID.
 	BuildUpstreamFiles map[string][]string `json:"build_upstream_files"`
+}
+
+func (s Scenario) BaseMetadata() BaseMetadata {
+	base := BaseMetadata{Base: s.Base, BuildUpstreamFiles: make(map[string][]string, len(s.Builds))}
+	for _, build := range s.Builds {
+		base.BuildUpstreamFiles[build.ID] = build.UpstreamFiles
+	}
+	return base
 }
 
 func (c *Catalog) RunMetadata() RunMetadata {
@@ -47,11 +72,7 @@ func (c *Catalog) RunMetadata() RunMetadata {
 // WriteMetadata exports run configuration and each scenario's upstream provenance.
 func (c *Catalog) WriteMetadata(dir string) error {
 	for _, scenario := range c.Scenarios {
-		base := baseMetadata{Base: scenario.Base, BuildUpstreamFiles: make(map[string][]string, len(scenario.Builds))}
-		for _, build := range scenario.Builds {
-			base.BuildUpstreamFiles[build.ID] = build.UpstreamFiles
-		}
-		if err := writeJSON(filepath.Join(dir, "specs", scenario.Spec, "base.json"), base); err != nil {
+		if err := writeJSON(filepath.Join(dir, "specs", scenario.Spec, "base.json"), scenario.BaseMetadata()); err != nil {
 			return err
 		}
 	}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/tank-threat.schema.json",
+  "$ref": "list.schema.json",
+  "properties": {
+    "best": {
+      "required": ["constraints"],
+      "properties": {
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "crit_immune": {"const": true},
+            "tmi_max": {"type": "number", "minimum": 0},
+            "tmi_margin_pct": {"type": "number", "minimum": 0}
+          },
+          "required": ["crit_immune", "tmi_max", "tmi_margin_pct"],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metrics": {
+      "$dynamicAnchor": "listMetrics",
+      "allOf": [{"$ref": "list.schema.json#/$defs/metrics"}, {"required": ["tmi", "chance_of_death"]}]
+    },
+    "change": {
+      "$dynamicAnchor": "listChange",
+      "allOf": [{"$ref": "list.schema.json#/$defs/change"}, {"required": ["tps_pct", "chance_of_death_delta"]}]
+    }
+  }
+}
