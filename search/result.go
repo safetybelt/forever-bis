@@ -99,11 +99,21 @@ func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect}
 }
 
+// TankConstraints records the limits used to select a tank list's winning set.
+type TankConstraints struct {
+	CritImmune   bool     `json:"crit_immune"`
+	TMIMax       *float64 `json:"tmi_max,omitempty"`
+	TMIMarginPct *float64 `json:"tmi_margin_pct,omitempty"`
+	TPSMin       *float64 `json:"tps_min,omitempty"`
+	TPSRule      string   `json:"tps_rule,omitempty"`
+}
+
 type Set struct {
-	Gear        []Item   `json:"gear"`
-	Professions []string `json:"professions"`
-	Metrics     Metrics  `json:"metrics"`
-	Bonuses     []string `json:"set_bonuses"`
+	Gear        []Item           `json:"gear"`
+	Professions []string         `json:"professions"`
+	Metrics     Metrics          `json:"metrics"`
+	Bonuses     []string         `json:"set_bonuses"`
+	Constraints *TankConstraints `json:"constraints,omitempty"`
 }
 
 func (e *engine) set(g loadout) Set {

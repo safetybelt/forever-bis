@@ -9,7 +9,9 @@ GOWORK="$PWD/.build/go.work" go run -tags=with_db ./cmd/bis \
   artifacts/mage artifacts/rogue
 ```
 
-Each positional directory may contain list files directly or under `specs/<spec>/`. A file's `spec` must match its directory when using the nested layout. The assembler uses its config and pinned upstream checkout to generate the base provenance and read upstream known issues. Omit `-previous` for a first run. For later runs, pass the previous published directory or its immutable `runs/<run id>/` snapshot. A fresh output directory inherits the history available in the previous directory. An existing output directory keeps its history.
+Pass at least one input directory. Each directory must contain a list file directly or under `specs/<spec>/`. An empty assembly fails before writing any output. A file's `spec` must match its directory when using the nested layout. The assembler uses its config and pinned upstream checkout to generate the base provenance and read upstream known issues.
+
+Omit `-previous` for a first run. For later runs, pass the previous complete run's published directory or its `runs/<run id>/` snapshot. Either form imports the full archive into a fresh output directory. The selected run supplies the baseline for `changes.json`. To continue an incomplete run, reuse its run ID and supply the full set of results available so far. This replaces its snapshot and the latest tree. Once the run is complete, its snapshot is immutable.
 
 Provide a stable `run-metadata.json` for each run. `commit` is the full repository commit. The assembler reads `upstream_commit` from the pinned checkout and checks any caller-supplied value against it.
 
@@ -45,3 +47,5 @@ Provide a stable `run-metadata.json` for each run. `commit` is the full reposito
 When supplying results from an earlier run, `source_runs` maps each carried spec to its source run ID. `change_reason` can supply a known cause such as `weekly_full_run` or `config_change`. The assembler otherwise uses upstream commit, phase, and profile version changes when it can identify a cause.
 
 The assembler validates the generated files against the schemas in `schemas/` before writing. It writes the latest files and a byte-identical copy under `runs/<run id>/`. Configured lists without result files are `pending`. Tier boundaries in `config/tierlist.json` measure percentage behind each ranking's leader. Specs tied within the combined 95% error margin share a rank and the tier of the highest score in their tie group.
+
+Both tank lists record `best.constraints.crit_immune` as `true`. The threat list records `tmi_max` and `tmi_margin_pct`, the ceiling and its percentage margin above the survivability set's TMI. The survival list records `tps_min` and `tps_rule`, the floor derived from the top DPS spec and the aggro rule used (`melee_110` or `ranged_130`). DPS lists omit `constraints`. The tank fixtures use example thresholds until #7 supplies them.

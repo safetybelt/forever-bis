@@ -18,7 +18,7 @@ import (
 
 func TestAssembleFixtureRuns(t *testing.T) {
 	input := fixtureAssembly()
-	dps := fixtureResult("mage", false, 4)
+	dps := fixtureResult("mage", DPS, 4)
 	dpsDir := fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: dps})
 	input.Inputs = []string{dpsDir}
 	input.Output = t.TempDir()
@@ -58,15 +58,15 @@ func TestAssembleFixtureRuns(t *testing.T) {
 		t.Fatalf("unexpected warnings: %+v", warnings)
 	}
 
-	updatedDPS := fixtureResult("mage", false, 5)
+	updatedDPS := fixtureResult("mage", DPS, 5)
 	updatedDPS.Best.Gear[0].NewItem = true
 	updatedDPS.Alternatives["ItemSlotHead"] = append(updatedDPS.Alternatives["ItemSlotHead"], search.Alternative{
 		Item: fixtureItem(22, 7), Metrics: updatedDPS.Best.Metrics,
 	})
 	updatedDir := fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: updatedDPS})
-	tank := fixtureResult("feral_bear_druid", true, 0)
+	tank := fixtureResult("feral_bear_druid", TankThreat, 0)
 	tankDir := fixtureInput(t, true, map[listKey]search.Result{
-		{"feral_bear_druid", TankThreat}: tank, {"feral_bear_druid", TankSurvival}: tank,
+		{"feral_bear_druid", TankThreat}: tank, {"feral_bear_druid", TankSurvival}: fixtureResult(tank.Spec, TankSurvival, 0),
 	})
 	input.Previous = first
 	input.Metadata.RunID = "fixture-2"
@@ -89,6 +89,14 @@ func TestAssembleFixtureRuns(t *testing.T) {
 	run = readFixture[Run](t, secondTree["run.json"])
 	if got := run.Specs["feral_bear_druid"]; got.Status != Complete || got.Lists[TankThreat] != Complete || got.Lists[TankSurvival] != Complete {
 		t.Fatalf("tank manifest: %+v", got)
+	}
+	for _, list := range []List{TankThreat, TankSurvival} {
+		best := readFixture[search.Result](t, secondTree[listKey{tank.Spec, list}.path()]).Best
+		if !best.Constraints.CritImmune ||
+			list == TankThreat && best.Metrics.TMI.Mean > *best.Constraints.TMIMax ||
+			list == TankSurvival && best.Metrics.TPS.Mean < *best.Constraints.TPSMin {
+			t.Fatalf("%s winner fails its published constraints: %+v", list, best)
+		}
 	}
 	changes = readFixture[Changes](t, secondTree["changes.json"])
 	if changes.FirstRun || changes.PreviousRun != "fixture-1" || len(changes.Changes) != 3 {
@@ -133,8 +141,137 @@ func TestAssembleFixtureRuns(t *testing.T) {
 	}
 }
 
+func TestEmptyAssemblyWritesNothing(t *testing.T) {
+	for _, inputs := range [][]string{nil, {t.TempDir(), t.TempDir()}} {
+		input := fixtureAssembly()
+		input.Inputs = inputs
+		input.Output = filepath.Join(t.TempDir(), "results")
+		if err := Assemble(input); err == nil {
+			t.Errorf("accepted empty assembly with %d input directories", len(inputs))
+		}
+		if _, err := os.Stat(input.Output); !os.IsNotExist(err) {
+			t.Errorf("empty assembly created output: %v", err)
+		}
+	}
+}
+
+func TestContinueIncompleteSnapshot(t *testing.T) {
+	input := fixtureAssembly()
+	input.Output = t.TempDir()
+	dps := listKey{"mage", DPS}
+	tank := listKey{"feral_bear_druid", TankThreat}
+	input.Metadata.Status = Incomplete
+	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{
+		dps: fixtureResult(dps.Spec, DPS, 4), tank: fixtureResult(tank.Spec, TankThreat, 0),
+	})}
+	if err := Assemble(input); err != nil {
+		t.Fatal(err)
+	}
+	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{dps: fixtureResult(dps.Spec, DPS, 5)})}
+	for _, status := range []Status{Incomplete, Complete} {
+		input.Metadata.Status = status
+		if err := Assemble(input); err != nil {
+			t.Fatal(err)
+		}
+		files := checkTree(t, input.Output)
+		assertHistory(t, files, input.Metadata.RunID)
+		if got := readFixture[Run](t, files["run.json"]).Status; got != status {
+			t.Fatalf("run status = %q, want %q", got, status)
+		}
+		if got := readFixture[search.Result](t, files[dps.path()]).Best.Gear[0].SuffixID; got != 5 {
+			t.Fatalf("continued run has suffix %d, want 5", got)
+		}
+		for _, prefix := range []string{"", "runs/" + input.Metadata.RunID + "/"} {
+			if _, stale := files[prefix+tank.path()]; stale {
+				t.Fatalf("continued run kept %s", prefix+tank.path())
+			}
+		}
+	}
+	complete := checkTree(t, input.Output)
+	input.Metadata.Status = Incomplete
+	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "history already contains different files") {
+		t.Fatalf("overwriting complete snapshot: %v", err)
+	}
+	if !reflect.DeepEqual(complete, checkTree(t, input.Output)) {
+		t.Fatal("rejected assembly changed the completed run")
+	}
+}
+
+func TestPreviousSnapshotImportsSiblingHistory(t *testing.T) {
+	input := fixtureAssembly()
+	input.Output = t.TempDir()
+	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult("mage", DPS, 0)})}
+	for _, id := range []string{"a", "b"} {
+		input.Metadata.RunID = id
+		if err := Assemble(input); err != nil {
+			t.Fatal(err)
+		}
+		input.Previous = input.Output
+	}
+	history := checkTree(t, filepath.Join(input.Output, "runs"))
+	input.Previous = filepath.Join(input.Output, "runs", "b")
+	input.Output = t.TempDir()
+	input.Metadata.RunID = "c"
+	if err := Assemble(input); err != nil {
+		t.Fatal(err)
+	}
+	files := checkTree(t, input.Output)
+	assertHistory(t, files, "c")
+	for name, want := range history {
+		if !reflect.DeepEqual(files["runs/"+name], want) {
+			t.Fatalf("missing or changed archive file %s", name)
+		}
+	}
+	if got := readFixture[Changes](t, files["changes.json"]).PreviousRun; got != "b" {
+		t.Fatalf("compared with run %q, want b", got)
+	}
+}
+
+func TestTankWinnerConstraints(t *testing.T) {
+	for _, list := range []List{TankThreat, TankSurvival} {
+		winner := fixtureResult("feral_bear_druid", list, 0)
+		data, err := encode(winner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc := readFixture[map[string]any](t, data)
+		doc["schema_version"] = schemaVersion
+		best := doc["best"].(map[string]any)
+		constraints := best["constraints"].(map[string]any)
+		validate := func(list List, valid bool) {
+			t.Helper()
+			data, err := encode(doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := Validate(string(list)+".json", data); (err == nil) != valid {
+				t.Errorf("%s constraints %v: want valid=%t, got %v", list, best["constraints"], valid, err)
+			}
+		}
+		validate(list, true)
+		validate(DPS, false)
+		delete(best, "constraints")
+		validate(list, false)
+		best["constraints"] = constraints
+		for key, value := range constraints {
+			delete(constraints, key)
+			validate(list, false)
+			constraints[key] = value
+		}
+		constraints["crit_immune"] = false
+		validate(list, false)
+		constraints["crit_immune"] = true
+		if list == TankSurvival {
+			constraints["tps_rule"] = "ranged_130"
+			validate(list, true)
+			constraints["tps_rule"] = "unknown"
+			validate(list, false)
+		}
+	}
+}
+
 func TestTankSchemaRequiresTankFields(t *testing.T) {
-	dps := fixtureResult("mage", false, 0)
+	dps := fixtureResult("mage", DPS, 0)
 	data, err := encode(dps)
 	if err != nil {
 		t.Fatal(err)
@@ -148,7 +285,7 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 			t.Errorf("%s schema accepted a DPS-only result", list)
 		}
 	}
-	tank := fixtureResult("feral_bear_druid", true, 0)
+	tank := fixtureResult("feral_bear_druid", TankThreat, 0)
 	tank.Races[0].Gear.Metrics.TMI = nil
 	input := fixtureAssembly()
 	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{"feral_bear_druid", TankThreat}: tank})}
@@ -189,14 +326,14 @@ func fixtureItem(id, suffix int32) search.Item {
 	return item
 }
 
-func fixtureResult(spec string, tank bool, suffix int32) search.Result {
+func fixtureResult(spec string, list List, suffix int32) search.Result {
 	item := fixtureItem(11, suffix)
 	item.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Alliance}}
 	item.UnsimulatedEffect = true
 	estimate := func(mean float64) adapter.Estimate { return adapter.Estimate{Mean: mean, Error95: .5, Samples: 200} }
 	metrics := search.Metrics{DPS: estimate(100), TPS: estimate(160), MetPrecision: true, ManaLeft: 100}
 	change := search.Change{Tie: true, ErrorPct: .5}
-	if tank {
+	if list != DPS {
 		tmi, chance, delta := estimate(40), .002, 0.0
 		metrics.TMI, metrics.ChanceOfDeath = &tmi, &chance
 		change.TPSPct, change.TMIPct, change.DeathChanceDelta = &delta, &delta, &delta
@@ -204,11 +341,20 @@ func fixtureResult(spec string, tank bool, suffix int32) search.Result {
 	best := search.Set{Gear: []search.Item{item}, Metrics: metrics}
 	restricted := search.Alternative{Item: fixtureItem(22, 0), Metrics: metrics, Change: change}
 	restricted.Item.UnsimulatedEffect = true
-	return search.Result{Spec: spec, BuildSearch: search.BuildSearch{Build: "default", Race: "RaceHuman", Best: best,
+	result := search.Result{Spec: spec, BuildSearch: search.BuildSearch{Build: "default", Race: "RaceHuman", Best: best,
 		Alternatives: map[string][]search.Alternative{"ItemSlotHead": {}}, Restricted: []search.RestrictedOption{{Slot: item.Slot, Restriction: item.Restrictions[0], Best: &restricted}}},
 		Builds: []search.BuildResult{{ID: "default", Name: "Default", Best: best, Change: change}},
 		Races:  []search.RaceResult{{Race: "RaceHuman", Gear: best, Change: change}},
 	}
+	switch list {
+	case TankThreat:
+		ceiling, margin := 46.0, 15.0
+		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TMIMax: &ceiling, TMIMarginPct: &margin}
+	case TankSurvival:
+		floor := 150.0
+		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TPSMin: &floor, TPSRule: "melee_110"}
+	}
+	return result
 }
 
 func fixtureInput(t *testing.T, nested bool, lists map[listKey]search.Result) string {

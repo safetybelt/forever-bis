@@ -8,7 +8,11 @@
     "screened": {"type": "boolean"},
     "build": {"type": "string", "minLength": 1},
     "race": {"type": "string", "minLength": 1},
-    "best": {"$ref": "#/$defs/set"},
+    "best": {
+      "$ref": "#/$defs/setFields",
+      "properties": {"constraints": {"type": "object"}},
+      "unevaluatedProperties": false
+    },
     "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
     "alternatives": {
       "anyOf": [
@@ -63,6 +67,10 @@
       "additionalProperties": false
     },
     "set": {
+      "$ref": "#/$defs/setFields",
+      "unevaluatedProperties": false
+    },
+    "setFields": {
       "type": "object",
       "properties": {
         "gear": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/item"}, "minItems": 1},
@@ -70,8 +78,7 @@
         "metrics": {"$dynamicRef": "#listMetrics"},
         "set_bonuses": {"anyOf": [{"type": "array", "items": {"type": "string", "minLength": 1}}, {"type": "null"}]}
       },
-      "required": ["gear", "professions", "metrics", "set_bonuses"],
-      "additionalProperties": false
+      "required": ["gear", "professions", "metrics", "set_bonuses"]
     },
     "alternative": {
       "type": "object",

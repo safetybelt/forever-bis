@@ -42,7 +42,7 @@ func sortedLists[V any](lists map[listKey]V) []listKey {
 }
 
 // Assemble validates the published documents before writing the latest tree
-// and the immutable snapshot under runs/<run id>.
+// and the snapshot under runs/<run id>.
 func Assemble(input Assembly) error {
 	if input.Output == "" || input.Catalog == nil || input.Metadata.Timestamp.IsZero() {
 		return fmt.Errorf("assembly requires an output directory, a catalog and a run timestamp")
@@ -71,6 +71,9 @@ func Assemble(input Assembly) error {
 		if err := readInput(dir, run.Specs, files, lists); err != nil {
 			return err
 		}
+	}
+	if len(lists) == 0 {
+		return fmt.Errorf("no per-spec result files to assemble")
 	}
 	if err := files.add("run.json", run); err != nil {
 		return err

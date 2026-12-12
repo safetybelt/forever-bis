@@ -2,6 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bis.safetybelt.dev/schemas/tank-survival.schema.json",
   "$ref": "list.schema.json",
+  "properties": {
+    "best": {
+      "required": ["constraints"],
+      "properties": {
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "crit_immune": {"const": true},
+            "tps_min": {"type": "number", "minimum": 0},
+            "tps_rule": {"enum": ["melee_110", "ranged_130"]}
+          },
+          "required": ["crit_immune", "tps_min", "tps_rule"],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
   "$defs": {
     "metrics": {
       "$dynamicAnchor": "listMetrics",

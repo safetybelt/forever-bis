@@ -141,13 +141,18 @@ func publish(output, previous, runID, prevID string, files, previousFiles tree) 
 		return err
 	}
 	if previous != "" {
-		if err := importHistory(previous, history, prevID, previousFiles); err != nil {
+		if err := importHistory(previous, history, prevID, runID, previousFiles); err != nil {
 			return err
 		}
 	}
-	if err := archive(history, runID, files); err != nil {
+	if err := archive(history, runID, files, true); err != nil {
 		return err
 	}
+	return replaceSnapshot(output, current, files)
+}
+
+// Write the manifest last so a failed update can be retried under its old status.
+func replaceSnapshot(output string, current Run, files tree) error {
 	for _, name := range slices.Sorted(maps.Keys(files)) {
 		if name != "run.json" {
 			if err := writeFile(output, name, files[name]); err != nil {
@@ -180,8 +185,15 @@ func retiredFiles(current Run, files tree) []string {
 	return retired
 }
 
-func importHistory(previous, history, prevID string, previousFiles tree) error {
+func importHistory(previous, history, prevID, runID string, previousFiles tree) error {
 	from := filepath.Join(previous, "runs")
+	snapshot, err := filepath.Abs(previous)
+	if err != nil {
+		return err
+	}
+	if filepath.Base(snapshot) == prevID && filepath.Base(filepath.Dir(snapshot)) == "runs" {
+		from = filepath.Dir(snapshot)
+	}
 	entries, err := os.ReadDir(from)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
@@ -200,17 +212,30 @@ func importHistory(previous, history, prevID string, previousFiles tree) error {
 			if run.RunID != entry.Name() {
 				return fmt.Errorf("history directory %s contains run %q", entry.Name(), run.RunID)
 			}
-			if err := archive(history, run.RunID, files); err != nil {
+			// The incoming results supersede this run's unfinished snapshot.
+			if run.RunID == runID && run.Status == Incomplete {
+				continue
+			}
+			if err := archive(history, run.RunID, files, false); err != nil {
 				return err
 			}
 		}
 	}
-	return archive(history, prevID, previousFiles)
+	return archive(history, prevID, previousFiles, false)
 }
 
-func archive(history, id string, files tree) error {
+func archive(history, id string, files tree, resume bool) error {
 	destination := filepath.Join(history, id)
 	if _, err := os.Stat(destination); err == nil {
+		if resume {
+			run, _, err := readRun(destination)
+			if err != nil {
+				return err
+			}
+			if run.RunID == id && run.Status == Incomplete {
+				return replaceSnapshot(destination, run, files)
+			}
+		}
 		_, existing, _, err := readSnapshot(destination)
 		if err != nil {
 			return err
@@ -227,10 +252,8 @@ func archive(history, id string, files tree) error {
 		return err
 	}
 	defer func() { _ = os.RemoveAll(stage) }()
-	for _, name := range slices.Sorted(maps.Keys(files)) {
-		if err := writeFile(stage, name, files[name]); err != nil {
-			return err
-		}
+	if err := replaceSnapshot(stage, Run{}, files); err != nil {
+		return err
 	}
 	return os.Rename(stage, destination)
 }
