@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-10. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-12. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -40,7 +40,7 @@ flowchart LR
   nightly <-->|all upstream calls| AD[Upstream adapter: wowsims/forever, pinned Go module<br/>item database · stat weights · raid sim · bulk ranker · enchant optimizer]
 ```
 
-Each nightly job runs the pipeline for one spec. The tier list step waits for every spec, then the site is rebuilt from the JSON.
+Each nightly job runs the pipeline for one spec. The tier list step waits for every spec, then the site is rebuilt from the JSON. Until nightly automation exists, the manual publish run (see Site, automation and hosting, Manual publish run) runs the same pipeline on demand and publishes through a results pull request.
 
 **Repo layout**
 
@@ -275,13 +275,19 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 
 | File | Contents |
 | --- | --- |
-| `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase, status (`complete` or `incomplete`), wall time and runner time, and per search target: mode, reason, base run, fingerprints, the measurements listed in Search cost (Measurement), and the weekly audit result |
+| `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase, status (`complete` or `incomplete`), wall time and runner time, every configured spec with the lists it published or `pending` (see Pending results), and per search target: mode, reason, base run, fingerprints, the measurements listed in Search cost (Measurement), and the weekly audit result |
 | `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, professions simmed, metrics with error, talent build, race, alternatives (with the best unrestricted alternative for each restricted item), talent comparison, race comparison |
-| `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties |
-| `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change, weekly full run) |
+| `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties. Each ranking has a status, `complete` or `pending` (see Pending results) |
+| `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change, weekly full run). The first published run has no previous run: its `changes.json` says it is the first run and lists no changes |
 | `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
 | `specs/<spec>/base.json` | The scenario base source (`siml`, `build` or `presets`), the upstream files it used, and for `presets` every bridge value with its citation |
-| `state/<spec>/<target>.json` | Internal state for incremental runs (see Incremental runs and simulation cache, State); not read by the site |
+| `state/<spec>/<target>.json` | Internal state for incremental runs (see Incremental runs and simulation cache, State); not read by the site. Written from Milestone 14 on |
+
+Every output file has a JSON Schema checked into the repo, and every published file validates against it. Fields that a later milestone produces (fingerprints, mode, reason, base run and the weekly audit from Milestone 14) are optional in the schema until that milestone, which makes them required.
+
+**Pending results**
+
+The data model always holds every configured spec and both rankings, so later results need no schema or site change. A spec or list the run did not produce (tank specs until Milestone 7) is listed in `run.json` as `pending` and has no list file, and a ranking with no results yet (the tank ranking until Milestone 7) is present in `tierlist.json` with status `pending` and no entries. The site shows pending specs and rankings as "Coming soon".
 
 **Each item entry carries**
 
@@ -292,7 +298,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 
 **Tier list**
 
-One ranking of DPS specs by DPS at BiS, and one of tank specs by TPS on the threat list, each showing the error margin. Specs whose difference is inside the error margin share a tier. Tier boundaries are config, not hand-picked per run.
+One ranking of DPS specs by DPS at BiS, and one of tank specs by TPS on the threat list, each showing the error margin. Specs whose difference is inside the error margin share a tier. Tier boundaries are config, not hand-picked per run. A ranking whose specs are all pending has status `pending` (see Pending results).
 
 **History**
 
@@ -309,18 +315,34 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 - Run order respects dependencies: DPS specs first, then the tier list's top DPS sets the tanks' TPS floor, then tank survivability lists, then tank threat lists.
 - Each run plans its work per search target before any sim: skip, incremental or full (see Incremental runs and simulation cache). The matrix includes only specs with work, and the run does nothing beyond planning when every target is skipped.
 - Long work resumes instead of restarting: no single upstream call is planned to take more than 30 minutes, every finished call is cached, and a run that runs out of job time hands over to a continuation run (see Resumable work).
-- A manual "run now" trigger exists for config changes. It takes a mode (`auto`, `full` or `exhaustive`) and an optional list of specs.
+- A manual "run now" trigger exists for config changes. It takes a mode (`auto`, `full` or `exhaustive`) and an optional list of specs. Before Milestone 14 it is the manual publish run below, which always runs the fast full search.
 
 **Site: Vercel**
 
 - A static site built from the JSON and deployed by Vercel's Git integration on every push to the main branch. Hobby allows 100 deploys a day and 100 MB per deploy; we deploy only the latest results, and full run history stays in the repo ([Vercel limits](https://vercel.com/docs/limits)). Hobby can't connect to repos owned by a GitHub organization, so the repo lives under a personal account. Hobby is non-commercial only; adding ads or donations-for-perks later would need Pro or another host.
-- Pages: tier list; one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring", with the skill rank added, as in "Requires Tailoring 300", only once upstream supplies it, next to the best alternative without that restriction and its % loss); a changes page; a methodology page listing fight profiles and assumptions.
+- The Vercel project (`forever-bis`, root directory `site/`) and the bis.safetybelt.dev domain already exist. Vercel also builds a preview deployment for every pull request, which is how a results pull request is reviewed before it publishes.
+- Pages: tier list (DPS ranking and tank ranking); one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring", with the skill rank added, as in "Requires Tailoring 300", only once upstream supplies it, next to the best alternative without that restriction and its % loss); for tank specs, a page per list (threat and survivability) showing TPS, TMI and chance of death, with the "Threat partly unverified" note (see Risks); a changes page; a methodology page listing fight profiles and assumptions.
+- Every page, including the tank pages, is built and tested from fixture JSON that validates against the output schemas, so it renders before real results of its kind exist. Pending specs and rankings (see Outputs and data model, Pending results) show "Coming soon" instead of results.
+- Item source, on every BiS item and alternative: the category plus its detail. Raid and dungeon drops show the boss and the raid or dungeon; crafted items show the profession, and BoP or BoE only when upstream supplies it; quests show the quest name and side; vendors show the vendor's name and city or zone; reputation shows the faction and standing; world drops show the zone; PvP shows the rank only when upstream supplies it. `unknown` reads "Source unknown". The alternatives table can be filtered by source category.
 - Every page shows the upstream wowsims version it was simmed with and a visible link to wowsims, as their MIT license notice asks.
 - During development the subdomain simply isn't shared. Launch means announcing it.
 
+**Manual publish run**
+
+Results are published through a pull request, never by a direct push to the main branch. Until nightly automation (Milestone 10) exists, this is the only way results reach the site.
+
+- A `workflow_dispatch` workflow runs the fast full search with `cmd/bis` for every configured spec that has a pipeline (DPS specs now; tank specs once Milestone 7 adds them), or for a listed subset. It reuses the segments, simulation cache and continuation runs of the DPS acceptance workflow (see Incremental runs and simulation cache, Resumable work), so a run that outlasts one workflow run continues instead of failing. It has no time budget of its own; `run.json` records its wall time and runner time.
+- When every listed spec is done, it assembles the output tree with Milestone 8's command (latest results under `results/` plus `results/runs/<run id>/`), validates every file against the output schemas, runs the beat-the-preset and local-optimum checks on every winner, and opens a pull request with the results from a branch named for the run id. It never pushes to the main branch.
+- A subset run is allowed only at the same upstream pin and settings as the latest published run. Specs it doesn't run keep their latest published lists, and `run.json` names the run each spec's lists came from. Otherwise the workflow fails and asks for a full run, so a tier list never mixes pins or settings.
+- An explicit spec list starts a new run; it never adopts another run's pending continuation (#94).
+- The pull request description lists every spec's winner and metric, the check results, wall and runner time, and the specs carried over from an earlier run. Jonathan reviews the results on the pull request's Vercel preview. Merging it publishes: Vercel deploys main. Until Milestone 10, that review is the drift gate.
+- Re-running with the same inputs and the same cache gives byte-identical files, apart from the run id, timestamps and timing fields in `run.json`.
+
+Milestone 10 runs the same workflow on a schedule and adds the pin bump, the drift gate and automatic publishing. The manual dispatch stays as the "run now" trigger.
+
 **Publishing gate**
 
-A run publishes automatically only if all tests pass and no result moved more than the drift threshold (see Testing). Otherwise the results go to a review branch and the run opens a GitHub issue summarizing what moved.
+From Milestone 10 on, a run publishes automatically only if all tests pass and no result moved more than the drift threshold (see Testing). Otherwise the results go to a review branch and the run opens a GitHub issue summarizing what moved.
 
 ## Incremental runs and simulation cache
 
@@ -459,6 +481,8 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Determinism | Same inputs, two runs; inputs include the base state for incremental targets | Identical JSON output, whether a target ran in full, incrementally, or from the cache |
 | Tank constraints | Tank list winners | Crit-immune; meets the TMI or TPS floor stated for its list |
 | Drift gate | Each run vs the last published run | Any metric moving more than 3% (configurable) holds publishing for review |
+| Output schema | Every output file against its JSON Schema, on fixture runs that are DPS-only (tank specs and ranking `pending`) and DPS plus tanks | Every file validates; pending specs and rankings are present with status `pending`; a first run's `changes.json` says it is the first run |
+| Unit: tier list | Tiers from fixture results with configured boundaries | Specs whose difference is inside the error margin share a tier; a ranking with no results is `pending` |
 | Unit: scenario base | Fallback chain on fixture spec directories | Picks `siml`, then `build`, then `presets`; fails on a missing named file or an uncited bridge value; ignores the bridge once `defaults.siml` exists |
 | Golden scenarios | 3 fixed scenarios (one caster, one melee, one tank) with frozen pins | Exact match to stored results; updated only on purpose |
 | Unit: enchant dominance | Dominance on fixture enchants | Drops only enchants another enchant beats on every stat; never drops an effect enchant or compares across professions |
@@ -489,7 +513,9 @@ Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, l
 
 ## Milestones
 
-Thirteen milestones, each one Codex prompt and one GitHub issue, built in order and each to final spec. A milestone is done only when its acceptance criteria pass in CI.
+Fourteen milestones, each one Codex prompt and one GitHub issue, each built to final spec. A milestone is done only when its acceptance criteria pass in CI.
+
+Build order (Jonathan, 2026-12-11): 1 to 6, 12, 13, then 8, 9, 15, then 7, then one upstream pin bump PR, then 10, then 14. DPS results reach the site before tanks; tank results plug into the output, tier list and pages that 8 and 9 already built.
 
 | # | Milestone | Depends on | Acceptance criteria |
 | --- | --- | --- | --- |
@@ -499,17 +525,18 @@ Thirteen milestones, each one Codex prompt and one GitHub issue, built in order 
 | 4 | Stat weights and pruning | 3 | Pruning unit tests pass; must-keep rules hold on every spec's real pool |
 | 5 | Ranker (pluggable, constrained) | 1 | Ranker unit tests pass; upstream bulk ranker and our ranker agree on DPS for 3 specs |
 | 6 | DPS pipeline: BiS, alternatives, sets, talents, races | 4, 5 | Beat-the-preset and local-optimum pass for every DPS spec; determinism test passes |
-| 7 | Tank pipeline: threat and survivability lists | 6 | Tank constraint tests pass; local optimum holds per list |
-| 8 | Tier list and output JSON | 6, 7 | JSON matches the data model; tier ties follow the error margin rule |
-| 9 | Static site | 8 | Every page in Site renders from fixture JSON; wowsims credit link present |
-| 10 | Nightly automation, drift gate, publishing | 8, 9, 13 | Full nightly run completes on GitHub Actions; drift gate holds a seeded regression; issue opened on failure |
+| 7 | Tank pipeline: threat and survivability lists | 8, 13, 15 | Tank constraint tests pass; local optimum holds per list; tank half of fast vs exhaustive recorded; a manual publish run produces every tank list, the tier list's tank ranking is `complete`, and tank pages render real results; `run.json` records the combined DPS and tank wall time |
+| 8 | Tier list and output JSON | 6, 13 | Every output file validates against its JSON Schema, including tank lists and the tank ranking from fixtures; the tank ranking is `pending` in a DPS-only run; tier ties follow the error margin rule; a first run's `changes.json` says so |
+| 9 | Static site | 8 | Every page in Site, tank pages included, renders from fixture JSON; pending specs and rankings show "Coming soon"; item sources follow the display rules; wowsims credit link present; deploys through the existing Vercel project |
+| 10 | Nightly automation, drift gate, publishing | 7, 8, 9, 13, 15 | Full nightly run completes on GitHub Actions; drift gate holds a seeded regression; issue opened on failure |
 | 12 | Simulation cache, resumable work and measurement | 6 | A seeded run cancelled partway and resumed by a new workflow run repeats no finished call; a real full-pool Warlock Destruction job, cancelled after one segment and resumed by a new workflow run, repeats no finished call; no job fails for lack of segments; cache replay is byte-identical; per-stage measurements recorded |
-| 13 | Fast full search | 12 | Local search, enchant handling, weapon screen, build screening, scheduling, warm-started pruning round 2, set-bonus and race targets, screened refine, ±0.2% (±0.25% TMI), nightly budget; a full fast DPS run, including Warlock Destruction and every race and set-bonus target, fits `nightly.target_hours` with beat-the-preset and local-optimum passing; gaps vs the saved baseline recorded for every target it holds |
-| 14 | Incremental nightly runs | 10, 13 | A seeded night with no change skips every target with zero sims; a seeded new item runs only the affected targets incrementally; planner, warm start and audit tests pass; one weekly full run completes on GitHub Actions |
+| 13 | Fast full search | 12 | Local search, enchant handling, weapon screen, build screening, scheduling, warm-started pruning round 2, set-bonus and race targets, screened refine, ±0.2% (±0.25% TMI), nightly budget; a full fast DPS run, including Warlock Destruction and every race and set-bonus target, fits `nightly.target_hours` with beat-the-preset and local-optimum passing; gaps vs the saved baseline recorded for every target it holds. Merged with the time budget waived; the remaining speed work is #100, #103 and #104, required before 14 |
+| 14 | Incremental nightly runs | 10, 13; #100, #103, #104 | A seeded night with no change skips every target with zero sims; a seeded new item runs only the affected targets incrementally; planner, warm start and audit tests pass; one weekly full run completes on GitHub Actions |
+| 15 | Manual full run and publish | 8, 9, 13 | One dispatch on GitHub Actions runs every DPS spec and opens a results pull request with the full output tree; every file validates against 8's schemas; the preview deployment renders it; a rerun with the same inputs and cache gives byte-identical files (apart from run id, timestamps and timing); an explicit spec list never adopts a pending continuation |
 
-If #7 (tank pipeline) hasn't started when 13 merges, #7 builds on 13's search. If it has, 13's scope includes the tank pipeline and the tank half of fast vs exhaustive.
+13 merged before #7 started, so #7 builds on 13's search and owns the tank half of fast vs exhaustive.
 
-Pin freeze for 12 and 13: the `wowsims/forever` pin stays at 9c28cd2, the pin of the saved baseline, until 13's comparison against that baseline passes. The upstream bump is a separate PR after it.
+Pin: the `wowsims/forever` pin stays at 9c28cd2, the pin of the saved baseline, until 7 merges. The upstream bump is then one separate PR that re-runs every spec through the manual publish run and re-checks the watch list; its cold-cache run is the measurement #100 asks for. If WoW Forever releases new items or a phase before 7 starts, the bump moves ahead of 7.
 
 **Planned follow-up milestone**
 
