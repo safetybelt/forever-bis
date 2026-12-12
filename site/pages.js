@@ -36,9 +36,26 @@ export function rankings(tiers, run) {
       ${unranked.length ? `<ul class="directory">${rows(unranked, ([id, s]) => `<li>${specLink(id)}${s.status === "pending" ? " · Coming soon" : ""}</li>`)}</ul>` : ""}</section>`;
   });
 }
-export function provenance(base, pin) {
+export function provenance(base, pin, result) {
   if (base.source === "siml") return "";
-  return `<p class="note">Scenario base · ${escapeHtml(base.source)} · ${base.upstream_files.map((file) => link(`${upstream}/blob/${pin}/${file.split("/").map(encodeURIComponent).join("/")}`, file)).join(" · ")}</p>`;
+  function fileLinks(files) {
+    return files
+      .map((file) => {
+        const parts = file.split("/");
+        return link(
+          `${upstream}/blob/${pin}/${parts.map(encodeURIComponent).join("/")}`,
+          parts.at(-1),
+        );
+      })
+      .join(" · ");
+  }
+  let note = `Scenario base · ${escapeHtml(base.source)} · ${fileLinks(base.upstream_files)}`;
+  const files = result && base.build_upstream_files?.[result.build];
+  if (files?.length) {
+    const winner = result.talent_comparison?.find((b) => b.id === result.build);
+    note += `<br>${escapeHtml(winner?.name ?? result.build)} build · ${fileLinks(files)}`;
+  }
+  return `<p class="note">${note}</p>`;
 }
 export function warnings(id, doc, list) {
   const effects = doc.unsimulated_effects.filter((i) =>

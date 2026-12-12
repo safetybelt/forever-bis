@@ -77,7 +77,7 @@ export function build({
     for (const [id, spec] of Object.entries(run.specs)) {
       const [name] = specs[id];
       const path = `specs/${id}`;
-      const base = provenance(read(`${path}/base.json`), run.upstream_commit);
+      const base = read(`${path}/base.json`);
       const sourceRun = run.source_runs?.[id];
       const source = sourceRun ? `<p>Results from run ${escapeHtml(sourceRun)}</p>` : "";
       const lists = Object.entries(spec.lists);
@@ -94,19 +94,20 @@ export function build({
             (spec.status === "pending" ? soon : "") +
             `<ul class="directory">${nav}</ul>` +
             threatNote +
-            base +
+            provenance(base, run.upstream_commit) +
             warnings(id, notices),
         );
       }
       for (const [list, status] of lists) {
         const tank = spec.role === "tank";
-        const content =
-          status === "pending" ? soon : renderList(read(`${path}/${list}.json`), list);
+        const result = status === "pending" ? null : read(`${path}/${list}.json`);
+        const content = result ? renderList(result, list) : soon;
+        const note = provenance(base, run.upstream_commit, result);
         const back = tank ? `<p>${link(`/${path}/`, name)}</p>` : "";
         page(
           tank ? `${path}/${list}` : path,
           tank ? `${name} · ${listNames[list]}` : name,
-          back + source + (tank ? threatNote : "") + content + base + warnings(id, notices, list),
+          back + source + (tank ? threatNote : "") + content + note + warnings(id, notices, list),
         );
       }
     }

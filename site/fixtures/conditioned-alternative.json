@@ -1,0 +1,35 @@
+{
+  "item": {
+    "slot": "ItemSlotHead",
+    "id": 11735,
+    "name": "Ragefury Eyepatch",
+    "ilvl": 57,
+    "enchant": 0,
+    "sources": [
+      {
+        "category": "dungeon",
+        "condition": "Hurley Blackbreath",
+        "npc": "Guzzler",
+        "zone": "Blackrock Depths"
+      }
+    ],
+    "restrictions": [],
+    "new_item": false,
+    "unsimulated_effect": false
+  },
+  "metrics": {
+    "dps": { "Mean": 98.5, "Error95": 0.5, "Samples": 200 },
+    "tps": { "Mean": 160, "Error95": 0.5, "Samples": 200 },
+    "mana_left": 80,
+    "mana_left_samples": 200,
+    "seconds_oom": 3.5,
+    "met_precision": true
+  },
+  "change": {
+    "dps_pct": -1.5,
+    "error_pct": 0.5,
+    "tie_with_bis": false,
+    "mana_left_delta": -20,
+    "seconds_oom_delta": 3.5
+  }
+}

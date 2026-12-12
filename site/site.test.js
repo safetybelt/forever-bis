@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { build } from "./build.js";
-import { source } from "./gear.js";
+import { renderList, source } from "./gear.js";
 import { specs, upstream } from "./html.js";
 import { provenance, rankings } from "./pages.js";
 
@@ -211,7 +211,15 @@ test("All configured specs have a name and class color", () => {
     assert.match(css, new RegExp(`\\.${color}\\s*\\{[^}]*color:`));
   }
 });
-test("Optional source details and build provenance", () => {
+test("Item sources show conditions and optional details", () => {
+  const [drop] = json(fixture("conditioned-alternative.json")).item.sources;
+  assert.equal(source(drop), "Dungeon · Hurley Blackbreath · Guzzler · Blackrock Depths");
+  for (const [category, expected] of [
+    ["raid", "Raid · Hurley Blackbreath · Guzzler · Blackrock Depths"],
+    ["vendor", "Vendor · Hurley Blackbreath · Guzzler · Blackrock Depths"],
+    ["world_drop", "World drop · Hurley Blackbreath · Blackrock Depths"],
+  ])
+    assert.equal(source({ ...drop, category }), expected);
   assert.equal(source({ category: "pvp" }), "PvP");
   assert.equal(source({ category: "pvp", pvp_rank: "Marshal" }), "PvP · Marshal");
   assert.equal(
@@ -222,10 +230,75 @@ test("Optional source details and build provenance", () => {
     source({ category: "crafted", profession: "Tailoring", binding: "BoE" }),
     "Crafted · Tailoring · BoE",
   );
-  contains(
-    provenance({ source: "build", upstream_files: ["file.build.json"] }, "abc"),
-    `${upstream}/blob/abc/file.build.json`,
+});
+test("Base notes omit build labels for empty file lists and disappear for siml", () => {
+  const base = { source: "build", upstream_files: ["file.build.json"] };
+  const note = provenance(base, "abc");
+  contains(note, `${upstream}/blob/abc/file.build.json`);
+  for (const files of [null, []])
+    assert.equal(
+      provenance({ ...base, build_upstream_files: { fire: files } }, "abc", { build: "fire" }),
+      note,
+    );
+  assert.equal(
+    provenance({ ...base, source: "siml", build_upstream_files: { fire: ["fire.json"] } }, "abc", {
+      build: "fire",
+    }),
+    "",
   );
+});
+test("Alternative change cells show mana left and time out of mana", () => {
+  const result = json(join(fixture("with-tanks"), "specs/mage/dps.json"));
+  const alternative = json(fixture("conditioned-alternative.json"));
+  result.alternatives[alternative.item.slot] = [alternative];
+  contains(renderList(result, "dps"), "Mana left -20 · Time out of mana 3.5 s");
+  alternative.change.mana_left_pct = -10;
+  alternative.change.seconds_oom_pct = 25;
+  contains(renderList(result, "dps"), "Mana left -10% · Time out of mana 25%");
+});
+test("Scenario notes link the base files and each list's winning build files", (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  const output = join(root, "dist");
+  cpSync(fixture("with-tanks"), results, { recursive: true });
+  function setWinner(spec, list, id, name) {
+    const path = join(results, "specs", spec, `${list}.json`);
+    const result = json(path);
+    result.build = id;
+    Object.assign(result.talent_comparison[0], { id, name });
+    writeFileSync(path, JSON.stringify(result));
+  }
+  setWinner("mage", "dps", "fire", "Fire");
+  setWinner("protection_warrior", "tank-threat", "offensive", "Offensive");
+  const tankBasePath = join(results, "specs/protection_warrior/base.json");
+  const tankBase = json(tankBasePath);
+  tankBase.build_upstream_files = { balanced: ["balanced.json"], offensive: ["offensive.json"] };
+  writeFileSync(tankBasePath, JSON.stringify(tankBase));
+  build({ results, output, environment: "production" });
+  const page = (route) => read(join(output, "specs", route, "index.html"));
+  const pin = json(join(results, "run.json")).upstream_commit;
+  const href = (file) => `href="${upstream}/blob/${pin}/${file}"`;
+  const mage = page("mage");
+  contains(mage, "Fire build");
+  for (const file of [
+    "gear_sets/preraid.gear.json",
+    "apls/arcane.apl.json",
+    "apls/deepFire.apl.json",
+    "gear_sets/preraidFire.gear.json",
+  ])
+    contains(mage, href(`ui/specs/mage/dps/${file}`));
+  assert.doesNotMatch(mage, /frost\.apl\.json/);
+  for (const [route, winner, other] of [
+    ["tank-threat", "offensive", "balanced"],
+    ["tank-survival", "balanced", "offensive"],
+  ]) {
+    const html = page(`protection_warrior/${route}`);
+    contains(html, href(`${winner}.json`));
+    assert.ok(!html.includes(href(`${other}.json`)));
+  }
+  const index = page("protection_warrior");
+  for (const file of tankBase.upstream_files) contains(index, href(file));
+  assert.doesNotMatch(index, /balanced\.json|offensive\.json/);
 });
 test("Rank, tier, tie and entry order come directly from the ranking", () => {
   const tiers = json(join(fixture("with-tanks"), "tierlist.json"));

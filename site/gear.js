@@ -15,16 +15,16 @@ export function source(s) {
   const zone = s.zone || (s.zone_id && `Zone #${s.zone_id}`);
   const npc = s.npc || s.drop_name || (s.npc_id && `NPC #${s.npc_id}`);
   const details = {
-    raid: [npc, zone],
-    dungeon: [npc, zone],
+    raid: [s.condition, npc, zone],
+    dungeon: [s.condition, npc, zone],
     crafted: [
       s.profession && words(s.profession),
       s.binding?.toLowerCase() !== "unknown" && s.binding,
     ],
     quest: [s.quest || (s.quest_id && `Quest #${s.quest_id}`), s.side],
-    vendor: [npc, zone],
+    vendor: [s.condition, npc, zone],
     reputation: [s.faction || (s.faction_id && `Faction #${s.faction_id}`), s.standing],
-    world_drop: [zone],
+    world_drop: [s.condition, zone],
     pvp: [s.pvp_rank],
     unknown: [],
   };
@@ -70,6 +70,12 @@ function changes(c, objective) {
     .map(([k, v]) => `${k} ${number(v)}%${k === objective ? ` ± ${number(c.error_pct)}%` : ""}`);
   if (c.chance_of_death_delta != null)
     values.push(`Death chance ${number(100 * c.chance_of_death_delta)} pp`);
+  const mana = c.mana_left_pct != null ? `${number(c.mana_left_pct)}%` : number(c.mana_left_delta);
+  const oom =
+    c.seconds_oom_pct != null
+      ? `${number(c.seconds_oom_pct)}%`
+      : `${number(c.seconds_oom_delta)} s`;
+  values.push(`Mana left ${mana}`, `Time out of mana ${oom}`);
   return `${values.join(" · ")} ${c.tie_with_bis ? badge("Tied with BiS") : ""}`;
 }
 function gear(set) {
