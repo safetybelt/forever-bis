@@ -147,28 +147,21 @@ func searchTalentBuilds(builds []config.TalentBuild, screen buildScreen, search 
 	searches := make([]*buildRun, len(builds))
 	for _, i := range screen.order {
 		b := builds[i]
-		local := screen.screened[i]
-		if local {
-			b.Settings = pb.CloneOf(b.Settings)
-			b.Settings.Player.Equipment = bestFull.best.equipment()
+		var run *buildRun
+		var err error
+		if screen.screened[i] {
+			run, err = searchScreenedBuild(b, bestFull.best.equipment(), bestFull.report.Best.Metrics, search)
+		} else {
+			run, err = search(b, false)
 		}
-		run, err := search(b, local)
 		if err != nil {
 			return nil, 0, err
-		}
-		if local && promotes(run.report.Best.Metrics, bestFull.report.Best.Metrics) {
-			run, err = search(builds[i], false)
-			if err != nil {
-				return nil, 0, err
-			}
-			local = false
 		}
 		if err := run.withoutBonuses(&run.report, run.best); err != nil {
 			return nil, 0, err
 		}
 		searches[i] = run
-		run.report.Screened = local
-		if !local && (bestFull == nil || run.report.Best.Metrics.DPS.Mean > bestFull.report.Best.Metrics.DPS.Mean) {
+		if !screen.screened[i] && (bestFull == nil || run.report.Best.Metrics.DPS.Mean > bestFull.report.Best.Metrics.DPS.Mean) {
 			bestFull = run
 		}
 		if run.report.Best.Metrics.DPS.Mean > searches[bestIndex].report.Best.Metrics.DPS.Mean {
@@ -176,6 +169,30 @@ func searchTalentBuilds(builds []config.TalentBuild, screen buildScreen, search 
 		}
 	}
 	return searches, bestIndex, nil
+}
+
+// Every screened build uses the same best full-search snapshot. On promotion
+// both results have the build's own seed and final precision.
+func searchScreenedBuild(b config.TalentBuild, gear *adapter.EquipmentSpec, baseline Metrics, search func(config.TalentBuild, bool) (*buildRun, error)) (*buildRun, error) {
+	localBuild := b
+	localBuild.Settings = pb.CloneOf(b.Settings)
+	localBuild.Settings.Player.Equipment = gear
+	local, err := search(localBuild, true)
+	if err != nil {
+		return nil, err
+	}
+	if !promotes(local.report.Best.Metrics, baseline) {
+		local.report.Screened = true
+		return local, nil
+	}
+	full, err := search(b, false)
+	if err != nil {
+		return nil, err
+	}
+	if local.report.Best.Metrics.DPS.Mean > full.report.Best.Metrics.DPS.Mean {
+		return local, nil
+	}
+	return full, nil
 }
 
 func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {

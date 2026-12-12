@@ -67,8 +67,34 @@ func TestScreenedBuildsUseBestFullSearch(t *testing.T) {
 	if err != nil || !slices.Equal(calls, []string{"full", "narrow", "significant", "significant"}) {
 		t.Fatalf("searches %v, error %v", calls, err)
 	}
-	if winner != 1 || !runs[1].report.Screened || runs[2].report.Screened {
+	if winner != 2 || runs[2].report.Best.Metrics.DPS.Mean != 100.2 || runs[2].best[0].ID != 2 || !runs[1].report.Screened || runs[2].report.Screened {
 		t.Fatalf("published build %d, screened flags %v, %v", winner, runs[1].report.Screened, runs[2].report.Screened)
+	}
+}
+
+func TestPromotionsUseOriginalBestFullWinner(t *testing.T) {
+	base := fixtureEngine(t, pool.Pool{}, nil).base
+	builds := []config.TalentBuild{{ID: "leader", Settings: base}, {ID: "best-full", Settings: base}, {ID: "first", Settings: base}, {ID: "second", Settings: base}}
+	screen := classifyBuilds([]float64{100, 99, 80, 70}, 3)
+	var promoted []string
+	runs, winner, err := searchTalentBuilds(builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
+		scores := map[string]float64{"leader": 100, "best-full": 110, "first": 130, "second": 120}
+		score := scores[b.ID]
+		if local {
+			if seed := fromProto(b.Settings.Player.Equipment)[0].ID; seed != 110 {
+				t.Errorf("%s started from %d, want best-full item 110", b.ID, seed)
+			}
+		} else if b.ID == "first" || b.ID == "second" {
+			promoted = append(promoted, b.ID)
+			score++
+		}
+		run := &buildRun{}
+		run.best[0].ID = int32(score)
+		run.report.Best.Metrics.DPS = adapter.Estimate{Mean: score}
+		return run, nil
+	})
+	if err != nil || !slices.Equal(promoted, []string{"first", "second"}) || winner != 2 || runs[winner].best[0].ID != 131 {
+		t.Fatalf("promoted %v, winner %d, error %v", promoted, winner, err)
 	}
 }
 

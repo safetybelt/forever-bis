@@ -193,6 +193,28 @@ func plannedBulkIterations(n, m int, final int64) int64 {
 // Rank equally sized, deterministically ordered chunks, preserving original
 // indices. Repeat over their finalists until the union fits a single call.
 func chunkedRanking(gear []*EquipmentSpec, m int, budget, final int64, rank func([]*EquipmentSpec) ([]BulkDPSRow, error)) ([]BulkDPSRow, error) {
+	// An all-results screen has no elimination round: retain every chunk's
+	// scores and translate its indices back to the original slot candidates.
+	if m >= len(gear) && len(gear) > 0 {
+		perCandidate := plannedBulkIterations(1, 1, final) - final
+		capacity := int((budget - final) / perCandidate)
+		if capacity < 1 {
+			return nil, fmt.Errorf("bulk estimate cannot fit one candidate in %d iterations", budget)
+		}
+		var results []BulkDPSRow
+		for offset := 0; offset < len(gear); offset += capacity {
+			rows, err := rank(gear[offset:min(offset+capacity, len(gear))])
+			if err != nil {
+				return nil, err
+			}
+			for _, row := range rows {
+				row.Index += offset
+				results = append(results, row)
+			}
+		}
+		slices.SortStableFunc(results, func(a, b BulkDPSRow) int { return cmp.Compare(b.DPS.Mean, a.DPS.Mean) })
+		return results, nil
+	}
 	capacity := int((budget - int64(m+1)*final) / 380)
 	if m < 1 || capacity <= m {
 		return nil, fmt.Errorf("bulk estimate cannot fit %d finalists and a challenger in %d iterations", m, budget)

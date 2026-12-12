@@ -73,6 +73,7 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 	}
 	t.Run("fast alternatives retain the better enchant and exclude the winner", func(t *testing.T) {
 		e := engine{policy: &config.SearchPolicy{}, selected: index.Pool, all: &index, base: base, weights: weights, measured: map[loadout]measurement{}}
+		e.sims = &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
 		for _, gear := range []*pool.Item{item, replacement} {
 			for _, enchant := range []int32{66, 929} {
 				g := searched
@@ -143,9 +144,66 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 		t.Fatalf("refinement missed the replacement's proc upgrade: %v, %v", g, err)
 	}
 	e.policy = &config.SearchPolicy{}
+	e.sims = &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
 	fast, err := e.alternatives(winner)
 	if err != nil || len(fast) != 1 || fast[0] != swaps[0] {
 		t.Fatalf("fast alternatives missed the proc upgrade: %+v, %v", fast, err)
+	}
+	// The beam kept only stat enchants. Refinement must still screen the proc.
+	e.variants = map[adapter.ItemSlot]map[int32][]int32{slot: {871: {2563}, 22384: {2563}}}
+	final, err := e.fastRefine(winner)
+	if err != nil || final != swaps[0].gear {
+		t.Fatalf("fast refinement missed the replacement's proc upgrade: %v, %v", final, err)
+	}
+}
+
+type alternativeSim struct {
+	weaponRanking
+	measured []loadout
+}
+
+func (s *alternativeSim) loadout(_ string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+	g := fromProto(settings.Player.Equipment)
+	s.measured = append(s.measured, g)
+	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: s.score(g), Samples: 100}}}, nil
+}
+
+func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
+	slot := adapter.MainHand
+	staff := &adapter.GearItem{Id: 15278}
+	items := []*pool.Item{{Gear: &adapter.GearItem{Id: 871}}, {Gear: staff, SuffixID: 12907}, {Gear: staff, SuffixID: 12918}}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+	e.policy = &config.SearchPolicy{}
+	for _, en := range adapter.LoadItemDatabase().Enchants {
+		if en.EffectId == 1900 || en.EffectId == 2563 {
+			for _, item := range items[:2] {
+				e.all.enchants[slot][item.Gear.Id] = append(e.all.enchants[slot][item.Gear.Id], en)
+			}
+		}
+	}
+	var winner loadout
+	winner[slot] = piece{items[0].Key(), 2563}
+	sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+		if g == winner {
+			return 120
+		}
+		if (g[slot].SuffixID == 12907 && g[slot].enchant == 1900) || (g[slot].SuffixID == 12918 && g[slot].enchant == 2563) {
+			return 100
+		}
+		return 90
+	}}}
+	e.sims = sim
+	e.measured[winner] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 120}}}
+	final, rows, err := e.refine([]contender{{winner, 120}})
+	if err != nil || final != winner || len(rows) != 2 || len(sim.measured) != 2 {
+		t.Fatalf("published %d rows with %d high-precision calls, error %v", len(rows), len(sim.measured), err)
+	}
+	want := map[piece]bool{{items[1].Key(), 1900}: true, {items[2].Key(), 2563}: true}
+	for _, row := range rows {
+		if !want[row.gear[slot]] || row.score != 100 {
+			t.Errorf("unexpected alternative %+v", row)
+		}
+		delete(want, row.gear[slot])
 	}
 }
 

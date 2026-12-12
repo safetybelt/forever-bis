@@ -75,6 +75,35 @@ test("segment clock includes setup and restore", () => {
   assert.equal(Date.parse(segmentDeadline(start, 320)) - simulateStarts, 300 * 60000);
 });
 
+test("parallel incomplete target requires an uncached call in this segment", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-parallel-progress-"));
+  const cwd = process.cwd(), originalEnv = process.env;
+  t.after(() => {
+    process.env = originalEnv;
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const reports = join(dir, ".build/acceptance/reports");
+  mkdirSync(reports, { recursive: true });
+  mkdirSync(join(dir, "config/scenarios"), { recursive: true });
+  cpSync("config/scenarios/mage.json", join(dir, "config/scenarios/mage.json"));
+  process.chdir(dir);
+  process.env = { ...originalEnv, TASK: JSON.stringify({kind:"build", spec:"mage", build:"fire"}),
+    MINUTES:"30", SEGMENT_STARTED_MS:String(Date.now()) };
+  const { run } = await import("./dps-target.mjs?parallel-progress");
+  const blocking = "segment limit before bulk (estimated 5m)";
+  const simulate = events => () => {
+    writeFileSync(join(reports, "incomplete"), blocking);
+    writeFileSync(join(reports, "calls.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
+    return { status: 0 };
+  };
+  for (const events of [[], [{at:1}, {hit:true}]]) {
+    assert.throws(() => run(simulate(events)), {message: "No completed call: " + blocking});
+  }
+  run(simulate([{hit:true}, {hit:false}]));
+  assert.equal(existsSync(join(dir, ".build/acceptance/state/complete")), false);
+});
+
 test("recovery replays moved answers from a cancelled continuation newer than its handoff", async t => {
   const dir = mkdtempSync(join(tmpdir(), "bis-checkpoint-"));
   const cwd = process.cwd();

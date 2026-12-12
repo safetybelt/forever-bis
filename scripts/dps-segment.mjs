@@ -204,6 +204,17 @@ export function restoreState(github = gh) {
   output("done", String(existsSync(join(state, "complete"))));
 }
 
+export function incompleteSegment(directory) {
+  const marker = join(directory, "incomplete");
+  if (!existsSync(marker)) return false;
+  const path = join(directory, "calls.jsonl");
+  const events = existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
+  if (!events.some(line => JSON.parse(line).hit === false)) {
+    throw Error("No completed call: " + readFileSync(marker, "utf8"));
+  }
+  return true;
+}
+
 function simulate() {
   mkdirSync(reports, { recursive: true });
   mkdirSync(cache, { recursive: true });
@@ -228,11 +239,7 @@ function simulate() {
         cwd: "search", stdio: "inherit", env: { ...env, DPS_ACCEPTANCE_TASK: JSON.stringify(task), DPS_ACCEPTANCE_DIR: reports, SIM_CACHE: cache, SEGMENT_DEADLINE: deadline }
       });
       if (proc.error || proc.status !== 0) throw proc.error || Error("Acceptance failed for " + task.name);
-      if (existsSync(join(reports, "incomplete"))) {
-        const events = readFileSync(journal, "utf8").trim().split("\n").map(JSON.parse);
-        if (!events.some(e => e.hit === false)) throw Error("No completed call: " + readFileSync(join(reports, "incomplete"), "utf8"));
-        return;
-      }
+      if (incompleteSegment(reports)) return;
       if (task.kind === "bonus") {
         copyFileSync(join(reports,"output/bonus.json"), join(state,id+"-bonus.json"));
       } else {

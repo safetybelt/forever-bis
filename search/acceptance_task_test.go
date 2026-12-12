@@ -186,18 +186,9 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		}
 		switch task.Kind {
 		case "build":
-			localBuild := b
-			localBuild.Settings = pb.CloneOf(b.Settings)
-			localBuild.Settings.Player.Equipment = snap.Gear
-			run, err = searchBuild(s, localBuild, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, true)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if promotes(run.report.Best.Metrics, snap.Metrics) {
-				run, err = searchBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, false)
-			} else {
-				run.report.Screened = true
-			}
+			run, err = searchScreenedBuild(b, snap.Gear, snap.Metrics, func(build config.TalentBuild, local bool) (*buildRun, error) {
+				return searchBuild(s, build, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, local)
+			})
 			if err != nil {
 				t.Fatal(err)
 			}

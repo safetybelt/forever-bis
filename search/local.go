@@ -203,13 +203,17 @@ func (e *engine) improve(start loadout, choices []loadout) (loadout, error) {
 		return start, err
 	}
 	best := rows[0].gear
+	return e.confirmSwap(start, best)
+}
+
+func (e *engine) confirmSwap(start, best loadout) (loadout, error) {
 	if best == start {
 		return start, nil
 	}
-	if _, err = e.measure(start); err != nil {
+	if _, err := e.measure(start); err != nil {
 		return start, err
 	}
-	if _, err = e.measure(best); err != nil {
+	if _, err := e.measure(best); err != nil {
 		return start, err
 	}
 	if e.beats(best, start) {
@@ -278,14 +282,17 @@ func (e *engine) fastRefine(start loadout) (loadout, error) {
 		adapter.SimulationStage("refine")
 		// Weapon pairings are considered in local search. Here the local-optimum gate
 		// compares each legal single swap, including every weapon hidden by the screen.
-		choices = []loadout{next}
+		best := contender{gear: next}
 		for i := range next {
-			slot := adapter.ItemSlot(i)
-			for _, item := range e.selected.BySlot[slot] {
-				choices = append(choices, e.swaps(next, slot, item)...)
+			rows, err := e.screenSlot(next, adapter.ItemSlot(i), false)
+			if err != nil {
+				return start, err
+			}
+			if len(rows) > 0 && rows[0].gear != next && rows[0].score > best.score {
+				best = rows[0]
 			}
 		}
-		g, err := e.improve(next, choices)
+		g, err := e.confirmSwap(next, best.gear)
 		if err != nil {
 			return start, err
 		}

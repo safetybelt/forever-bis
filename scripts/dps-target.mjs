@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { dispatchArtifactRuns, measure, segmentDeadline } from "./dps-segment.mjs";
+import { dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
 const env = process.env;
 const root = resolve(".build/acceptance");
@@ -42,7 +42,7 @@ function restore() {
   out("restored",existsSync(join(reports,"output","done")));
 }
 
-function run() {
+export function run(simulate = spawnSync) {
   const t = task();
   const id = taskID(t);
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
@@ -59,12 +59,12 @@ function run() {
     }
     const match = existsSync(reference) && (t.kind !== "race" || json(reference).race === t.referenceRace);
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
-    const result = spawnSync(resolve(".build/acceptance.test"),["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"],{
+    const result = simulate(resolve(".build/acceptance.test"),["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"],{
       cwd:"search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
         SIM_CACHE:cache,GAP_REFERENCE:match?reference:"",SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
-    if (existsSync(join(reports,"incomplete"))) return;
+    if (incompleteSegment(reports)) return;
     writeFileSync(join(reports,"output","done"),id);
   }
   writeFileSync(join(state,"complete"),id);
