@@ -102,7 +102,7 @@ func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.
 			return WithoutBonus{}, err
 		}
 		baseline = m.metrics
-		swaps, err := e.alternatives(winner)
+		swaps, err := e.alternatives(winner, nil)
 		if err != nil {
 			return WithoutBonus{}, err
 		}

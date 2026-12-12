@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -103,30 +102,6 @@ func TestChunkedFinalists(t *testing.T) {
 	for i, r := range rows {
 		if i != r.Index {
 			t.Fatalf("top %d original index %d", i, r.Index)
-		}
-	}
-}
-
-func TestChunkedAllResultsKeepEveryVariant(t *testing.T) {
-	gear := make([]*EquipmentSpec, 5)
-	for i := range gear {
-		gear[i] = &EquipmentSpec{Items: []*ItemSpec{{Id: int32(i + 1)}}}
-	}
-	var sizes []int
-	rows, err := chunkedRanking(gear, len(gear), plannedBulkIterations(2, 2, 1000), 1000, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
-		sizes = append(sizes, len(chunk))
-		var result []BulkDPSRow
-		for i, g := range chunk {
-			result = append(result, BulkDPSRow{Index: i, DPS: Estimate{Mean: float64(g.Items[0].Id)}})
-		}
-		return result, nil
-	})
-	if err != nil || len(rows) != len(gear) || !slices.Equal(sizes, []int{2, 2, 1}) {
-		t.Fatalf("chunks %v, rows %v, error %v", sizes, rows, err)
-	}
-	for i, row := range rows {
-		if row.Index != len(gear)-1-i || row.DPS.Mean != float64(gear[row.Index].Items[0].Id) {
-			t.Fatalf("misidentified row %+v", row)
 		}
 	}
 }

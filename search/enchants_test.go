@@ -1,11 +1,13 @@
 package search
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/rank"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -85,7 +87,7 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps}}}
 			}
 		}
-		rows, err := e.alternatives(searched)
+		rows, err := e.alternatives(searched, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -96,6 +98,16 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 		}
 		if len(rows) != 1 || rows[0].gear[slot] != (piece{replacement.Key(), 66}) || rows[0].score != 100 {
 			t.Fatalf("expected one 100 DPS replacement with retained enchant 66, got %+v", rows)
+		}
+		// The refinement screen can select a different variant on a close
+		// bulk score. Its high-precision measurement is the published row.
+		confirmed := rows[0].gear
+		confirmed[slot].enchant = 929
+		sim := &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
+		e.sims = sim
+		rows, err = e.alternatives(searched, map[adapter.ItemSlot]loadout{slot: confirmed})
+		if err != nil || len(rows) != 1 || rows[0].gear != confirmed || rows[0].score != 90 || len(sim.batches) != 0 {
+			t.Fatalf("already measured slot leader was screened again: %+v, %v", rows, err)
 		}
 	})
 }
@@ -135,7 +147,7 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps}}}
 		}
 	}
-	swaps, err := e.alternatives(winner)
+	swaps, err := e.alternatives(winner, nil)
 	if err != nil || len(swaps) != 1 || swaps[0].score != 110 || swaps[0].gear[slot].enchant != 1900 {
 		t.Fatalf("expected one 110 DPS Crusader replacement: %+v, %v", swaps, err)
 	}
@@ -145,13 +157,13 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 	}
 	e.policy = &config.SearchPolicy{}
 	e.sims = &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
-	fast, err := e.alternatives(winner)
+	fast, err := e.alternatives(winner, nil)
 	if err != nil || len(fast) != 1 || fast[0] != swaps[0] {
 		t.Fatalf("fast alternatives missed the proc upgrade: %+v, %v", fast, err)
 	}
 	// The beam kept only stat enchants. Refinement must still screen the proc.
 	e.variants = map[adapter.ItemSlot]map[int32][]int32{slot: {871: {2563}, 22384: {2563}}}
-	final, err := e.fastRefine(winner)
+	final, _, err := e.fastRefine(winner)
 	if err != nil || final != swaps[0].gear {
 		t.Fatalf("fast refinement missed the replacement's proc upgrade: %v, %v", final, err)
 	}
@@ -159,7 +171,13 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 
 type alternativeSim struct {
 	weaponRanking
-	measured []loadout
+	measured  []loadout
+	finalists []int32
+}
+
+func (s *alternativeSim) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+	s.finalists = append(s.finalists, r.Config.Finalists)
+	return s.weaponRanking.bulk(r, gear)
 }
 
 func (s *alternativeSim) loadout(_ string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
@@ -197,6 +215,29 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	final, rows, err := e.refine([]contender{{winner, 120}})
 	if err != nil || final != winner || len(rows) != 2 || len(sim.measured) != 2 {
 		t.Fatalf("published %d rows with %d high-precision calls, error %v", len(rows), len(sim.measured), err)
+	}
+	if slices.ContainsFunc(sim.finalists, func(n int32) bool { return n != 1 }) {
+		t.Fatalf("requested extra bulk finalists: %v", sim.finalists)
+	}
+	// Refinement screens both suffixes and both enchant choices together.
+	var slotScreens int
+	for _, batch := range sim.batches {
+		if !slices.Contains(batch, winner) || len(batch) < 5 {
+			continue
+		}
+		slotScreens++
+		for _, item := range items[1:] {
+			for _, enchant := range []int32{1900, 2563} {
+				g := winner
+				g[slot] = piece{item.Key(), enchant}
+				if !slices.Contains(batch, g) {
+					t.Fatalf("slot screen missed %+v", g[slot])
+				}
+			}
+		}
+	}
+	if slotScreens != 1 {
+		t.Fatalf("got %d joint slot screens, want one", slotScreens)
 	}
 	want := map[piece]bool{{items[1].Key(), 1900}: true, {items[2].Key(), 2563}: true}
 	for _, row := range rows {

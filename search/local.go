@@ -264,7 +264,7 @@ func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error
 	return finals, nil
 }
 
-func (e *engine) fastRefine(start loadout) (loadout, error) {
+func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadout, error) {
 	for {
 		adapter.SimulationStage("enchant check")
 		choices := []loadout{start}
@@ -277,27 +277,39 @@ func (e *engine) fastRefine(start loadout) (loadout, error) {
 		}
 		next, err := e.improve(start, choices)
 		if err != nil {
-			return start, err
+			return start, nil, err
 		}
 		adapter.SimulationStage("refine")
 		// Weapon pairings are considered in local search. Here the local-optimum gate
 		// compares each legal single swap, including every weapon hidden by the screen.
-		best := contender{gear: next}
+		var leaders []contender
+		confirmed := map[adapter.ItemSlot]loadout{}
 		for i := range next {
-			rows, err := e.screenSlot(next, adapter.ItemSlot(i), false)
+			slot := adapter.ItemSlot(i)
+			rows, err := e.screenSlot(next, slot)
 			if err != nil {
-				return start, err
+				return start, nil, err
 			}
-			if len(rows) > 0 && rows[0].gear != next && rows[0].score > best.score {
-				best = rows[0]
+			if len(rows) > 0 && rows[0].gear != next {
+				leaders = append(leaders, rows[0])
+				confirmed[slot] = rows[0].gear
 			}
 		}
-		g, err := e.confirmSwap(next, best.gear)
-		if err != nil {
-			return start, err
+		// Confirm the best remaining screened swap. A false positive in one
+		// slot must not hide an improvement already found in another slot.
+		slices.SortStableFunc(leaders, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+		g := next
+		for _, leader := range leaders {
+			g, err = e.confirmSwap(next, leader.gear)
+			if err != nil {
+				return start, nil, err
+			}
+			if g != next {
+				break
+			}
 		}
 		if g == start {
-			return g, nil
+			return g, confirmed, nil
 		}
 		start = g
 	}

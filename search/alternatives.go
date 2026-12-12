@@ -54,14 +54,9 @@ func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item
 	return variants, nil
 }
 
-// A refinement round needs only the slot leader. At publication every row
-// needs its best enchant, so rank all variants of the rows that have a choice.
-func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot, publish bool) ([]contender, error) {
-	var choices []loadout
-	var rows []contender
-	if !publish {
-		choices = append(choices, winner)
-	}
+// Screen every legal replacement together before confirming a slot leader.
+func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender, error) {
+	choices := []loadout{winner}
 	for _, item := range e.selected.BySlot[slot] {
 		if item.Key() == winner[slot].ItemKey {
 			continue
@@ -70,53 +65,45 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot, publish bool)
 		if err != nil {
 			return nil, err
 		}
-		if publish && len(variants) == 1 {
-			rows = append(rows, contender{gear: variants[0]})
-		} else {
-			choices = append(choices, variants...)
-		}
+		choices = append(choices, variants...)
 	}
-	if !publish {
-		if len(choices) == 1 {
+	if len(choices) == 1 {
+		return nil, nil
+	}
+	return e.rankWith(choices, 1)
+}
+
+func (e *engine) publishedVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, confirmed loadout) ([]loadout, error) {
+	if e.policy != nil {
+		if item.Key() == winner[slot].ItemKey {
 			return nil, nil
 		}
-		return e.rankWith(choices, 1)
+		if item.Key() == confirmed[slot].ItemKey {
+			return []loadout{confirmed}, nil
+		}
 	}
-	ranked, err := e.rankWith(choices, int32(len(choices)))
+	variants, err := e.alternativeVariants(winner, slot, item)
+	if err != nil || e.policy == nil || len(variants) <= 1 {
+		return variants, err
+	}
+	// Only the best enchant for this item/suffix will be published. Asking
+	// the bulk ranker for one finalist lets it drop losing enchants early.
+	rows, err := e.rankWith(variants, 1)
 	if err != nil {
 		return nil, err
 	}
-	seen := map[pool.ItemKey]bool{}
-	for _, row := range ranked {
-		key := row.gear[slot].ItemKey
-		if !seen[key] {
-			rows = append(rows, row)
-			seen[key] = true
-		}
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("%s: no bulk result for legal alternative %+v in %s", e.id, item.Key(), slot)
 	}
-	return rows, nil
+	return []loadout{rows[0].gear}, nil
 }
 
-func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
+func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
 	var results []swapResult
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
-		if e.policy != nil {
-			rows, err := e.screenSlot(winner, slot, true)
-			if err != nil {
-				return nil, err
-			}
-			for _, row := range rows {
-				m, err := e.measure(row.gear)
-				if err != nil {
-					return nil, err
-				}
-				results = append(results, swapResult{slot, contender{row.gear, m.metrics.DPS.Mean}})
-			}
-			continue
-		}
 		for _, item := range e.selected.BySlot[slot] {
-			variants, err := e.alternativeVariants(winner, slot, item)
+			variants, err := e.publishedVariants(winner, slot, item, confirmed[slot])
 			if err != nil {
 				return nil, err
 			}
@@ -143,16 +130,16 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 	winner := finalists[0].gear
 	if e.policy != nil {
-		winner, err := e.fastRefine(winner)
+		winner, confirmed, err := e.fastRefine(winner)
 		if err != nil {
 			return loadout{}, nil, err
 		}
 		adapter.SimulationStage("alternatives")
-		swaps, err := e.alternatives(winner)
+		swaps, err := e.alternatives(winner, confirmed)
 		return winner, swaps, err
 	}
 	for {
-		swaps, err := e.alternatives(winner)
+		swaps, err := e.alternatives(winner, nil)
 		if err != nil {
 			return loadout{}, nil, err
 		}
@@ -278,7 +265,7 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	if constrained.policy == nil {
 		g, _, err = constrained.refine(rows)
 	} else {
-		g, err = constrained.fastRefine(g)
+		g, _, err = constrained.fastRefine(g)
 	}
 	if err != nil {
 		return WithoutBonus{}, err

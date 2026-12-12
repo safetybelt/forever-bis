@@ -98,6 +98,32 @@ func TestPromotionsUseOriginalBestFullWinner(t *testing.T) {
 	}
 }
 
+func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
+	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
+	neck := &pool.Item{Gear: &adapter.GearItem{Id: 15411}}
+	wand := &pool.Item{Gear: &adapter.GearItem{Id: 18761}}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{
+		0: {head}, 1: {neck}, adapter.Ranged: {wand},
+	}}, nil)
+	e.policy = &config.SearchPolicy{}
+	var incumbent, falsePositive, upgrade, weaker loadout
+	falsePositive[1].ItemKey = neck.Key()
+	upgrade[adapter.Ranged].ItemKey = wand.Key()
+	weaker[0].ItemKey = head.Key()
+	screen := map[loadout]float64{incumbent: 100, falsePositive: 103, upgrade: 102, weaker: 101}
+	e.sims = &weaponRanking{score: func(g loadout) float64 { return screen[g] }}
+	for g, score := range map[loadout]float64{incumbent: 100, falsePositive: 99, upgrade: 101} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score}}}
+	}
+	final, _, err := e.fastRefine(incumbent)
+	if err != nil || final != upgrade {
+		t.Fatalf("missed the winning ranged swap after the neck swap lost at high precision: %v, %v", final, err)
+	}
+	if _, measured := e.measured[weaker]; measured {
+		t.Fatal("measured a lower-ranked swap after finding an improvement")
+	}
+}
+
 func TestLocalSearchSetAndIncumbent(t *testing.T) {
 	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
 	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267, SetId: 1}}
