@@ -144,11 +144,11 @@ export function* dispatchArtifactRuns(name, github, excludeRun) {
 }
 
 export function resumeContext(request, report, requestedRevision) {
-  if (report && request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (!Array.isArray(report?.pending)) return request;
   // A delayed automatic continuation can arrive after another dispatch has
   // consumed its handoff and the branch has started a newer logical run.
   if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
+  if (request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (requestedRevision && requestedRevision !== report.revision) return request;
   if (!request.previous && !report.pending.length) return request;
   return { ...(request.reference ? {reference:request.reference} : {}), ...(request.parallel !== undefined ? {parallel:request.parallel} : {}), ...(request.mode ? {mode: request.mode} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
@@ -432,7 +432,7 @@ export function dispatch(github = gh) {
   const report = json(join(root, "run.json"));
   if (report.parallel && existsSync(join(root,"gaps.json"))) {
     for (const row of json(join(root,"gaps.json")).results) {
-      if (!row.gap || Math.abs(row.gap.gap_pct)<=settings.exhaustive.alert_pct) continue;
+      if (!(row.gap?.gap_pct < -settings.exhaustive.alert_pct)) continue;
       const title = "Fast search gap for "+row.id+" at "+report.revision.slice(0,12);
       const prior = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
       if (!prior.some(issue=>issue.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",

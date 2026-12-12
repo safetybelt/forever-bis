@@ -185,6 +185,15 @@ test("partial failure continues only unfinished healthy specs, including after a
   assert.equal(resumeContext(fresh, { ...report, pending: [] }), fresh);
 });
 
+test("a newer Mage dispatch supersedes a delayed all-spec continuation", () => {
+  const request = { logical: "A", previous: "100", mode: "fast", spec: "", build: "" };
+  const report = { run_id: "B", mode: "fast", spec: "mage", build: "", pending: ["mage"] };
+  assert.deepEqual(resumeContext(request, report), { ...request, pending: [] });
+
+  const fresh = { ...request, logical: "C", previous: "" };
+  assert.equal(resumeContext(fresh, report), fresh);
+});
+
 function finishFixture(t, measurements, prepareMeasurements, overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -248,6 +257,24 @@ test("finish writes partial measurements and dispatches the frozen run after a s
   const args = JSON.parse(run("dispatch((...args) => console.log(JSON.stringify(args)))", { NEXT: "dispatch", DISPATCH_REF: "branch" }));
   assert.deepEqual(args, ["workflow", "run", "dps-acceptance.yml", "--ref", "branch", "-f", "spec=", "-f", "build=",
     "-f", "minutes=", "-f", "revision=frozen", "-f", "logical=100", "-f", "previous=101", "-f", "continuation=1"]);
+});
+
+test("dispatch opens a gap issue only for a fast winner below the loss threshold", t => {
+  const { root, run } = finishFixture(t, [["mage", 1, 1, "complete", 100]], markMageFinished,
+    { parallel: true, pending: ["mage"] });
+  const results = [["gain", 1.2], ["at-threshold", -1], ["loss", -1.2]].map(([id, gap_pct]) =>
+    ({ id, gap: { gap_pct, margin_pct: 0.1, samples: 100 } }));
+  writeFileSync(join(root, "gaps.json"), JSON.stringify({ results }));
+  const created = run(`
+    const titles = [];
+    dispatch((command, action, ...args) => {
+      if (command === "issue" && action === "list") return "[]";
+      if (command !== "issue" || action !== "create") throw Error("Unexpected GitHub call");
+      titles.push(args[args.indexOf("--title") + 1]);
+    });
+    console.log(JSON.stringify(titles));
+  `, { NEXT: "complete" });
+  assert.deepEqual(JSON.parse(created), ["Fast search gap for loss at frozen"]);
 });
 
 test("finish uses each segment's latest attempt for status and every attempt for cost", t => {
