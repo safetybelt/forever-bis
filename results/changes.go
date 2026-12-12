@@ -45,10 +45,11 @@ type ItemChange struct {
 }
 
 type ItemRef struct {
-	ID       int32  `json:"id"`
-	SuffixID int32  `json:"random_suffix_id"`
-	Name     string `json:"name"`
-	Enchant  int32  `json:"enchant"`
+	ID          int32  `json:"id"`
+	SuffixID    int32  `json:"random_suffix_id"`
+	Name        string `json:"name"`
+	Enchant     int32  `json:"enchant"`
+	EnchantName string `json:"enchant_name,omitempty"`
 }
 
 func itemKey(item search.Item) pool.ItemKey {
@@ -59,7 +60,7 @@ func itemRef(item search.Item) *ItemRef {
 	if item.ID == 0 {
 		return nil
 	}
-	return &ItemRef{ID: item.ID, SuffixID: item.SuffixID, Name: item.Name, Enchant: item.Enchant}
+	return &ItemRef{ID: item.ID, SuffixID: item.SuffixID, Name: item.Name, Enchant: item.Enchant, EnchantName: item.EnchantName}
 }
 
 func changeReason(current, previous Run) ChangeReason {

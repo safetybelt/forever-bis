@@ -83,6 +83,7 @@ type Item struct {
 	Name              string               `json:"name"`
 	Ilvl              int32                `json:"ilvl"`
 	Enchant           int32                `json:"enchant"`
+	EnchantName       string               `json:"enchant_name,omitempty"`
 	Sources           []adapter.ItemSource `json:"sources"`
 	Restrictions      []pool.Restriction   `json:"restrictions"`
 	NewItem           bool                 `json:"new_item"`
@@ -95,7 +96,14 @@ func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 	if scaling := i.Gear.GetScalingOptions()[0]; scaling != nil {
 		ilvl = scaling.GetIlvl()
 	}
-	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: ilvl, Enchant: p.enchant,
+	var enchantName string
+	for _, option := range c.enchants[slot][p.ID] {
+		if option.GetEffectId() == p.enchant {
+			enchantName = option.GetName()
+			break
+		}
+	}
+	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: ilvl, Enchant: p.enchant, EnchantName: enchantName,
 		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect}
 }
 

@@ -49,6 +49,12 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 	}
 	slot := slotOption.Slot
 	index := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item, replacement}}, Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}})
+	for _, enchant := range enchants {
+		got := index.entry(slot, piece{item.Key(), enchant.GetEffectId()})
+		if got.EnchantName == "" || got.EnchantName != enchant.GetName() {
+			t.Fatalf("enchant %d: got %q, want %q", got.Enchant, got.EnchantName, enchant.GetName())
+		}
+	}
 	var searched loadout
 	searched[slot] = piece{item.Key(), 66}
 	optimized := searched

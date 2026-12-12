@@ -58,7 +58,13 @@
       "then": {"required": ["profession"]},
       "else": {"required": ["faction"]}
     },
+    "enchantNameRule": {
+      "if": {"properties": {"enchant": {"const": 0}}},
+      "then": {"properties": {"enchant_name": false}},
+      "else": {"required": ["enchant_name"]}
+    },
     "item": {
+      "$ref": "#/$defs/enchantNameRule",
       "type": "object",
       "properties": {
         "slot": {"type": "string", "minLength": 1},
@@ -68,6 +74,7 @@
         "name": {"type": "string", "minLength": 1},
         "ilvl": {"type": "integer", "minimum": 0},
         "enchant": {"type": "integer", "minimum": 0},
+        "enchant_name": {"type": "string", "minLength": 1},
         "sources": {"type": "array", "items": {"$ref": "#/$defs/itemSource"}, "minItems": 1},
         "restrictions": {"type": "array", "items": {"$ref": "#/$defs/restriction"}},
         "new_item": {"type": "boolean"},

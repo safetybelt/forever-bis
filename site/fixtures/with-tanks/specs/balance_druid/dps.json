@@ -1,0 +1,225 @@
+{
+  "alternatives": {
+    "ItemSlotHead": []
+  },
+  "best": {
+    "gear": [
+      {
+        "slot": "ItemSlotHead",
+        "id": 11,
+        "random_suffix_id": 4,
+        "suffix_name": "of the Owl",
+        "name": "Crown of the Owl",
+        "ilvl": 50,
+        "enchant": 0,
+        "sources": [
+          {
+            "category": "raid",
+            "zone": "Vault",
+            "npc": "Keeper"
+          }
+        ],
+        "restrictions": [
+          {
+            "kind": "faction",
+            "faction": "Alliance"
+          }
+        ],
+        "new_item": false,
+        "unsimulated_effect": true
+      }
+    ],
+    "professions": null,
+    "metrics": {
+      "dps": {
+        "Mean": 110,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "tps": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "mana_left": 100,
+      "mana_left_samples": 0,
+      "seconds_oom": 0,
+      "met_precision": true
+    },
+    "set_bonuses": null
+  },
+  "build": "moonkin",
+  "race": "RaceWindshaperSkyborne",
+  "race_comparison": [
+    {
+      "race": "RaceWindshaperSkyborne",
+      "set": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 110,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": null
+    }
+  ],
+  "restricted_alternatives": [
+    {
+      "slot": "ItemSlotHead",
+      "restriction": {
+        "kind": "faction",
+        "faction": "Alliance"
+      },
+      "best_without": {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Crown",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 110,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": 0,
+          "error_pct": 0.5,
+          "tie_with_bis": true,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "spec": "balance_druid",
+  "talent_comparison": [
+    {
+      "id": "moonkin",
+      "name": "Moonkin",
+      "purpose": "Use the upstream Moonkin allocation for sustained caster damage.",
+      "best": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 110,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    }
+  ]
+}

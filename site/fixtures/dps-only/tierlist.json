@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "dps": {
+    "metric": "dps",
+    "status": "complete",
+    "entries": [
+      {
+        "spec": "balance_druid",
+        "value": 110,
+        "error_95": 0.5,
+        "rank": 1,
+        "tier": "S",
+        "tie": true
+      },
+      {
+        "spec": "feral_cat_druid",
+        "value": 110,
+        "error_95": 0.5,
+        "rank": 1,
+        "tier": "S",
+        "tie": true
+      },
+      {
+        "spec": "hunter",
+        "value": 106,
+        "error_95": 0.5,
+        "rank": 3,
+        "tier": "A",
+        "tie": false
+      },
+      {
+        "spec": "mage",
+        "value": 100,
+        "error_95": 0.5,
+        "rank": 4,
+        "tier": "A",
+        "tie": false
+      },
+      {
+        "spec": "dps_priest",
+        "value": 98,
+        "error_95": 0.5,
+        "rank": 5,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "retribution_paladin",
+        "value": 98,
+        "error_95": 0.5,
+        "rank": 5,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "elemental_shaman",
+        "value": 94,
+        "error_95": 0.5,
+        "rank": 7,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "rogue",
+        "value": 94,
+        "error_95": 0.5,
+        "rank": 7,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "enhancement_shaman",
+        "value": 90,
+        "error_95": 0.5,
+        "rank": 9,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "warlock",
+        "value": 90,
+        "error_95": 0.5,
+        "rank": 9,
+        "tier": "A",
+        "tie": true
+      },
+      {
+        "spec": "dps_warrior",
+        "value": 86,
+        "error_95": 0.5,
+        "rank": 11,
+        "tier": "A",
+        "tie": false
+      }
+    ]
+  },
+  "tank": {
+    "metric": "tps",
+    "status": "pending",
+    "entries": []
+  }
+}

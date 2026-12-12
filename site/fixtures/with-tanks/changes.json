@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "first_run": false,
+  "previous_run": "sample-dps-only",
+  "changes": [
+    {
+      "spec": "feral_bear_druid",
+      "list": "tank-survival",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 40,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    },
+    {
+      "spec": "feral_bear_druid",
+      "list": "tank-threat",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    },
+    {
+      "spec": "mage",
+      "list": "dps",
+      "reason": "result_change",
+      "before_metric": {
+        "Mean": 100,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "after_metric": {
+        "Mean": 100,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": {
+            "id": 105,
+            "random_suffix_id": 0,
+            "name": "Weathered Crown",
+            "enchant": 0
+          },
+          "after": {
+            "id": 105,
+            "random_suffix_id": 0,
+            "name": "Weathered Crown",
+            "enchant": 1504,
+            "enchant_name": "Lesser Arcanum of Tenacity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 1503,
+            "enchant_name": "Lesser Arcanum of Constitution"
+          },
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 1504,
+            "enchant_name": "Lesser Arcanum of Tenacity"
+          }
+        }
+      ]
+    },
+    {
+      "spec": "protection_paladin",
+      "list": "tank-survival",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 40,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    },
+    {
+      "spec": "protection_paladin",
+      "list": "tank-threat",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    },
+    {
+      "spec": "protection_warrior",
+      "list": "tank-survival",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 40,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    },
+    {
+      "spec": "protection_warrior",
+      "list": "tank-threat",
+      "reason": "result_change",
+      "before_metric": null,
+      "after_metric": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "items": [
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 11,
+            "random_suffix_id": 4,
+            "name": "Crown of the Owl",
+            "enchant": 0
+          }
+        }
+      ]
+    }
+  ]
+}

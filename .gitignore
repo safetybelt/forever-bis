@@ -1,1 +1,3 @@
 /.build/
+/site/dist/
+/site/node_modules/

@@ -1,0 +1,288 @@
+:root {
+  color-scheme: dark;
+  --paper: #161923;
+  --ink: #eeeef2;
+  --muted: #b2b4c2;
+  --line: #373b49;
+  --gold: #f2cf83;
+  font:
+    16px / 1.55 system-ui,
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  border-top: 4px solid var(--gold);
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+nav,
+main,
+footer {
+  max-width: 72rem;
+  margin: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-block: 1rem;
+}
+nav div {
+  display: flex;
+  gap: clamp(0.8rem, 3vw, 2rem);
+}
+.brand {
+  font:
+    bold 1.5rem Georgia,
+    serif;
+  color: var(--ink);
+}
+.brand b,
+a {
+  color: var(--gold);
+}
+a {
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+nav a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  color: white;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 0.2em;
+}
+main {
+  padding-block: clamp(2rem, 5vw, 4rem);
+  min-height: 50vh;
+}
+.meta,
+small,
+.subtitle,
+footer {
+  color: var(--muted);
+}
+.meta {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.meta span {
+  color: var(--gold);
+  margin-inline: 0.4rem;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-weight: 500;
+  margin: 0.25em 0 0.65em;
+  letter-spacing: -0.04em;
+}
+h2 {
+  margin: 1.75em 0 0.65em;
+  font-size: 2rem;
+  font-weight: 500;
+}
+h3 {
+  margin-top: 1.6em;
+  font-size: 1.45rem;
+}
+h4 {
+  margin-bottom: 0.6rem;
+}
+.scroll {
+  overflow-x: auto;
+  border-top: 2px solid var(--line);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+thead {
+  color: var(--muted);
+  font-size: 0.78rem;
+  background: #202430;
+}
+tbody tr:hover {
+  background: #202430;
+}
+.rank {
+  color: var(--muted);
+}
+.tier,
+.badge {
+  display: inline-block;
+  border: 1px solid #655a42;
+  color: var(--gold);
+  border-radius: 0.26rem;
+  background: #2c2a27;
+  line-height: 1.3;
+  padding: 0.12em 0.5em;
+  font-weight: 600;
+}
+.badge {
+  font-size: 0.75rem;
+}
+.tier {
+  min-width: 2rem;
+  text-align: center;
+}
+.spec {
+  font-weight: 650;
+  text-decoration: none;
+}
+.druid {
+  color: #ffae71;
+}
+.warrior {
+  color: #d9b794;
+}
+.mage {
+  color: #80d8ee;
+}
+.priest {
+  color: #f4f3ef;
+}
+.rogue {
+  color: #ffea8a;
+}
+.paladin {
+  color: #ffaed3;
+}
+.shaman {
+  color: #83b4ff;
+}
+.warlock {
+  color: #c8b1ed;
+}
+.hunter {
+  color: #b5d99c;
+}
+.metrics {
+  display: flex;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+.metric {
+  display: inline-block;
+  margin-right: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+small {
+  font-size: 0.8rem;
+  display: block;
+  font-weight: 400;
+}
+.item.new {
+  border-left: 3px solid var(--gold);
+  background: #302d26;
+}
+details,
+.note,
+.pending {
+  margin-block: 1rem;
+  padding: 0.85rem 1.1rem;
+  background: #222632;
+  border-left: 2px solid #656b80;
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+label {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+select {
+  font: inherit;
+  background: #222632;
+  border: 1px solid #666a78;
+  border-radius: 0.3rem;
+  padding: 0.35rem;
+}
+.directory {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+.sample {
+  text-align: center;
+  background: #f2cf83;
+  color: #272118;
+  padding: 0.4rem;
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1.5rem 2rem;
+  font-size: 0.84rem;
+}
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 0.75rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+dd,
+dl {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 1rem;
+  background: var(--paper);
+}
+[hidden] {
+  display: none;
+}
+@media (max-width: 40rem) {
+  th,
+  td {
+    padding: 0.55rem;
+  }
+  dl > div {
+    display: block;
+  }
+  dd {
+    margin-inline-start: 0.8rem;
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "alternatives": {
+    "ItemSlotHead": []
+  },
+  "best": {
+    "gear": [
+      {
+        "slot": "ItemSlotHead",
+        "id": 11,
+        "random_suffix_id": 4,
+        "suffix_name": "of the Owl",
+        "name": "Crown of the Owl",
+        "ilvl": 50,
+        "enchant": 0,
+        "sources": [
+          {
+            "category": "raid",
+            "zone": "Vault",
+            "npc": "Keeper"
+          }
+        ],
+        "restrictions": [
+          {
+            "kind": "faction",
+            "faction": "Alliance"
+          }
+        ],
+        "new_item": false,
+        "unsimulated_effect": true
+      }
+    ],
+    "professions": null,
+    "metrics": {
+      "dps": {
+        "Mean": 100,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "tps": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "tmi": {
+        "Mean": 40,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "chance_of_death": 0.002,
+      "mana_left": 100,
+      "mana_left_samples": 0,
+      "seconds_oom": 0,
+      "met_precision": true
+    },
+    "set_bonuses": null,
+    "constraints": {
+      "crit_immune": true,
+      "tps_min": 150,
+      "tps_rule": "melee_110"
+    }
+  },
+  "build": "hybrid",
+  "race": "RaceTauren",
+  "race_comparison": [
+    {
+      "race": "RaceTauren",
+      "set": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 40,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.002,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "tps_pct": 0,
+        "tmi_pct": 0,
+        "chance_of_death_delta": 0,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": null
+    }
+  ],
+  "restricted_alternatives": [
+    {
+      "slot": "ItemSlotHead",
+      "restriction": {
+        "kind": "faction",
+        "faction": "Alliance"
+      },
+      "best_without": {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Crown",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 40,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.002,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": 0,
+          "error_pct": 0.5,
+          "tie_with_bis": true,
+          "tps_pct": 0,
+          "tmi_pct": 0,
+          "chance_of_death_delta": 0,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "spec": "feral_bear_druid",
+  "talent_comparison": [
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "purpose": "Retain Cat Form utility on a build that can tank in Bear Form.",
+      "best": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 40,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.002,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "tps_pct": 0,
+        "tmi_pct": 0,
+        "chance_of_death_delta": 0,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    }
+  ]
+}
