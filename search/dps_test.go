@@ -15,6 +15,11 @@ import (
 )
 
 func TestDeterministicDPS(t *testing.T) {
+	for _, fast := range []bool{false, true} {
+		t.Run(map[bool]string{false: "exhaustive", true: "fast"}[fast], func(t *testing.T) { deterministicDPS(t, fast) })
+	}
+}
+func deterministicDPS(t *testing.T, fast bool) {
 	base := new(adapter.Settings)
 	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassMage","race":"RaceGnome","mage":{"options":{"classOptions":{}}},"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":20,"targets":[{"level":63}]}}`), base); err != nil {
 		t.Fatal(err)
@@ -44,6 +49,10 @@ func TestDeterministicDPS(t *testing.T) {
 	race := base.Player.Race
 	s := config.Scenario{Spec: "mage", Role: config.DPS, DefaultRace: race, EligibleRaces: []adapter.Race{race},
 		Builds: []config.TalentBuild{{ID: "frost", Settings: base}}}
+	if fast {
+		s.Builds[0].PresetGear = preset.equipment()
+		s.Policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}
+	}
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: items}}
 	pc := config.Pruning{ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}
 	rc := config.Ranking{InitialIterations: 10, MaxIterations: 200, TargetErrorPct: 5, Finalists: 2}

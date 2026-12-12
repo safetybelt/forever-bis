@@ -276,3 +276,19 @@ func indices(results []Result) []int {
 	}
 	return indices
 }
+
+func TestTMIFinalPrecision(t *testing.T) {
+	cfg := config.Ranking{InitialIterations: 20, MaxIterations: 100, Finalists: 1, TargetErrorPct: .2, TMITargetErrorPct: .25}
+	for _, target := range []float64{.25, .37} {
+		cfg.TMITargetErrorPct = target
+		rows, err := halve([]*adapter.EquipmentSpec{{}}, TMI, Constraints{}, cfg, func(_ *adapter.EquipmentSpec, _ int32, precision float64) (adapter.RankMetrics, error) {
+			if precision != target {
+				t.Fatalf("TMI precision %g, want %g", precision, target)
+			}
+			return adapter.RankMetrics{TMI: adapter.Estimate{Mean: 100, Error95: .24, Samples: 100}}, nil
+		})
+		if err != nil || len(rows) != 1 || !rows[0].MetPrecision {
+			t.Fatalf("TMI final: %v, %v", rows, err)
+		}
+	}
+}

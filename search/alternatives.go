@@ -16,37 +16,99 @@ type swapResult struct {
 	contender
 }
 
-// Swap each legal item/suffix into the winner, retaining its slot's searched
-// enchant when compatible. Offer only the changed slot to the optimizer.
-func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
+// Offer the retained enchant, the optimizer's choice for the changed slot,
+// and each compatible proc. Preserve that order to break equal scores.
+func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item) ([]loadout, error) {
+	g := e.all.swapItem(winner, slot, item)
+	if !e.all.legal(g, e.limit) {
+		return nil, nil
+	}
+	if _, ok := e.pair(g); !ok {
+		g[slot].enchant = 0
+		if _, ok = e.pair(g); !ok {
+			return nil, nil
+		}
+	}
+	variants := []loadout{g}
+	enchants := e.all.enchants[slot][item.Key().ID]
+	if len(enchants) == 0 {
+		return variants, nil
+	}
+	opt, err := e.optimizedGear(g, &slot)
+	if err != nil {
+		return nil, err
+	}
+	if opt != g {
+		variants = append(variants, opt)
+	}
+	for _, enchant := range enchants {
+		if enchant.GetProcKind() == 0 && enchant.GetProcRate() == nil {
+			continue
+		}
+		variant := g
+		variant[slot].enchant = enchant.GetEffectId()
+		if _, ok := e.pair(variant); ok && !slices.Contains(variants, variant) {
+			variants = append(variants, variant)
+		}
+	}
+	return variants, nil
+}
+
+// Screen every legal replacement together before confirming a slot leader.
+func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender, error) {
+	choices := []loadout{winner}
+	for _, item := range e.selected.BySlot[slot] {
+		if item.Key() == winner[slot].ItemKey {
+			continue
+		}
+		variants, err := e.alternativeVariants(winner, slot, item)
+		if err != nil {
+			return nil, err
+		}
+		choices = append(choices, variants...)
+	}
+	if len(choices) == 1 {
+		return nil, nil
+	}
+	return e.rankWith(choices, 1)
+}
+
+func (e *engine) publishedVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, confirmed loadout) ([]loadout, error) {
+	if e.policy != nil {
+		if item.Key() == winner[slot].ItemKey {
+			return nil, nil
+		}
+		if item.Key() == confirmed[slot].ItemKey {
+			return []loadout{confirmed}, nil
+		}
+	}
+	variants, err := e.alternativeVariants(winner, slot, item)
+	if err != nil || e.policy == nil || len(variants) <= 1 {
+		return variants, err
+	}
+	// Only the best enchant for this item/suffix will be published. Asking
+	// the bulk ranker for one finalist lets it drop losing enchants early.
+	rows, err := e.rankWith(variants, 1)
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("%s: no bulk result for legal alternative %+v in %s", e.id, item.Key(), slot)
+	}
+	return []loadout{rows[0].gear}, nil
+}
+
+func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
 	var results []swapResult
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
 		for _, item := range e.selected.BySlot[slot] {
-			g := e.all.swapItem(winner, slot, item)
-			if !e.all.legal(g, e.limit) {
-				continue
-			}
-			if _, ok := e.pair(g); !ok {
-				g[slot].enchant = 0
-				if _, ok = e.pair(g); !ok {
-					continue
-				}
-			}
-			best, err := e.optimize(g, &slot)
+			variants, err := e.publishedVariants(winner, slot, item, confirmed[slot])
 			if err != nil {
 				return nil, err
 			}
-			// A proc can outperform the optimizer's static choice on this item.
-			for _, enchant := range e.all.enchants[slot][item.Key().ID] {
-				if enchant.GetProcKind() == 0 && enchant.GetProcRate() == nil {
-					continue
-				}
-				variant := g
-				variant[slot].enchant = enchant.GetEffectId()
-				if _, ok := e.pair(variant); !ok {
-					continue
-				}
+			var best contender
+			for _, variant := range variants {
 				m, err := e.measure(variant)
 				if err != nil {
 					return nil, err
@@ -55,7 +117,7 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 					best = contender{variant, m.metrics.DPS.Mean}
 				}
 			}
-			if best.gear != winner {
+			if len(variants) > 0 && best.gear != winner {
 				results = append(results, swapResult{slot, best})
 			}
 		}
@@ -67,8 +129,17 @@ func (e *engine) alternatives(winner loadout) ([]swapResult, error) {
 // finalist. Repeat around the improved winner until every legal swap ties or loses.
 func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 	winner := finalists[0].gear
+	if e.policy != nil {
+		winner, confirmed, err := e.fastRefine(winner)
+		if err != nil {
+			return loadout{}, nil, err
+		}
+		adapter.SimulationStage("alternatives")
+		swaps, err := e.alternatives(winner, confirmed)
+		return winner, swaps, err
+	}
 	for {
-		swaps, err := e.alternatives(winner)
+		swaps, err := e.alternatives(winner, nil)
 		if err != nil {
 			return loadout{}, nil, err
 		}
@@ -176,14 +247,26 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	}
 	constrained := *e
 	constrained.limit = limit
-	rows, err := constrained.search(winner)
+	constrained.effects = nil
+	var rows []contender
+	if constrained.policy != nil {
+		start := constrained.breakBonus(winner)
+		rows, err = constrained.localSearch(start, constrained.selected)
+	} else {
+		rows, err = constrained.search(winner)
+	}
 	if err != nil {
 		return WithoutBonus{}, err
 	}
 	if breaking.score > rows[0].score && constrained.all.legal(breaking.gear, limit) {
 		rows = append([]contender{breaking}, rows...)
 	}
-	g, _, err := constrained.refine(rows)
+	g := rows[0].gear
+	if constrained.policy == nil {
+		g, _, err = constrained.refine(rows)
+	} else {
+		g, _, err = constrained.fastRefine(g)
+	}
 	if err != nil {
 		return WithoutBonus{}, err
 	}

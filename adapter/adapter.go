@@ -108,7 +108,7 @@ func BulkSim(scenario string, request *BulkSimRequest) *BulkSimResult {
 	req := pb.CloneOf(request)
 	req.BaseRequest.SimOptions = seededOptions(scenario, req.BaseRequest.SimOptions)
 	var iterations int64
-	answer, err := cachedCall("bulk", req, &BulkSimResult{}, bulkIterations(len(req.Candidates), int(req.TopResults)), func(req *BulkSimRequest) *BulkSimResult {
+	answer, err := cachedCall("bulk", req, &BulkSimResult{}, plannedBulkIterations(len(req.Candidates), int(req.TopResults), bulkFinalIterations(req.BaseRequest.GetSimOptions().GetPrecision().GetTargetErrorPct())), func(req *BulkSimRequest) *BulkSimResult {
 		// The upstream cancellation registry requires a unique ID for in-flight calls,
 		// including simultaneous rankings of the same scenario.
 		id := fmt.Sprintf("forever-bis-%d", requestID.Add(1))

@@ -9,8 +9,9 @@
   "ranking": {
     "initial_iterations": 100,
     "max_iterations": 40000,
-    "target_error_pct": 0.1,
-    "finalists": 5
+    "target_error_pct": 0.2,
+    "finalists": 5,
+    "tmi_target_error_pct": 0.25
   },
   "race_to_faction": {
     "path": "ui/sim/proto/utils.ts",
@@ -117,7 +118,8 @@
     "segment_minutes": 320,
     "segments_per_run": 8,
     "max_continuations": 3,
-    "exhaustive_max_continuations": 10
+    "exhaustive_max_continuations": 10,
+    "bulk_ms_per_iteration": 4
   },
   "class_directories": {
     "ClassDruid": "sim/druid",
@@ -129,5 +131,23 @@
     "ClassShaman": "sim/shaman",
     "ClassWarlock": "sim/warlock",
     "ClassWarrior": "sim/warrior"
+  },
+  "search": {
+    "effect_enchants_per_slot": 3,
+    "weapons_per_hand": 12,
+    "build_screen_pct": 3,
+    "screen_error_pct": 1,
+    "weapon_beam_width": 1,
+    "weapon_effect_enchants_per_slot": 0
+  },
+  "local_search": {
+    "seeds": 1,
+    "rounds": 1,
+    "set_combos": 8,
+    "pruning_retries": 2
+  },
+  "exhaustive": {
+    "target_error_pct": 0.1,
+    "alert_pct": 1
   }
 }

@@ -76,13 +76,13 @@ func TestSimFingerprintAndRecordKeys(t *testing.T) {
 
 func TestChunkedFinalists(t *testing.T) {
 	const m = 3
-	budget := bulkIterations(7, m)
+	budget := plannedBulkIterations(7, m, 10000)
 	var gear []*EquipmentSpec
 	for i := 64; i > 0; i-- {
 		gear = append(gear, &EquipmentSpec{Items: []*ItemSpec{{Id: int32(i)}}})
 	}
-	rows, err := chunkedRanking(gear, m, budget, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
-		if bulkIterations(len(chunk), m) > budget {
+	rows, err := chunkedRanking(gear, m, budget, 10000, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
+		if plannedBulkIterations(len(chunk), m, 10000) > budget {
 			t.Fatal("oversized call")
 		}
 		for i := 1; i < len(chunk); i++ {
@@ -236,5 +236,14 @@ func TestCorruptCallRecomputed(t *testing.T) {
 	names, err := os.ReadDir(s.Directory)
 	if err != nil || len(names) != 1 || names[0].Name() != key+".sim" {
 		t.Fatal("unexpected cache files", names, err)
+	}
+}
+
+func TestBulkChunksIgnoreRunnerSpeed(t *testing.T) {
+	a := SimulationSession{MaxCall: 30 * time.Minute, BulkPerIteration: 4 * time.Millisecond, perIteration: time.Millisecond}
+	b := a
+	b.perIteration = 9 * time.Millisecond
+	if a.bulkBudget() != b.bulkBudget() || a.bulkBudget() != 450000 {
+		t.Fatal("runner speed changed bulk partition")
 	}
 }

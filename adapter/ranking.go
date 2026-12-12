@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/bulk"
 	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
@@ -42,14 +43,17 @@ type BulkDPSRow struct {
 	DPS   Estimate
 }
 
+func (s *SimulationSession) bulkBudget() int64 { return int64(s.MaxCall / s.BulkPerIteration) }
+
 // RankBulkDPS passes complete gear sets to upstream's DPS ranker. Indices
 // refer to gear in the input slice, which excludes the bulk baseline row.
 func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
 	s := currentSession.Load()
-	if s != nil && s.perIteration > 0 {
-		budget := int64(s.MaxCall / s.perIteration)
-		if bulkIterations(len(gear), int(finalists)) > budget {
-			return chunkedRanking(gear, int(finalists), budget, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
+	if s != nil && s.BulkPerIteration > 0 {
+		budget := s.bulkBudget()
+		finalIterations := bulkFinalIterations(targetErrorPct)
+		if plannedBulkIterations(len(gear), int(finalists), finalIterations) > budget {
+			return chunkedRanking(gear, int(finalists), budget, finalIterations, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
 				return rankBulk(scenario, settings, chunk, finalists, targetErrorPct)
 			})
 		}
@@ -172,12 +176,24 @@ func estimate(metric *proto.DistributionMetrics) Estimate {
 	return Estimate{Mean: mean, Error95: 1.96 * (deviation / math.Sqrt(float64(n-1))), Samples: n}
 }
 
-func bulkIterations(n, m int) int64 { return 380*int64(n) + 10000*int64(min(n, m)+1) }
+// The historical typical finalist used 10k iterations at 0.1%. Sampling cost
+// scales inversely with squared precision until the upstream result floor.
+func bulkFinalIterations(pct float64) int64 {
+	if pct <= 0 {
+		return bulk.BulkRankingTopResultIterations
+	}
+	ratio := 0.1 / pct
+	typical := bulk.BulkRankingTopResultIterations * ratio * ratio
+	return int64(min(max(typical, bulk.BulkRankingResultFloorIterations), bulk.BulkRankingMaxIterations))
+}
+func plannedBulkIterations(n, m int, final int64) int64 {
+	return 380*int64(n) + final*int64(min(n, m)+1)
+}
 
 // Rank equally sized, deterministically ordered chunks, preserving original
 // indices. Repeat over their finalists until the union fits a single call.
-func chunkedRanking(gear []*EquipmentSpec, m int, budget int64, rank func([]*EquipmentSpec) ([]BulkDPSRow, error)) ([]BulkDPSRow, error) {
-	capacity := int((budget - int64(m+1)*10000) / 380)
+func chunkedRanking(gear []*EquipmentSpec, m int, budget, final int64, rank func([]*EquipmentSpec) ([]BulkDPSRow, error)) ([]BulkDPSRow, error) {
+	capacity := int((budget - int64(m+1)*final) / 380)
 	if m < 1 || capacity <= m {
 		return nil, fmt.Errorf("bulk estimate cannot fit %d finalists and a challenger in %d iterations", m, budget)
 	}

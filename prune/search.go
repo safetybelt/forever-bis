@@ -55,7 +55,11 @@ func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.P
 	stats := gearStats(full)
 	current := pb.CloneOf(build.Settings)
 	var previous pool.Pool
-	for round := 1; round <= 2; round++ {
+	rounds := 2
+	if scenario.Policy != nil {
+		rounds += scenario.Policy.Local.PruningRetries
+	}
+	for round := 1; round <= rounds; round++ {
 		weights, err := measure(scenario.Spec, current, cfg.StatWeightIterations, stats)
 		if err != nil {
 			return nil, fmt.Errorf("%s/%s pruning round %d: %w", scenario.Spec, build.ID, round, err)
@@ -68,7 +72,7 @@ func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.P
 			selected = weights.TMI
 		}
 		next := candidates(full, sets, selected, metric, cfg)
-		if round == 2 && sameCandidates(previous, next) {
+		if round > 1 && sameCandidates(previous, next) {
 			break
 		}
 		winner, err := search(current, next, selected)

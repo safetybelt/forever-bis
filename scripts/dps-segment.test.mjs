@@ -5,7 +5,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim } from "./dps-segment.mjs";
+import { referenceTargets } from "./dps-reference.mjs";
+import { taskID } from "./dps-target.mjs";
+import { baselineTimings, continuation, frozenBaseline, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
 
 test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
   assert.equal(continuation(false, 0, 3), "dispatch");
@@ -71,6 +73,35 @@ test("segment clock includes setup and restore", () => {
   const start = Date.parse("2026-12-10T00:00:00Z");
   const simulateStarts = start + 20 * 60000;
   assert.equal(Date.parse(segmentDeadline(start, 320)) - simulateStarts, 300 * 60000);
+});
+
+test("parallel incomplete target requires an uncached call in this segment", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-parallel-progress-"));
+  const cwd = process.cwd(), originalEnv = process.env;
+  t.after(() => {
+    process.env = originalEnv;
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const reports = join(dir, ".build/acceptance/reports");
+  mkdirSync(reports, { recursive: true });
+  mkdirSync(join(dir, "config/scenarios"), { recursive: true });
+  cpSync("config/scenarios/mage.json", join(dir, "config/scenarios/mage.json"));
+  process.chdir(dir);
+  process.env = { ...originalEnv, TASK: JSON.stringify({kind:"build", spec:"mage", build:"fire"}),
+    MINUTES:"30", SEGMENT_STARTED_MS:String(Date.now()) };
+  const { run } = await import("./dps-target.mjs?parallel-progress");
+  const blocking = "segment limit before bulk (estimated 5m)";
+  const simulate = events => () => {
+    writeFileSync(join(reports, "incomplete"), blocking);
+    writeFileSync(join(reports, "calls.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
+    return { status: 0 };
+  };
+  for (const events of [[], [{at:1}, {hit:true}]]) {
+    assert.throws(() => run(simulate(events)), {message: "No completed call: " + blocking});
+  }
+  run(simulate([{hit:true}, {hit:false}]));
+  assert.equal(existsSync(join(dir, ".build/acceptance/state/complete")), false);
 });
 
 test("recovery replays moved answers from a cancelled continuation newer than its handoff", async t => {
@@ -154,29 +185,29 @@ test("partial failure continues only unfinished healthy specs, including after a
   assert.equal(resumeContext(fresh, { ...report, pending: [] }), fresh);
 });
 
-function finishFixture(t, measurements, prepareMeasurements) {
+function finishFixture(t, measurements, prepareMeasurements, overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, "config"));
   writeFileSync(join(dir, "config/settings.json"), readFileSync("config/settings.json"));
   writeFileSync(join(dir, "go.mod"), readFileSync("go.mod"));
-  const context = { logical: "100", revision: "frozen", continuation: 0, minutes: "", spec: "", build: "", pending: ["mage", "warlock"] };
+  const context = { logical: "100", revision: "frozen", continuation: 0, minutes: "", spec: "", build: "", pending: ["mage", "warlock"], ...overrides };
   const root = join(dir, ".build/acceptance");
-  for (const [spec, segment, attempt, status, iterations] of measurements) {
-    const path = join(root, "measurements", `measurements-${spec}-${attempt}-${segment}`);
+  for (const [spec, segment, attempt, status, iterations, target = spec] of measurements) {
+    const path = join(root, "measurements", `measurements-${target}-${attempt}-${segment}`);
     mkdirSync(path, { recursive: true });
     const stages = [{ target: spec, target_stage: spec + " pruning", iterations, runner_seconds: 2 }];
-    writeFileSync(join(path, "run.json"), JSON.stringify({ spec, segment, status, stages }));
+    writeFileSync(join(path, "run.json"), JSON.stringify({ spec, segment, target_id: target, status, stages }));
   }
   if (prepareMeasurements) prepareMeasurements(dir, root);
   const outputs = join(dir, "outputs");
   const script = new URL("./dps-segment.mjs", import.meta.url).href;
   const run = (code, extra = {}) => execFileSync(process.execPath, ["--input-type=module", "-e",
     "import {finish, dispatch} from " + JSON.stringify(script) + "; " + code], { cwd: dir, encoding: "utf8",
-    env: { ...process.env, RUN_CONTEXT: JSON.stringify(context), GITHUB_OUTPUT: outputs, GITHUB_RUN_ID: "101", ...extra } });
+    env: { ...process.env, RUN_CONTEXT: JSON.stringify(context), GITHUB_OUTPUT: outputs, GITHUB_STEP_SUMMARY: join(dir,"summary"), GITHUB_RUN_ID: "101", ...extra } });
   run("finish(() => JSON.stringify({created_at: new Date().toISOString()}))");
   const report = JSON.parse(readFileSync(join(root, "run.json"), "utf8"));
-  return { report, outputs, run };
+  return { report, outputs, run, root };
 }
 
 test("a failed checkpoint upload reaches the final report even when simulation completed", t => {
@@ -232,4 +263,137 @@ test("finish uses each segment's latest attempt for status and every attempt for
   assert.equal(report.runner_seconds, 10);
   assert.equal(report.targets.find(row => row.target === "mage").iterations, 300);
   assert.equal(report.stages.find(row => row.target_stage === "warlock pruning").iterations, 1200);
+});
+
+
+function markMageFinished(dir, root) {
+  const marker = join(root, "measurements/finished-mage");
+  mkdirSync(marker);
+  writeFileSync(join(marker, "complete"), "");
+}
+
+test("only matching fast runs use the frozen baseline", () => {
+  const pin = "9c28cd2e220fda3dd04c6506d3bd5140dc36827a";
+  for (const spec of ["", "mage"]) {
+    const context = { parallel: true, mode: "fast", spec };
+    assert.equal(frozenBaseline(context, pin), "baseline-pr83");
+    assert.equal(frozenBaseline(context, "f".repeat(40)), null);
+    assert.equal(frozenBaseline({...context, mode: "exhaustive", reference: "123"}, pin), null);
+  }
+});
+
+test("finish without a reference completes without baseline coverage or a gap table", t => {
+  for (const spec of ["", "mage"]) {
+    const { report, root } = finishFixture(t, [["mage", 1, 1, "complete", 100]], markMageFinished,
+      { parallel: true, mode: "fast", pending: ["mage"], spec, baseline: null });
+    assert.equal(report.status, "complete");
+    assert.equal(report.comparison_reference, null);
+    assert.equal(existsSync(join(root, "gaps.md")), false);
+  }
+});
+
+test("parallel finish uses the latest attempt per target and counts all costs", t => {
+  const { report } = finishFixture(t, [
+    ["mage", 1, 1, "failure", 100, "mage-fire-build"], ["mage", 1, 2, "complete", 200, "mage-fire-build"],
+    ["mage", 1, 1, "incomplete", 300, "mage-frost-build"], ["mage", 1, 2, "complete", 400, "mage-frost-build"],
+    ["warlock", 1, 1, "failure", 500, "warlock-a-build"], ["warlock", 1, 2, "complete", 600, "warlock-b-build"]
+  ], markMageFinished, { parallel: true });
+  assert.deepEqual(report.failed, ["warlock"]);
+  assert.deepEqual(report.pending, []);
+  assert.equal(report.segments.length, 6);
+  assert.equal(report.runner_seconds, 12);
+  assert.equal(report.targets.find(row => row.target === "mage").iterations, 1000);
+});
+
+test("winner selection skips a challenger already scheduled by a build before its race finishes", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bis-races-"));
+  t.after(() => rmSync(dir, {recursive:true, force:true}));
+  mkdirSync(join(dir,"config"));
+  cpSync("config/settings.json", join(dir,"config/settings.json"));
+  const builds = [{spec:"mage", build:"fire", kind:"build", leader:true}, {spec:"mage", build:"frost", kind:"build"}];
+  const race = {spec:"mage", build:"frost", kind:"race", input:taskID(builds[1]), referenceRace:9};
+  const script = resolve("scripts/dps-target.mjs");
+  const output = join(dir,"outputs");
+  const run = (command, extra) => execFileSync(process.execPath, [script,command], {cwd:dir, env:{
+    ...process.env, GITHUB_OUTPUT:output, LOGICAL:"1", SPEC:"mage", ...extra
+  }});
+  const source = join(dir,".build/acceptance/reports/output");
+  mkdirSync(source,{recursive:true});
+  mkdirSync(join(dir,".build/acceptance/state"));
+  writeFileSync(join(source,"done"), "");
+  const baseline = join(dir,".build/baseline-pr83/results/dps-race-mage-frost");
+  mkdirSync(baseline,{recursive:true});
+  writeFileSync(join(baseline,"snapshot.json"), JSON.stringify({race:9}));
+  for (const task of builds) {
+    const snapshot = {build:task.build, metrics:{dps:{Mean:task.leader ? 100 : 110, Error95:0.1}}, challenger_race:9};
+    writeFileSync(join(source,"snapshot.json"), JSON.stringify(snapshot));
+    run("run", {TASK:JSON.stringify(task)});
+    cpSync(source,join(dir,".build/acceptance/winners/winner-1-"+taskID(task)),{recursive:true});
+  }
+  function selected() {
+    writeFileSync(output,"");
+    run("select", {BUILDS:JSON.stringify(builds)});
+    return JSON.parse(readFileSync(output,"utf8").match(/^races=(.*)$/m)[1]);
+  }
+  assert.deepEqual(selected(), []);
+  const path = join(dir,".build/acceptance/winners/winner-1-mage-frost-build/snapshot.json");
+  const snapshot = JSON.parse(readFileSync(path));
+  writeFileSync(path,JSON.stringify({...snapshot,challenger_race:4}));
+  assert.deepEqual(selected(), [{...race,referenceRace:4}]);
+});
+
+test("baseline job totals exclude skipped jobs and unfinished intervals",()=>{
+  const job={name:"warlock / build",started_at:"2026-12-10T01:00:00Z",completed_at:"2026-12-10T02:00:00Z",conclusion:"success"};
+  const lines=baselineTimings([job,{...job,conclusion:"skipped"},{...job,completed_at:null}],[{
+    spec:"warlock",stages:[{target:"warlock-destruction-build",target_stage:"descent",runner_seconds:900,iterations:500,cache_hits:4}]
+  }]);
+  assert.ok(lines.includes("| warlock | 1.00 | 0.25 |"));
+  assert.ok(lines.includes("| descent | 900.0 | 500 | 4 |"));
+});
+
+test("exhaustive audits match fast winners by build, race and bonus across continuations",()=>{
+  const build={spec:"warlock",build:"destruction",kind:"build"};
+  const race={...build,kind:"race",referenceRace:4,input:taskID(build)};
+  const bonus={...build,kind:"bonus",bonus:"Fixture (2pc)",input:taskID(build)};
+  const otherBonus={...bonus,input:taskID(race)};
+  assert.notEqual(taskID(bonus),taskID(otherBonus));
+  const results=[build,race,bonus,otherBonus].map(t=>({...t,id:taskID(t)}));
+  const report={run_id:"100",status:"complete",mode:"fast",pin:"pin",revision:"rev",
+    segments:results.map((t,i)=>({target_id:t.id,winner:t,workflow_run:String(100+i)}))};
+  const gaps={results,pin:"pin",revision:"rev"};
+  const targets=referenceTargets(report,gaps,"pin","warlock");
+  assert.equal(targets[3].artifact,"winner-100-"+taskID(otherBonus));
+  assert.equal(targets[3].run,"103");
+  assert.throws(()=>referenceTargets(report,gaps,"another pin","warlock"));
+  assert.throws(()=>referenceTargets({...report,status:"incomplete"},gaps,"pin","warlock"));
+  assert.throws(()=>referenceTargets({...report,segments:[]},gaps,"pin","warlock"));
+});
+
+test("screened builds can run after unused full-build branches are skipped", () => {
+  const workflow = readFileSync(".github/workflows/dps-fast-spec.yml", "utf8").replaceAll("\r\n", "\n");
+  for (const job of ["local-0", "local-1", "local-2", "local-0-children",
+    "local-1-children", "local-2-children", "final-race"]) {
+    const gate = workflow.split("  " + job + ":\n")[1].match(/    if: (.*)/)[1];
+    assert.match(gate, /always\(\)/, job + " must override GitHub's implicit success()");
+    assert.match(gate, /!cancelled\(\)/);
+    assert.match(gate, /needs\.[\w-]+\.result == 'success'/);
+  }
+});
+
+test("completion requires screened builds and every scheduled race and bonus winner", () => {
+  const records = [
+    {id: "screen", required: ["leader", "screened"]},
+    {id: "leader", required: ["race"]},
+    {id: "screened", required: ["build-bonus"]},
+    {id: "race", required: ["race-bonus"]},
+    {id: "build-bonus"},
+    {id: "race-bonus"}
+  ];
+  const winners = new Map(records.map(row => [row.id, row]));
+  verifyTargetCoverage(winners);
+  for (const row of records.slice(1)) {
+    const incomplete = new Map(winners);
+    incomplete.delete(row.id);
+    assert.throws(() => verifyTargetCoverage(incomplete), new RegExp("completed winner for " + row.id));
+  }
 });

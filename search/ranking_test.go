@@ -120,6 +120,11 @@ func TestSearchScoresWeaponPairsBeforeNarrowing(t *testing.T) {
 	if err != nil || len(rows) == 0 || rows[0].gear != pair {
 		t.Fatalf("one-finalist search from a two-hander: %v, %v", rows, err)
 	}
+	e.policy = &config.SearchPolicy{Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}, Search: config.Search{WeaponsPerHand: 2, ScreenErrorPct: 1}}
+	rows, err = e.localSearch(seed, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {main}}})
+	if err != nil || len(rows) == 0 || rows[0].gear != pair {
+		t.Fatalf("local search missed weapon pair: %v,%v", rows, err)
+	}
 }
 
 func TestWithoutBonusKeepsMeasuredSwapAndRefinesIt(t *testing.T) {

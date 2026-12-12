@@ -75,11 +75,12 @@ type Cache struct {
 	KeepRuns     int `json:"keep_runs"`
 }
 type Resume struct {
-	MaxCallMinutes             int `json:"max_call_minutes"`
-	SegmentMinutes             int `json:"segment_minutes"`
-	SegmentsPerRun             int `json:"segments_per_run"`
-	MaxContinuations           int `json:"max_continuations"`
-	ExhaustiveMaxContinuations int `json:"exhaustive_max_continuations"`
+	BulkMSPerIteration         float64 `json:"bulk_ms_per_iteration"`
+	MaxCallMinutes             int     `json:"max_call_minutes"`
+	SegmentMinutes             int     `json:"segment_minutes"`
+	SegmentsPerRun             int     `json:"segments_per_run"`
+	MaxContinuations           int     `json:"max_continuations"`
+	ExhaustiveMaxContinuations int     `json:"exhaustive_max_continuations"`
 }
 
 type Catalog struct {
@@ -94,6 +95,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	Policy                 *SearchPolicy
 	Spec                   string
 	Role                   Role
 	DefaultRace            adapter.Race
@@ -127,6 +129,7 @@ type ItemOverride struct {
 }
 
 type projectSettings struct {
+	SearchPolicy
 	Nightly struct {
 		TargetHours int `json:"target_hours"`
 	} `json:"nightly"`
@@ -164,6 +167,12 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		if err != nil || !info.IsDir() {
 			return nil, fmt.Errorf("missing simulation directory %s for %s", dir, def.class)
 		}
+	}
+	if err := settings.Validate(); err != nil {
+		return nil, fmt.Errorf("settings.json: %w", err)
+	}
+	if settings.Ranking.TMITargetErrorPct <= 0 || settings.Resume.BulkMSPerIteration <= 0 {
+		return nil, fmt.Errorf("settings.json: TMI precision and bulk iteration cost must be positive")
 	}
 	if settings.CurrentPhase <= 0 {
 		return nil, fmt.Errorf("settings.json: current_phase must be positive")
@@ -209,6 +218,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
+		scenario.Policy = &settings.SearchPolicy
 		catalog.Scenarios = append(catalog.Scenarios, scenario)
 	}
 	return catalog, nil

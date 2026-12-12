@@ -18,16 +18,20 @@ import (
 )
 
 type acceptanceTask struct {
-	Kind       string
-	Spec       string
-	Build      string
-	Bonus      string
-	Checkpoint string
+	Kind          string
+	Spec          string
+	Build         string
+	Bonus         string
+	Checkpoint    string
+	ReferenceRace adapter.Race
+	Local         bool
 }
 
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type acceptanceSnapshot struct {
+	Screened       bool                                `json:"screened,omitempty"`
+	Races          []RaceResult                        `json:"races,omitempty"`
 	Iterations     []float64                           `json:"dps_iterations"`
 	Breaking       map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
 	Spec           string                              `json:"spec"`
@@ -78,7 +82,7 @@ func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.
 			choices.BySlot[slot] = append(choices.BySlot[slot], item)
 		}
 	}
-	e := engine{id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
+	e := engine{policy: s.Policy, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
 	winner := fromProto(snap.Gear)
 	var breaking contender
 	if gear := snap.Breaking[bonus]; gear != nil {
@@ -98,7 +102,7 @@ func (snap acceptanceSnapshot) simulateWithoutBonus(s config.Scenario, b config.
 			return WithoutBonus{}, err
 		}
 		baseline = m.metrics
-		swaps, err := e.alternatives(winner)
+		swaps, err := e.alternatives(winner, nil)
 		if err != nil {
 			return WithoutBonus{}, err
 		}
@@ -118,6 +122,11 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		t.Fatalf("missing DPS scenario or checkpoint directory for %+v", task)
 	}
 	s := c.Scenarios[si]
+	policy := s.Policy
+	if os.Getenv("SEARCH_MODE") == "exhaustive" {
+		c.Ranking.TargetErrorPct = policy.Exhaustive.TargetErrorPct
+		s.Policy = nil
+	}
 	bi := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == task.Build })
 	if bi < 0 {
 		t.Fatalf("%s: unknown build %s", s.Spec, task.Build)
@@ -145,8 +154,24 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 	startSegment(t, c, upstream, b, dir, task)
 	sims := liveSimulations{}
 	var run *buildRun
-	if task.Kind == "build" {
-		run, err = runBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims)
+	if task.Kind == "screen" {
+		screen, err := screenBuilds(s, c.Ranking, sims)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var full, local []string
+		for _, idx := range screen.order {
+			if screen.screened[idx] {
+				local = append(local, s.Builds[idx].ID)
+			} else {
+				full = append(full, s.Builds[idx].ID)
+			}
+		}
+		saveAcceptance(t, dir, "screen.json", map[string]any{"leader": s.Builds[screen.order[0]].ID, "full": full, "local": local})
+		return
+	}
+	if task.Kind == "build" && !task.Local {
+		run, err = searchBuild(s, b, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, false)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {
@@ -156,19 +181,55 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		if err := json.Unmarshal(data, &snap); err != nil {
 			t.Fatal(err)
 		}
-		if snap.Spec != s.Spec || snap.Build != b.ID || snap.Gear == nil {
+		if snap.Spec != s.Spec || (snap.Build != b.ID && !task.Local) || snap.Gear == nil {
 			t.Fatalf("unexpected input snapshot for %+v", task)
 		}
 		switch task.Kind {
-		case "bonus":
-			adapter.SimulationStage("set bonus")
-			row, err := snap.simulateWithoutBonus(s, b, &all, c.Ranking, task.Bonus, sims)
+		case "build":
+			run, err = searchScreenedBuild(b, snap.Gear, snap.Metrics, func(build config.TalentBuild, local bool) (*buildRun, error) {
+				return searchBuild(s, build, s.DefaultRace, &all, c.Pruning, c.Ranking, sims, local)
+			})
 			if err != nil {
 				t.Fatal(err)
 			}
+		case "bonus":
+			adapter.SimulationStage("set bonus")
+			base := pb.CloneOf(b.Settings)
+			base.Player.Race = snap.Race
+			limit, err := parseBonus(task.Bonus)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e := engine{id: s.Spec + "/" + b.ID, base: base, all: &all, cfg: c.Ranking, sims: sims, limit: limit, measured: map[loadout]measurement{}}
+			var row WithoutBonus
+			if !slices.Contains(snap.Bonuses, task.Bonus) && os.Getenv("SEARCH_MODE") == "exhaustive" && os.Getenv("GAP_REFERENCE") != "" {
+				g := fromProto(snap.Gear)
+				if !all.legal(g, limit) {
+					t.Fatal("unconstrained winner still activates excluded bonus")
+				}
+				if _, err = e.measure(g); err != nil {
+					t.Fatal(err)
+				}
+				row = WithoutBonus{Bonus: task.Bonus, Best: e.set(g), Change: difference(snap.Metrics, snap.Metrics)}
+			} else {
+				row, err = snap.simulateWithoutBonus(s, b, &all, c.Ranking, task.Bonus, sims)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			saveAcceptance(t, dir, "bonus.json", row)
+			g, err := loadoutFromSet(row.Best)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeGap(t, dir, task, &e, c, policy, g, false)
 			t.Logf("%s/%s without %s: %.3f DPS (%+.3f%%)", s.Spec, b.ID, row.Bonus, row.Best.Metrics.DPS.Mean, row.Change.DPSPct)
 			return
 		case "race":
+			if task.ReferenceRace != 0 && task.ReferenceRace != snap.ChallengerRace {
+				snap.ChallengerRace = task.ReferenceRace
+				snap.ChallengerGear = snap.Gear
+			}
 			if snap.ChallengerGear == nil || snap.ChallengerRace == s.DefaultRace {
 				t.Fatal("missing winning challenger")
 			}
@@ -195,6 +256,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 		if err != nil {
 			t.Fatal(err)
 		}
+		snap.Races = races
 		if len(races) != len(s.EligibleRaces) {
 			t.Fatal("race comparison incomplete")
 		}
@@ -202,7 +264,98 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 			snap.ChallengerRace, snap.ChallengerGear = race, gear.equipment()
 		}
 	}
-	data, err := json.Marshal(snap)
+	snap.Screened = run.report.Screened
+	saveAcceptance(t, dir, "snapshot.json", snap)
+	saveAcceptance(t, dir, "result.json", run.report)
+	writeGap(t, dir, task, &run.engine, c, policy, run.best, snap.Screened)
+}
+
+func loadoutFromSet(set Set) (loadout, error) {
+	var g loadout
+	for _, item := range set.Gear {
+		found := false
+		for i := range g {
+			if adapter.ItemSlot(i).String() != item.Slot {
+				continue
+			}
+			if item.ID <= 0 || g[i].ID != 0 {
+				return g, fmt.Errorf("invalid saved item in %s", item.Slot)
+			}
+			g[i] = piece{pool.ItemKey{ID: item.ID, SuffixID: item.SuffixID}, item.Enchant}
+			found = true
+			break
+		}
+		if !found {
+			return g, fmt.Errorf("unknown saved slot %q", item.Slot)
+		}
+	}
+	return g, nil
+}
+
+func writeGap(t *testing.T, dir string, task acceptanceTask, e *engine, c *config.Catalog, policy *config.SearchPolicy, current loadout, screened bool) {
+	t.Helper()
+	path := os.Getenv("GAP_REFERENCE")
+	if path == "" {
+		return
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var other loadout
+	if task.Kind == "bonus" {
+		var row WithoutBonus
+		if err = json.Unmarshal(data, &row); err != nil || row.Bonus != task.Bonus {
+			t.Fatalf("invalid reference bonus %q: %v", row.Bonus, err)
+		}
+		other, err = loadoutFromSet(row.Best)
+		if err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		var ref acceptanceSnapshot
+		if err = json.Unmarshal(data, &ref); err != nil {
+			t.Fatal(err)
+		}
+		if ref.Spec != task.Spec || ref.Build != task.Build || ref.Race != e.base.Player.Race || ref.Gear == nil {
+			t.Fatal("gap reference target mismatch")
+		}
+		other = fromProto(ref.Gear)
+	}
+	adapter.SimulationStage("gap comparison")
+	rc := c.Ranking
+	rc.TargetErrorPct = policy.Exhaustive.TargetErrorPct
+	compare := func(g loadout) adapter.DPSMeasurement {
+		pair, ok := e.pair(g)
+		if !ok || !e.all.legal(g, e.limit) {
+			t.Fatal("invalid comparison gear")
+		}
+		m, err := e.sims.loadout(e.id, withGear(e.base, g, pair), rc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	fastGear, refGear := current, other
+	if os.Getenv("SEARCH_MODE") == "exhaustive" {
+		fastGear, refGear = other, current
+	}
+	fast, reference := compare(fastGear), compare(refGear)
+	gap, margin := pairedDifference(fast.Iterations, reference.Iterations)
+	n := min(len(fast.Iterations), len(reference.Iterations))
+	mean := func(v []float64) float64 {
+		var sum float64
+		for _, x := range v[:n] {
+			sum += x
+		}
+		return sum / float64(n)
+	}
+	saveAcceptance(t, dir, "gap.json", map[string]any{"spec": task.Spec, "build": task.Build, "race": e.base.Player.Race.String(), "kind": task.Kind, "bonus": task.Bonus, "seed_scenario": e.id, "precision_pct": rc.TargetErrorPct, "samples": n, "fast_dps": mean(fast.Iterations), "reference_dps": mean(reference.Iterations), "gap_pct": gap, "margin_pct": margin, "screened": screened, "policy": policy, "pruning": c.Pruning, "ranking": c.Ranking})
+}
+
+func saveAcceptance(t *testing.T, dir, name string, value any) {
+	t.Helper()
+	data, err := json.Marshal(value)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -210,7 +363,7 @@ func runAcceptanceTask(t *testing.T, c *config.Catalog, upstream adapter.Presets
 	if err := os.MkdirAll(output, 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(output, "snapshot.json"), data, 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(output, name), data, 0644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -223,6 +376,9 @@ func checkSwapCoverage(t *testing.T, run *buildRun) {
 		seen := map[pool.ItemKey]bool{}
 		for _, row := range run.report.Alternatives[slot.String()] {
 			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
+			if run.policy != nil && key == run.best[slot].ItemKey {
+				t.Fatalf("%s: winner listed as its own alternative %+v", slot, key)
+			}
 			if seen[key] {
 				t.Fatalf("%s: duplicate measured alternative %+v", slot, key)
 			}
@@ -238,6 +394,45 @@ func checkSwapCoverage(t *testing.T, run *buildRun) {
 			if wearable && run.all.legal(g, bonusLimit{}) && !seen[item.Key()] {
 				t.Fatalf("%s: missing measured alternative %+v", slot, item.Key())
 			}
+		}
+	}
+}
+
+func TestExhaustiveGapDirection(t *testing.T) {
+	item := &pool.Item{Gear: &adapter.GearItem{Id: 22384}}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {item}}}, nil)
+	e.sims = raceEnchantSim{}
+	e.id = "warrior/fury"
+	fast := loadout{}
+	fast[adapter.MainHand].ItemKey = item.Key()
+	exhaustive := fast
+	exhaustive[adapter.MainHand].enchant = 2563
+	dir := t.TempDir()
+	task := acceptanceTask{Spec: "warrior", Build: "fury", Kind: "build"}
+	cfg := config.Catalog{Ranking: config.Ranking{TargetErrorPct: .2}}
+	policy := config.SearchPolicy{}
+	policy.Exhaustive.TargetErrorPct = .1
+	for _, mode := range []string{"fast", "exhaustive"} {
+		current, other := fast, exhaustive
+		if mode == "exhaustive" {
+			current, other = exhaustive, fast
+		}
+		snap := acceptanceSnapshot{Spec: task.Spec, Build: task.Build, Race: e.base.Player.Race, Gear: other.equipment()}
+		saveAcceptance(t, dir, "reference.json", snap)
+		t.Setenv("GAP_REFERENCE", filepath.Join(dir, "output", "reference.json"))
+		t.Setenv("SEARCH_MODE", mode)
+		writeGap(t, dir, task, e, &cfg, &policy, current, false)
+		data, err := os.ReadFile(filepath.Join(dir, "output", "gap.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var row struct {
+			Gap       float64 `json:"gap_pct"`
+			Fast      float64 `json:"fast_dps"`
+			Reference float64 `json:"reference_dps"`
+		}
+		if err = json.Unmarshal(data, &row); err != nil || row.Fast != 100 || row.Reference != 110 || row.Gap >= -9 || row.Gap <= -10 {
+			t.Fatalf("%s gap: %+v, %v", mode, row, err)
 		}
 	}
 }
