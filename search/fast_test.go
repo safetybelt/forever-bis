@@ -124,6 +124,37 @@ func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
 	}
 }
 
+func TestRefinePromotesMeasuredRunnerUpInSameSlot(t *testing.T) {
+	helm := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
+	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}}
+	var incumbent, screenLeader, runnerUp loadout
+	screenLeader[0].ItemKey = helm.Key()
+	runnerUp[0].ItemKey = hood.Key()
+	screen := map[loadout]float64{incumbent: 100, screenLeader: 103, runnerUp: 102}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {helm, hood}}},
+		func(g loadout) float64 { return screen[g] })
+	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 2}}
+	for g, dps := range map[loadout]float64{incumbent: 100, screenLeader: 99, runnerUp: 101} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Error95: 0.2}}}
+	}
+
+	final, rows, err := e.refine([]contender{{incumbent, 100}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if final != runnerUp {
+		t.Fatalf("refine returned head item %d, want measured runner-up %d", final[0].ID, runnerUp[0].ID)
+	}
+	if len(rows) != 1 || rows[0].gear != screenLeader || rows[0].score != 99 {
+		t.Fatalf("expected the losing helm as the only alternative to the hood, got %+v", rows)
+	}
+
+	e.policy.Search.RefineRounds = 1
+	if _, _, err := e.refine([]contender{{incumbent, 100}}); err == nil {
+		t.Fatal("expected an error when another round is needed at the configured cap")
+	}
+}
+
 func TestLocalSearchSetAndIncumbent(t *testing.T) {
 	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
 	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267, SetId: 1}}

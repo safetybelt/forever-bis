@@ -51,7 +51,7 @@ func deterministicDPS(t *testing.T, fast bool) {
 		Builds: []config.TalentBuild{{ID: "frost", Settings: base}}}
 	if fast {
 		s.Builds[0].PresetGear = preset.equipment()
-		s.Policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}
+		s.Policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}
 	}
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: items}}
 	pc := config.Pruning{ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}

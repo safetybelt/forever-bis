@@ -130,13 +130,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 	winner := finalists[0].gear
 	if e.policy != nil {
-		winner, confirmed, err := e.fastRefine(winner)
-		if err != nil {
-			return loadout{}, nil, err
-		}
-		adapter.SimulationStage("alternatives")
-		swaps, err := e.alternatives(winner, confirmed)
-		return winner, swaps, err
+		return e.refineWithAlternatives(winner)
 	}
 	for {
 		swaps, err := e.alternatives(winner, nil)
@@ -157,6 +151,33 @@ func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 		}
 		winner = best
 	}
+}
+
+func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, error) {
+	for range e.policy.Search.RefineRounds {
+		winner, confirmed, err := e.fastRefine(start)
+		if err != nil {
+			return loadout{}, nil, err
+		}
+		adapter.SimulationStage("alternatives")
+		swaps, err := e.alternatives(winner, confirmed)
+		if err != nil {
+			return loadout{}, nil, err
+		}
+		// A screened slot leader can lose while its measured runner-up wins.
+		var best *swapResult
+		for i := range swaps {
+			swap := &swaps[i]
+			if (best == nil || swap.score > best.score) && e.beats(swap.gear, winner) {
+				best = swap
+			}
+		}
+		if best == nil {
+			return winner, swaps, nil
+		}
+		start = best.gear
+	}
+	return loadout{}, nil, fmt.Errorf("%s: measured alternatives still improved the winner after %d refinement rounds", e.id, e.policy.Search.RefineRounds)
 }
 
 func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult) BuildSearch {

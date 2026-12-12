@@ -191,7 +191,7 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	staff := &adapter.GearItem{Id: 15278}
 	items := []*pool.Item{{Gear: &adapter.GearItem{Id: 871}}, {Gear: staff, SuffixID: 12907}, {Gear: staff, SuffixID: 12918}}
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
-	e.policy = &config.SearchPolicy{}
+	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 1}}
 	for _, en := range adapter.LoadItemDatabase().Enchants {
 		if en.EffectId == 1900 || en.EffectId == 2563 {
 			for _, item := range items[:2] {

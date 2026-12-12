@@ -9,6 +9,7 @@ type Search struct {
 	WeaponsPerHand              int     `json:"weapons_per_hand"`
 	BuildScreenPct              float64 `json:"build_screen_pct"`
 	ScreenErrorPct              float64 `json:"screen_error_pct"`
+	RefineRounds                int     `json:"refine_rounds"`
 }
 type LocalSearch struct {
 	Seeds          int `json:"seeds"`
@@ -27,6 +28,9 @@ type SearchPolicy struct {
 
 func (p SearchPolicy) Validate() error {
 	s := p.Search
+	if s.RefineRounds < 1 {
+		return fmt.Errorf("search.refine_rounds must be positive")
+	}
 	if s.WeaponBeamWidth < 1 || s.WeaponsPerHand < 1 || s.WeaponEffectEnchantsPerSlot < 0 || s.EffectEnchantsPerSlot < 0 {
 		return fmt.Errorf("invalid weapon or enchant screen limits")
 	}
