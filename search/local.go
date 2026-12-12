@@ -222,6 +222,20 @@ func (e *engine) confirmSwap(start, best loadout) (loadout, error) {
 	return start, nil
 }
 
+// Check swaps in screen order. Reaching the incumbent ends the search.
+func (e *engine) firstConfirmedSwap(start loadout, rows []contender) (loadout, error) {
+	for _, row := range rows {
+		if row.gear == start {
+			break
+		}
+		next, err := e.confirmSwap(start, row.gear)
+		if err != nil || next != start {
+			return next, err
+		}
+	}
+	return start, nil
+}
+
 func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error) {
 	start = e.all.seed(start, e.limit)
 	if err := e.prepareScreens(start); err != nil {
@@ -275,7 +289,11 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 				choices = append(choices, g)
 			}
 		}
-		next, err := e.improve(start, choices)
+		enchants, err := e.rankWith(choices, int32(len(choices)))
+		if err != nil {
+			return start, nil, err
+		}
+		next, err := e.firstConfirmedSwap(start, enchants)
 		if err != nil {
 			return start, nil, err
 		}
@@ -298,15 +316,9 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 		// Confirm the best remaining screened swap. A false positive in one
 		// slot must not hide an improvement already found in another slot.
 		slices.SortStableFunc(leaders, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
-		g := next
-		for _, leader := range leaders {
-			g, err = e.confirmSwap(next, leader.gear)
-			if err != nil {
-				return start, nil, err
-			}
-			if g != next {
-				break
-			}
+		g, err := e.firstConfirmedSwap(next, leaders)
+		if err != nil {
+			return start, nil, err
 		}
 		if g == start {
 			return g, confirmed, nil

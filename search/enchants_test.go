@@ -216,12 +216,13 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	if err != nil || final != winner || len(rows) != 2 || len(sim.measured) != 2 {
 		t.Fatalf("published %d rows with %d high-precision calls, error %v", len(rows), len(sim.measured), err)
 	}
-	if slices.ContainsFunc(sim.finalists, func(n int32) bool { return n != 1 }) {
-		t.Fatalf("requested extra bulk finalists: %v", sim.finalists)
-	}
 	// Refinement screens both suffixes and both enchant choices together.
 	var slotScreens int
-	for _, batch := range sim.batches {
+	for i, batch := range sim.batches {
+		hasReplacement := slices.ContainsFunc(batch, func(g loadout) bool { return g[slot].ItemKey != winner[slot].ItemKey })
+		if hasReplacement && sim.finalists[i] != 1 {
+			t.Fatalf("requested %d bulk finalists for replacements, want one", sim.finalists[i])
+		}
 		if !slices.Contains(batch, winner) || len(batch) < 5 {
 			continue
 		}

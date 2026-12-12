@@ -124,6 +124,47 @@ func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
 	}
 }
 
+func TestRefineTriesNextScreenedEnchantAfterFalsePositive(t *testing.T) {
+	slot := adapter.MainHand
+	weapon := &pool.Item{Gear: &adapter.GearItem{Id: 871}}
+	var incumbent loadout
+	incumbent[slot].ItemKey = weapon.Key()
+	leader, runnerUp := incumbent, incumbent
+	leader[slot].enchant, runnerUp[slot].enchant = 1900, 2563
+	screen := map[loadout]float64{incumbent: 100, leader: 103, runnerUp: 102}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {weapon}}},
+		func(g loadout) float64 { return screen[g] })
+	e.all.enchants[slot][weapon.Key().ID] = []*adapter.Enchant{{EffectId: 1900}, {EffectId: 2563}}
+	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 1}}
+	for g, dps := range map[loadout]float64{incumbent: 100, leader: 99, runnerUp: 101} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Error95: 0.2}}}
+	}
+	final, _, err := e.refine([]contender{{incumbent, 100}})
+	if err != nil || final != runnerUp {
+		t.Fatalf("refine returned enchant %d, want the 101 DPS enchant %d, error %v", final[slot].enchant, runnerUp[slot].enchant, err)
+	}
+}
+
+func TestRefinePromotesHighestMeasuredAlternativeAcrossSlots(t *testing.T) {
+	helm := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
+	neck := &pool.Item{Gear: &adapter.GearItem{Id: 15411}}
+	var incumbent, first, later, both loadout
+	first[0].ItemKey, later[1].ItemKey = helm.Key(), neck.Key()
+	both[0], both[1] = first[0], later[1]
+	// Both single swaps lose the screen, so promotion depends on the measured rows.
+	screen := map[loadout]float64{incumbent: 100, first: 99, later: 98, both: 95}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {helm}, 1: {neck}}},
+		func(g loadout) float64 { return screen[g] })
+	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 2}}
+	for g, dps := range map[loadout]float64{incumbent: 100, first: 101, later: 102, both: 95} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Error95: 0.2}}}
+	}
+	final, _, err := e.refineWithAlternatives(incumbent)
+	if err != nil || final != later {
+		t.Fatalf("promoted head %d, neck %d, want the 102 DPS neck swap, error %v", final[0].ID, final[1].ID, err)
+	}
+}
+
 func TestRefinePromotesMeasuredRunnerUpInSameSlot(t *testing.T) {
 	helm := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
 	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}}
