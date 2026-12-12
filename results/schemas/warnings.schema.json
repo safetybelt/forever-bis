@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/warnings.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "unsimulated_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "minimum": 1},
+          "random_suffix_id": {"type": "integer"},
+          "name": {"type": "string", "minLength": 1},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "spec": {"$ref": "common.schema.json#/$defs/spec"},
+                "list": {"$ref": "common.schema.json#/$defs/list"}
+              },
+              "required": ["spec", "list"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["id", "random_suffix_id", "name", "results"],
+        "additionalProperties": false
+      }
+    },
+    "known_issues": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+      "propertyNames": {"$ref": "common.schema.json#/$defs/spec"}
+    }
+  },
+  "required": ["schema_version", "unsimulated_effects", "known_issues"],
+  "additionalProperties": false
+}

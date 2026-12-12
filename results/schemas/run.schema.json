@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/run.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {"$ref": "common.schema.json#/$defs/runId"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "upstream_commit": {"$ref": "common.schema.json#/$defs/commit"},
+    "commit": {"$ref": "common.schema.json#/$defs/commit"},
+    "status": {"enum": ["complete", "incomplete"]},
+    "wall_seconds": {"type": "number", "minimum": 0},
+    "runner_seconds": {"type": "number", "minimum": 0},
+    "current_phase": {"type": "integer", "minimum": 1},
+    "fight_profile_versions": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+    "fight_profile_provenance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "upstream_commit": {"$ref": "common.schema.json#/$defs/commit"},
+          "upstream_files": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+        },
+        "required": ["upstream_commit", "upstream_files"],
+        "additionalProperties": false
+      }
+    },
+    "buff_profile_versions": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+    "superseded_bridges": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/spec"}, "uniqueItems": true},
+    "specs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "role": {"enum": ["dps", "tank"]},
+          "status": {"enum": ["complete", "pending"]},
+          "lists": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dps": {"enum": ["complete", "pending"]},
+              "tank-threat": {"enum": ["complete", "pending"]},
+              "tank-survival": {"enum": ["complete", "pending"]}
+            }
+          }
+        },
+        "required": ["role", "status", "lists"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"role": {"const": "dps"}}},
+            "then": {"properties": {"lists": {"minProperties": 1, "maxProperties": 1, "required": ["dps"]}}},
+            "else": {
+              "properties": {
+                "lists": {"minProperties": 2, "maxProperties": 2, "required": ["tank-threat", "tank-survival"]}
+              }
+            }
+          },
+          {
+            "if": {"properties": {"status": {"const": "pending"}}},
+            "then": {"properties": {"lists": {"patternProperties": {".*": {"const": "pending"}}}}},
+            "else": {
+              "properties": {
+                "lists": {
+                  "anyOf": [
+                    {"required": ["dps"], "properties": {"dps": {"const": "complete"}}},
+                    {"required": ["tank-threat"], "properties": {"tank-threat": {"const": "complete"}}},
+                    {"required": ["tank-survival"], "properties": {"tank-survival": {"const": "complete"}}}
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "propertyNames": {"$ref": "common.schema.json#/$defs/spec"}
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "wall_seconds": {"type": "number", "minimum": 0},
+          "runner_seconds": {"type": "number", "minimum": 0},
+          "sims_run": {"type": "integer", "minimum": 0},
+          "iterations": {"type": "integer", "minimum": 0},
+          "cache_hits": {"type": "integer", "minimum": 0},
+          "stages": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "wall_seconds": {"type": "number", "minimum": 0},
+                "runner_seconds": {"type": "number", "minimum": 0},
+                "sims_run": {"type": "integer", "minimum": 0},
+                "iterations": {"type": "integer", "minimum": 0},
+                "cache_hits": {"type": "integer", "minimum": 0}
+              },
+              "required": ["wall_seconds", "runner_seconds", "sims_run", "iterations", "cache_hits"],
+              "additionalProperties": false
+            }
+          },
+          "mode": {"enum": ["skip", "incremental", "refresh", "full"]},
+          "reason": {"type": "string", "minLength": 1},
+          "base_run": {"$ref": "common.schema.json#/$defs/runId"},
+          "fingerprints": {
+            "type": "object",
+            "properties": {
+              "engine": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "sim": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "settings": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "pool": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "dependencies": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            },
+            "required": ["engine", "sim", "settings", "pool", "dependencies"],
+            "additionalProperties": false
+          },
+          "weekly_audit": {
+            "type": "object",
+            "properties": {"passed": {"type": "boolean"}, "gap_pct": {"type": "number"}},
+            "required": ["passed", "gap_pct"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["wall_seconds", "runner_seconds", "sims_run", "iterations", "cache_hits", "stages"],
+        "additionalProperties": false
+      }
+    },
+    "source_runs": {
+      "type": "object",
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/runId"},
+      "propertyNames": {"$ref": "common.schema.json#/$defs/spec"}
+    },
+    "change_reason": {"$ref": "common.schema.json#/$defs/changeReason"}
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "timestamp",
+    "upstream_commit",
+    "commit",
+    "status",
+    "wall_seconds",
+    "runner_seconds",
+    "current_phase",
+    "fight_profile_versions",
+    "fight_profile_provenance",
+    "buff_profile_versions",
+    "specs",
+    "targets"
+  ],
+  "additionalProperties": false
+}

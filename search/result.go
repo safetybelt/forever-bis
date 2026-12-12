@@ -9,25 +9,29 @@ import (
 )
 
 type Metrics struct {
-	scenario     string
-	iterations   []float64
-	DPS          adapter.Estimate `json:"dps"`
-	TPS          adapter.Estimate `json:"tps"`
-	ManaLeft     float64          `json:"mana_left"`
-	ManaSamples  int              `json:"mana_left_samples"`
-	SecondsOOM   float64          `json:"seconds_oom"`
-	MetPrecision bool             `json:"met_precision"`
+	scenario      string
+	iterations    []float64
+	DPS           adapter.Estimate  `json:"dps"`
+	TPS           adapter.Estimate  `json:"tps"`
+	TMI           *adapter.Estimate `json:"tmi,omitempty"`
+	ChanceOfDeath *float64          `json:"chance_of_death,omitempty"`
+	ManaLeft      float64           `json:"mana_left"`
+	ManaSamples   int               `json:"mana_left_samples"`
+	SecondsOOM    float64           `json:"seconds_oom"`
+	MetPrecision  bool              `json:"met_precision"`
 }
 
 type Change struct {
-	DPSPct        float64  `json:"dps_pct"`
-	ErrorPct      float64  `json:"error_pct"`
-	Tie           bool     `json:"tie_with_bis"`
-	TPSPct        *float64 `json:"tps_pct,omitempty"`
-	ManaLeftPct   *float64 `json:"mana_left_pct,omitempty"`
-	SecondsOOMPct *float64 `json:"seconds_oom_pct,omitempty"`
-	ManaLeft      float64  `json:"mana_left_delta"`
-	SecondsOOM    float64  `json:"seconds_oom_delta"`
+	DPSPct           float64  `json:"dps_pct"`
+	ErrorPct         float64  `json:"error_pct"`
+	Tie              bool     `json:"tie_with_bis"`
+	TPSPct           *float64 `json:"tps_pct,omitempty"`
+	TMIPct           *float64 `json:"tmi_pct,omitempty"`
+	DeathChanceDelta *float64 `json:"chance_of_death_delta,omitempty"`
+	ManaLeftPct      *float64 `json:"mana_left_pct,omitempty"`
+	SecondsOOMPct    *float64 `json:"seconds_oom_pct,omitempty"`
+	ManaLeft         float64  `json:"mana_left_delta"`
+	SecondsOOM       float64  `json:"seconds_oom_delta"`
 }
 
 func difference(m, base Metrics) Change {

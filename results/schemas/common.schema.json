@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/common.schema.json",
+  "$defs": {
+    "spec": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "list": {"enum": ["dps", "tank-threat", "tank-survival"]},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"},
+    "commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "estimate": {
+      "type": "object",
+      "properties": {
+        "Mean": {"type": "number"},
+        "Error95": {"type": "number", "minimum": 0},
+        "Samples": {"type": "integer", "minimum": 0}
+      },
+      "required": ["Mean", "Error95", "Samples"],
+      "additionalProperties": false
+    },
+    "changeReason": {"enum": ["upstream_change", "config_change", "weekly_full_run", "result_change", "new_item"]},
+    "itemSource": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "enum": ["unknown", "raid", "dungeon", "crafted", "pvp", "reputation", "world_drop", "quest", "vendor"]
+        },
+        "zone_id": {"type": "integer"},
+        "zone": {"type": "string"},
+        "npc_id": {"type": "integer"},
+        "npc": {"type": "string"},
+        "drop_name": {"type": "string"},
+        "condition": {"type": "string"},
+        "profession": {"type": "string"},
+        "binding": {"type": "string"},
+        "spell_id": {"type": "integer"},
+        "quest_id": {"type": "integer"},
+        "quest": {"type": "string"},
+        "faction_id": {"type": "integer"},
+        "faction": {"type": "string"},
+        "standing": {"type": "string"},
+        "side": {"enum": ["Alliance", "Horde"]},
+        "pvp_rank": {"type": "string"}
+      },
+      "required": ["category"],
+      "additionalProperties": false
+    },
+    "restriction": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["faction", "faction_source", "profession"]},
+        "faction": {"enum": ["Alliance", "Horde"]},
+        "profession": {"type": "string", "minLength": 1},
+        "skill_rank": {"type": "integer", "minimum": 1},
+        "set_id": {"type": "integer", "minimum": 1}
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "if": {"properties": {"kind": {"const": "profession"}}},
+      "then": {"required": ["profession"]},
+      "else": {"required": ["faction"]}
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "slot": {"type": "string", "minLength": 1},
+        "id": {"type": "integer", "minimum": 1},
+        "random_suffix_id": {"type": "integer", "not": {"const": 0}},
+        "suffix_name": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "ilvl": {"type": "integer", "minimum": 0},
+        "enchant": {"type": "integer", "minimum": 0},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/itemSource"}, "minItems": 1},
+        "restrictions": {"type": "array", "items": {"$ref": "#/$defs/restriction"}},
+        "new_item": {"type": "boolean"},
+        "unsimulated_effect": {"type": "boolean"}
+      },
+      "required": ["slot", "id", "name", "ilvl", "enchant", "sources", "restrictions", "new_item", "unsimulated_effect"],
+      "additionalProperties": false,
+      "dependentRequired": {"random_suffix_id": ["suffix_name"], "suffix_name": ["random_suffix_id"]}
+    }
+  }
+}

@@ -23,9 +23,11 @@ func main() {
 	dps := flag.String("dps", "", "search one configured DPS spec")
 	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
+	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
+	previous := flag.String("previous", "", "previous published run directory for -assemble")
 	flag.Parse()
 	log.SetFlags(0)
-	if flag.NArg() != 0 {
+	if (*assemble == "" && (flag.NArg() != 0 || *previous != "")) || (*assemble != "" && (*dps != "" || *fingerprint != "" || *asOf != "" || *outputDir == "")) {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -36,6 +38,13 @@ func main() {
 	catalog, err := config.Load(os.DirFS(*configDir), upstream)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *assemble != "" {
+		if err := assembleRun(os.DirFS(*configDir), catalog, upstream, *assemble, *outputDir, *previous, flag.Args()); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("Assembled results in", *outputDir)
+		return
 	}
 	if *fingerprint != "" {
 		for _, s := range catalog.Scenarios {

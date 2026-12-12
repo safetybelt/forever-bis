@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/base.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "source": {"enum": ["siml", "build", "presets"]},
+    "upstream_files": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "bridge": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "value": {},
+          "path": {"type": "string", "minLength": 1},
+          "commit": {"$ref": "common.schema.json#/$defs/commit"}
+        },
+        "required": ["value", "path", "commit"],
+        "additionalProperties": false
+      },
+      "minProperties": 1
+    },
+    "build_upstream_files": {
+      "type": "object",
+      "additionalProperties": {"anyOf": [{"type": "array", "items": {"type": "string", "minLength": 1}}, {"type": "null"}]}
+    }
+  },
+  "required": ["schema_version", "source", "upstream_files", "build_upstream_files"],
+  "additionalProperties": false,
+  "if": {"properties": {"source": {"const": "presets"}}},
+  "then": {"required": ["bridge"]}
+}
