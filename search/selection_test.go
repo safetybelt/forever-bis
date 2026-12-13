@@ -113,3 +113,34 @@ func TestAlternativesSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
+	const slot = adapter.MainHand
+	const weaponID = 15278
+	var items []*pool.Item
+	group := selectionGroup{size: 1, maxVariants: 3}
+	for _, suffix := range []int32{12907, 12918, 12919} {
+		item := &pool.Item{Gear: &adapter.GearItem{Id: weaponID}, SuffixID: suffix}
+		items = append(items, item)
+		for _, enchant := range []int32{0, 1900, 2563} {
+			var g loadout
+			g[slot] = piece{item.Key(), enchant}
+			group.variants = append(group.variants, g)
+		}
+	}
+	// Every enchant on the leader beats every enchant on the next suffix.
+	// The margin still has to admit that second suffix, with its best enchant.
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, func(g loadout) float64 {
+		return 1000 - float64(g[slot].SuffixID-12907)*10 + float64(g[slot].enchant)/1000
+	})
+	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+	rows, err := e.screenGroup(slot, &group)
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("rows %v, error %v", rows, err)
+	}
+	for i, row := range rows {
+		if row.gear[slot] != (piece{items[i].Key(), 2563}) {
+			t.Errorf("finalist %d: %+v", i, row.gear[slot])
+		}
+	}
+}

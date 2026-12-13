@@ -130,6 +130,7 @@ type ItemOverride struct {
 }
 
 type projectSettings struct {
+	Alternatives Alternatives `json:"alternatives"`
 	SearchPolicy
 	Nightly struct {
 		TargetHours int `json:"target_hours"`
@@ -168,6 +169,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		if err != nil || !info.IsDir() {
 			return nil, fmt.Errorf("missing simulation directory %s for %s", dir, def.class)
 		}
+	}
+	if err := settings.Alternatives.Validate(); err != nil {
+		return nil, fmt.Errorf("settings.json: %w", err)
 	}
 	if err := settings.Validate(); err != nil {
 		return nil, fmt.Errorf("settings.json: %w", err)

@@ -27,19 +27,22 @@ type Alternatives struct {
 	ScreenMargin int `json:"screen_margin"`
 }
 type SearchPolicy struct {
-	Alternatives Alternatives `json:"alternatives"`
-	Search       Search       `json:"search"`
-	Local        LocalSearch  `json:"local_search"`
-	Exhaustive   struct {
+	Search     Search      `json:"search"`
+	Local      LocalSearch `json:"local_search"`
+	Exhaustive struct {
 		TargetErrorPct float64 `json:"target_error_pct"`
 		AlertPct       float64 `json:"alert_pct"`
 	} `json:"exhaustive"`
 }
 
-func (p SearchPolicy) Validate() error {
-	if p.Alternatives.Top < 1 || p.Alternatives.PerSource < 1 || p.Alternatives.ScreenMargin < 0 {
+func (a Alternatives) Validate() error {
+	if a.Top < 1 || a.PerSource < 1 || a.ScreenMargin < 0 {
 		return fmt.Errorf("alternatives requires positive group sizes and a nonnegative screen margin")
 	}
+	return nil
+}
+
+func (p SearchPolicy) Validate() error {
 	s := p.Search
 	if s.RefineRounds < 1 {
 		return fmt.Errorf("search.refine_rounds must be positive")
@@ -60,12 +63,13 @@ func (p SearchPolicy) Validate() error {
 }
 
 // Fingerprint identifies the search settings shared by a build and its dependent targets.
-func (p SearchPolicy) Fingerprint(pruning Pruning, ranking Ranking) (string, error) {
+func (p SearchPolicy) Fingerprint(alternatives Alternatives, pruning Pruning, ranking Ranking) (string, error) {
 	settings := struct {
+		Alternatives Alternatives `json:"alternatives"`
 		SearchPolicy
 		Pruning Pruning `json:"pruning"`
 		Ranking Ranking `json:"ranking"`
-	}{p, pruning, ranking}
+	}{alternatives, p, pruning, ranking}
 	data, err := json.Marshal(settings)
 	if err != nil {
 		return "", err

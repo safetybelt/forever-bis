@@ -75,25 +75,23 @@ func TestPinnedCatalog(t *testing.T) {
 		t.Fatal(err)
 	}
 	policy := settings.SearchPolicy
-	if policy.Alternatives != (Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}) {
-		t.Fatalf("alternatives selection: %+v", policy.Alternatives)
+	if settings.Alternatives != (Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}) {
+		t.Fatalf("alternatives selection: %+v", settings.Alternatives)
 	}
-	fingerprint, err := policy.Fingerprint(settings.Pruning, settings.Ranking)
+	fingerprint, err := policy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, change := range []func(*Alternatives){func(a *Alternatives) { a.Top++ }, func(a *Alternatives) { a.PerSource++ }, func(a *Alternatives) { a.ScreenMargin++ }} {
-		changed := policy
-		change(&changed.Alternatives)
-		got, err := changed.Fingerprint(settings.Pruning, settings.Ranking)
+		changed := settings.Alternatives
+		change(&changed)
+		got, err := policy.Fingerprint(changed, settings.Pruning, settings.Ranking)
 		if err != nil || got == fingerprint {
-			t.Fatalf("unchanged search fingerprint for %+v: %v", changed.Alternatives, err)
+			t.Fatalf("unchanged search fingerprint for %+v: %v", changed, err)
 		}
 	}
 	for _, invalid := range []Alternatives{{Top: 0, PerSource: 1}, {Top: 1, PerSource: 0}, {Top: 1, PerSource: 1, ScreenMargin: -1}} {
-		changed := policy
-		changed.Alternatives = invalid
-		if changed.Validate() == nil {
+		if invalid.Validate() == nil {
 			t.Fatalf("accepted invalid alternatives %+v", invalid)
 		}
 	}

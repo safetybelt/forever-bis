@@ -150,7 +150,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims simulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
-	fingerprint, err := policy.Fingerprint(c.Pruning, c.Ranking)
+	fingerprint, err := policy.Fingerprint(s.Alternatives, c.Pruning, c.Ranking)
 	if err != nil {
 		return err
 	}
