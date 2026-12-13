@@ -158,8 +158,12 @@ export function selectReport(request, reports) {
 export function resumeContext(request, report, requestedRevision) {
   if (!Array.isArray(report?.pending)) return request;
   // A newer segment may already have consumed this handoff.
-  if (request.previous && (request.logical !== report.run_id || request.previous !== report.workflow_run)) {
-    return { ...request, pending: [] };
+  if (request.previous) {
+    if (request.logical !== report.run_id) return { ...request, pending: [] };
+    const found = BigInt(report.workflow_run);
+    const previous = BigInt(request.previous);
+    if (found < previous) throw Error("Missing continuation handoff " + request.previous);
+    if (found > previous) return { ...request, pending: [] };
   }
   if (!request.previous && (request.spec || request.explicitSpecs || request.as_of)) return request;
   if (!!request.publish !== !!report.publish ||

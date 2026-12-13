@@ -20,13 +20,13 @@ test("an explicit spec selection starts fresh while a matching handoff is pendin
   assert.equal(resumeContext(acceptance,{...report,spec:"mage",publish:false}),acceptance);
 });
 
-const fullRequest = { logical: "A", previous: "A2", publish: true, specs: ["hunter", "mage"], as_of: "" };
+const fullRequest = { logical: "A", previous: "200", publish: true, specs: ["hunter", "mage"], as_of: "" };
 const fullHandoff = {
-  run_id: "A", workflow_run: "A2", publish: true, specs: ["hunter", "mage"], pending: ["hunter"],
+  run_id: "A", workflow_run: "200", publish: true, specs: ["hunter", "mage"], pending: ["hunter"],
   as_of: "2026-12-13T00:00:00Z", continuation: 1
 };
 const subsetReport = {
-  run_id: "B", workflow_run: "B1", publish: true, specs: ["mage"], explicitSpecs: true, pending: [],
+  run_id: "B", workflow_run: "201", publish: true, specs: ["mage"], explicitSpecs: true, pending: [],
   as_of: "2026-12-13T01:00:00Z", continuation: 0
 };
 
@@ -40,15 +40,20 @@ test("a full publish continuation resumes its handoff after an interleaved subse
 });
 
 test("a newer handoff for the same logical run supersedes the continuation before selection validation", () => {
-  const newer = { ...fullHandoff, workflow_run: "A3", continuation: 2 };
+  const newer = { ...fullHandoff, workflow_run: "1000", continuation: 2 };
   const report = selectReport(fullRequest, [subsetReport, newer, fullHandoff]);
-  assert.equal(report.workflow_run, "A3");
+  assert.equal(report.workflow_run, "1000");
   assert.deepEqual(resumeContext(fullRequest, report).pending, []);
   assert.deepEqual(resumeContext({ ...fullRequest, specs: ["mage"] }, report).pending, []);
 });
 
+test("an older handoff for the same logical run cannot supersede the requested handoff", () => {
+  const older = { ...fullHandoff, workflow_run: "99", continuation: 0 };
+  assert.throws(() => resumeContext(fullRequest, selectReport(fullRequest, [older])), /Missing continuation handoff 200/);
+});
+
 test("a continuation with only other logical runs fails with a missing handoff", () => {
-  assert.throws(() => selectReport(fullRequest, [subsetReport]), /Missing continuation handoff A2/);
+  assert.throws(() => selectReport(fullRequest, [subsetReport]), /Missing continuation handoff 200/);
 });
 
 test("subset runs require the published settings and retain original list provenance",()=>{

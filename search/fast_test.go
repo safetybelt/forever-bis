@@ -166,14 +166,15 @@ func TestRefinePromotesHighestMeasuredAlternativeAcrossSlots(t *testing.T) {
 }
 
 func TestRefinePromotesMeasuredRunnerUpInSameSlot(t *testing.T) {
-	helm := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
-	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}}
+	helm := &pool.Item{Gear: &adapter.GearItem{Id: 12640}, DisplayName: "Helm"}
+	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}, DisplayName: "Hood"}
 	var incumbent, screenLeader, runnerUp loadout
 	screenLeader[0].ItemKey = helm.Key()
 	runnerUp[0].ItemKey = hood.Key()
 	screen := map[loadout]float64{incumbent: 100, screenLeader: 103, runnerUp: 102}
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {helm, hood}}},
 		func(g loadout) float64 { return screen[g] })
+	e.id = "warrior/fury"
 	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 2}}
 	for g, dps := range map[loadout]float64{incumbent: 100, screenLeader: 99, runnerUp: 101} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Error95: 0.2}}}
@@ -191,8 +192,19 @@ func TestRefinePromotesMeasuredRunnerUpInSameSlot(t *testing.T) {
 	}
 
 	e.policy.Search.RefineRounds = 1
-	if _, _, err := e.refine([]contender{{incumbent, 100}}); err == nil {
-		t.Fatal("expected an error when another round is needed at the configured cap")
+	final, rows, err = e.refine([]contender{{incumbent, 100}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if final != incumbent || len(rows) != 2 || !slices.Contains(rows, swapResult{0, contender{screenLeader, 99}}) ||
+		!slices.Contains(rows, swapResult{0, contender{runnerUp, 101}}) {
+		t.Fatalf("expected the round-1 incumbent and both measured alternatives, got head %d and %v", final[0].ID, rows)
+	}
+	checks := swapChecks(e.report("test", final, nil, rows))
+	if !slices.ContainsFunc(checks, func(c Check) bool {
+		return c.Name == "local optimum" && c.Subject == "ItemSlotHead Hood" && !c.Passed
+	}) {
+		t.Fatalf("expected the beating hood to fail the local-optimum check, got %+v", checks)
 	}
 }
 
