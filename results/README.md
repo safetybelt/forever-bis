@@ -49,3 +49,11 @@ When supplying results from an earlier run, `source_runs` maps each carried spec
 The assembler validates the generated files against the schemas in `schemas/` before writing. It writes the latest files and a byte-identical copy under `runs/<run id>/`. Configured lists without result files are `pending`. Tier boundaries in `config/tierlist.json` measure percentage behind each ranking's leader. Specs tied within the combined 95% error margin share a rank and the tier of the highest score in their tie group.
 
 Both tank lists record `best.constraints.crit_immune` as `true`. The threat list records `tmi_max` and `tmi_margin_pct`, the ceiling and its percentage margin above the survivability set's TMI. The survival list records `tps_min` and `tps_rule`, the floor derived from the top DPS spec and the aggro rule used (`melee_110` or `ranged_130`). DPS lists omit `constraints`. The tank fixtures use example thresholds until #7 supplies them.
+
+## Manual DPS publish
+
+Dispatch the **DPS run** workflow with `publish` enabled. Leave `specs` empty for all DPS specs, or supply comma-separated scenario IDs to refresh a subset at the published pin and settings. The logical run's start time controls new-item flags across continuations. Set `as_of` to its RFC3339 value to reproduce those flags on another dispatch.
+
+Finished targets carry their dependencies, quality checks and simulation outputs. To compose downloaded winner artifacts locally, unpack each under its target ID and run `cmd/bis -compose <spec> -targets <directory> -output <list directory>` with the frozen workspace. The publish workflow assembles these lists on the current main checkout and opens a results PR. Failed quality checks appear first in a draft PR. Review the Vercel preview before merging.
+
+Compare two published trees with `node scripts/compare-results.mjs <first> <second>`. The comparison includes list bytes, cache and simulation counts, and history. It normalizes the current archive directory name, run identity, timestamp and timing values.

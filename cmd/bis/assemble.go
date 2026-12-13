@@ -19,6 +19,9 @@ func assembleRun(files fs.FS, catalog *config.Catalog, upstream adapter.Presets,
 	if err != nil {
 		return err
 	}
+	if err := results.Validate("metadata.json", data); err != nil {
+		return fmt.Errorf("%s: %w", metadataFile, err)
+	}
 	var metadata results.Metadata
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()

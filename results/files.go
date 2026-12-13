@@ -133,6 +133,23 @@ func publish(output, previous, runID, prevID string, files, previousFiles tree) 
 			return err
 		}
 	}
+	if previous == "" && current.Status == Complete {
+		return fmt.Errorf("output holds complete run %q; supply -previous", current.RunID)
+	}
+	if current.Status == Incomplete && current.RunID == runID {
+		path := filepath.Join(output, "runs", runID, "changes.json")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		var changes Changes
+		if err := json.Unmarshal(data, &changes); err != nil {
+			return err
+		}
+		if changes.PreviousRun != prevID {
+			return fmt.Errorf("continuing %q requires -previous for baseline %q", runID, changes.PreviousRun)
+		}
+	}
 	if current.RunID != "" && current.RunID != prevID && current.RunID != runID {
 		return fmt.Errorf("output already contains run %q; use it as -previous", current.RunID)
 	}

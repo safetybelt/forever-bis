@@ -1,0 +1,146 @@
+package search
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+)
+
+type composeSim struct {
+	weaponRanking
+	challenger adapter.Race
+}
+
+func (sim *composeSim) loadout(id string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+	g := fromProto(settings.Player.Equipment)
+	score := sim.score(g)
+	if strings.HasSuffix(id, "/screened") {
+		score -= 20
+	}
+	if strings.HasSuffix(id, "/promoted") {
+		score -= 25
+		if g[6].ID != 0 {
+			score += 35
+		}
+	}
+	if settings.Player.Race == sim.challenger {
+		score += 15
+	}
+	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: score, Error95: .1, Samples: 2}}, Iterations: []float64{score - 1, score + 1}}, nil
+}
+
+func TestComposeParallelDPS(t *testing.T) {
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{}, SetBonusPieces: map[int32]int{143: 2}}
+	db := adapter.LoadItemDatabase()
+	for slot, id := range map[adapter.ItemSlot]int32{6: 15063, 8: 15062} {
+		i := slices.IndexFunc(db.Items, func(item *adapter.GearItem) bool { return item.Id == id })
+		item := db.Items[i]
+		full.BySlot[slot] = []*pool.Item{{Gear: item, DisplayName: item.Name}}
+	}
+	base := fixtureEngine(t, full, nil).base
+	preset := loadout{}.equipment()
+	base.Player.Equipment = preset
+	troll, _ := adapter.ParseRace("RaceTroll")
+	s := config.Scenario{Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
+		Policy: &config.SearchPolicy{Search: config.Search{BuildScreenPct: 3, ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
+	for _, id := range []string{"screened", "promoted", "leader"} {
+		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
+	}
+	cfg := config.Catalog{Pruning: config.Pruning{ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}, Ranking: config.Ranking{InitialIterations: 10, MaxIterations: 200, TargetErrorPct: 5, Finalists: 2}}
+	sim := &composeSim{challenger: troll, weaponRanking: weaponRanking{score: func(g loadout) float64 {
+		score := 100.0
+		for _, p := range g {
+			if p.ID != 0 {
+				score += 5
+			}
+		}
+		return score
+	}}}
+	want, err := dps(s, full, cfg.Pruning, cfg.Ranking, sim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want.Build != "promoted" || !want.Builds[0].Screened || want.Builds[1].Screened || want.OtherRace == nil || len(want.OtherRace.Without) == 0 || len(want.Builds[0].Without) == 0 || len(want.Builds[1].Without) == 0 {
+		t.Fatalf("fixture did not exercise promotion, screening, race and bonus targets: %+v", want)
+	}
+
+	root := t.TempDir()
+	all := indexPool(full)
+	run := func(task Target, id, input string) {
+		t.Helper()
+		work := t.TempDir()
+		if input != "" {
+			data, err := os.ReadFile(filepath.Join(root, input, "snapshot.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = os.Mkdir(filepath.Join(work, "input"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err = os.WriteFile(filepath.Join(work, "input", "snapshot.json"), data, 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		b := s.Builds[slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == task.Build })]
+		if err := executeTarget(&cfg, s, b, task, work, &all, sim, s.Policy, nil); err != nil {
+			t.Fatal(err)
+		}
+		if err := saveTarget(work, "winner.json", map[string]string{"id": id, "kind": task.Kind}); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Rename(filepath.Join(work, "output"), filepath.Join(root, id)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run(Target{Kind: "screen", Spec: s.Spec, Build: "leader"}, "warrior-screen", "")
+	leader := "warrior-leader-build"
+	lastBonus := ""
+	build := func(task Target, id, input string) {
+		run(task, id, input)
+		var snap targetSnapshot
+		if err := readTarget(filepath.Join(root, id), "snapshot.json", &snap); err != nil {
+			t.Fatal(err)
+		}
+		for _, bonus := range snap.Bonuses {
+			hash := sha256.Sum256([]byte(bonus))
+			lastBonus = fmt.Sprintf("%s-without-%x", id, hash[:8])
+			run(Target{Kind: "bonus", Build: task.Build, Spec: s.Spec, Bonus: bonus}, lastBonus, id)
+		}
+	}
+	build(Target{Spec: s.Spec, Kind: "build", Build: "leader"}, leader, "")
+	for _, b := range s.Builds[:2] {
+		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID, Local: true}, "warrior-"+b.ID+"-build", leader)
+	}
+	build(Target{Spec: s.Spec, Kind: "race", Build: "promoted", ReferenceRace: troll}, fmt.Sprintf("warrior-promoted-race-%d", troll), "warrior-promoted-build")
+	got, err := Compose(s, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, err := json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	actual, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(actual, expected) {
+		t.Fatalf("composed DPS differs\ngot  %s\nwant %s", actual, expected)
+	}
+	if err := os.Remove(filepath.Join(root, lastBonus, "bonus.json")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Compose(s, root); err == nil || !strings.Contains(err.Error(), lastBonus) {
+		t.Fatalf("missing target: %v", err)
+	}
+}

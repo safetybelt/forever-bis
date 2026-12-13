@@ -20,7 +20,7 @@ const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acce
 
 // Frozen release metadata from baseline-pr83/upstream-pin.txt, checked again after download.
 export function frozenBaseline(context, pin) {
-  return context.parallel && context.mode === "fast" && !context.reference &&
+  return !context.publish && context.parallel && context.mode === "fast" && !context.reference &&
     pin === "9c28cd2e220fda3dd04c6506d3bd5140dc36827a" ? "baseline-pr83" : null;
 }
 
@@ -111,7 +111,7 @@ function setup() {
   output("segments", JSON.stringify(Array.from({ length: segments }, (_, i) => i + 1)));
   const context = jsonContext();
   const available = plan("specs", context.spec);
-  const specs = context.pending ?? available.map(s => s.spec);
+  const specs = context.pending ?? context.specs ?? available.map(s => s.spec);
   if (context.build && (!context.spec || !available[0].builds.some(b => b.build === context.build))) throw Error("Unknown build");
   const minutes = Number(context.minutes || settings.resume.segment_minutes);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > settings.resume.segment_minutes) throw Error("Invalid segment duration");
@@ -148,10 +148,17 @@ export function resumeContext(request, report, requestedRevision) {
   // A delayed automatic continuation can arrive after another dispatch has
   // consumed its handoff and the branch has started a newer logical run.
   if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
+  if (!request.previous && (request.spec || request.explicitSpecs || request.as_of)) return request;
+  if (!!request.publish !== !!report.publish ||
+      JSON.stringify(request.specs) !== JSON.stringify(report.specs) ||
+      (request.previous && request.as_of && request.as_of !== report.as_of)) {
+    if (request.previous) throw Error("Continuation selection differs from the original request");
+    return request;
+  }
   if (request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (requestedRevision && requestedRevision !== report.revision) return request;
-  if (!request.previous && !report.pending.length) return request;
-  return { ...(request.reference ? {reference:request.reference} : {}), ...(request.parallel !== undefined ? {parallel:request.parallel} : {}), ...(request.mode ? {mode: request.mode} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
+  if (!request.previous && (!report.pending.length || report.publish && report.status==="failure")) return request;
+  return { ...request, ...(report.publish ? {as_of:report.as_of} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
     pending: report.pending };
 }
@@ -162,9 +169,23 @@ function resolveRun() {
   }
   const request = { reference:env.REFERENCE_RUN || "",parallel: env.GITHUB_EVENT_NAME === "workflow_dispatch" && (env.SEARCH_MODE === "fast" || !!env.REFERENCE_RUN) && !env.BUILD, mode: env.SEARCH_MODE || "fast", logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
     spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
-  const prior = env.GITHUB_EVENT_NAME === "workflow_dispatch" && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
+  if (env.PUBLISH === "true") {
+    if (request.mode !== "fast" || request.build || request.spec || request.reference) throw Error("Publish uses the fast plan and the specs input");
+    const available = plan("specs", "").map(row => row.spec).sort();
+    const specs = env.SPECS ? env.SPECS.split(",").map(s=>s.trim()).sort() : available;
+    if (!specs.every(s=>available.includes(s)) || new Set(specs).size!==specs.length) throw Error("Expected unique configured DPS spec IDs");
+    if (env.AS_OF && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(env.AS_OF) || !Number.isFinite(Date.parse(env.AS_OF)))) throw Error("Invalid as_of timestamp");
+    Object.assign(request,{publish:true,parallel:true,specs,explicitSpecs:!!env.SPECS,as_of:env.AS_OF || ""});
+  } else if (env.SPECS || env.AS_OF) throw Error("specs and as_of require publish");
+  const explicit = request.explicitSpecs || request.spec || request.as_of;
+  const lookup = env.GITHUB_EVENT_NAME === "workflow_dispatch" && (!explicit || request.previous);
+  const prior = lookup && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
+  if (request.previous && !prior) throw Error("Missing continuation handoff "+request.previous);
   const report = prior ? previousReport(prior) : undefined;
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
+  if (context.publish && !context.as_of) {
+    context.as_of = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+context.logical)).created_at;
+  }
   output("context", JSON.stringify(context));
 }
 
@@ -335,7 +356,7 @@ export function specOutcomes(specs, segments, previousFailures = [], finished) {
 export function finish(github = gh) {
   const context = jsonContext();
   const previous = context.previous && context.pending ? previousReport(context.previous) : undefined;
-  const specs = context.pending ?? plan("specs", context.spec).map(s => s.spec);
+  const specs = context.pending ?? context.specs ?? plan("specs", context.spec).map(s => s.spec);
   const dir = join(root, "measurements");
   const current = [];
   for (const name of existsSync(dir) ? readdirSync(dir) : []) {
@@ -348,6 +369,7 @@ export function finish(github = gh) {
   }
   const finished = context.parallel ? spec => existsSync(join(dir,"finished-"+spec,"complete")) : undefined;
   const { pending, failed } = specOutcomes(specs, current, previous?.failed, finished);
+  if (context.publish && env.FAST_RESULT === "failure" && !failed.length) failed.push(...specs);
   const segments = [...(previous?.segments ?? []), ...current];
   const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
@@ -357,12 +379,18 @@ export function finish(github = gh) {
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
+    publish:context.publish, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || context.baseline || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
   });
-  if (context.parallel) gapReport(segments,context,!pending.length && !failed.length);
+  if (context.publish && failed.length) {
+    const failures = current.filter(s=>failed.includes(s.spec) && !["complete","incomplete"].includes(s.status)).map(s=>s.target_id || s.spec);
+    appendFileSync(env.GITHUB_STEP_SUMMARY,"Failed specs: "+failed.join(", ")+"\n\nFailed targets: "+failures.join(", ")+"\n");
+  }
+  if (context.publish && !pending.length && !failed.length) verifyTargetCoverage(new Map(segments.filter(s=>s.winner).map(s=>[s.winner.id,s.winner])));
+  if (!context.publish && context.parallel) gapReport(segments,context,!pending.length && !failed.length);
   output("failed", String(failed.length > 0));
   output("next", continuation(!pending.length,context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
 }
@@ -430,7 +458,8 @@ function gapReport(segments,context,complete) {
 
 export function dispatch(github = gh) {
   const report = json(join(root, "run.json"));
-  if (report.parallel && existsSync(join(root,"gaps.json"))) {
+  if (report.publish && report.status==="failure") return;
+  if (!report.publish && report.parallel && existsSync(join(root,"gaps.json"))) {
     for (const row of json(join(root,"gaps.json")).results) {
       if (!(row.gap?.gap_pct < -settings.exhaustive.alert_pct)) continue;
       const title = "Fast search gap for "+row.id+" at "+report.revision.slice(0,12);
@@ -440,7 +469,7 @@ export function dispatch(github = gh) {
         " iterations. [Gap table and stage measurements](https://github.com/"+env.GITHUB_REPOSITORY+"/actions/runs/"+report.workflow_run+").");
     }
   }
-  if (report.wall_seconds > settings.nightly.target_hours*3600) {
+  if (!report.publish && report.wall_seconds > settings.nightly.target_hours*3600) {
     const title = "DPS acceptance "+report.run_id+" exceeded "+settings.nightly.target_hours+" hours";
     const existing = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
     if (!existing.some(i=>i.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",[...report.targets.slice(0,5),...report.stages.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
@@ -450,7 +479,7 @@ export function dispatch(github = gh) {
     github("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
     return;
   }
-  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.reference ? ["-f","reference_run="+report.reference] : []),...(report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
+  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.reference ? ["-f","reference_run="+report.reference] : []),...(report.publish ? ["-f","publish=true","-f","specs="+(report.explicitSpecs ? report.specs.join(",") : "" ),"-f","as_of="+report.as_of] : report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

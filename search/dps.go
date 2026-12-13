@@ -95,6 +95,10 @@ func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incu
 // share the winning items and talents, and the strongest significant challenger
 // gets one additional full gear search.
 func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking) (*Result, error) {
+	return dps(s, full, pc, rc, liveSimulations{})
+}
+
+func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims simulations) (*Result, error) {
 	if s.Role != config.DPS || len(s.Builds) == 0 || !slices.Contains(s.EligibleRaces, s.DefaultRace) {
 		return nil, fmt.Errorf("%s: expected a DPS scenario with builds and an eligible default race", s.Spec)
 	}
@@ -103,7 +107,6 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	all := indexPool(full)
 	result := &Result{Spec: s.Spec}
-	sims := liveSimulations{}
 	screen, err := screenBuilds(s, rc, sims)
 	if err != nil {
 		return nil, err
@@ -115,13 +118,9 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		return nil, err
 	}
 	winner, bestBuild := searches[bestIndex], s.Builds[bestIndex]
-	for i, b := range s.Builds {
-		run := searches[i]
-		result.Builds = append(result.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: run.report.Best, Screened: run.report.Screened, Without: run.report.Without})
-	}
 	result.BuildSearch = winner.report
-	for i := range result.Builds {
-		result.Builds[i].Change = difference(result.Builds[i].Best.Metrics, result.Best.Metrics)
+	for i, b := range s.Builds {
+		result.addBuild(b, searches[i].report)
 	}
 	races, bestRace, challenger, err := winner.compareRaces(s, pc)
 	if err != nil {
@@ -129,7 +128,7 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	result.Races = races
 	if bestRace != s.DefaultRace {
-		another, err := rerunRace(s, bestBuild, bestRace, challenger, &all, pc, rc, liveSimulations{})
+		another, err := rerunRace(s, bestBuild, bestRace, challenger, &all, pc, rc, sims)
 		if err != nil {
 			return nil, err
 		}
@@ -252,4 +251,8 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 		}
 	}
 	return races, bestRace, challenger, nil
+}
+
+func (r *Result) addBuild(b config.TalentBuild, report BuildSearch) {
+	r.Builds = append(r.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: report.Best, Screened: report.Screened, Without: report.Without, Change: difference(report.Best.Metrics, r.Best.Metrics)})
 }

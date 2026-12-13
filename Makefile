@@ -23,7 +23,7 @@ check-fast: prepare site/node_modules/.package-lock.json
 check: check-fast
 	sh scripts/test-prepare.sh
 	go test -tags=with_db -count=1 ./...
-	node --test scripts/dps-segment.test.mjs
+	node --test scripts/*.test.mjs
 	npm --prefix site test
 	npm --prefix site run build:fixture
 	@sh -c "echo All checks passed."
