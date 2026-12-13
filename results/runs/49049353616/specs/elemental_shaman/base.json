@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source": "siml",
+  "upstream_files": [
+    "ui/specs/shaman/elemental/defaults.siml"
+  ],
+  "build_upstream_files": {
+    "elemental": [],
+    "mana-tide": []
+  }
+}

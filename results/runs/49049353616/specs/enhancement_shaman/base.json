@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source": "build",
+  "upstream_files": [
+    "ui/specs/shaman/enhancement/builds/default.build.json"
+  ],
+  "build_upstream_files": {
+    "ancestral-knowledge": [],
+    "enhancement": []
+  }
+}

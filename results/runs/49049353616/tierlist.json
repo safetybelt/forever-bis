@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "dps": {
+    "metric": "dps",
+    "status": "complete",
+    "entries": [
+      {
+        "spec": "rogue",
+        "value": 1091.034186000014,
+        "error_95": 2.1538480825232855,
+        "rank": 1,
+        "tier": "S",
+        "tie": false
+      },
+      {
+        "spec": "warlock",
+        "value": 1004.4139451667008,
+        "error_95": 2.0029781367622976,
+        "rank": 2,
+        "tier": "B",
+        "tie": true
+      },
+      {
+        "spec": "hunter",
+        "value": 1003.9237545585488,
+        "error_95": 1.6548642073945004,
+        "rank": 2,
+        "tier": "B",
+        "tie": true
+      },
+      {
+        "spec": "feral_cat_druid",
+        "value": 989.6323520840203,
+        "error_95": 1.8884589466601067,
+        "rank": 4,
+        "tier": "B",
+        "tie": false
+      },
+      {
+        "spec": "mage",
+        "value": 971.1341865512537,
+        "error_95": 1.9270211071469616,
+        "rank": 5,
+        "tier": "B",
+        "tie": true
+      },
+      {
+        "spec": "dps_warrior",
+        "value": 970.2466997854303,
+        "error_95": 1.9254320714585316,
+        "rank": 5,
+        "tier": "B",
+        "tie": true
+      },
+      {
+        "spec": "enhancement_shaman",
+        "value": 944.2266043074335,
+        "error_95": 1.8857133662442593,
+        "rank": 7,
+        "tier": "C",
+        "tie": false
+      },
+      {
+        "spec": "dps_priest",
+        "value": 913.507301088596,
+        "error_95": 1.8114917558379795,
+        "rank": 8,
+        "tier": "C",
+        "tie": false
+      },
+      {
+        "spec": "balance_druid",
+        "value": 892.0960316938952,
+        "error_95": 1.7720431112899127,
+        "rank": 9,
+        "tier": "C",
+        "tie": false
+      },
+      {
+        "spec": "elemental_shaman",
+        "value": 889.0038518454857,
+        "error_95": 1.7646094161960246,
+        "rank": 10,
+        "tier": "C",
+        "tie": false
+      },
+      {
+        "spec": "retribution_paladin",
+        "value": 864.7608102005399,
+        "error_95": 1.7074276747187633,
+        "rank": 11,
+        "tier": "D",
+        "tie": false
+      }
+    ]
+  },
+  "tank": {
+    "metric": "tps",
+    "status": "pending",
+    "entries": []
+  }
+}
