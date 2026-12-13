@@ -125,8 +125,7 @@ const reportName = "run-measurements";
 const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
   .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : [])])).digest("hex").slice(0, 24);
 
-function previousReport(run) {
-  const dir = join(root, "previous");
+function previousReport(run, dir = join(root, "previous")) {
   gh("run", "download", run, "--name", reportName, "--dir", dir);
   return json(join(dir, "run.json"));
 }
@@ -143,11 +142,25 @@ export function* dispatchArtifactRuns(name, github, excludeRun) {
   }
 }
 
+function* dispatchReports() {
+  for (const run of dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID)) {
+    yield previousReport(run, join(root, "previous", run));
+  }
+}
+
+export function selectReport(request, reports) {
+  for (const report of reports) {
+    if (!request.previous || report.run_id === request.logical) return report;
+  }
+  if (request.previous) throw Error("Missing continuation handoff " + request.previous);
+}
+
 export function resumeContext(request, report, requestedRevision) {
   if (!Array.isArray(report?.pending)) return request;
-  // A delayed automatic continuation can arrive after another dispatch has
-  // consumed its handoff and the branch has started a newer logical run.
-  if (request.previous && request.logical !== report.run_id) return { ...request, pending: [] };
+  // A newer segment may already have consumed this handoff.
+  if (request.previous && (request.logical !== report.run_id || request.previous !== report.workflow_run)) {
+    return { ...request, pending: [] };
+  }
   if (!request.previous && (request.spec || request.explicitSpecs || request.as_of)) return request;
   if (!!request.publish !== !!report.publish ||
       JSON.stringify(request.specs) !== JSON.stringify(report.specs) ||
@@ -179,9 +192,7 @@ function resolveRun() {
   } else if (env.SPECS || env.AS_OF) throw Error("specs and as_of require publish");
   const explicit = request.explicitSpecs || request.spec || request.as_of;
   const lookup = env.GITHUB_EVENT_NAME === "workflow_dispatch" && (!explicit || request.previous);
-  const prior = lookup && dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID).next().value;
-  if (request.previous && !prior) throw Error("Missing continuation handoff "+request.previous);
-  const report = prior ? previousReport(prior) : undefined;
+  const report = selectReport(request, lookup ? dispatchReports() : []);
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
   if (context.publish && !context.as_of) {
     context.as_of = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+context.logical)).created_at;

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { compareResults } from "./compare-results.mjs";
 import { publishedInputs } from "./dps-publish.mjs";
-import { resumeContext } from "./dps-segment.mjs";
+import { resumeContext, selectReport } from "./dps-segment.mjs";
 
 test("an explicit spec selection starts fresh while a matching handoff is pending", () => {
   const request={logical:"new",publish:true,specs:["mage"],explicitSpecs:true};
@@ -18,6 +18,37 @@ test("an explicit spec selection starts fresh while a matching handoff is pendin
   }
   const acceptance={spec:"mage",logical:"new"};
   assert.equal(resumeContext(acceptance,{...report,spec:"mage",publish:false}),acceptance);
+});
+
+const fullRequest = { logical: "A", previous: "A2", publish: true, specs: ["hunter", "mage"], as_of: "" };
+const fullHandoff = {
+  run_id: "A", workflow_run: "A2", publish: true, specs: ["hunter", "mage"], pending: ["hunter"],
+  as_of: "2026-12-13T00:00:00Z", continuation: 1
+};
+const subsetReport = {
+  run_id: "B", workflow_run: "B1", publish: true, specs: ["mage"], explicitSpecs: true, pending: [],
+  as_of: "2026-12-13T01:00:00Z", continuation: 0
+};
+
+test("a full publish continuation resumes its handoff after an interleaved subset publish", () => {
+  const report = selectReport(fullRequest, [subsetReport, fullHandoff]);
+  const context = resumeContext(fullRequest, report);
+  assert.deepEqual(context.pending, ["hunter"]);
+  assert.equal(context.publish, true);
+  assert.deepEqual(context.specs, ["hunter", "mage"]);
+  assert.equal(context.as_of, fullHandoff.as_of);
+});
+
+test("a newer handoff for the same logical run supersedes the continuation before selection validation", () => {
+  const newer = { ...fullHandoff, workflow_run: "A3", continuation: 2 };
+  const report = selectReport(fullRequest, [subsetReport, newer, fullHandoff]);
+  assert.equal(report.workflow_run, "A3");
+  assert.deepEqual(resumeContext(fullRequest, report).pending, []);
+  assert.deepEqual(resumeContext({ ...fullRequest, specs: ["mage"] }, report).pending, []);
+});
+
+test("a continuation with only other logical runs fails with a missing handoff", () => {
+  assert.throws(() => selectReport(fullRequest, [subsetReport]), /Missing continuation handoff A2/);
 });
 
 test("subset runs require the published settings and retain original list provenance",()=>{
