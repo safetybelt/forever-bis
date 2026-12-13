@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-12. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-13. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -9,7 +9,7 @@ We will build a standalone engine that publishes best-in-slot (BiS) gear lists a
 **Goals**
 
 - True BiS from gear available today, for every DPS spec and every tank spec.
-- For each slot, every viable alternative with its % loss versus BiS and its source (raid, dungeon, crafted, PvP, reputation, world drop).
+- For each slot, the best alternatives with their % loss versus BiS and their source (raid, dungeon, crafted, PvP, reputation, world drop): the top 5 overall, the top 3 from each source and the top 5 each faction can use, chosen from every candidate in the pool (see Alternatives selection).
 - For tanks, two lists: max TPS above a survivability floor, and max survivability above a TPS floor.
 - Several talent builds per spec, compared with their trade-offs (damage, threat, mana) shown, plus a comparison of every eligible race.
 - A tier list of all DPS specs and tank specs at their current BiS.
@@ -128,6 +128,7 @@ Some items can't be used by every player of a spec. BiS still includes them when
 
 - `faction`: the item's `faction_restriction` is Alliance or Horde (233 items at the pin, 50 of them epic, such as the Arathi Basin sets).
 - `faction_source`: the item has no faction restriction, but every listed source is locked to one faction (a quest, vendor or reputation source with a side; 1,254 items at the pin: 1,155 only from quests, 98 only from vendors and 1 from both). An item with any source that has no side, or with no listed source (`unknown`), doesn't get this flag. Once upstream supplies binding (#50), BoE items lose it, since they can cross factions through the neutral auction house.
+- PvP rank gear: upstream gives no faction for most PvP rank gear (829 phase-1 items with a PvP source have no faction restriction and no sided source at the pin, including every "Premier" PvP item and Marshal's and Warlord's gear; Wowhead's Forever pages show them as "Side: None" too). They carry no faction restriction and no faction label until upstream supplies one (Jonathan, 2026-12-13; #50 watches for it). We don't infer a side from item or set names.
 - `profession`: the item has `required_profession` (3 items at the pin, such as Robe of the Archmage), or it belongs to a set whose bonus upstream activates only for that profession (such as Bloodvine Garb). The flag carries the required skill rank only when upstream's item database supplies it. At the pinned commit it supplies the profession but not the rank, so `skill_rank` is left out. Like binding and PvP rank, we take the rank from upstream only, never from a hand-kept table or another site (#50 watches for it, and #60 fails the build when upstream adds a rank field we don't read).
 
 Counts above are distinct item ids (an item with random suffixes counts once) in at least one spec's phase 1 pool at the pinned commit.
@@ -151,7 +152,7 @@ WoW Forever has no reforging, so no item carries a reforge. Upstream's optimizer
 
 ## Search
 
-Search finds the best full set for each scenario and objective, then measures every alternative against it. DPS uses upstream's bulk ranker directly. Tanks use our own ranker until upstream's ranker can rank on other metrics.
+Search finds the best full set for each scenario and objective, then measures the best alternatives for every slot against it (see Alternatives selection). DPS uses upstream's bulk ranker directly. Tanks use our own ranker until upstream's ranker can rank on other metrics.
 
 **Objectives**
 
@@ -176,8 +177,22 @@ A candidate is always an item id plus its suffix id (zero for items without suff
 2. Rank combinations for the objective at low precision; narrow; re-rank survivors at high precision (target ±0.2% on the metric, ±0.25% for TMI, both configurable; see Search cost, Precision).
 3. Run upstream's enchant optimizer on the top 5, with the scenario's stat weights for the objective metric (pruning step 1) as its pre-cap weights, and re-sim each optimized set at high precision with the same seed. The optimizer scores by stat weights and caps, not by simming, so each set keeps whichever of its searched or optimized enchants sims higher.
 4. Pick the winner. Ties within the error margin are both shown, flagged as a tie.
-5. Alternatives: for every slot and every pool candidate (each kept suffix of an item is its own alternative), swap it into the winner and re-optimize that slot's enchant (the enchant optimizer with only that slot's enchant options). Screen swaps as in Search cost (Refine and alternatives), then sim each published alternative at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
+5. Alternatives: for every slot, every pool candidate (each kept suffix of an item is its own candidate) is a possible alternative: swapped into the winner, with that slot's enchant re-optimized (the enchant optimizer with only that slot's enchant options). Alternatives selection (below) screens them all and sims only the rows the site can show at high precision. Record % change on the objective metric and on the secondary metrics. For every BiS item with restrictions, the alternatives also name the best item without that restriction (for a `faction` or `faction_source` item, the best item the other faction can use) and its % loss.
 6. Set bonuses: a swap that breaks a set records the bonus lost. For each set bonus active on the winner, also find "best set without this set bonus" with a local search (see Search cost) from the winner, constrained to fewer pieces than the bonus needs, so the cost of skipping the set is explicit. Exhaustive mode runs a full gear search instead.
+
+**Alternatives selection**
+
+The site shows a few alternatives per slot, and its filters pick from every candidate, so the search finds each filter's best rows instead of simming every candidate at high precision. (The first publish run, [49049353616](https://github.com/safetybelt/forever-bis/actions/runs/49049353616), simmed and published all of them: 4,291 rows and 12 MB of JSON for DPS Warrior, most of them items no Warrior would wear.)
+
+1. Groups: for each slot of the winner, the candidates fall into selection groups: all candidates; each source category present in the slot (an item with several sources is in each of its categories, `unknown` included); and each faction (the candidates that faction can use, that is, without a `faction` or `faction_source` restriction for the other faction). Group sizes are config: `alternatives.top` (default 5) for all candidates and for each faction, and `alternatives.per_source` (default 3) for each source category.
+2. Screen: one bulk ranking per slot and group, over the group's candidates swapped into the winner with their enchant variants, asking for the group size plus `alternatives.screen_margin` (default 2) finalists. Finalists count distinct item and suffix candidates; each keeps its best screened enchant variant.
+3. Measure: each finalist is simmed once at high precision with the winner's seed. A candidate that is a finalist in several groups is simmed once (the simulation cache serves the rest).
+4. No-value floor: for each slot, two high-precision sims, the winner with the slot empty and the winner with that slot's enchant removed, give the floor: the empty-slot value plus the enchant's value (winner minus no-enchant). That is what an item with no useful stats or effects for this spec, wearing the same enchant, would score. A finalist that does not beat the floor by more than the error margin adds nothing for this spec and is not published. For TMI, beating the floor means lower TMI.
+5. Publish: per slot, the union of each group's top rows by measured objective metric (up to the group size, after the floor rule), plus every row tied with BiS and each restricted BiS item's best-without row, sorted by the objective metric. A group with fewer useful candidates than its size publishes fewer rows. The slot also records how many kept pool candidates it had and its floor, as a % change from BiS.
+6. Refine's promotion check (Search cost, Refine and alternatives) uses the measured finalists. The challenger-race BiS (Race comparison) publishes no alternatives rows; the site shows how its gear differs from the BiS.
+7. Exhaustive mode sims every candidate at high precision and applies the same publish rule, so its alternatives have no screen misses.
+
+`alternatives.top`, `alternatives.per_source` and `alternatives.screen_margin` are part of the search settings: changing them makes every target a full run.
 
 **Talent comparison**
 
@@ -220,7 +235,7 @@ For a set-bonus target, the start set is the winner with the bonus's lowest-scor
 **Refine and alternatives**
 
 - While a winner is still being improved (Search, step 5, and the local-optimum check), swaps are screened with the bulk ranker in one call per round. Only the best swap, if it may beat the winner, is simmed at high precision.
-- High-precision sims of the alternative rows run once, at the final winner. Each row is cached, so a row whose set and settings didn't change is never simmed again.
+- High-precision sims of the alternative rows run once, at the final winner, and only for the finalists and floor sims of Alternatives selection. Each row is cached, so a row whose set and settings didn't change is never simmed again.
 
 **Talent build screening**
 
@@ -276,7 +291,7 @@ Each run writes versioned JSON files that the site renders as-is. The JSON is th
 | File | Contents |
 | --- | --- |
 | `run.json` | Run id, timestamp, upstream commit, our commit, fight and buff profile versions, current phase, status (`complete` or `incomplete`), wall time and runner time, every configured spec with the lists it published or `pending` (see Pending results), and per search target: mode, reason, base run, fingerprints, the measurements listed in Search cost (Measurement), and the weekly audit result |
-| `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, professions simmed, metrics with error, talent build, race, alternatives (with the best unrestricted alternative for each restricted item), talent comparison, race comparison |
+| `specs/<spec>/<list>.json` | One per spec and list (dps, tank-threat, tank-survival): winning set, professions simmed, metrics with error, talent build (with its talents, rotation file and wowsims link), race, the alternatives chosen by Alternatives selection with each slot's candidate count and floor (with the best unrestricted alternative for each restricted item), talent comparison, race comparison |
 | `tierlist.json` | Every DPS spec and every tank spec at BiS: metric, error margin, rank, ties. Each ranking has a status, `complete` or `pending` (see Pending results) |
 | `changes.json` | Differences from the previous published run, and why (upstream change, new item, config change, weekly full run). The first published run has no previous run: its `changes.json` says it is the first run and lists no changes |
 | `warnings.json` | Items with unsimulated effects that appear in any result; spec known issues copied from upstream |
@@ -295,6 +310,18 @@ The data model always holds every configured spec and both rankings, so later re
 - Source: category, and the raid and boss, dungeon, profession (with BoP or BoE when upstream supplies it), faction and standing, vendor, or PvP rank (when upstream supplies it).
 - For alternatives: % change on the objective metric, with its error margin; secondary metric changes; set bonus lost, if any.
 - Flags: `unsimulated_effect`, `new_item`, `tie_with_bis`, and `restrictions` (each with its kind, `faction`, `faction_source` or `profession`, and its faction or profession, plus the profession's skill rank when upstream supplies it).
+- For comparison and links: `stats` (the item's own stats with its suffix and without its enchant, by upstream stat name, non-zero only), `armor_type`, or `weapon_type` and `hand_type`, where upstream has them, `weapon` (speed, minimum and maximum damage) for weapons, and `enchant_spell_id` (the upstream enchant's first `applySpellIds` entry, else its `spellId`; 0 with no enchant), which is the id Wowhead knows the enchant by.
+
+**Each build carries**
+
+Every build entry (the published build and every talent comparison row):
+
+- `talents`: the talent string, each tree's name and points, and each picked talent's tree, name, spell id, rank and maximum rank, from upstream's talent tree file for the class (`ui/sim/talents/trees/<class>.json`) at the pin.
+- `rotation`: the upstream APL file the build simmed with (its own, or the base's), as a pinned path, and from #131 a readable priority list (see Site, Spec page layout).
+
+Every published set (`best`, ties, `other_race_bis.best`, and each talent comparison `best`) carries `wowsims_link`: a link that opens upstream's sim with that exact setup, so a reader can see the talents and full rotation and sim it themselves. It is `https://wowsims.com/forever/<class>/<spec>/#<hash>`, where `<class>/<spec>` is the scenario's upstream `ui/specs/<class>/<spec>` directory and the hash is upstream's `IndividualSimSettings` proto (player gear with enchants and suffixes, race, professions, talents, APL, consumables and spec options; raid and party buffs; debuffs; the fight profile's encounter; tanks for tank lists), built with upstream's Go proto types from the request that produced the set's final sim, zlib-compressed and standard base64, which is the format upstream's site reads (`ui/sim/state/sim_links.ts`).
+
+Each list file also carries `alternative_slots`: per slot, the number of kept pool candidates and the no-value floor as a % change from BiS (see Alternatives selection).
 
 **Tier list**
 
@@ -321,11 +348,44 @@ Everything runs on free tiers: GitHub Actions computes, Vercel (Hobby) serves a 
 
 - A static site built from the JSON and deployed by Vercel's Git integration on every push to the main branch. Hobby allows 100 deploys a day and 100 MB per deploy; we deploy only the latest results, and full run history stays in the repo ([Vercel limits](https://vercel.com/docs/limits)). Hobby can't connect to repos owned by a GitHub organization, so the repo lives under a personal account. Hobby is non-commercial only; adding ads or donations-for-perks later would need Pro or another host.
 - The Vercel project (`forever-bis`, root directory `site/`) and the bis.safetybelt.dev domain already exist. Vercel also builds a preview deployment for every pull request, which is how a results pull request is reviewed before it publishes.
-- Pages: tier list (DPS ranking and tank ranking); one page per spec with BiS, per-slot alternatives table, talent comparison, race comparison, and warnings (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring", with the skill rank added, as in "Requires Tailoring 300", only once upstream supplies it, next to the best alternative without that restriction and its % loss); for tank specs, a page per list (threat and survivability) showing TPS, TMI and chance of death, with the "Threat partly unverified" note (see Risks); a changes page; a methodology page listing fight profiles and assumptions. `run.json` names the fight and buff profile versions a run used but not their contents, so the site build reads the profile details (duration, variation, targets, buffs) from `config/` and fails if a version there differs from the one in `run.json`; the page never describes a profile the run didn't use.
+- Pages: tier list (DPS ranking and tank ranking); one page per spec with BiS, per-slot alternatives, talent comparison, race comparison, and warnings, laid out as in Spec page layout (item names include their suffix; restricted items show a badge such as "Alliance only", "Horde quest" or "Requires Tailoring", with the skill rank added, as in "Requires Tailoring 300", only once upstream supplies it, next to the best alternative without that restriction and its % loss); for tank specs, a page per list (threat and survivability) in the same layout, showing TPS, TMI, chance of death and DPS, with the "Threat partly unverified" note (see Risks); a changes page; a methodology page listing fight profiles and assumptions. `run.json` names the fight and buff profile versions a run used but not their contents, so the site build reads the profile details (duration, variation, targets, buffs) from `config/` and fails if a version there differs from the one in `run.json`; the page never describes a profile the run didn't use.
 - Every page, including the tank pages, is built and tested from fixture JSON that validates against the output schemas, so it renders before real results of its kind exist. Pending specs and rankings (see Outputs and data model, Pending results) show "Coming soon" instead of results.
-- Item source, on every BiS item and alternative: the category plus its detail. Raid and dungeon drops show the boss and the raid or dungeon; crafted items show the profession, and BoP or BoE only when upstream supplies it; quests show the quest name and side; vendors show the vendor's name and city or zone; reputation shows the faction and standing; world drops show the zone; PvP shows the rank only when upstream supplies it. `unknown` reads "Source unknown". The alternatives table can be filtered by source category.
+- Item source, on every BiS item and alternative: the category plus its detail. Raid and dungeon drops show the boss and the raid or dungeon; crafted items show the profession, and BoP or BoE only when upstream supplies it; quests show the quest name and side; vendors show the vendor's name and city or zone; reputation shows the faction and standing; world drops show the zone; PvP shows the rank only when upstream supplies it. `unknown` reads "Source unknown". The alternatives can be filtered by source category (see Spec page layout).
 - Every page shows the upstream wowsims version it was simmed with and a visible link to wowsims, as their MIT license notice asks.
 - During development the subdomain simply isn't shared. Launch means announcing it.
+
+**Spec page layout**
+
+Every spec list page (the DPS page, and each tank list page) follows this layout. The page is built from the list file alone; nothing on it needs a network call at view time.
+
+1. Header: spec name; winning build name, race and professions; the objective metric with its error; the fight profile name, linking to the methodology page; an "Open in wowsims" link (`wowsims_link` of the BiS); and buttons that open the Talents and Rotation panels. A faction switch (Any, Alliance, Horde; default Any; kept in the URL hash, for example `#faction=horde`) applies to the whole page.
+2. Warnings: a short callout under the header with the count of unsimulated-effect items in the BiS and the spec's known issues, expandable; the "Unsimulated effect" badge on an item links to it.
+3. Talents panel: the build name, the points per tree (for example "17/34/0"), the picked talents grouped by tree with their ranks, each linking to its Wowhead spell, and the talent string to copy. Wowhead's talent calculator isn't linked, because its URLs don't take a talent string (checked 2026-12-13).
+4. Rotation panel: links to the rotation in wowsims (`wowsims_link`) and to the upstream APL file at the pin, and from #131 the priority list: prepull actions with their times, then the rotation's visible entries in order, each spell linking to Wowhead, conditions in small text.
+5. Gear table: one row per slot with the slot, the item (Wowhead link, suffix in its name, badges for faction, profession, new item and unsimulated effect), its enchant (Wowhead link) and its source. Each slot row has a toggle, "Alternatives (n)", that opens a panel right under it:
+   - First row: the BiS item itself, as the reference.
+   - Then up to `alternatives.top` rows (5) from the published rows, best first. Each shows the item, its source, its change on the objective metric with the error (for example "−0.84% ± 0.21%"), the stat differences from the BiS item in that slot (for example "+12 Strength · −1% Hit"; weapons also compare speed and damage), any set bonus lost, and a "Tied with BiS" badge where it applies.
+   - A footer: "Best of n candidates", from `alternative_slots`.
+   - "Expand all" and "Collapse all" controls sit above the table. A link to a slot (for example from race comparison's unavailable items) opens that slot's panel.
+6. Source filter: one control above the gear table (All sources, or one category). With a category picked, every panel shows that category's top `alternatives.per_source` rows (3) from the published rows, and a slot with none says "No <category> option in this slot". The BiS rows stay. The filter works from the published rows, which Alternatives selection guarantees hold each category's best rows from the whole candidate pool.
+7. Faction switch: Alliance or Horde hides rows that faction can't use; a BiS item that faction can't use is replaced in its slot by its best-without item from the restricted alternatives, marked with its % loss, and its panel lists rows that faction can use. Combined with a source filter, a panel can show fewer than 3 rows; it never shows rows the faction can't use.
+8. Ties: tied BiS sets stay behind a toggle, as now.
+9. Talent comparison: one row per build with its name and purpose, a "Screened" note when it applies, the objective metric with error, its change from BiS, its points per tree, and its "Open in wowsims" link. Mana left and time out of mana appear only for specs whose BiS or any build has mana (non-zero `mana_left` or any non-zero mana change).
+10. Race comparison: race, faction, objective metric with error, change from BiS, and the BiS items that race's faction can't use, each linking to its slot's alternatives.
+11. Challenger-race BiS: the challenger race, its metric and change, and only the slots whose item or enchant differs from the BiS, with an "Open in wowsims" link for the full set. Its alternatives are not shown or published.
+12. Metrics: a DPS page shows DPS only (no TPS anywhere on the page); TPS stays in the JSON. A tank page shows TPS, TMI, chance of death and DPS.
+13. Numbers: DPS, TPS and TMI with one decimal; percentages with two decimals; errors as "± x". Item ids, suffix ids and enchant ids are not shown as text: they live in links and in the JSON.
+14. Size: the largest spec page is under 300 KB of HTML. Below 640 px wide, the gear table and panels stack into one column.
+
+**Links to Wowhead and wowsims**
+
+Wowhead serves WoW Forever under its `forever` path (upstream's `WOWHEAD_EXPANSION_ENV` 16), and its item ids match upstream's, including Forever's own items (checked 2026-12-13 on 272105 Darkspear Pauldrons and 284716 Band of the Better Half).
+
+- Items: `https://www.wowhead.com/forever/item=<id>`. Wowhead's page doesn't take our suffix id (a `rand` parameter is dropped), so a suffix item links to the base item and the link text keeps our suffix name.
+- Enchants and talents: `https://www.wowhead.com/forever/spell=<id>`, using `enchant_spell_id` or the talent's spell id.
+- Sources: `npc=`, `zone=`, `quest=` and `faction=` links from the ids in each source, when present.
+- Every item gets a link. Wowhead fills in Forever item stats only as players discover them, so a page can show hidden stats, and an item Wowhead has never seen shows its not-found page. The build never calls Wowhead to check, and the page loads no Wowhead script.
+- `wowsims_link` (see Outputs and data model, Each build carries) opens upstream's sim with the full setup. It is the full rotation view, and a reader who sims it there gets the published metric within its error.
 
 **Manual publish run**
 
@@ -475,6 +535,9 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Test | What it checks | Pass criterion |
 | --- | --- | --- |
 | Unit: pool rules | Class, slot, phase, overrides, unique-equipped (per item id across suffixes), restriction flags (faction, faction-only sources, profession items and profession sets), one candidate per random suffix | Fixture items land in or out of the pool, with the right suffix candidates and restriction flags, exactly as expected; an unknown suffix id fails pool construction |
+| Unit: alternatives selection | Selection on a synthetic scorer with planted rows, including enchant-only items and a category with fewer useful items than its size | Each group publishes its true top rows when they are separated by more than the screen error; no row at or under the floor is published; only finalists are simmed at high precision (counted sims) |
+| Site: spec page | Every rule in Spec page layout and Links to Wowhead and wowsims, on fixture output, with a DOM test for the source filter and faction switch | Each rule holds; a DPS page has no TPS; the largest fixture page stays under the size limit |
+| wowsims link | Every `wowsims_link` in a fixture run, decoded | Decodes to the set's gear, talents, race, APL and encounter |
 | Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source, best unrestricted and best per faction), suffix candidates counting once toward K with the top S kept | No must-keep item is ever pruned, on fixture pools |
 | Unit: ranker | Successive halving with constraints | On a synthetic scoring function, finds the known optimum and respects constraints |
 | Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and enchant optimizer request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
@@ -515,9 +578,9 @@ Unit and adapter tests run on every push in under 10 minutes. Beat-the-preset, l
 
 ## Milestones
 
-Fourteen milestones, each one Codex prompt and one GitHub issue, each built to final spec. A milestone is done only when its acceptance criteria pass in CI.
+Fifteen milestones, each one Codex prompt and one GitHub issue, each built to final spec. A milestone is done only when its acceptance criteria pass in CI.
 
-Build order (Jonathan, 2026-12-11): 1 to 6, 12, 13, then 8, 9, 15, then 7, then one upstream pin bump PR, then 10, then 14. DPS results reach the site before tanks; tank results plug into the output, tier list and pages that 8 and 9 already built.
+Build order (Jonathan, 2026-12-11; 16 added 2026-12-13): 1 to 6, 12, 13, then 8, 9, 15, then 16, then 7, then one upstream pin bump PR, then 10, then 14. DPS results reach the site before tanks; tank results plug into the output, tier list and pages that 8, 9 and 16 already built. 16 runs in this order: #128 (alternatives selection), then #130 (output fields), then #127 (page layout), then #131 (rotation list); one manual publish run after #130 refreshes the published results for #127's preview.
 
 | # | Milestone | Depends on | Acceptance criteria |
 | --- | --- | --- | --- |
@@ -535,6 +598,7 @@ Build order (Jonathan, 2026-12-11): 1 to 6, 12, 13, then 8, 9, 15, then 7, then 
 | 13 | Fast full search | 12 | Local search, enchant handling, weapon screen, build screening, scheduling, warm-started pruning round 2, set-bonus and race targets, screened refine, ±0.2% (±0.25% TMI), nightly budget; a full fast DPS run, including Warlock Destruction and every race and set-bonus target, fits `nightly.target_hours` with beat-the-preset and local-optimum passing; gaps vs the saved baseline recorded for every target it holds. Merged with the time budget waived; the remaining speed work is #100, #103 and #104, required before 14 |
 | 14 | Incremental nightly runs | 10, 13; #100, #103, #104 | A seeded night with no change skips every target with zero sims; a seeded new item runs only the affected targets incrementally; planner, warm start and audit tests pass; one weekly full run completes on GitHub Actions |
 | 15 | Manual full run and publish | 8, 9, 13 | One dispatch on GitHub Actions runs every DPS spec and opens a results pull request with the full output tree; every file validates against 8's schemas; the preview deployment renders it; a rerun with the same inputs and cache gives byte-identical files (apart from run id, timestamps and timing); an explicit spec list never adopts a pending continuation |
+| 16 | Spec page redesign (#127; parts #128, #130, #131) | 8, 9, 13, 15 | Alternatives selection publishes each group's top rows with no no-value rows and sims only finalists at high precision; list files carry talents, rotation file, wowsims links and item stats; the spec page follows Spec page layout with Wowhead links, the largest page under 300 KB, and no TPS on DPS pages; the rotation priority list renders for every build |
 
 13 merged before #7 started, so #7 builds on 13's search and owns the tank half of fast vs exhaustive.
 
@@ -567,5 +631,6 @@ Each open item has a recommendation; the spec assumes the recommendation until d
 | Upstream churn | A pin bump breaks our build | Single adapter package; keep old pin on failure; issue opened automatically |
 | Compute time | A full run misses the overnight budget, or a job exceeds GitHub's 6-hour limit | Fast full search; per-stage measurement and an issue on overruns; bounded calls, segments and continuation runs; simulation cache; incremental nightly runs; `sim_updates: weekly` as a fallback |
 | Fast search misses a better set | A published BiS is slightly worse than the true BiS | Accepted for nightly speed (Jonathan, 2026-12-09); exhaustive mode measures the gap and opens an issue over 1%; enchant check and local-optimum test on every winner; gaps shown on the methodology page |
+| Alternatives screen misses a row | A filter shows a near-equal 4th-best row instead of the 3rd | Screen margin of 2 extra finalists per group, all measured at high precision; exhaustive mode measures every candidate |
 | Warm start misses a better set | A published BiS is wrong until the next weekly full run | Full run on any engine, sim or settings change; weekly full run with an audit that opens an issue on every miss |
 | Tank floor circularity | Tank floors depend on DPS and on each other | Fixed run order: DPS, tier list, tank survivability, tank threat |
