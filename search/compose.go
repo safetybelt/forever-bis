@@ -155,7 +155,7 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 		if snap.Build != winner.Build || snap.Spec != s.Spec || snap.Race != winner.ChallengerRace {
 			return nil, fmt.Errorf("%s: mismatched race output", child)
 		}
-		result.OtherRace = &report
+		result.OtherRace = report.challenger()
 	}
 	return result, nil
 }

@@ -26,7 +26,7 @@ func deterministicDPS(t *testing.T, fast bool) {
 	}
 	db := adapter.LoadItemDatabase()
 	var items []*pool.Item
-	for _, id := range []int32{10828, 12791} {
+	for _, id := range []int32{10828, 20069} {
 		idx := slices.IndexFunc(db.Items, func(i *adapter.GearItem) bool { return i.Id == id })
 		gear := db.Items[idx]
 		item := &pool.Item{Gear: gear, DisplayName: gear.Name}
@@ -47,7 +47,7 @@ func deterministicDPS(t *testing.T, fast bool) {
 	preset[adapter.MainHand] = piece{ItemKey: items[1].Key()}
 	base.Player.Equipment = preset.equipment()
 	race := base.Player.Race
-	s := config.Scenario{Spec: "mage", Role: config.DPS, DefaultRace: race, EligibleRaces: []adapter.Race{race},
+	s := config.Scenario{Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "mage", Role: config.DPS, DefaultRace: race, EligibleRaces: []adapter.Race{race},
 		Builds: []config.TalentBuild{{ID: "frost", Settings: base}}}
 	if fast {
 		s.Builds[0].PresetGear = preset.equipment()
@@ -109,7 +109,7 @@ func deterministicDPS(t *testing.T, fast bool) {
 
 func checkSwaps(t *testing.T, r BuildSearch) {
 	t.Helper()
-	assertChecks(t, swapChecks(r))
+	assertChecks(t, r.checks)
 }
 func assertChecks(t *testing.T, checks []Check) {
 	t.Helper()

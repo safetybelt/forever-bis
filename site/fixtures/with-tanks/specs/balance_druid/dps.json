@@ -1,4 +1,10 @@
 {
+  "alternative_slots": {
+    "ItemSlotHead": {
+      "candidates": 2,
+      "floor_pct": -10
+    }
+  },
   "alternatives": {
     "ItemSlotHead": []
   },
@@ -160,7 +166,7 @@
       }
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "spec": "balance_druid",
   "talent_comparison": [
     {

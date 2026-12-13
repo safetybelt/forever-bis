@@ -95,6 +95,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	Alternatives           Alternatives
 	Policy                 *SearchPolicy
 	Spec                   string
 	Role                   Role
@@ -219,6 +220,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 		scenario.Policy = &settings.SearchPolicy
+		scenario.Alternatives = settings.Alternatives
 		catalog.Scenarios = append(catalog.Scenarios, scenario)
 	}
 	return catalog, nil

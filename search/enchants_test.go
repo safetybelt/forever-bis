@@ -80,7 +80,7 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 		}
 	}
 	t.Run("fast alternatives retain the better enchant and exclude the winner", func(t *testing.T) {
-		e := engine{policy: &config.SearchPolicy{}, selected: index.Pool, all: &index, base: base, weights: weights, measured: map[loadout]measurement{}}
+		e := engine{selection: config.Alternatives{Top: 2, PerSource: 1}, policy: &config.SearchPolicy{}, selected: index.Pool, all: &index, base: base, weights: weights, measured: map[loadout]measurement{}}
 		e.sims = &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
 		for _, gear := range []*pool.Item{item, replacement} {
 			for _, enchant := range []int32{66, 929} {
@@ -226,7 +226,7 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	var slotScreens int
 	for i, batch := range sim.batches {
 		hasReplacement := slices.ContainsFunc(batch, func(g loadout) bool { return g[slot].ItemKey != winner[slot].ItemKey })
-		if hasReplacement && sim.finalists[i] != 1 {
+		if hasReplacement && slices.Contains(batch, winner) && sim.finalists[i] != 1 {
 			t.Fatalf("requested %d bulk finalists for replacements, want one", sim.finalists[i])
 		}
 		if !slices.Contains(batch, winner) || len(batch) < 5 {

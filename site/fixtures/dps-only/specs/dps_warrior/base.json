@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source": "presets",
   "upstream_files": [
     "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json",

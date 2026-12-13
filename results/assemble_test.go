@@ -227,6 +227,35 @@ func TestPreviousSnapshotImportsSiblingHistory(t *testing.T) {
 	}
 }
 
+func TestAlternativeListVersions(t *testing.T) {
+	data, err := os.ReadFile("../site/fixtures/dps-only/specs/mage/dps.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := readFixture[map[string]any](t, data)
+	validate := func(want bool) {
+		t.Helper()
+		data, err := encode(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = Validate("dps.json", data); (err == nil) != want {
+			t.Fatalf("valid=%t, error %v", want, err)
+		}
+	}
+	validate(true)
+	challenger := doc["other_race_bis"].(map[string]any)
+	challenger["alternatives"] = map[string]any{}
+	validate(false)
+	delete(challenger, "alternatives")
+	delete(doc, "alternative_slots")
+	validate(false)
+	// Archived lists must still be readable as the previous published run.
+	doc["schema_version"] = 1
+	challenger["alternatives"] = map[string]any{}
+	validate(true)
+}
+
 func TestTankWinnerConstraints(t *testing.T) {
 	for _, list := range []List{TankThreat, TankSurvival} {
 		winner := fixtureResult("feral_bear_druid", list, 0)
@@ -374,7 +403,7 @@ func fixtureResult(spec string, list List, suffix int32) search.Result {
 	restricted := search.Alternative{Item: fixtureItem(22, 0), Metrics: metrics, Change: change}
 	restricted.Item.UnsimulatedEffect = true
 	result := search.Result{Spec: spec, BuildSearch: search.BuildSearch{Build: "default", Race: "RaceHuman", Best: best,
-		Alternatives: map[string][]search.Alternative{"ItemSlotHead": {}}, Restricted: []search.RestrictedOption{{Slot: item.Slot, Restriction: item.Restrictions[0], Best: &restricted}}},
+		AlternativeSlots: map[string]search.AlternativeSlot{"ItemSlotHead": {Candidates: 2, FloorPct: -10}}, Alternatives: map[string][]search.Alternative{"ItemSlotHead": {}}, Restricted: []search.RestrictedOption{{Slot: item.Slot, Restriction: item.Restrictions[0], Best: &restricted}}},
 		Builds: []search.BuildResult{{ID: "default", Name: "Default", Best: best, Change: change}},
 		Races:  []search.RaceResult{{Race: "RaceHuman", Gear: best, Change: change}},
 	}

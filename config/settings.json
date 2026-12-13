@@ -132,6 +132,11 @@
     "ClassWarlock": "sim/warlock",
     "ClassWarrior": "sim/warrior"
   },
+  "alternatives": {
+    "top": 5,
+    "per_source": 3,
+    "screen_margin": 2
+  },
   "search": {
     "effect_enchants_per_slot": 3,
     "weapons_per_hand": 12,
