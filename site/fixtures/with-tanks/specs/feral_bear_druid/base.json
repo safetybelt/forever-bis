@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/druid/feralbear/gear_sets/bear.gear.siml",
+    "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 25,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "inFrontOfTarget": {
+      "value": true,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "profession2": {
+      "value": "Enchanting",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "race": {
+      "value": "RaceTauren",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "specOptions": {
+      "value": {
+        "assumeBleedActive": true,
+        "startingRage": 0
+      },
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "talentsString": {
+      "value": "050012-50230302123110125011-055",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    },
+    "tanks": {
+      "value": [
+        {
+          "type": "Player",
+          "index": 0
+        }
+      ],
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+    }
+  },
+  "build_upstream_files": {
+    "bear": [],
+    "hybrid": []
+  }
+}

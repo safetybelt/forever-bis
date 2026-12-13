@@ -1,0 +1,62 @@
+export const upstream = "https://github.com/wowsims/forever";
+export const listNames = {
+  dps: "DPS",
+  "tank-threat": "Tank threat",
+  "tank-survival": "Tank survivability",
+};
+export const specs = {
+  balance_druid: ["Balance Druid", "druid"],
+  feral_cat_druid: ["Feral Cat Druid", "druid"],
+  feral_bear_druid: ["Feral Bear Druid", "druid"],
+  hunter: ["Hunter", "hunter"],
+  mage: ["Mage", "mage"],
+  protection_paladin: ["Protection Paladin", "paladin"],
+  retribution_paladin: ["Retribution Paladin", "paladin"],
+  dps_priest: ["DPS Priest", "priest"],
+  rogue: ["Rogue", "rogue"],
+  elemental_shaman: ["Elemental Shaman", "shaman"],
+  enhancement_shaman: ["Enhancement Shaman", "shaman"],
+  warlock: ["Warlock", "warlock"],
+  dps_warrior: ["DPS Warrior", "warrior"],
+  protection_warrior: ["Protection Warrior", "warrior"],
+};
+export const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+export function words(value) {
+  return String(value)
+    .replace(/^(ItemSlot|Race|Profession)(?=[A-Z])/, "")
+    .replaceAll("_", " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/^./, (c) => c.toUpperCase());
+}
+export const rows = (values, render) => (values ?? []).map(render).join("");
+export const link = (url, label) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
+export const badge = (label) => `<span class="badge">${escapeHtml(label)}</span>`;
+export const soon = '<p class="pending">Coming soon</p>';
+export const number = (value) => value.toLocaleString("en-US", { maximumSignificantDigits: 6 });
+export const estimate = (value) =>
+  value ? `${number(value.Mean)} ± ${number(value.Error95)}` : "—";
+export function table(headers, body) {
+  return `<div class="scroll"><table><thead><tr>${rows(headers, (h) => `<th scope="col">${escapeHtml(h)}</th>`)}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+export function specLink(id, list) {
+  const [name, color] = specs[id];
+  return `<a class="spec ${color}" href="/specs/${id}/${list && list !== "dps" ? `${list}/` : ""}">${name}</a>`;
+}
+export function shell({ title, content, run, sample, pin = run?.upstream_commit }) {
+  const profiles = run
+    ? Object.entries(run.fight_profile_versions)
+        .map(([id, v]) => `${id} (${v})`)
+        .join(", ")
+    : "";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} · Forever BiS</title><link rel="stylesheet" href="/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>${sample ? '<aside class="sample">Sample data, not real results</aside>' : ""}
+<header><nav aria-label="Main"><a class="brand" href="/">Forever <b>BiS</b></a>${run ? '<div><a href="/">Tier list</a><a href="/changes/">Changes</a><a href="/methodology/">Methodology</a></div>' : ""}</nav></header>
+<main id="main">${run ? `<div class="meta">WoW Forever <span> / </span> Phase ${run.current_phase}</div>` : ""}<h1>${escapeHtml(title)}</h1>${content}</main>
+<footer><div>Simulation engine · ${link(upstream, "wowsims/forever")} (MIT) · ${link(`${upstream}/commit/${pin}`, pin.slice(0, 7))}</div>
+${run ? `<div>Run ${link("/results/run.json", run.run_id)} · <time datetime="${escapeHtml(run.timestamp)}">${escapeHtml(run.timestamp.slice(0, 10))}</time> · ${escapeHtml(words(run.status))}</div><div>Fight profile · ${link("/methodology/", profiles)}</div>` : ""}</footer></body></html>`;
+}

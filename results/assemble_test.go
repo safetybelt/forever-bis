@@ -298,6 +298,38 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 	}
 }
 
+func TestEnchantNamesInPublishedFiles(t *testing.T) {
+	for _, tc := range []struct {
+		id    int32
+		name  string
+		valid bool
+	}{{0, "", true}, {0, "Precision", false}, {42, "", false}, {42, "Precision", true}} {
+		r := fixtureResult("mage", DPS, 0)
+		item := &r.Best.Gear[0]
+		item.Enchant, item.EnchantName = tc.id, tc.name
+		list, err := encode(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list, err = versionList(list)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ref := itemRef(*item)
+		diff, err := encode(Changes{SchemaVersion: schemaVersion, PreviousRun: "previous", Changes: []ListChange{{
+			Spec: "mage", List: DPS, Reason: ResultChange, Items: []ItemChange{{Slot: item.Slot, Kind: "bis", Reason: ResultChange, Before: ref, After: ref}},
+		}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for file, data := range map[string][]byte{"dps.json": list, "changes.json": diff} {
+			if err := Validate(file, data); (err == nil) != tc.valid {
+				t.Errorf("%s enchant %d %q: expected valid=%t, got %v", file, tc.id, tc.name, tc.valid, err)
+			}
+		}
+	}
+}
+
 func fixtureAssembly() Assembly {
 	commit := strings.Repeat("a", 40)
 	base := config.Base{Source: config.Presets, UpstreamFiles: []string{"spec.gear.json"}, Bridge: map[string]config.BridgeValue{

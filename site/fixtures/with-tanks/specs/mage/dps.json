@@ -1,0 +1,889 @@
+{
+  "alternatives": {
+    "ItemSlotHead": [
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Warden's Cowl",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone": "Lower Vault",
+              "npc": "Warden"
+            },
+            {
+              "category": "world_drop",
+              "zone": "Winterspring"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 100,
+          "name": "Runesilk Hood",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Tailoring",
+              "binding": "BoP"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "profession",
+              "profession": "Tailoring",
+              "skill_rank": 300
+            }
+          ],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 101,
+          "name": "Scout's Cap",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "quest",
+              "quest": "The Lost Scout",
+              "side": "Alliance"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Alliance"
+            }
+          ],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 102,
+          "name": "Outrider's Helm",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "vendor",
+              "zone": "Orgrimmar",
+              "npc": "Quartermaster",
+              "side": "Horde"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 103,
+          "name": "Warden's Crown",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "reputation",
+              "faction": "Argent Dawn",
+              "standing": "Revered"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 104,
+          "name": "Gladiator's Hood",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "pvp"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 105,
+          "name": "Weathered Crown",
+          "ilvl": 50,
+          "enchant": 1504,
+          "enchant_name": "Lesser Arcanum of Tenacity",
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      }
+    ]
+  },
+  "best": {
+    "gear": [
+      {
+        "slot": "ItemSlotHead",
+        "id": 11,
+        "random_suffix_id": 4,
+        "suffix_name": "of the Owl",
+        "name": "Crown of the Owl",
+        "ilvl": 50,
+        "enchant": 1504,
+        "enchant_name": "Lesser Arcanum of Tenacity",
+        "sources": [
+          {
+            "category": "raid",
+            "zone": "Vault",
+            "npc": "Keeper"
+          }
+        ],
+        "restrictions": [
+          {
+            "kind": "faction",
+            "faction": "Alliance"
+          }
+        ],
+        "new_item": true,
+        "unsimulated_effect": true
+      }
+    ],
+    "professions": [
+      "Engineering",
+      "Enchanting"
+    ],
+    "metrics": {
+      "dps": {
+        "Mean": 100,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "tps": {
+        "Mean": 160,
+        "Error95": 0.5,
+        "Samples": 200
+      },
+      "mana_left": 100,
+      "mana_left_samples": 0,
+      "seconds_oom": 0,
+      "met_precision": true
+    },
+    "set_bonuses": [
+      "Vault Regalia (2pc)"
+    ]
+  },
+  "build": "arcane",
+  "other_race_bis": {
+    "build": "arcane",
+    "race": "RaceTroll",
+    "best": {
+      "gear": [
+        {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Warden's Cowl",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone": "Lower Vault",
+              "npc": "Warden"
+            },
+            {
+              "category": "world_drop",
+              "zone": "Winterspring"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        }
+      ],
+      "professions": [
+        "Engineering",
+        "Enchanting"
+      ],
+      "metrics": {
+        "dps": {
+          "Mean": 98.5,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "set_bonuses": null
+    },
+    "alternatives": null
+  },
+  "race": "RaceHuman",
+  "race_comparison": [
+    {
+      "race": "RaceHuman",
+      "set": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 1504,
+            "enchant_name": "Lesser Arcanum of Tenacity",
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": true,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": [
+          "Engineering",
+          "Enchanting"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": null
+    },
+    {
+      "race": "RaceTroll",
+      "set": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 1504,
+            "enchant_name": "Lesser Arcanum of Tenacity",
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": true,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": [
+          "Engineering",
+          "Enchanting"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      "change": {
+        "dps_pct": -1.5,
+        "error_pct": 0.5,
+        "tie_with_bis": false,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": [
+        {
+          "slot": "ItemSlotHead",
+          "id": 11,
+          "random_suffix_id": 4,
+          "suffix_name": "of the Owl",
+          "name": "Crown of the Owl",
+          "ilvl": 50,
+          "enchant": 1504,
+          "enchant_name": "Lesser Arcanum of Tenacity",
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ],
+          "new_item": true,
+          "unsimulated_effect": true
+        }
+      ]
+    }
+  ],
+  "restricted_alternatives": [
+    {
+      "slot": "ItemSlotHead",
+      "restriction": {
+        "kind": "faction",
+        "faction": "Alliance"
+      },
+      "best_without": {
+        "item": {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Warden's Cowl",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone": "Lower Vault",
+              "npc": "Warden"
+            },
+            {
+              "category": "world_drop",
+              "zone": "Winterspring"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        },
+        "set_bonuses_lost": [
+          "Vault Regalia (2pc)"
+        ]
+      }
+    }
+  ],
+  "schema_version": 1,
+  "spec": "mage",
+  "talent_comparison": [
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "purpose": "Use the standard Arcane build and its mana management rotation.",
+      "best": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 1504,
+            "enchant_name": "Lesser Arcanum of Tenacity",
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": true,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": [
+          "Engineering",
+          "Enchanting"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": [
+          "Vault Regalia (2pc)"
+        ]
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.5,
+        "tie_with_bis": true,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    },
+    {
+      "screened": true,
+      "id": "frost",
+      "name": "Frost",
+      "purpose": "Conserve mana",
+      "best": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 22,
+            "name": "Warden's Cowl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "dungeon",
+                "zone": "Lower Vault",
+                "npc": "Warden"
+              },
+              {
+                "category": "world_drop",
+                "zone": "Winterspring"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": [
+          "Engineering",
+          "Enchanting"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": -1.5,
+        "error_pct": 0.5,
+        "tie_with_bis": false,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    }
+  ],
+  "ties": [
+    {
+      "gear": [
+        {
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Warden's Cowl",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone": "Lower Vault",
+              "npc": "Warden"
+            },
+            {
+              "category": "world_drop",
+              "zone": "Winterspring"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        }
+      ],
+      "professions": [
+        "Engineering",
+        "Enchanting"
+      ],
+      "metrics": {
+        "dps": {
+          "Mean": 100,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "set_bonuses": null
+    }
+  ],
+  "without_bonus": [
+    {
+      "bonus": "Vault Regalia (2pc)",
+      "best": {
+        "gear": [
+          {
+            "slot": "ItemSlotHead",
+            "id": 22,
+            "name": "Warden's Cowl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "dungeon",
+                "zone": "Lower Vault",
+                "npc": "Warden"
+              },
+              {
+                "category": "world_drop",
+                "zone": "Winterspring"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": [
+          "Engineering",
+          "Enchanting"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null
+      },
+      "change": {
+        "dps_pct": -1.5,
+        "error_pct": 0.5,
+        "tie_with_bis": false,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    }
+  ]
+}

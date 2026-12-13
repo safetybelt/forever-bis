@@ -1,0 +1,313 @@
+import assert from "node:assert/strict";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { build } from "./build.js";
+import { renderList, source } from "./gear.js";
+import { specs, upstream } from "./html.js";
+import { provenance, rankings } from "./pages.js";
+
+const site = import.meta.dirname;
+const config = join(site, "../config");
+const fixture = (name) => join(site, "fixtures", name);
+const read = (path) => readFileSync(path, "utf8");
+const json = (path) => JSON.parse(read(path));
+function scratch(t) {
+  const root = mkdtempSync(join(tmpdir(), "forever-site-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+function contains(html, text) {
+  assert.ok(html.includes(text), `Missing ${text}`);
+}
+const allPages = (output) =>
+  readdirSync(output, { recursive: true }).filter((p) => p.endsWith("index.html"));
+
+for (const name of ["dps-only", "with-tanks"])
+  test(`Every route in ${name} renders with provenance and working links`, (t) => {
+    const output = join(scratch(t), "dist"),
+      results = fixture(name);
+    build({ results, output, environment: "production" });
+    const run = json(join(results, "run.json"));
+    const page = (route) => read(join(output, route, "index.html"));
+    const pages = allPages(output);
+    const tankIDs = Object.keys(run.specs).filter((id) => run.specs[id].role === "tank");
+    assert.equal(pages.length, 3 + Object.keys(run.specs).length + 2 * tankIDs.length);
+    for (const p of pages) {
+      const html = read(join(output, p));
+      for (const text of [
+        `href="${upstream}"`,
+        `href="${upstream}/commit/${run.upstream_commit}"`,
+        run.upstream_commit.slice(0, 7),
+        run.run_id,
+        run.timestamp.slice(0, 10),
+        "raid-v1",
+      ])
+        contains(html, text);
+      assert.doesNotMatch(html, /Sample data|undefined|\bNaN\b/);
+      for (const [, url] of html.matchAll(/href="([^"]+)"/g)) {
+        if (url.startsWith("#")) contains(html, `id="${url.slice(1)}"`);
+        if (url.startsWith("/"))
+          assert.ok(
+            existsSync(join(output, url, url.endsWith("/") ? "index.html" : "")),
+            `${p} links to ${url}`,
+          );
+      }
+    }
+    const mage = page("specs/mage");
+    const notices = json(join(results, "warnings.json")).known_issues.mage;
+    for (const msg of notices) contains(mage, msg);
+    assert.ok(mage.indexOf(notices[0]) < mage.indexOf(notices[1]));
+    for (const text of [
+      "Scenario base · presets",
+      `${upstream}/blob/${run.upstream_commit}/ui/specs/mage/dps/`,
+      "Arcane ·",
+      "Challenger-race BiS",
+      "Tied BiS set",
+      "Screened · shorter gear search",
+      'href="#alt-ItemSlotHead"',
+      "Requires Tailoring 300",
+      "Alliance only",
+      "Horde vendor",
+      "Alliance quest",
+      "Best without restriction",
+      "Engineering, Enchanting",
+      "Without Vault Regalia",
+      "Lost · Vault Regalia",
+      "-1.5% ± 0.5%",
+      'href="#warnings"',
+      'data-sources="dungeon world_drop"',
+    ])
+      contains(mage, text);
+    for (const text of [
+      "Raid · Keeper · Vault",
+      "Dungeon · Warden · Lower Vault",
+      "World drop · Winterspring",
+      "Crafted · Tailoring · BoP",
+      "Quest · The Lost Scout · Alliance",
+      "Vendor · Quartermaster · Orgrimmar",
+      "Reputation · Argent Dawn · Revered",
+      "PvP",
+      "Source unknown",
+    ])
+      contains(mage, text);
+    assert.doesNotMatch(page("specs/protection_paladin"), /Scenario base/);
+    for (const id of Object.keys(run.specs)) contains(page(""), `href="/specs/${id}/"`);
+    for (const id of tankIDs)
+      for (const list of ["tank-threat", "tank-survival"]) {
+        const html = page(`specs/${id}/${list}`);
+        contains(html, "Threat partly unverified");
+        if (name === "dps-only") {
+          contains(html, "Coming soon");
+          contains(page(`specs/${id}`), "Coming soon");
+        } else {
+          for (const text of [
+            "TPS",
+            "TMI",
+            "Chance of death",
+            "0.2%",
+            "Crit immune",
+            list === "tank-threat" ? "TMI ceiling 46 (15% margin)" : "TPS floor 150 (110% melee)",
+          ])
+            contains(html, text);
+        }
+      }
+    const changes = page("changes");
+    if (name === "dps-only") {
+      contains(changes, "First published run, no changes");
+      contains(page(""), 'Tank ranking</h2><p class="pending">Coming soon</p>');
+    } else {
+      contains(changes, "Compared with sample-dps-only");
+      contains(changes, "Lesser Arcanum of Constitution");
+      contains(changes, "Lesser Arcanum of Tenacity");
+      contains(mage, "Lesser Arcanum of Tenacity");
+      contains(mage, 'class="item new"');
+    }
+    const method = page("methodology");
+    for (const text of [
+      "180 ± 15 seconds · 1 target",
+      "Arcane Intellect",
+      "standard-raid-v1",
+      "95% confidence",
+      "No world buffs",
+    ])
+      contains(method, text);
+  });
+test("Preview uses samples until publication and production clears a previous preview", (t) => {
+  const root = scratch(t),
+    results = join(root, "results"),
+    output = join(root, "dist");
+  mkdirSync(results);
+  build({ results, output, environment: "preview" });
+  for (const p of allPages(output))
+    contains(read(join(output, p)), "Sample data, not real results");
+  build({ results, output, environment: "production" });
+  assert.deepEqual(readdirSync(output).sort(), ["index.html", "style.css"]);
+  contains(read(join(output, "index.html")), "No results published yet");
+  assert.doesNotMatch(read(join(output, "index.html")), /sample|fixture/i);
+  assert.throws(
+    () => build({ results, output, environment: "production", fixture: true }),
+    /disabled/,
+  );
+  cpSync(fixture("dps-only"), results, { recursive: true });
+  for (const path of ["runs/old", "state", "schemas", "specs/mage", "specs/feral_bear_druid"])
+    mkdirSync(join(results, path), { recursive: true });
+  for (const path of [
+    "runs/old/run.json",
+    "state/a.json",
+    "schemas/list.schema.json",
+    "assemble.go",
+    "specs/mage/private.json",
+    "specs/feral_bear_druid/tank-threat.json",
+  ])
+    writeFileSync(join(results, path), "unpublished");
+  const bytes = build({ results, output, environment: "preview" });
+  assert.doesNotMatch(read(join(output, "index.html")), /Sample data/);
+  const files = readdirSync(output, { recursive: true }).filter((p) =>
+    statSync(join(output, p)).isFile(),
+  );
+  assert.equal(
+    bytes,
+    files.reduce((a, p) => a + statSync(join(output, p)).size, 0),
+  );
+  assert.deepEqual(
+    readdirSync(join(output, "results"), { recursive: true }).sort(),
+    readdirSync(fixture("dps-only"), { recursive: true }).sort(),
+  );
+});
+test("Profile mismatch stops the build for either profile kind", (t) => {
+  const root = scratch(t);
+  const profiles = join(root, "profiles");
+  mkdirSync(profiles);
+  for (const kind of ["fight", "buff"]) {
+    for (const file of ["fight_profiles.json", "buff_profiles.json"])
+      cpSync(join(config, file), join(profiles, file));
+    const file = join(profiles, `${kind}_profiles.json`),
+      data = json(file);
+    Object.values(data)[0].version = "different";
+    writeFileSync(file, JSON.stringify(data));
+    assert.throws(
+      () => build({ results: fixture("with-tanks"), output: join(root, "dist"), config: profiles }),
+      new RegExp(`${kind} profile version mismatch`),
+    );
+  }
+});
+test("All configured specs have a name and class color", () => {
+  const css = read(join(site, "style.css"));
+  for (const file of readdirSync(join(config, "scenarios")).filter((f) => f.endsWith(".json"))) {
+    const [name, color] = specs[json(join(config, "scenarios", file)).spec];
+    assert.ok(name);
+    assert.match(css, new RegExp(`\\.${color}\\s*\\{[^}]*color:`));
+  }
+});
+test("Item sources show conditions and optional details", () => {
+  const [drop] = json(fixture("conditioned-alternative.json")).item.sources;
+  assert.equal(source(drop), "Dungeon · Hurley Blackbreath · Guzzler · Blackrock Depths");
+  for (const [category, expected] of [
+    ["raid", "Raid · Hurley Blackbreath · Guzzler · Blackrock Depths"],
+    ["vendor", "Vendor · Hurley Blackbreath · Guzzler · Blackrock Depths"],
+    ["world_drop", "World drop · Hurley Blackbreath · Blackrock Depths"],
+  ])
+    assert.equal(source({ ...drop, category }), expected);
+  assert.equal(source({ category: "pvp" }), "PvP");
+  assert.equal(source({ category: "pvp", pvp_rank: "Marshal" }), "PvP · Marshal");
+  assert.equal(
+    source({ category: "crafted", profession: "Tailoring", binding: "unknown" }),
+    "Crafted · Tailoring",
+  );
+  assert.equal(
+    source({ category: "crafted", profession: "Tailoring", binding: "BoE" }),
+    "Crafted · Tailoring · BoE",
+  );
+});
+test("Base notes omit build labels for empty file lists and disappear for siml", () => {
+  const base = { source: "build", upstream_files: ["file.build.json"] };
+  const note = provenance(base, "abc");
+  contains(note, `${upstream}/blob/abc/file.build.json`);
+  for (const files of [null, []])
+    assert.equal(
+      provenance({ ...base, build_upstream_files: { fire: files } }, "abc", { build: "fire" }),
+      note,
+    );
+  assert.equal(
+    provenance({ ...base, source: "siml", build_upstream_files: { fire: ["fire.json"] } }, "abc", {
+      build: "fire",
+    }),
+    "",
+  );
+});
+test("Alternative change cells show mana left and time out of mana", () => {
+  const result = json(join(fixture("with-tanks"), "specs/mage/dps.json"));
+  const alternative = json(fixture("conditioned-alternative.json"));
+  result.alternatives[alternative.item.slot] = [alternative];
+  contains(renderList(result, "dps"), "Mana left -20 · Time out of mana 3.5 s");
+  alternative.change.mana_left_pct = -10;
+  alternative.change.seconds_oom_pct = 25;
+  contains(renderList(result, "dps"), "Mana left -10% · Time out of mana 25%");
+});
+test("Scenario notes link the base files and each list's winning build files", (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  const output = join(root, "dist");
+  cpSync(fixture("with-tanks"), results, { recursive: true });
+  function setWinner(spec, list, id, name) {
+    const path = join(results, "specs", spec, `${list}.json`);
+    const result = json(path);
+    result.build = id;
+    Object.assign(result.talent_comparison[0], { id, name });
+    writeFileSync(path, JSON.stringify(result));
+  }
+  setWinner("mage", "dps", "fire", "Fire");
+  setWinner("protection_warrior", "tank-threat", "offensive", "Offensive");
+  const tankBasePath = join(results, "specs/protection_warrior/base.json");
+  const tankBase = json(tankBasePath);
+  tankBase.build_upstream_files = { balanced: ["balanced.json"], offensive: ["offensive.json"] };
+  writeFileSync(tankBasePath, JSON.stringify(tankBase));
+  build({ results, output, environment: "production" });
+  const page = (route) => read(join(output, "specs", route, "index.html"));
+  const pin = json(join(results, "run.json")).upstream_commit;
+  const href = (file) => `href="${upstream}/blob/${pin}/${file}"`;
+  const mage = page("mage");
+  contains(mage, "Fire build");
+  for (const file of [
+    "gear_sets/preraid.gear.json",
+    "apls/arcane.apl.json",
+    "apls/deepFire.apl.json",
+    "gear_sets/preraidFire.gear.json",
+  ])
+    contains(mage, href(`ui/specs/mage/dps/${file}`));
+  assert.doesNotMatch(mage, /frost\.apl\.json/);
+  for (const [route, winner, other] of [
+    ["tank-threat", "offensive", "balanced"],
+    ["tank-survival", "balanced", "offensive"],
+  ]) {
+    const html = page(`protection_warrior/${route}`);
+    contains(html, href(`${winner}.json`));
+    assert.ok(!html.includes(href(`${other}.json`)));
+  }
+  const index = page("protection_warrior");
+  for (const file of tankBase.upstream_files) contains(index, href(file));
+  assert.doesNotMatch(index, /balanced\.json|offensive\.json/);
+});
+test("Rank, tier, tie and entry order come directly from the ranking", () => {
+  const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
+  tiers.dps.entries = [
+    { spec: "mage", rank: 8, tier: "B", tie: true, value: 600, error_95: 1 },
+    { spec: "rogue", rank: 2, tier: "A", tie: false, value: 900, error_95: 2 },
+  ];
+  const html = rankings(tiers, { specs: {} });
+  contains(html, 'class="rank">8 <span class="badge">Tie');
+  contains(html, 'class="tier">B');
+  assert.ok(html.indexOf("/specs/mage/") < html.indexOf("/specs/rogue/"));
+});
