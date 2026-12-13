@@ -6,6 +6,7 @@ on:
       context: {required: true, type: string}
 
 env:
+  PUBLISH: ${{ fromJSON(inputs.context).publish }}
   SPEC: ${{ inputs.spec }}
   LOGICAL: ${{ fromJSON(inputs.context).logical }}
   REVISION: ${{ fromJSON(inputs.context).revision }}

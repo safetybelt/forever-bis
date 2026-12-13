@@ -109,11 +109,13 @@ func deterministicDPS(t *testing.T, fast bool) {
 
 func checkSwaps(t *testing.T, r BuildSearch) {
 	t.Helper()
-	for slot, options := range r.Alternatives {
-		for _, a := range options {
-			if a.Change.DPSPct > a.Change.ErrorPct {
-				t.Errorf("%s %s beats %s by %g%% ±%g%%", slot, a.Item.Name, r.Build, a.Change.DPSPct, a.Change.ErrorPct)
-			}
+	assertChecks(t, swapChecks(r))
+}
+func assertChecks(t *testing.T, checks []Check) {
+	t.Helper()
+	for _, c := range checks {
+		if !c.Passed {
+			t.Errorf("failed check: %+v", c)
 		}
 	}
 }

@@ -3,7 +3,9 @@
 package search
 
 import (
+	"encoding/json"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -23,7 +25,21 @@ func TestDPSAcceptance(t *testing.T) {
 		t.Fatal(err)
 	}
 	if task := os.Getenv("DPS_ACCEPTANCE_TASK"); task != "" {
-		runAcceptanceTask(t, c, upstream, task, os.Getenv("DPS_ACCEPTANCE_DIR"))
+		var target Target
+		if err := json.Unmarshal([]byte(task), &target); err != nil {
+			t.Fatal(err)
+		}
+		dir := os.Getenv("DPS_ACCEPTANCE_DIR")
+		if err := runTarget(c, upstream, target, dir, time.Unix(0, 0), os.Getenv("SEARCH_MODE") == "exhaustive", writeGap); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "incomplete")); os.IsNotExist(err) && (target.Kind == "build" || target.Kind == "race") {
+			var checks []Check
+			if err := readTarget(dir, "output/checks.json", &checks); err != nil {
+				t.Fatal(err)
+			}
+			assertChecks(t, checks)
+		}
 		return
 	}
 	pools, err := pool.Build(c, upstream, time.Unix(0, 0))
@@ -40,25 +56,16 @@ func TestDPSAcceptance(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i, b := range s.Builds {
-				checkPreset(t, s, b, r.Builds[i].Best.Metrics, c.Ranking)
+				check, err := presetCheck(s, b, s.DefaultRace, r.Builds[i].Best.Metrics, c.Ranking, liveSimulations{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				assertChecks(t, []Check{check})
 			}
 			checkSwaps(t, r.BuildSearch)
 			if r.OtherRace != nil {
 				checkSwaps(t, *r.OtherRace)
 			}
 		})
-	}
-}
-
-func checkPreset(t *testing.T, s config.Scenario, b config.TalentBuild, best Metrics, cfg config.Ranking) {
-	t.Helper()
-	preset, err := adapter.MeasureDPS(s.Spec+"/"+b.ID, b.Settings, b.PresetGear, cfg.MaxIterations, cfg.TargetErrorPct)
-	if err != nil || preset.DPS.Samples == 0 {
-		t.Fatalf("%s preset: %+v, %v", b.ID, preset.DPS, err)
-	}
-	change := difference(best, Metrics{DPS: preset.DPS, scenario: s.Spec + "/" + b.ID, iterations: preset.Iterations})
-	t.Logf("%s/%s: %.3f DPS vs preset %.3f (%+.3f%% ±%.3f%%)", s.Spec, b.ID, best.DPS.Mean, preset.DPS.Mean, change.DPSPct, change.ErrorPct)
-	if change.DPSPct < -change.ErrorPct {
-		t.Errorf("%s loses to preset by %g%% ±%g%%", b.ID, -change.DPSPct, change.ErrorPct)
 	}
 }

@@ -189,7 +189,7 @@ func TestContinueIncompleteSnapshot(t *testing.T) {
 	}
 	complete := checkTree(t, input.Output)
 	input.Metadata.Status = Incomplete
-	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "history already contains different files") {
+	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "complete run") {
 		t.Fatalf("overwriting complete snapshot: %v", err)
 	}
 	if !reflect.DeepEqual(complete, checkTree(t, input.Output)) {
@@ -447,4 +447,27 @@ func readFixture[T any](t *testing.T, data []byte) T {
 		t.Fatal(err)
 	}
 	return value
+}
+
+func TestAssemblyRequiresPrevious(t *testing.T) {
+	input := fixtureAssembly()
+	input.Output = t.TempDir()
+	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult("mage", DPS, 0)})}
+	if err := Assemble(input); err != nil {
+		t.Fatal(err)
+	}
+	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "-previous") {
+		t.Fatalf("missing previous on complete: %v", err)
+	}
+	input.Previous = input.Output
+	input.Metadata.RunID = "continued"
+	input.Metadata.Status = Incomplete
+	if err := Assemble(input); err != nil {
+		t.Fatal(err)
+	}
+	input.Previous = ""
+	input.Metadata.Status = Complete
+	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "baseline") {
+		t.Fatalf("lost continuation baseline: %v", err)
+	}
 }

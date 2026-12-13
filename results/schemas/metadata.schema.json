@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "$ref": "run.schema.json#/properties/run_id"
+    },
+    "timestamp": {
+      "$ref": "run.schema.json#/properties/timestamp"
+    },
+    "commit": {
+      "$ref": "run.schema.json#/properties/commit"
+    },
+    "status": {
+      "$ref": "run.schema.json#/properties/status"
+    },
+    "wall_seconds": {
+      "$ref": "run.schema.json#/properties/wall_seconds"
+    },
+    "runner_seconds": {
+      "$ref": "run.schema.json#/properties/runner_seconds"
+    },
+    "targets": {
+      "$ref": "run.schema.json#/properties/targets"
+    },
+    "upstream_commit": {
+      "$ref": "run.schema.json#/properties/upstream_commit"
+    },
+    "source_runs": {
+      "$ref": "run.schema.json#/properties/source_runs"
+    },
+    "change_reason": {
+      "$ref": "run.schema.json#/properties/change_reason"
+    }
+  },
+  "required": [
+    "run_id",
+    "timestamp",
+    "commit",
+    "status",
+    "wall_seconds",
+    "runner_seconds",
+    "targets"
+  ],
+  "additionalProperties": false
+}

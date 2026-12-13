@@ -20,6 +20,8 @@ env:
   REVISION: ${{ fromJSON(inputs.context).revision }}
   MINUTES: ${{ fromJSON(inputs.context).minutes }}
   SEGMENT: ${{ github.run_number }}
+  PUBLISH: ${{ fromJSON(inputs.context).publish }}
+  AS_OF: ${{ fromJSON(inputs.context).as_of }}
   SEARCH_MODE: ${{ fromJSON(inputs.context).mode }}
   GH_TOKEN: ${{ github.token }}
 
@@ -53,7 +55,11 @@ jobs:
         run: |
           make prepare
           export GOWORK="$PWD/.build/go.work"
-          go test -c -tags=with_db,nightly -o .build/acceptance.test ./search
+          if [ "$PUBLISH" = true ]; then
+            go build -tags=with_db -o .build/bis ./cmd/bis
+          else
+            go test -c -tags=with_db,nightly -o .build/acceptance.test ./search
+          fi
           fingerprint=$(go run -tags=with_db ./cmd/bis -sim-fingerprint "$SPEC")
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
           echo "SIM_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"

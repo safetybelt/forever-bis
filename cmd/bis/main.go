@@ -25,8 +25,22 @@ func main() {
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble")
+	target := flag.String("target", "", "run a DPS target described by JSON")
+	dir := flag.String("dir", "", "target checkpoint directory")
+	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
+	targets := flag.String("targets", "", "directory containing target artifacts by ID")
 	flag.Parse()
 	log.SetFlags(0)
+	modes := 0
+	for _, mode := range []string{*target, *compose, *dps, *assemble, *fingerprint} {
+		if mode != "" {
+			modes++
+		}
+	}
+	if modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
+		flag.Usage()
+		os.Exit(2)
+	}
 	if (*assemble == "" && (flag.NArg() != 0 || *previous != "")) || (*assemble != "" && (*dps != "" || *fingerprint != "" || *asOf != "" || *outputDir == "")) {
 		flag.Usage()
 		os.Exit(2)
@@ -38,6 +52,35 @@ func main() {
 	catalog, err := config.Load(os.DirFS(*configDir), upstream)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *target != "" {
+		var job search.Target
+		if err := json.Unmarshal([]byte(*target), &job); err != nil {
+			log.Fatal(err)
+		}
+		when, err := time.Parse(time.RFC3339, *asOf)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err := search.RunTarget(catalog, upstream, job, *dir, when); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if *compose != "" {
+		for _, s := range catalog.Scenarios {
+			if s.Role == config.DPS && s.Spec == *compose {
+				result, err := search.Compose(s, *targets)
+				if err != nil {
+					log.Fatal(err)
+				}
+				if err := writeList(*outputDir, result); err != nil {
+					log.Fatal(err)
+				}
+				return
+			}
+		}
+		log.Fatalf("unknown DPS spec %q", *compose)
 	}
 	if *assemble != "" {
 		if err := assembleRun(os.DirFS(*configDir), catalog, upstream, *assemble, *outputDir, *previous, flag.Args()); err != nil {
@@ -106,15 +149,19 @@ func writeDPS(c *config.Catalog, upstream adapter.Presets, spec, dir, timestamp 
 		if err != nil {
 			return err
 		}
-		data, err := json.MarshalIndent(result, "", "  ")
-		if err != nil {
-			return err
-		}
-		path := filepath.Join(dir, "specs", spec)
-		if err := os.MkdirAll(path, 0755); err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(path, "dps.json"), append(data, '\n'), 0644)
+		return writeList(dir, result)
 	}
 	return fmt.Errorf("unknown DPS spec %q", spec)
+}
+
+func writeList(dir string, result *search.Result) error {
+	data, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "specs", result.Spec)
+	if err := os.MkdirAll(path, 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(path, "dps.json"), append(data, '\n'), 0644)
 }

@@ -59,8 +59,12 @@ export function run(simulate = spawnSync) {
     }
     const match = existsSync(reference) && (t.kind !== "race" || json(reference).race === t.referenceRace);
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
-    const result = simulate(resolve(".build/acceptance.test"),["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"],{
-      cwd:"search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
+    const publish = env.PUBLISH === "true";
+    const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
+    const args = publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
+      ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
+    const result = simulate(binary,args,{
+      cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
         SIM_CACHE:cache,GAP_REFERENCE:match?reference:"",SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
@@ -114,8 +118,10 @@ function collect() {
     const t = task();
     const required = [env.FULL_BUILDS, env.LOCAL_BUILDS, env.CHILD_TARGETS]
       .flatMap(value => JSON.parse(value || "[]")).map(taskID);
-    writeFileSync(join(reports,"winner.json"),JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,
-      race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"}));
+    const manifest=JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,
+      race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"});
+    writeFileSync(join(reports,"winner.json"),manifest);
+    writeFileSync(join(reports,"output/winner.json"),manifest);
   }
   out("entries",readdirSync(saved).length);
   out("incomplete",existsSync(join(reports,"incomplete")));
@@ -143,7 +149,7 @@ function select() {
     const id = {spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race};
     const raceID = taskID(id);
     const scheduled = rows.some(row => row.children.includes(raceID));
-    if (significant && !scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
+    if ((significant || env.PUBLISH==="true") && !scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
   }
   out("races",races);
 }

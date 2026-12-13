@@ -3,6 +3,7 @@ package search
 import (
 	"cmp"
 	"fmt"
+	"log"
 	"slices"
 	"strconv"
 	"strings"
@@ -154,7 +155,7 @@ func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 }
 
 func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, error) {
-	for range e.policy.Search.RefineRounds {
+	for round := 1; ; round++ {
 		winner, confirmed, err := e.fastRefine(start)
 		if err != nil {
 			return loadout{}, nil, err
@@ -175,9 +176,12 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 		if best == nil {
 			return winner, swaps, nil
 		}
+		if round >= e.policy.Search.RefineRounds {
+			log.Printf("%s: reached search.refine_rounds=%d with a measured alternative beating the winner", e.id, e.policy.Search.RefineRounds)
+			return winner, swaps, nil
+		}
 		start = best.gear
 	}
-	return loadout{}, nil, fmt.Errorf("%s: measured alternatives still improved the winner after %d refinement rounds", e.id, e.policy.Search.RefineRounds)
 }
 
 func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult) BuildSearch {

@@ -1,13 +1,11 @@
-//go:build nightly
-
 package search
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"testing"
 	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -16,32 +14,41 @@ import (
 
 type segmentBoundary string
 
-func startSegment(t *testing.T, c *config.Catalog, tree adapter.Presets, b config.TalentBuild, dir string, task acceptanceTask) {
-	t.Helper()
+func withSegment(c *config.Catalog, tree adapter.Presets, b config.TalentBuild, dir string, task Target, execute func() error) (err error) {
+
 	identity, err := adapter.FingerprintSim(tree, adapter.LoadItemDatabase(), b.Settings.Player.Class.String(), c.ClassDirectories)
 	if err != nil {
-		t.Fatal(err)
+		return err
 	}
 	if expected := os.Getenv("SIM_FINGERPRINT"); expected != "" && expected != identity.Fingerprint {
-		t.Fatalf("restored fingerprint %q, loaded %q", expected, identity.Fingerprint)
+		return fmt.Errorf("restored fingerprint %q, loaded %q", expected, identity.Fingerprint)
 	}
 	if err := os.MkdirAll(dir, 0755); err != nil {
-		t.Fatal(err)
+		return err
+	}
+	// The marker belongs to this invocation, even when a local caller reuses dir.
+	if err := os.Remove(filepath.Join(dir, "incomplete")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
 	}
 	journal, err := os.OpenFile(filepath.Join(dir, "calls.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
-		t.Fatal(err)
+		return err
 	}
-	t.Cleanup(func() {
-		if err := journal.Close(); err != nil {
-			t.Error(err)
+	defer func() { err = errors.Join(err, journal.Close()) }()
+	defer func() {
+		if r := recover(); r != nil {
+			boundary, ok := r.(segmentBoundary)
+			if !ok {
+				panic(r)
+			}
+			err = errors.Join(err, os.WriteFile(filepath.Join(dir, "incomplete"), []byte(boundary), 0644))
 		}
-	})
+	}()
 	deadline := time.Now().Add(time.Duration(c.Resume.SegmentMinutes) * time.Minute)
 	if value := os.Getenv("SEGMENT_DEADLINE"); value != "" {
 		deadline, err = time.Parse(time.RFC3339, value)
 		if err != nil {
-			t.Fatal(err)
+			return err
 		}
 	}
 	run := os.Getenv("GITHUB_RUN_ID")
@@ -56,27 +63,30 @@ func startSegment(t *testing.T, c *config.Catalog, tree adapter.Presets, b confi
 		panic(segmentBoundary(fmt.Sprintf("segment limit before %s (estimated %s)", kind, estimate)))
 	}
 	enc := json.NewEncoder(journal)
-	session.Observe = func(e adapter.CallEvent) {
-		if err := enc.Encode(struct {
-			Target acceptanceTask `json:"target"`
-			adapter.CallEvent
-		}{task, e}); err != nil {
-			t.Fatal(err)
+	var journalErr error
+	record := func(value any) {
+		if journalErr == nil {
+			journalErr = enc.Encode(value)
 		}
+	}
+	session.Observe = func(e adapter.CallEvent) {
+		record(struct {
+			Target Target `json:"target"`
+			adapter.CallEvent
+		}{task, e})
 	}
 	session.OnStage = func(stage string) {
-		if err := enc.Encode(map[string]any{"target": task, "stage": stage, "at": time.Now().UnixMilli()}); err != nil {
-			t.Fatal(err)
-		}
+		record(map[string]any{"target": task, "stage": stage, "at": time.Now().UnixMilli()})
 	}
 	session.OnStage(session.Stage)
-	t.Cleanup(func() { session.OnStage("") })
+	defer func() { session.OnStage(""); err = errors.Join(err, journalErr) }()
 	closeSession, err := session.Install()
 	if err != nil {
-		t.Fatal(err)
+		return err
 	}
-	t.Cleanup(closeSession)
+	defer closeSession()
 	if err := session.Calibrate(task.Spec+"/"+task.Build, b.Settings); err != nil {
-		t.Fatal(err)
+		return err
 	}
+	return execute()
 }
