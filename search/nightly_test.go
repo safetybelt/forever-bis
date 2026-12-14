@@ -64,7 +64,7 @@ func TestDPSAcceptance(t *testing.T) {
 			}
 			checkSwaps(t, r.BuildSearch)
 			if r.OtherRace != nil {
-				checkSwaps(t, *r.OtherRace)
+				assertChecks(t, r.OtherRace.checks)
 			}
 		})
 	}

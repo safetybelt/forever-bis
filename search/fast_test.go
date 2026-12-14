@@ -200,7 +200,11 @@ func TestRefinePromotesMeasuredRunnerUpInSameSlot(t *testing.T) {
 		!slices.Contains(rows, swapResult{0, contender{runnerUp, 101}}) {
 		t.Fatalf("expected the round-1 incumbent and both measured alternatives, got head %d and %v", final[0].ID, rows)
 	}
-	checks := swapChecks(e.report("test", final, nil, rows))
+	report, err := e.report("test", final, nil, rows, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checks := report.checks
 	if !slices.ContainsFunc(checks, func(c Check) bool {
 		return c.Name == "local optimum" && c.Subject == "ItemSlotHead Hood" && !c.Passed
 	}) {

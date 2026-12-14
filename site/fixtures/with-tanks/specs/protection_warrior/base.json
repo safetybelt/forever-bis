@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source": "presets",
   "upstream_files": [
     "ui/specs/warrior/protection/gear_sets/prebis_balanced.gear.json",

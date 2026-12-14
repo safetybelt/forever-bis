@@ -35,14 +35,8 @@ func presetCheck(s config.Scenario, b config.TalentBuild, race adapter.Race, bes
 	return Check{"beat the preset", b.ID, change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": best.DPS.Mean, "preset_dps": preset.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}, nil
 }
 
-func swapChecks(r BuildSearch) []Check {
-	var checks []Check
-	for _, slot := range slices.Sorted(maps.Keys(r.Alternatives)) {
-		for _, a := range r.Alternatives[slot] {
-			checks = append(checks, Check{"local optimum", slot + " " + a.Item.Name, a.Change.DPSPct <= a.Change.ErrorPct, map[string]float64{"winner_dps": r.Best.Metrics.DPS.Mean, "alternative_dps": a.Metrics.DPS.Mean, "change_pct": a.Change.DPSPct, "margin_pct": a.Change.ErrorPct}})
-		}
-	}
-	return checks
+func swapCheck(item Item, change Change, winner, alternative float64) Check {
+	return Check{"local optimum", item.Slot + " " + item.Name, change.DPSPct <= change.ErrorPct, map[string]float64{"winner_dps": winner, "alternative_dps": alternative, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
 }
 
 // Independently count every wearable item/suffix in the retained pool.
@@ -57,7 +51,7 @@ func coverageChecks(run *buildRun) []Check {
 				checks = append(checks, Check{"swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[key])}})
 			}
 		}
-		required, measured := 0, 0
+		required, screened := 0, 0
 		for _, item := range run.selected.BySlot[slot] {
 			if item.Key() == run.best[slot].ItemKey {
 				continue
@@ -66,12 +60,12 @@ func coverageChecks(run *buildRun) []Check {
 			g[slot].enchant = 0
 			if _, wearable := run.pair(g); wearable && run.all.legal(g, bonusLimit{}) {
 				required++
-				if seen[item.Key()] > 0 {
-					measured++
+				if run.screened[slot][item.Key()] {
+					screened++
 				}
 			}
 		}
-		checks = append(checks, Check{"swap coverage", slot.String(), required == measured, map[string]float64{"required": float64(required), "measured": float64(measured)}})
+		checks = append(checks, Check{"swap coverage", slot.String(), required == screened, map[string]float64{"required": float64(required), "screened": float64(screened)}})
 	}
 	return checks
 }

@@ -1,0 +1,176 @@
+package search
+
+import (
+	"math"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+)
+
+func TestAlternativesSelection(t *testing.T) {
+	// IDs are in pool order. Three tied raid helms occupy the overall screen;
+	// Horde, professions and multi-source helms exercise independent cutoffs.
+	const enchant = 8691
+	ids := []int32{11729, 11735, 12427, 12587, 12640, 13404, 16707, 16727, 16731, 20521, 226860, 226869}
+	scores := []float64{200, 200, 200, 200, 175, 170, 165, 160, 120, 110, 105, 101}
+	tailoring := pool.Restriction{Kind: pool.ProfessionRestriction, Profession: "Tailoring"}
+	alliance := pool.Restriction{Kind: pool.FactionSourceRestriction, Faction: adapter.Alliance}
+	horde := pool.Restriction{Kind: pool.FactionRestriction, Faction: adapter.Horde}
+	items := make([]*pool.Item, len(ids))
+	scoreByID := map[int32]float64{}
+	for i, id := range ids {
+		it := &pool.Item{Gear: &adapter.GearItem{Id: id}, Sources: []adapter.ItemSource{{Category: adapter.SourceRaid}}, Restrictions: []pool.Restriction{tailoring}}
+		switch {
+		case i <= 3:
+			it.Restrictions = append(it.Restrictions, alliance)
+		case i <= 5:
+			it.Restrictions = append(it.Restrictions, horde)
+		case i == 6:
+			it.Restrictions = nil
+		case i == 7:
+			it.Sources = []adapter.ItemSource{{Category: adapter.SourceCrafted}, {Category: adapter.SourceQuest}}
+		case i == 8:
+			it.Sources = []adapter.ItemSource{{Category: adapter.SourceQuest}, {Category: adapter.SourceUnknown}}
+		}
+		items[i] = it
+		scoreByID[id] = scores[i]
+	}
+	const slot adapter.ItemSlot = 0
+	for _, fast := range []bool{true, false} {
+		e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+		e.selection = config.Alternatives{Top: 2, PerSource: 2, ScreenMargin: 1}
+		if fast {
+			e.policy = &config.SearchPolicy{}
+		}
+		for _, id := range ids {
+			e.all.enchants[slot][id] = []*adapter.Enchant{{EffectId: enchant}}
+		}
+		var winner loadout
+		winner[slot] = piece{items[0].Key(), enchant}
+		sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+			if g[slot].ID == 0 {
+				return 100
+			}
+			score := scoreByID[g[slot].ID]
+			if g[slot].enchant == 0 {
+				return score - 20
+			}
+			return score
+		}}}
+		e.sims = sim
+		if _, err := e.measure(winner); err != nil {
+			t.Fatal(err)
+		}
+		swaps, err := e.alternatives(winner, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := e.report("fixture", winner, nil, swaps, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := report.AlternativeSlots[slot.String()]; got.Candidates != len(ids) || math.Abs(got.FloorPct+40) > 1e-9 {
+			t.Fatalf("fast=%v slot summary %+v", fast, got)
+		}
+		var published []int32
+		for _, row := range report.Alternatives[slot.String()] {
+			published = append(published, row.Item.ID)
+			g := winner
+			g[slot] = piece{pool.ItemKey{ID: row.Item.ID}, row.Item.Enchant}
+			if !slices.Contains(sim.measured, g) {
+				t.Fatalf("unmeasured row %+v", row)
+			}
+		}
+		if !slices.Equal(published, ids[1:8]) {
+			t.Errorf("fast=%v published IDs %v, want %v", fast, published, ids[1:8])
+		}
+		if len(report.Restricted) != 2 || report.Restricted[0].Best == nil || report.Restricted[1].Best == nil || report.Restricted[0].Best.Item.ID != ids[6] || report.Restricted[1].Best.Item.ID != ids[4] {
+			t.Fatalf("best without: %+v", report.Restricted)
+		}
+		measured := map[int32]int{}
+		for _, g := range sim.measured {
+			measured[g[slot].ID]++
+		}
+		if measured[0] != 1 || measured[ids[0]] != 2 {
+			t.Fatalf("unexpected floor calls %v", measured)
+		}
+		for i, id := range ids[1:] {
+			// All+raid+Alliance return the three ties. Horde adds its two
+			// leaders and its margin row. Source screens also return the floor item.
+			want := 0
+			if i < 8 {
+				want = 1
+			}
+			if fast && measured[id] != want {
+				t.Errorf("unexpected finalist %d calls: %v", id, measured)
+			}
+			if !fast && measured[id] == 0 {
+				t.Errorf("exhaustive missed %d", id)
+			}
+		}
+	}
+}
+
+func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
+	const slot = adapter.MainHand
+	const weaponID = 15278
+	var items []*pool.Item
+	group := selectionGroup{size: 1}
+	for _, suffix := range []int32{12907, 12918, 12919} {
+		item := &pool.Item{Gear: &adapter.GearItem{Id: weaponID}, SuffixID: suffix}
+		items = append(items, item)
+		for _, enchant := range []int32{0, 1900, 2563} {
+			var g loadout
+			g[slot] = piece{item.Key(), enchant}
+			group.variants = append(group.variants, g)
+		}
+	}
+	// Every enchant on the leader beats every enchant on the next suffix.
+	// The margin still has to admit that second suffix, with its best enchant.
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, func(g loadout) float64 {
+		return 1000 - float64(g[slot].SuffixID-12907)*10 + float64(g[slot].enchant)/1000
+	})
+	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	for _, chunked := range []bool{false, true} {
+		ranker := e.sims.(*weaponRanking)
+		ranker.batches = nil
+		if chunked {
+			session := adapter.SimulationSession{Directory: t.TempDir(), MaxCall: 7 * time.Second, BulkPerIteration: time.Millisecond}
+			closeSession, err := session.Install()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer closeSession()
+		}
+		rows, err := e.screenGroup(slot, &group)
+		if err != nil || len(rows) != 2 {
+			t.Fatalf("rows %v, error %v", rows, err)
+		}
+		for i, row := range rows {
+			if row.gear[slot] != (piece{items[i].Key(), 2563}) {
+				t.Errorf("finalist %d: %+v", i, row.gear[slot])
+			}
+		}
+		wantBatches := 1
+		if chunked {
+			wantBatches = 4
+			for _, batch := range ranker.batches[:len(ranker.batches)-1] {
+				seen := map[pool.ItemKey]bool{}
+				for _, g := range batch {
+					if seen[g[slot].ItemKey] {
+						t.Fatal("repeated suffix in a budget partition")
+					}
+					seen[g[slot].ItemKey] = true
+				}
+			}
+		}
+		if len(ranker.batches) != wantBatches {
+			t.Fatalf("got %d bulk requests, want %d", len(ranker.batches), wantBatches)
+		}
+	}
+}

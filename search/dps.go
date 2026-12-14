@@ -21,7 +21,7 @@ type buildRun struct {
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, refresh bool) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
-	run := &buildRun{engine: engine{policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	run := &buildRun{engine: engine{selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
 	round := 0
 	var finalists []contender
@@ -71,8 +71,8 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
-	run.report = run.engine.report(b.ID, g, finalists, swaps)
-	return run, nil
+	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
+	return run, err
 }
 
 // RefreshDPS searches from a previous winner with fresh stat weights and every
@@ -132,10 +132,10 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		if err != nil {
 			return nil, err
 		}
-		result.OtherRace = &another.report
-		if err := another.withoutBonuses(result.OtherRace, another.best); err != nil {
+		if err := another.withoutBonuses(&another.report, another.best); err != nil {
 			return nil, err
 		}
+		result.OtherRace = another.report.challenger()
 	}
 	return result, nil
 }

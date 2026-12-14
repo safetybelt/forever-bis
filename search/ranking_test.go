@@ -88,7 +88,7 @@ func fixtureEngine(t *testing.T, full pool.Pool, score func(loadout) float64) *e
 		t.Fatal(err)
 	}
 	c := indexPool(full)
-	return &engine{all: &c, selected: full, base: base, measured: map[loadout]measurement{}, sims: &weaponRanking{score: score}, cfg: config.Ranking{Finalists: 1}}
+	return &engine{selection: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, all: &c, selected: full, base: base, measured: map[loadout]measurement{}, sims: &weaponRanking{score: score}, cfg: config.Ranking{Finalists: 1}}
 }
 
 func TestSearchScoresWeaponPairsBeforeNarrowing(t *testing.T) {

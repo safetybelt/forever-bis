@@ -95,6 +95,6 @@ func visitItems(result search.Result, visit func(search.Item)) {
 		}
 	}
 	if result.OtherRace != nil {
-		buildSearch(*result.OtherRace)
+		buildSearch(search.BuildSearch{Best: result.OtherRace.Best, Ties: result.OtherRace.Ties, Without: result.OtherRace.Without})
 	}
 }

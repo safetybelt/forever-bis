@@ -1,6 +1,10 @@
 package config
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+)
 
 type Search struct {
 	WeaponBeamWidth             int     `json:"weapon_beam_width"`
@@ -17,6 +21,11 @@ type LocalSearch struct {
 	SetCombos      int `json:"set_combos"`
 	PruningRetries int `json:"pruning_retries"`
 }
+type Alternatives struct {
+	Top          int `json:"top"`
+	PerSource    int `json:"per_source"`
+	ScreenMargin int `json:"screen_margin"`
+}
 type SearchPolicy struct {
 	Search     Search      `json:"search"`
 	Local      LocalSearch `json:"local_search"`
@@ -24,6 +33,13 @@ type SearchPolicy struct {
 		TargetErrorPct float64 `json:"target_error_pct"`
 		AlertPct       float64 `json:"alert_pct"`
 	} `json:"exhaustive"`
+}
+
+func (a Alternatives) Validate() error {
+	if a.Top < 1 || a.PerSource < 1 || a.ScreenMargin < 0 {
+		return fmt.Errorf("alternatives requires positive group sizes and a nonnegative screen margin")
+	}
+	return nil
 }
 
 func (p SearchPolicy) Validate() error {
@@ -44,4 +60,19 @@ func (p SearchPolicy) Validate() error {
 		return fmt.Errorf("exhaustive precision and gap alert thresholds must be positive")
 	}
 	return nil
+}
+
+// Fingerprint identifies the search settings shared by a build and its dependent targets.
+func (p SearchPolicy) Fingerprint(alternatives Alternatives, pruning Pruning, ranking Ranking) (string, error) {
+	settings := struct {
+		Alternatives Alternatives `json:"alternatives"`
+		SearchPolicy
+		Pruning Pruning `json:"pruning"`
+		Ranking Ranking `json:"ranking"`
+	}{alternatives, p, pruning, ranking}
+	data, err := json.Marshal(settings)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data)), nil
 }

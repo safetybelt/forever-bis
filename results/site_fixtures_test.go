@@ -139,5 +139,6 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	r.Builds = append(r.Builds, search.BuildResult{ID: "frost", Name: "Frost", Purpose: "Conserve mana", Screened: true, Best: different, Change: alternative.Change})
 	r.Races[0].Gear = r.Best
 	r.Races = append(r.Races, search.RaceResult{Race: "RaceTroll", Gear: r.Best, Change: alternative.Change, Unavailable: []search.Item{*best}})
-	r.OtherRace = &search.BuildSearch{Build: r.Build, Race: "RaceTroll", Best: different}
+	r.AlternativeSlots[slot] = search.AlternativeSlot{Candidates: len(r.Alternatives[slot]) + 1, FloorPct: -10}
+	r.OtherRace = &search.Challenger{Build: r.Build, Race: "RaceTroll", Best: different}
 }

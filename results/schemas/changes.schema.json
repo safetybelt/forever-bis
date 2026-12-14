@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/changes.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"enum": [1, 2]},
     "first_run": {"type": "boolean"},
     "previous_run": {"$ref": "common.schema.json#/$defs/runId"},
     "changes": {

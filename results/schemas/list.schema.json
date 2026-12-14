@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/list.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"enum": [1, 2]},
     "spec": {"$ref": "common.schema.json#/$defs/spec"},
     "screened": {"type": "boolean"},
     "build": {"type": "string", "minLength": 1},
@@ -14,6 +14,15 @@
       "unevaluatedProperties": false
     },
     "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+    "alternative_slots": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {"candidates": {"type": "integer", "minimum": 0}, "floor_pct": {"type": "number"}},
+        "required": ["candidates", "floor_pct"],
+        "additionalProperties": false
+      }
+    },
     "alternatives": {
       "anyOf": [
         {
@@ -31,6 +40,12 @@
   },
   "required": ["schema_version", "spec", "build", "race", "best", "alternatives", "talent_comparison", "race_comparison"],
   "additionalProperties": false,
+  "if": {"properties": {"schema_version": {"const": 2}}},
+  "then": {
+    "required": ["alternative_slots"],
+    "properties": {"other_race_bis": {"properties": {"alternatives": false, "restricted_alternatives": false}}}
+  },
+  "else": {"properties": {"alternative_slots": false, "other_race_bis": {"required": ["alternatives"]}}},
   "$defs": {
     "metrics": {
       "$dynamicAnchor": "listMetrics",
@@ -131,7 +146,7 @@
         "restricted_alternatives": {"type": "array", "items": {"$ref": "#/$defs/restrictedOption"}},
         "without_bonus": {"type": "array", "items": {"$ref": "#/$defs/withoutBonus"}}
       },
-      "required": ["build", "race", "best", "alternatives"],
+      "required": ["build", "race", "best"],
       "additionalProperties": false
     },
     "talent": {

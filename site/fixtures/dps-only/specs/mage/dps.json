@@ -1,4 +1,10 @@
 {
+  "alternative_slots": {
+    "ItemSlotHead": {
+      "candidates": 8,
+      "floor_pct": -10
+    }
+  },
   "alternatives": {
     "ItemSlotHead": [
       {
@@ -436,8 +442,7 @@
         "met_precision": true
       },
       "set_bonuses": null
-    },
-    "alternatives": null
+    }
   },
   "race": "RaceHuman",
   "race_comparison": [
@@ -652,7 +657,7 @@
       }
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "spec": "mage",
   "talent_comparison": [
     {

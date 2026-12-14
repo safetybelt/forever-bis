@@ -28,20 +28,21 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
-	Screened       bool                                `json:"screened,omitempty"`
-	Races          []RaceResult                        `json:"races,omitempty"`
-	Iterations     []float64                           `json:"dps_iterations"`
-	Breaking       map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
-	Spec           string                              `json:"spec"`
-	Build          string                              `json:"build"`
-	Race           adapter.Race                        `json:"race"`
-	Metrics        Metrics                             `json:"metrics"`
-	Bonuses        []string                            `json:"bonuses"`
-	Gear           *adapter.EquipmentSpec              `json:"gear"`
-	Weights        adapter.GearWeights                 `json:"weights"`
-	Candidates     map[adapter.ItemSlot][]pool.ItemKey `json:"candidates"`
-	ChallengerRace adapter.Race                        `json:"challenger_race,omitempty"`
-	ChallengerGear *adapter.EquipmentSpec              `json:"challenger_gear,omitempty"`
+	SearchFingerprint string                              `json:"search_fingerprint,omitempty"`
+	Screened          bool                                `json:"screened,omitempty"`
+	Races             []RaceResult                        `json:"races,omitempty"`
+	Iterations        []float64                           `json:"dps_iterations"`
+	Breaking          map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
+	Spec              string                              `json:"spec"`
+	Build             string                              `json:"build"`
+	Race              adapter.Race                        `json:"race"`
+	Metrics           Metrics                             `json:"metrics"`
+	Bonuses           []string                            `json:"bonuses"`
+	Gear              *adapter.EquipmentSpec              `json:"gear"`
+	Weights           adapter.GearWeights                 `json:"weights"`
+	Candidates        map[adapter.ItemSlot][]pool.ItemKey `json:"candidates"`
+	ChallengerRace    adapter.Race                        `json:"challenger_race,omitempty"`
+	ChallengerGear    *adapter.EquipmentSpec              `json:"challenger_gear,omitempty"`
 }
 
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
@@ -80,7 +81,7 @@ func (snap targetSnapshot) simulateWithoutBonus(s config.Scenario, b config.Tale
 			choices.BySlot[slot] = append(choices.BySlot[slot], item)
 		}
 	}
-	e := engine{policy: s.Policy, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
+	e := engine{selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
 	winner := fromProto(snap.Gear)
 	var breaking contender
 	if gear := snap.Breaking[bonus]; gear != nil {
@@ -149,6 +150,10 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims simulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
+	fingerprint, err := policy.Fingerprint(s.Alternatives, c.Pruning, c.Ranking)
+	if err != nil {
+		return err
+	}
 	if task.Kind == "screen" {
 		screen, err := screenBuilds(s, c.Ranking, sims)
 		if err != nil {
@@ -174,6 +179,9 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		var snap targetSnapshot
 		if err := json.Unmarshal(data, &snap); err != nil {
 			return err
+		}
+		if snap.SearchFingerprint != "" && snap.SearchFingerprint != fingerprint {
+			return fmt.Errorf("saved target has different search settings; run the full build again")
 		}
 		if snap.Spec != s.Spec || (snap.Build != b.ID && !task.Local) || snap.Gear == nil {
 			return fmt.Errorf("unexpected input snapshot for %+v", task)
@@ -242,9 +250,10 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if err != nil {
 		return err
 	}
-	checks := swapChecks(run.report)
+	checks := run.report.checks
 	checks = append(checks, coverageChecks(run)...)
 	snap := snapshotBuild(s, run)
+	snap.SearchFingerprint = fingerprint
 	if b.PresetGear != nil && (task.Kind == "build" || gap == nil) {
 		adapter.SimulationStage("preset check")
 		check, err := presetCheck(s, b, snap.Race, run.report.Best.Metrics, c.Ranking, sims)

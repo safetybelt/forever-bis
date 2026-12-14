@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"fmt"
 	"log"
+	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,7 +21,7 @@ type swapResult struct {
 
 // Offer the retained enchant, the optimizer's choice for the changed slot,
 // and each compatible proc. Preserve that order to break equal scores.
-func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item) ([]loadout, error) {
+func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, enchants []*adapter.Enchant) ([]loadout, error) {
 	g := e.all.swapItem(winner, slot, item)
 	if !e.all.legal(g, e.limit) {
 		return nil, nil
@@ -31,7 +33,6 @@ func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item
 		}
 	}
 	variants := []loadout{g}
-	enchants := e.all.enchants[slot][item.Key().ID]
 	if len(enchants) == 0 {
 		return variants, nil
 	}
@@ -62,7 +63,7 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 		if item.Key() == winner[slot].ItemKey {
 			continue
 		}
-		variants, err := e.alternativeVariants(winner, slot, item)
+		variants, err := e.alternativeVariants(winner, slot, item, e.all.enchants[slot][item.Key().ID])
 		if err != nil {
 			return nil, err
 		}
@@ -74,40 +75,182 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 	return e.rankWith(choices, 1)
 }
 
-func (e *engine) publishedVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, confirmed loadout) ([]loadout, error) {
-	if e.policy != nil {
-		if item.Key() == winner[slot].ItemKey {
-			return nil, nil
-		}
-		if item.Key() == confirmed[slot].ItemKey {
-			return []loadout{confirmed}, nil
+// A profession-restricted winner also needs a finalist that is wearable without
+// that profession, even when no source or faction group would select one.
+func (e *engine) selectionGroups(item, winner *pool.Item) map[string]int {
+	groups := map[string]int{"all": e.selection.Top}
+	for _, source := range item.Sources {
+		groups["source/"+string(source.Category)] = e.selection.PerSource
+	}
+	for _, faction := range []adapter.Faction{adapter.Alliance, adapter.Horde} {
+		if !slices.ContainsFunc(item.Restrictions, func(r pool.Restriction) bool { return r.Faction != "" && r.Faction != faction }) {
+			groups["faction/"+string(faction)] = e.selection.Top
 		}
 	}
-	variants, err := e.alternativeVariants(winner, slot, item)
-	if err != nil || e.policy == nil || len(variants) <= 1 {
-		return variants, err
+	if winner != nil {
+		for _, r := range winner.Restrictions {
+			if r.Kind == pool.ProfessionRestriction && usableWithout(Item{Restrictions: item.Restrictions}, r) {
+				groups["without/"+r.Profession] = 1
+			}
+		}
 	}
-	// Only the best enchant for this item/suffix will be published. Asking
-	// the bulk ranker for one finalist lets it drop losing enchants early.
-	rows, err := e.rankWith(variants, 1)
+	return groups
+}
+
+type selectionGroup struct {
+	variants []loadout
+	size     int
+}
+
+// In the worst case all variants of the N-1 most heavily enchanted
+// candidates precede the best variant of candidate N.
+func variantCutoff(gear []loadout, slot adapter.ItemSlot, n int) int {
+	counts := map[pool.ItemKey]int{}
+	for _, g := range gear {
+		counts[g[slot].ItemKey]++
+	}
+	largest := slices.SortedFunc(maps.Values(counts), func(a, b int) int { return cmp.Compare(b, a) })
+	if len(largest) == 0 || n == 0 {
+		return 0
+	}
+	count := 1
+	for _, v := range largest[:min(n, len(largest))-1] {
+		count += v
+	}
+	return count
+}
+
+// When the group exceeds the call budget, split by enchant first. In each
+// partition every row is a distinct candidate, so the bulk ranker only needs
+// N survivors. Rank their union together for the group's final comparison.
+func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int) ([]loadout, error) {
+	partitions := map[int32][]loadout{}
+	for _, g := range gear {
+		id := g[slot].enchant
+		partitions[id] = append(partitions[id], g)
+	}
+	var survivors []loadout
+	for _, id := range slices.Sorted(maps.Keys(partitions)) {
+		batch := partitions[id]
+		if len(batch) <= n {
+			survivors = append(survivors, batch...)
+			continue
+		}
+		rows, err := e.rankWith(batch, int32(n))
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			survivors = append(survivors, row.gear)
+		}
+	}
+	return survivors, nil
+}
+
+func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup) ([]contender, error) {
+	if len(group.variants) == 1 {
+		return []contender{{gear: group.variants[0]}}, nil
+	}
+	n := min(group.size, len(group.variants))
+	n += min(e.selection.ScreenMargin, len(group.variants)-n)
+	gear := group.variants
+	count := variantCutoff(gear, slot, n)
+	if count > n && adapter.BulkNeedsChunks(len(gear), count, e.policy.Search.ScreenErrorPct) {
+		var err error
+		gear, err = e.narrowEnchantPartitions(gear, slot, n)
+		if err != nil {
+			return nil, err
+		}
+		count = variantCutoff(gear, slot, n)
+	}
+	rows, err := e.rankWith(gear, int32(count))
 	if err != nil {
 		return nil, err
 	}
-	if len(rows) == 0 {
-		return nil, fmt.Errorf("%s: no bulk result for legal alternative %+v in %s", e.id, item.Key(), slot)
+	var finalists []contender
+	seen := map[pool.ItemKey]bool{}
+	for _, row := range rows {
+		key := row.gear[slot].ItemKey
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		finalists = append(finalists, row)
+		if len(finalists) == n {
+			break
+		}
 	}
-	return []loadout{rows[0].gear}, nil
+	return finalists, nil
 }
 
 func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
 	var results []swapResult
+	e.screened = make(map[adapter.ItemSlot]map[pool.ItemKey]bool)
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
+		groups := make(map[string]*selectionGroup)
+		candidates := make(map[pool.ItemKey][]loadout)
+		procOptions := make(map[int32][]*adapter.Enchant)
+		e.screened[slot] = make(map[pool.ItemKey]bool)
 		for _, item := range e.selected.BySlot[slot] {
-			variants, err := e.publishedVariants(winner, slot, item, confirmed[slot])
+			if e.policy != nil && item.Key() == winner[i].ItemKey {
+				continue
+			}
+			var variants []loadout
+			if leader, ok := confirmed[slot]; ok && leader[slot].ItemKey == item.Key() {
+				// Refine already screened every enchant on this candidate and confirmed its leader.
+				variants = []loadout{leader}
+			} else {
+				var err error
+				id := item.Key().ID
+				options := e.all.enchants[slot][id]
+				if e.policy != nil {
+					if _, ok := procOptions[id]; !ok {
+						procOptions[id] = remaining(options)
+					}
+					options = procOptions[id]
+				}
+				variants, err = e.alternativeVariants(winner, slot, item, options)
+				if err != nil {
+					return nil, err
+				}
+			}
+			if len(variants) == 0 {
+				continue
+			}
+			e.screened[slot][item.Key()] = true
+			if e.policy == nil {
+				candidates[item.Key()] = variants
+				continue
+			}
+			for name, size := range e.selectionGroups(item, e.all.items[i][winner[i].ItemKey]) {
+				g := groups[name]
+				if g == nil {
+					g = &selectionGroup{size: size}
+					groups[name] = g
+				}
+				g.variants = append(g.variants, variants...)
+			}
+		}
+		leaders := map[pool.ItemKey]contender{}
+		for _, name := range slices.Sorted(maps.Keys(groups)) {
+			rows, err := e.screenGroup(slot, groups[name])
 			if err != nil {
 				return nil, err
 			}
+			for _, row := range rows {
+				key := row.gear[slot].ItemKey
+				if prev, ok := leaders[key]; !ok || row.score > prev.score {
+					leaders[key] = row
+				}
+			}
+		}
+		for key, row := range leaders {
+			candidates[key] = []loadout{row.gear}
+		}
+		// Pool order is also the tie-breaker for equal measured scores.
+		for _, item := range e.selected.BySlot[slot] {
+			variants := candidates[item.Key()]
 			var best contender
 			for _, variant := range variants {
 				m, err := e.measure(variant)
@@ -184,9 +327,54 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 	}
 }
 
-func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult) BuildSearch {
+// Floors need only the objective and its paired samples. An empty weapon
+// slot can legitimately deal zero DPS and needs no mana or set-bonus sim.
+func (e *engine) floorMetrics(g loadout) (Metrics, error) {
+	if m, ok := e.measured[g]; ok {
+		return m.metrics, nil
+	}
+	pair, ok := e.pair(g)
+	if !ok {
+		return Metrics{}, fmt.Errorf("invalid professions for floor loadout")
+	}
+	m, err := e.sims.loadout(e.id, withGear(e.base, g, pair), e.cfg)
+	if err != nil {
+		return Metrics{}, err
+	}
+	if m.DPS.Samples == 0 {
+		return Metrics{}, fmt.Errorf("%s: floor sim has no samples", e.id)
+	}
+	return Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}, nil
+}
+
+func (e *engine) slotFloor(winner loadout, slot adapter.ItemSlot) (Metrics, error) {
+	empty, bare := winner, winner
+	empty[slot] = piece{}
+	bare[slot].enchant = 0
+	emptySlot, err := e.floorMetrics(empty)
+	if err != nil {
+		return Metrics{}, err
+	}
+	withoutEnchant, err := e.floorMetrics(bare)
+	if err != nil {
+		return Metrics{}, err
+	}
+	best := e.measured[winner].metrics
+	if bare == winner {
+		return emptySlot, nil
+	}
+	floor := Metrics{scenario: best.scenario}
+	floor.DPS.Mean = emptySlot.DPS.Mean + (best.DPS.Mean - withoutEnchant.DPS.Mean)
+	floor.DPS.Error95 = math.Hypot(emptySlot.DPS.Error95, math.Hypot(best.DPS.Error95, withoutEnchant.DPS.Error95))
+	for i := range min(len(best.iterations), len(emptySlot.iterations), len(withoutEnchant.iterations)) {
+		floor.iterations = append(floor.iterations, emptySlot.iterations[i]+(best.iterations[i]-withoutEnchant.iterations[i]))
+	}
+	return floor, nil
+}
+
+func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult, publish bool) (BuildSearch, error) {
 	best := e.set(winner)
-	r := BuildSearch{Build: build, Race: e.base.Player.Race.String(), Best: best, Alternatives: map[string][]Alternative{}}
+	r := BuildSearch{Build: build, Race: e.base.Player.Race.String(), Best: best, AlternativeSlots: map[string]AlternativeSlot{}, Alternatives: map[string][]Alternative{}}
 	seen := map[loadout]bool{winner: true}
 	for _, row := range finalists {
 		if seen[row.gear] {
@@ -199,19 +387,74 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		}
 	}
 	for _, swap := range swaps {
-		m := e.measured[swap.gear]
+		m := e.measured[swap.gear].metrics
 		item := e.all.entry(swap.slot, swap.gear[swap.slot])
-		a := Alternative{item, m.metrics, difference(m.metrics, best.Metrics), lost(best.Bonuses, m.sets)}
-		r.Alternatives[item.Slot] = append(r.Alternatives[item.Slot], a)
+		r.checks = append(r.checks, swapCheck(item, difference(m, best.Metrics), best.Metrics.DPS.Mean, m.DPS.Mean))
 	}
-	for _, item := range best.Gear {
-		options := r.Alternatives[item.Slot]
+	if !publish {
+		return r, nil
+	}
+	for i, p := range winner {
+		slot := adapter.ItemSlot(i)
+		if len(e.selected.BySlot[slot]) == 0 && p.ID == 0 {
+			continue
+		}
+		floor, err := e.slotFloor(winner, slot)
+		if err != nil {
+			return BuildSearch{}, err
+		}
+		name := slot.String()
+		r.AlternativeSlots[name] = AlternativeSlot{Candidates: len(e.selected.BySlot[slot]), FloorPct: difference(floor, best.Metrics).DPSPct}
+		var options []Alternative
+		for _, swap := range swaps {
+			if swap.slot != slot || swap.gear[i].ItemKey == p.ItemKey {
+				continue
+			}
+			m := e.measured[swap.gear]
+			// Compare in units of DPS so even a zero or negative synthetic floor
+			// has a well-defined margin.
+			if !aboveFloor(m.metrics, floor) {
+				continue
+			}
+			item := e.all.entry(slot, swap.gear[i])
+			options = append(options, Alternative{item, m.metrics, difference(m.metrics, best.Metrics), lost(best.Bonuses, m.sets)})
+		}
 		slices.SortStableFunc(options, func(a, b Alternative) int { return cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean) })
-		for _, restriction := range item.Restrictions {
-			r.Restricted = append(r.Restricted, restrictionOption(item.Slot, restriction, options))
+		counts := make(map[string]int)
+		equipped := e.all.items[i][p.ItemKey]
+		for _, row := range options {
+			keep := row.Change.Tie
+			for group, limit := range e.selectionGroups(e.all.items[i][pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}], equipped) {
+				counts[group]++
+				keep = keep || counts[group] <= limit
+			}
+			if keep {
+				r.Alternatives[name] = append(r.Alternatives[name], row)
+			}
+		}
+		if equipped != nil {
+			for _, restriction := range equipped.Restrictions {
+				r.Restricted = append(r.Restricted, restrictionOption(name, restriction, options))
+			}
 		}
 	}
-	return r
+	return r, nil
+}
+
+// Use the common seed prefix for the confidence interval on (swap - floor).
+func aboveFloor(row, floor Metrics) bool {
+	n := min(len(row.iterations), len(floor.iterations))
+	if n < 2 {
+		return row.DPS.Mean-floor.DPS.Mean > math.Hypot(row.DPS.Error95, floor.DPS.Error95)
+	}
+	var mean, squares float64
+	for i := range n {
+		d := row.iterations[i] - floor.iterations[i]
+		delta := d - mean
+		mean += delta / float64(i+1)
+		squares += delta * (d - mean)
+	}
+	return mean > 1.96*math.Sqrt(squares/(float64(n)*float64(n-1)))
 }
 
 func restrictionOption(slot string, restriction pool.Restriction, options []Alternative) RestrictedOption {

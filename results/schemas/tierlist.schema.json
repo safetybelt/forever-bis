@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/tierlist.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"enum": [1, 2]},
     "dps": {
       "type": "object",
       "properties": {

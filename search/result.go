@@ -192,15 +192,36 @@ type RaceResult struct {
 	Unavailable []Item `json:"unavailable_items"`
 }
 
+type AlternativeSlot struct {
+	Candidates int     `json:"candidates"`
+	FloorPct   float64 `json:"floor_pct"`
+}
+
 type BuildSearch struct {
-	Screened     bool                     `json:"screened,omitempty"`
-	Build        string                   `json:"build"`
-	Race         string                   `json:"race"`
-	Best         Set                      `json:"best"`
-	Ties         []Set                    `json:"ties,omitempty"`
-	Alternatives map[string][]Alternative `json:"alternatives"`
-	Restricted   []RestrictedOption       `json:"restricted_alternatives,omitempty"`
-	Without      []WithoutBonus           `json:"without_bonus,omitempty"`
+	checks           []Check
+	AlternativeSlots map[string]AlternativeSlot `json:"alternative_slots"`
+	Screened         bool                       `json:"screened,omitempty"`
+	Build            string                     `json:"build"`
+	Race             string                     `json:"race"`
+	Best             Set                        `json:"best"`
+	Ties             []Set                      `json:"ties,omitempty"`
+	Alternatives     map[string][]Alternative   `json:"alternatives"`
+	Restricted       []RestrictedOption         `json:"restricted_alternatives,omitempty"`
+	Without          []WithoutBonus             `json:"without_bonus,omitempty"`
+}
+
+// Challenger keeps the race-specific gear comparison and set-bonus targets.
+type Challenger struct {
+	checks  []Check
+	Build   string         `json:"build"`
+	Race    string         `json:"race"`
+	Best    Set            `json:"best"`
+	Ties    []Set          `json:"ties,omitempty"`
+	Without []WithoutBonus `json:"without_bonus,omitempty"`
+}
+
+func (b BuildSearch) challenger() *Challenger {
+	return &Challenger{checks: b.checks, Build: b.Build, Race: b.Race, Best: b.Best, Ties: b.Ties, Without: b.Without}
 }
 
 type Result struct {
@@ -208,7 +229,7 @@ type Result struct {
 	BuildSearch
 	Builds    []BuildResult `json:"talent_comparison"`
 	Races     []RaceResult  `json:"race_comparison"`
-	OtherRace *BuildSearch  `json:"other_race_bis,omitempty"`
+	OtherRace *Challenger   `json:"other_race_bis,omitempty"`
 }
 
 func lost(before, after []string) []string {

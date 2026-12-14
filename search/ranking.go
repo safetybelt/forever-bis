@@ -17,19 +17,21 @@ type contender struct {
 }
 
 type engine struct {
-	policy   *config.SearchPolicy
-	effects  map[adapter.ItemSlot][]int32
-	variants map[adapter.ItemSlot]map[int32][]int32
-	hands    map[adapter.ItemSlot][]*pool.Item
-	id       string
-	base     *adapter.Settings
-	all      *catalog
-	cfg      config.Ranking
-	weights  adapter.GearWeights
-	selected pool.Pool
-	limit    bonusLimit
-	measured map[loadout]measurement
-	sims     simulations
+	selection config.Alternatives
+	screened  map[adapter.ItemSlot]map[pool.ItemKey]bool
+	policy    *config.SearchPolicy
+	effects   map[adapter.ItemSlot][]int32
+	variants  map[adapter.ItemSlot]map[int32][]int32
+	hands     map[adapter.ItemSlot][]*pool.Item
+	id        string
+	base      *adapter.Settings
+	all       *catalog
+	cfg       config.Ranking
+	weights   adapter.GearWeights
+	selected  pool.Pool
+	limit     bonusLimit
+	measured  map[loadout]measurement
+	sims      simulations
 }
 
 type simulations interface {

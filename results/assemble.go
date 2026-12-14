@@ -180,7 +180,12 @@ func versionList(data []byte) ([]byte, error) {
 	if fields == nil {
 		return nil, fmt.Errorf("expected a result object")
 	}
-	if _, versioned := fields["schema_version"]; !versioned {
+	if v, versioned := fields["schema_version"]; versioned {
+		var version int
+		if err := json.Unmarshal(v, &version); err != nil || version != schemaVersion {
+			return nil, fmt.Errorf("new list requires schema version %d", schemaVersion)
+		}
+	} else {
 		version, err := json.Marshal(schemaVersion)
 		if err != nil {
 			return nil, err
