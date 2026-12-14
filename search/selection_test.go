@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -118,7 +119,7 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 	const slot = adapter.MainHand
 	const weaponID = 15278
 	var items []*pool.Item
-	group := selectionGroup{size: 1, maxVariants: 3}
+	group := selectionGroup{size: 1}
 	for _, suffix := range []int32{12907, 12918, 12919} {
 		item := &pool.Item{Gear: &adapter.GearItem{Id: weaponID}, SuffixID: suffix}
 		items = append(items, item)
@@ -134,13 +135,42 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 		return 1000 - float64(g[slot].SuffixID-12907)*10 + float64(g[slot].enchant)/1000
 	})
 	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
-	rows, err := e.screenGroup(slot, &group)
-	if err != nil || len(rows) != 2 {
-		t.Fatalf("rows %v, error %v", rows, err)
-	}
-	for i, row := range rows {
-		if row.gear[slot] != (piece{items[i].Key(), 2563}) {
-			t.Errorf("finalist %d: %+v", i, row.gear[slot])
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	for _, chunked := range []bool{false, true} {
+		ranker := e.sims.(*weaponRanking)
+		ranker.batches = nil
+		if chunked {
+			session := adapter.SimulationSession{Directory: t.TempDir(), MaxCall: 7 * time.Second, BulkPerIteration: time.Millisecond}
+			closeSession, err := session.Install()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer closeSession()
+		}
+		rows, err := e.screenGroup(slot, &group)
+		if err != nil || len(rows) != 2 {
+			t.Fatalf("rows %v, error %v", rows, err)
+		}
+		for i, row := range rows {
+			if row.gear[slot] != (piece{items[i].Key(), 2563}) {
+				t.Errorf("finalist %d: %+v", i, row.gear[slot])
+			}
+		}
+		wantBatches := 1
+		if chunked {
+			wantBatches = 4
+			for _, batch := range ranker.batches[:len(ranker.batches)-1] {
+				seen := map[pool.ItemKey]bool{}
+				for _, g := range batch {
+					if seen[g[slot].ItemKey] {
+						t.Fatal("repeated suffix in a budget partition")
+					}
+					seen[g[slot].ItemKey] = true
+				}
+			}
+		}
+		if len(ranker.batches) != wantBatches {
+			t.Fatalf("got %d bulk requests, want %d", len(ranker.batches), wantBatches)
 		}
 	}
 }

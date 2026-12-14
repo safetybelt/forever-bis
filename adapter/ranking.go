@@ -45,19 +45,26 @@ type BulkDPSRow struct {
 
 func (s *SimulationSession) bulkBudget() int64 { return int64(s.MaxCall / s.BulkPerIteration) }
 
+// BulkNeedsChunks reports whether one ranking exceeds the active session's
+// per-call budget, using the same estimate as RankBulkDPS.
+func BulkNeedsChunks(candidates, finalists int, targetErrorPct float64) bool {
+	return currentSession.Load().needsChunks(candidates, finalists, targetErrorPct)
+}
+
+func (s *SimulationSession) needsChunks(candidates, finalists int, targetErrorPct float64) bool {
+	return s != nil && s.BulkPerIteration > 0 && plannedBulkIterations(candidates, finalists, bulkFinalIterations(targetErrorPct)) > s.bulkBudget()
+}
+
 // RankBulkDPS passes complete gear sets to upstream's DPS ranker. Indices
 // refer to gear in the input slice, which excludes the bulk baseline row.
 func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
-	s := currentSession.Load()
-	if s != nil && s.BulkPerIteration > 0 {
+	if s := currentSession.Load(); s.needsChunks(len(gear), int(finalists), targetErrorPct) {
 		budget := s.bulkBudget()
-		finalIterations := bulkFinalIterations(targetErrorPct)
-		if plannedBulkIterations(len(gear), int(finalists), finalIterations) > budget {
-			return chunkedRanking(gear, int(finalists), budget, finalIterations, func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
-				return rankBulk(scenario, settings, chunk, finalists, targetErrorPct)
-			})
-		}
+		return chunkedRanking(gear, int(finalists), budget, bulkFinalIterations(targetErrorPct), func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
+			return rankBulk(scenario, settings, chunk, finalists, targetErrorPct)
+		})
 	}
+
 	return rankBulk(scenario, settings, gear, finalists, targetErrorPct)
 }
 

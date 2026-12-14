@@ -21,7 +21,7 @@ type swapResult struct {
 
 // Offer the retained enchant, the optimizer's choice for the changed slot,
 // and each compatible proc. Preserve that order to break equal scores.
-func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item) ([]loadout, error) {
+func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, enchants []*adapter.Enchant) ([]loadout, error) {
 	g := e.all.swapItem(winner, slot, item)
 	if !e.all.legal(g, e.limit) {
 		return nil, nil
@@ -33,7 +33,6 @@ func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item
 		}
 	}
 	variants := []loadout{g}
-	enchants := e.all.enchants[slot][item.Key().ID]
 	if len(enchants) == 0 {
 		return variants, nil
 	}
@@ -64,7 +63,7 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 		if item.Key() == winner[slot].ItemKey {
 			continue
 		}
-		variants, err := e.alternativeVariants(winner, slot, item)
+		variants, err := e.alternativeVariants(winner, slot, item, e.all.enchants[slot][item.Key().ID])
 		if err != nil {
 			return nil, err
 		}
@@ -99,20 +98,72 @@ func (e *engine) selectionGroups(item, winner *pool.Item) map[string]int {
 }
 
 type selectionGroup struct {
-	variants          []loadout
-	size, maxVariants int
+	variants []loadout
+	size     int
 }
 
-// Upstream counts enchanted loadouts. At most (N-1)*maxVariants rows
-// can belong to fewer than N distinct item/suffix candidates.
+// In the worst case all variants of the N-1 most heavily enchanted
+// candidates precede the best variant of candidate N.
+func variantCutoff(gear []loadout, slot adapter.ItemSlot, n int) int {
+	counts := map[pool.ItemKey]int{}
+	for _, g := range gear {
+		counts[g[slot].ItemKey]++
+	}
+	largest := slices.SortedFunc(maps.Values(counts), func(a, b int) int { return cmp.Compare(b, a) })
+	if len(largest) == 0 || n == 0 {
+		return 0
+	}
+	count := 1
+	for _, v := range largest[:min(n, len(largest))-1] {
+		count += v
+	}
+	return count
+}
+
+// When the group exceeds the call budget, split by enchant first. In each
+// partition every row is a distinct candidate, so the bulk ranker only needs
+// N survivors. Rank their union together for the group's final comparison.
+func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int) ([]loadout, error) {
+	partitions := map[int32][]loadout{}
+	for _, g := range gear {
+		id := g[slot].enchant
+		partitions[id] = append(partitions[id], g)
+	}
+	var survivors []loadout
+	for _, id := range slices.Sorted(maps.Keys(partitions)) {
+		batch := partitions[id]
+		if len(batch) <= n {
+			survivors = append(survivors, batch...)
+			continue
+		}
+		rows, err := e.rankWith(batch, int32(n))
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			survivors = append(survivors, row.gear)
+		}
+	}
+	return survivors, nil
+}
+
 func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup) ([]contender, error) {
 	if len(group.variants) == 1 {
 		return []contender{{gear: group.variants[0]}}, nil
 	}
 	n := min(group.size, len(group.variants))
 	n += min(e.selection.ScreenMargin, len(group.variants)-n)
-	count := min(len(group.variants), (n-1)*group.maxVariants+1)
-	rows, err := e.rankWith(group.variants, int32(count))
+	gear := group.variants
+	count := variantCutoff(gear, slot, n)
+	if count > n && adapter.BulkNeedsChunks(len(gear), count, e.policy.Search.ScreenErrorPct) {
+		var err error
+		gear, err = e.narrowEnchantPartitions(gear, slot, n)
+		if err != nil {
+			return nil, err
+		}
+		count = variantCutoff(gear, slot, n)
+	}
+	rows, err := e.rankWith(gear, int32(count))
 	if err != nil {
 		return nil, err
 	}
@@ -139,6 +190,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		slot := adapter.ItemSlot(i)
 		groups := make(map[string]*selectionGroup)
 		candidates := make(map[pool.ItemKey][]loadout)
+		procOptions := make(map[int32][]*adapter.Enchant)
 		e.screened[slot] = make(map[pool.ItemKey]bool)
 		for _, item := range e.selected.BySlot[slot] {
 			if e.policy != nil && item.Key() == winner[i].ItemKey {
@@ -150,7 +202,15 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 				variants = []loadout{leader}
 			} else {
 				var err error
-				variants, err = e.alternativeVariants(winner, slot, item)
+				id := item.Key().ID
+				options := e.all.enchants[slot][id]
+				if e.policy != nil {
+					if _, ok := procOptions[id]; !ok {
+						procOptions[id] = remaining(options)
+					}
+					options = procOptions[id]
+				}
+				variants, err = e.alternativeVariants(winner, slot, item, options)
 				if err != nil {
 					return nil, err
 				}
@@ -170,7 +230,6 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 					groups[name] = g
 				}
 				g.variants = append(g.variants, variants...)
-				g.maxVariants = max(g.maxVariants, len(variants))
 			}
 		}
 		leaders := map[pool.ItemKey]contender{}
