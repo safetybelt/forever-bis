@@ -173,6 +173,7 @@ func TestPinnedCatalog(t *testing.T) {
 							t.Errorf("build inherits its upstream files from the base: %v", files)
 						}
 					}
+					checkPublishedBuild(t, upstream, build)
 					settings := build.Settings
 					if settings.Encounter.Duration != 180 || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
 						settings.Player.Race != scenario.DefaultRace || settings.Player.Rotation.GetType().String() != "TypeAPL" {
@@ -272,5 +273,56 @@ func TestItemOverrides(t *testing.T) {
 		if err := validateOverrides(overrides); err == nil {
 			t.Errorf("accepted invalid overrides %+v", overrides)
 		}
+	}
+}
+
+func checkPublishedBuild(t *testing.T, up adapter.Presets, b TalentBuild) {
+	t.Helper()
+	player := b.Settings.Player
+	trees, err := up.TalentTrees(player.Class.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b.Talents.Trees) != len(trees) || b.Talents.String != player.TalentsString {
+		t.Fatal("missing talent allocation")
+	}
+	// Rebuild the talent string in upstream order using only the published picks.
+	ranks := make(map[int32]TalentPick)
+	for _, pick := range b.Talents.Picks {
+		ranks[pick.SpellID] = pick
+	}
+	var parts []string
+	for i, tree := range trees {
+		var part strings.Builder
+		points := 0
+		for _, talent := range tree.Talents {
+			pick, ok := ranks[talent.SpellID]
+			if ok {
+				if pick.Rank <= 0 || pick.Rank > talent.MaxPoints || pick.MaxRank != talent.MaxPoints || pick.Tree != tree.Name || pick.Name != talent.Name {
+					t.Fatalf("wrong talent metadata: %+v", pick)
+				}
+				delete(ranks, talent.SpellID)
+			}
+			part.WriteByte(byte('0' + pick.Rank))
+			points += pick.Rank
+		}
+		if b.Talents.Trees[i] != (TalentTree{tree.Name, points}) {
+			t.Fatalf("wrong points for %s", tree.Name)
+		}
+		parts = append(parts, strings.TrimRight(part.String(), "0"))
+	}
+	want := strings.Split(player.TalentsString, "-")
+	for i := range want {
+		want[i] = strings.TrimRight(want[i], "0")
+	}
+	if len(ranks) != 0 || strings.TrimRight(strings.Join(parts, "-"), "-") != strings.TrimRight(strings.Join(want, "-"), "-") {
+		t.Fatalf("picks do not match %s", player.TalentsString)
+	}
+	rotation, _, err := up.Read(b.Rotation.UpstreamFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := adapter.SetAPL(rotation, rotation); err != nil || !pb.Equal(rotation.Player.Rotation, player.Rotation) {
+		t.Fatalf("rotation differs from %s: %v", b.Rotation.UpstreamFile, err)
 	}
 }

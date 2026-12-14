@@ -288,7 +288,11 @@ func TestRaceComparisonReoptimizesDefaultBeforeChallenger(t *testing.T) {
 	if _, err := run.measure(run.best); err != nil {
 		t.Fatal(err)
 	}
-	run.report.Best = run.set(run.best)
+	var err error
+	run.report.Best, err = run.set(run.best)
+	if err != nil {
+		t.Fatal(err)
+	}
 	orc := run.base.Player.Race
 	troll, _ := adapter.ParseRace("RaceTroll")
 	races, best, _, err := run.compareRaces(config.Scenario{DefaultRace: orc, EligibleRaces: []adapter.Race{troll, orc}}, config.Pruning{StatWeightIterations: 12})

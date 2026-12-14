@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/warrior/protection/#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",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -71,8 +77,14 @@
     {
       "race": "RaceOrc",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/warrior/protection/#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",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -144,6 +156,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -195,16 +212,159 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
+  },
+  "schema_version": 3,
   "spec": "protection_warrior",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "05-05050005-150531120300001351",
+        "trees": [
+          {
+            "name": "Arms",
+            "points": 5
+          },
+          {
+            "name": "Fury",
+            "points": 15
+          },
+          {
+            "name": "Protection",
+            "points": 31
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Arms",
+            "name": "Deflection",
+            "spell_id": 16462,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Fury",
+            "name": "Cruelty",
+            "spell_id": 12320,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Fury",
+            "name": "Unbridled Wrath",
+            "spell_id": 12322,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Fury",
+            "name": "Enrage",
+            "spell_id": 12317,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Improved Bloodrage",
+            "spell_id": 12301,
+            "rank": 1,
+            "max_rank": 2
+          },
+          {
+            "tree": "Protection",
+            "name": "Shield Specialization",
+            "spell_id": 12298,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Anticipation",
+            "spell_id": 12297,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Improved Revenge",
+            "spell_id": 12797,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Improved Thunder Clap",
+            "spell_id": 12287,
+            "rank": 1,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Last Stand",
+            "spell_id": 12975,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Protection",
+            "name": "Master of Defense",
+            "spell_id": 1310316,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Protection",
+            "name": "Defiance",
+            "spell_id": 12792,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Concussion Blow",
+            "spell_id": 12809,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Protection",
+            "name": "Focused Rage",
+            "spell_id": 29787,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Bastion",
+            "spell_id": 16538,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Shield Slam",
+            "spell_id": 23922,
+            "rank": 1,
+            "max_rank": 1
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
+      },
       "id": "balanced",
       "name": "Balanced",
       "purpose": "Balance threat generation with mitigation.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/warrior/protection/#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",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -265,5 +425,136 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "05-05050005-150531120300001351",
+    "trees": [
+      {
+        "name": "Arms",
+        "points": 5
+      },
+      {
+        "name": "Fury",
+        "points": 15
+      },
+      {
+        "name": "Protection",
+        "points": 31
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Arms",
+        "name": "Deflection",
+        "spell_id": 16462,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Fury",
+        "name": "Cruelty",
+        "spell_id": 12320,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Fury",
+        "name": "Unbridled Wrath",
+        "spell_id": 12322,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Fury",
+        "name": "Enrage",
+        "spell_id": 12317,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Protection",
+        "name": "Improved Bloodrage",
+        "spell_id": 12301,
+        "rank": 1,
+        "max_rank": 2
+      },
+      {
+        "tree": "Protection",
+        "name": "Shield Specialization",
+        "spell_id": 12298,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Protection",
+        "name": "Anticipation",
+        "spell_id": 12297,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Protection",
+        "name": "Improved Revenge",
+        "spell_id": 12797,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Protection",
+        "name": "Improved Thunder Clap",
+        "spell_id": 12287,
+        "rank": 1,
+        "max_rank": 3
+      },
+      {
+        "tree": "Protection",
+        "name": "Last Stand",
+        "spell_id": 12975,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Protection",
+        "name": "Master of Defense",
+        "spell_id": 1310316,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Protection",
+        "name": "Defiance",
+        "spell_id": 12792,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Protection",
+        "name": "Concussion Blow",
+        "spell_id": 12809,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Protection",
+        "name": "Focused Rage",
+        "spell_id": 29787,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Protection",
+        "name": "Bastion",
+        "spell_id": 16538,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Protection",
+        "name": "Shield Slam",
+        "spell_id": 23922,
+        "rank": 1,
+        "max_rank": 1
+      }
+    ]
+  }
 }

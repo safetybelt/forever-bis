@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
 )
 
@@ -75,7 +76,19 @@ func percentChange(value, baseline float64) *float64 {
 	return &pct
 }
 
+type Weapon struct {
+	Speed     float64 `json:"speed"`
+	MinDamage float64 `json:"min_damage"`
+	MaxDamage float64 `json:"max_damage"`
+}
+
 type Item struct {
+	Stats             map[string]float64   `json:"stats"`
+	ArmorType         string               `json:"armor_type,omitempty"`
+	WeaponType        string               `json:"weapon_type,omitempty"`
+	HandType          string               `json:"hand_type,omitempty"`
+	Weapon            *Weapon              `json:"weapon,omitempty"`
+	EnchantSpellID    int32                `json:"enchant_spell_id"`
 	Slot              string               `json:"slot"`
 	ID                int32                `json:"id"`
 	SuffixID          int32                `json:"random_suffix_id,omitempty"`
@@ -96,15 +109,37 @@ func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 	if scaling := i.Gear.GetScalingOptions()[0]; scaling != nil {
 		ilvl = scaling.GetIlvl()
 	}
-	var enchantName string
+	var enchant *adapter.Enchant
 	for _, option := range c.enchants[slot][p.ID] {
 		if option.GetEffectId() == p.enchant {
-			enchantName = option.GetName()
+			enchant = option
 			break
 		}
 	}
-	return Item{Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName, Name: i.DisplayName, Ilvl: ilvl, Enchant: p.enchant, EnchantName: enchantName,
-		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect}
+	item := Item{
+		Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName,
+		Name: i.DisplayName, Ilvl: ilvl, Stats: i.Stats.NamedStats(),
+		Enchant: p.enchant, EnchantName: enchant.GetName(), EnchantSpellID: enchant.GetSpellId(),
+		Sources: i.Sources, Restrictions: i.Restrictions, NewItem: i.NewItem, UnsimulatedEffect: i.UnsimulatedEffect,
+	}
+	if spells := enchant.GetApplySpellIds(); len(spells) > 0 {
+		item.EnchantSpellID = spells[0]
+	}
+	if v := i.Gear.GetArmorType(); v != 0 {
+		item.ArmorType = v.String()
+	}
+	if v := i.Gear.GetWeaponType(); v != 0 {
+		item.WeaponType = v.String()
+	} else if v := i.Gear.GetRangedWeaponType(); v != 0 {
+		item.WeaponType = v.String()
+	}
+	if v := i.Gear.GetHandType(); v != 0 {
+		item.HandType = v.String()
+	}
+	if speed := i.Gear.GetWeaponSpeed(); speed > 0 {
+		item.Weapon = &Weapon{speed, i.Stats.WeaponDamageMin, i.Stats.WeaponDamageMax}
+	}
+	return item
 }
 
 // TankConstraints records the limits used to select a tank list's winning set.
@@ -117,6 +152,7 @@ type TankConstraints struct {
 }
 
 type Set struct {
+	WowsimsLink string           `json:"wowsims_link"`
 	Gear        []Item           `json:"gear"`
 	Professions []string         `json:"professions"`
 	Metrics     Metrics          `json:"metrics"`
@@ -124,9 +160,13 @@ type Set struct {
 	Constraints *TankConstraints `json:"constraints,omitempty"`
 }
 
-func (e *engine) set(g loadout) Set {
+func (e *engine) set(g loadout) (Set, error) {
 	m := e.measured[g]
-	s := Set{Metrics: m.metrics, Bonuses: m.sets}
+	link, err := adapter.SimLink(e.directory, withGear(e.base, g, m.pair))
+	if err != nil {
+		return Set{}, err
+	}
+	s := Set{WowsimsLink: link, Metrics: m.metrics, Bonuses: m.sets}
 	for _, prof := range m.pair {
 		if prof != 0 {
 			s.Professions = append(s.Professions, prof.String())
@@ -137,7 +177,7 @@ func (e *engine) set(g loadout) Set {
 			s.Gear = append(s.Gear, e.all.entry(adapter.ItemSlot(i), p))
 		}
 	}
-	return s
+	return s, nil
 }
 
 type Alternative struct {
@@ -176,6 +216,7 @@ type WithoutBonus struct {
 }
 
 type BuildResult struct {
+	config.BuildDetails
 	Without  []WithoutBonus `json:"without_bonus,omitempty"`
 	Screened bool           `json:"screened,omitempty"`
 	ID       string         `json:"id"`
@@ -225,6 +266,7 @@ func (b BuildSearch) challenger() *Challenger {
 }
 
 type Result struct {
+	config.BuildDetails
 	Spec string `json:"spec"`
 	BuildSearch
 	Builds    []BuildResult `json:"talent_comparison"`

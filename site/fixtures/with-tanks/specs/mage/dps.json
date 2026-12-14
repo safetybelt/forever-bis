@@ -9,6 +9,11 @@
     "ItemSlotHead": [
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Warden's Cowl",
@@ -58,6 +63,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 100,
           "name": "Runesilk Hood",
@@ -109,6 +119,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 101,
           "name": "Scout's Cap",
@@ -159,6 +174,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 102,
           "name": "Outrider's Helm",
@@ -210,6 +230,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 103,
           "name": "Warden's Crown",
@@ -255,6 +280,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 104,
           "name": "Gladiator's Hood",
@@ -298,6 +328,11 @@
       },
       {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 15391,
           "slot": "ItemSlotHead",
           "id": 105,
           "name": "Weathered Crown",
@@ -343,8 +378,14 @@
     ]
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE0EU3jezTWbfIt2uP2ynpaSrtTUSmd240njJWhCrjTQUzyWptTZQbJAg4qkGDwXRiyI0B5HYgxS85JaePMZDQQT1piF68CI0CBo8yWbzVxC9FPwOu2/ee98333uHwWEGGhgQgglIwTJkYQ1gHeAZwAsAnTWrZBL4Z5nJGuMKBpmqyUZVNQe1Smbi24r4sZB8UIQt6HuY+fS8vwr3MlM+DVzYJiPCEbZwbDtqCStqWU7UijiOEEJEI0JEK0R+Q2iN1Cg6GOR9SLX6ihkukXFG9aESMRjoSoEEUGb5RpIrhWA7DKCMJGLhGWTcy5XriX/yyvVEh3esxcs3kqZRIocZ7SW0uvSjfBQHwv1M1smCxIPYh9QSYzVQUTl/a/VqOpdZvaGH+AhybqBaAoYy2ykbBqBShJbYWUk/wg/tqXqDsi+zuslDPY32QX8F7P5815yOvBsr3G/4MNtJP343Y9BwEXoNXeQXcFjneMBUUSk1fWxXLqPyVm5twR5vXVCuJ3AoDwZS9miee5MGupPGYmP6JT6NJ/kJX6rD94++ce/YveQvWl/JE9gli3ep1MRpd5d+JA36C5o6SBiYT6nilaS1JXfA+0vSKXewsOHhdXx0qYn3cfsnCcXDr4j0X5Bz29H+YObPesdf7slv7jjn2vF+IeZ9pLlNt63spiC79R3uqHPpzGLoSvrm9Wu5dYAN8JWr8SnOQCP+cyFgElyYhiSkYBmycFv+PQA1U55G",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 15391,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -399,8 +440,14 @@
     "build": "arcane",
     "race": "RaceTroll",
     "best": {
+      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VsRATKhI2YAyGqtmJryvy+0LqYQm2wPco++lF3x7cz055DHBgm4xIW1rStqyYKc2YadoxM2rbUkoZi0oZqxL1LaE1UqNoY0D4kIbqK0akTMYZ5UNlojPgWpH4UWWFRkpoxUA79KOKJGriWWTCzVXqyb/yKvVkh3e8xSs0UoZeJkcZ7SW0uvgxMYr9kT6mcrKgiAD6kJpyrAZB1C7cXr2WyWdXb/KwGEEhdAyWgaHKdiq6DqiVoCV2TuED4siBqjso+zzLDRHuabT+91bAHsx3zXEU3VgTXsPH2U76yfsZnUZK0GvokriIw1zgf0YQtXLTx3b1Cmrv1NYWrPHWBZV6EocKoCNlj+eFO6m/O2k8PsYvi2k8JU56Uh2+d/SMu8fuJX/Q+kKewj5ZvEeVJs44+3SXNOhPaOogYWA8o5pbUtaWnH73ryinncHihos3idGlJj4krB8knIi8Jso/Qd5pR4eDmd/rnXh1IL+5Y59vx4eFuPtR5jadtrKThtzWN7gbnMtkF8NXM7duXM+vA2yAp7yXmBIMQsR7KSRMggPTkII0LEMO7qi/BgCi2Z0v",
       "gear": [
         {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Warden's Cowl",
@@ -450,8 +497,14 @@
     {
       "race": "RaceHuman",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE0EU3jezTWbfIt2uP2ynpaSrtTUSmd240njJWhCrjTQUzyWptTZQbJAg4qkGDwXRiyI0B5HYgxS85JaePMZDQQT1piF68CI0CBo8yWbzVxC9FPwOu2/ee98333uHwWEGGhgQgglIwTJkYQ1gHeAZwAsAnTWrZBL4Z5nJGuMKBpmqyUZVNQe1Smbi24r4sZB8UIQt6HuY+fS8vwr3MlM+DVzYJiPCEbZwbDtqCStqWU7UijiOEEJEI0JEK0R+Q2iN1Cg6GOR9SLX6ihkukXFG9aESMRjoSoEEUGb5RpIrhWA7DKCMJGLhGWTcy5XriX/yyvVEh3esxcs3kqZRIocZ7SW0uvSjfBQHwv1M1smCxIPYh9QSYzVQUTl/a/VqOpdZvaGH+AhybqBaAoYy2ykbBqBShJbYWUk/wg/tqXqDsi+zuslDPY32QX8F7P5815yOvBsr3G/4MNtJP343Y9BwEXoNXeQXcFjneMBUUSk1fWxXLqPyVm5twR5vXVCuJ3AoDwZS9miee5MGupPGYmP6JT6NJ/kJX6rD94++ce/YveQvWl/JE9gli3ep1MRpd5d+JA36C5o6SBiYT6nilaS1JXfA+0vSKXewsOHhdXx0qYn3cfsnCcXDr4j0X5Bz29H+YObPesdf7slv7jjn2vF+IeZ9pLlNt63spiC79R3uqHPpzGLoSvrm9Wu5dYAN8JWr8SnOQCP+cyFgElyYhiSkYBmycFv+PQA1U55G",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 15391,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -513,8 +566,14 @@
     {
       "race": "RaceTroll",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE0EU3jezTWbfIt2uP2ynpaSrtTUSmd240njJWhCrjTQUzyWptTZQbJAg4qkGDwXRiyI0B5HYgxS85JaePMZDQQT1piF68CI0CBo8yWbzVxC9FPwOu2/ee98333uHwWEGGhgQgglIwTJkYQ1gHeAZwAsAnTWrZBL4Z5kxjXEFg0zVZKOqmoNaJTPxbUX8WEg+KMIW9D3MfHreX4V7mSmfBi5skxHhCFs4th21hBW1LCdqRRxHCCGiESGiFSK/IbRGahQdDPI+pFp9xQyXyDij+lCJGAx0pUACKLN8I8mVQrAdBlBGErHwDDLu5cr1xD955XqiwzvW4uUbSdMokcOM9hJaXfpRPooD4X4m62RB4kHsQ2qJsRqoqJy/tXo1ncus3tBDfAQ5N1AtAUOZ7ZQNA1ApQkvsrKQf4Yf2VL1B2ZdZ3eShnkb7oL8Cdn++a05H3o0V7jd8mO2kH7+bMWi4CL2GLvILOKxzPGCqqJSaPrYrl1F5K7e2YI+3LijXEziUBwMpezTPvUkD3UljsTH9Ep/Gk/yEL9Xh+0ffuHfsXvIXra/kCeySxbtUauK0u0s/kgb9BU0dJAzMp1TxStLakjvg/SXplDtY2PDwOj661MT7uP2ThOLhV0T6L8i57Wh/MPNnveMv9+Q3d5xz7Xi/EPM+0tym21Z2U5Dd+g531Ll0ZjF0JX3z+rXcOsAG+MrV+BRnoBH/uRAwCS5MQxJSsAxZuC3/HgBF155K",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 15391,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -573,6 +632,11 @@
       },
       "unavailable_items": [
         {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 15391,
           "slot": "ItemSlotHead",
           "id": 11,
           "random_suffix_id": 4,
@@ -609,6 +673,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Warden's Cowl",
@@ -658,16 +727,173 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
+  },
+  "schema_version": 3,
   "spec": "mage",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "050205223101311531-5500003-003",
+        "trees": [
+          {
+            "name": "Arcane",
+            "points": 35
+          },
+          {
+            "name": "Fire",
+            "points": 13
+          },
+          {
+            "name": "Frost",
+            "points": 3
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Arcane",
+            "name": "Improved Channeling",
+            "spell_id": 11237,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Subtlety",
+            "spell_id": 11210,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Concentration",
+            "spell_id": 11213,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Arcane",
+            "name": "Missile Barrage",
+            "spell_id": 400588,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Geometry",
+            "spell_id": 11247,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Impact",
+            "spell_id": 11242,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Blast",
+            "spell_id": 400574,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Arcane",
+            "name": "Improved Counterspell",
+            "spell_id": 11255,
+            "rank": 1,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Meditation",
+            "spell_id": 18462,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Wrath",
+            "spell_id": 1326079,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Arcane",
+            "name": "Presence of Mind",
+            "spell_id": 12043,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Mind",
+            "spell_id": 11232,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Instability",
+            "spell_id": 15058,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Power",
+            "spell_id": 12042,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Fire",
+            "name": "Incineration",
+            "spell_id": 18459,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Fire",
+            "name": "Accelerant",
+            "spell_id": 11069,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Fire",
+            "name": "Improved Flamestrike",
+            "spell_id": 11108,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Precision",
+            "spell_id": 29438,
+            "rank": 3,
+            "max_rank": 3
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
+      },
       "id": "arcane",
       "name": "Arcane",
       "purpose": "Use the standard Arcane build and its mana management rotation.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE0EU3jezTWbfIt2uP2ynpaSrtTUSmd240njJWhCrjTQUzyWptTZQbJAg4qkGDwXRiyI0B5HYgxS85JaePMZDQQT1piF68CI0CBo8yWbzVxC9FPwOu2/ee98333uHwWEGGhgQgglIwTJkYQ1gHeAZwAsAnTWrZBL4Z5nJGuMKBpmqyUZVNQe1Smbi24r4sZB8UIQt6HuY+fS8vwr3MlM+DVzYJiPCEbZwbDtqCStqWU7UijiOEEJEI0JEK0R+Q2iN1Cg6GOR9SLX6ihkukXFG9aESMRjoSoEEUGb5RpIrhWA7DKCMJGLhGWTcy5XriX/yyvVEh3esxcs3kqZRIocZ7SW0uvSjfBQHwv1M1smCxIPYh9QSYzVQUTl/a/VqOpdZvaGH+AhybqBaAoYy2ykbBqBShJbYWUk/wg/tqXqDsi+zuslDPY32QX8F7P5815yOvBsr3G/4MNtJP343Y9BwEXoNXeQXcFjneMBUUSk1fWxXLqPyVm5twR5vXVCuJ3AoDwZS9miee5MGupPGYmP6JT6NJ/kJX6rD94++ce/YveQvWl/JE9gli3ep1MRpd5d+JA36C5o6SBiYT6nilaS1JXfA+0vSKXewsOHhdXx0qYn3cfsnCcXDr4j0X5Bz29H+YObPesdf7slv7jjn2vF+IeZ9pLlNt63spiC79R3uqHPpzGLoSvrm9Wu5dYAN8JWr8SnOQCP+cyFgElyYhiSkYBmycFv+PQA1U55G",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 15391,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -726,13 +952,181 @@
       }
     },
     {
+      "talents": {
+        "string": "2032250100003--053500001121331251",
+        "trees": [
+          {
+            "name": "Arcane",
+            "points": 18
+          },
+          {
+            "name": "Fire",
+            "points": 0
+          },
+          {
+            "name": "Frost",
+            "points": 33
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Arcane",
+            "name": "Wand Specialization",
+            "spell_id": 6057,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Resilience",
+            "spell_id": 28574,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Subtlety",
+            "spell_id": 11210,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Magic Absorption",
+            "spell_id": 29441,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Concentration",
+            "spell_id": 11213,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Geometry",
+            "spell_id": 11247,
+            "rank": 1,
+            "max_rank": 2
+          },
+          {
+            "tree": "Arcane",
+            "name": "Arcane Meditation",
+            "spell_id": 18462,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Improved Frostbolt",
+            "spell_id": 11070,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Frost",
+            "name": "Precision",
+            "spell_id": 29438,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Ice Shards",
+            "spell_id": 11207,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Frost",
+            "name": "Improved Blizzard",
+            "spell_id": 11185,
+            "rank": 1,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Ice Lance",
+            "spell_id": 1312002,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Frost",
+            "name": "Arctic Reach",
+            "spell_id": 16757,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Frost",
+            "name": "Ice Block",
+            "spell_id": 11958,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Frost",
+            "name": "Shatter",
+            "spell_id": 11170,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Improved Cone of Cold",
+            "spell_id": 11190,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Frost",
+            "name": "Cold Snap",
+            "spell_id": 12472,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Frost",
+            "name": "Fingers of Frost",
+            "spell_id": 400647,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Frost",
+            "name": "Winter's Chill",
+            "spell_id": 11180,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Frost",
+            "name": "Ice Barrier",
+            "spell_id": 11426,
+            "rank": 1,
+            "max_rank": 1
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/mage/dps/apls/frost.apl.json"
+      },
       "screened": true,
       "id": "frost",
       "name": "Frost",
       "purpose": "Conserve mana",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IG1kYn++9yeTLy2LiU+Pk6e4ms+rKgDKT7KxmLxllFxZsiYjnYkStAanSeig92dKDl/ZSKFVoqX8OJaUHc2rTSxEESyn01IKHVnKqh1JtoS09lPImmYpFvFTo7zDv432/7zff7zcwrBUhCjokoBNGYBJmYA5gHuA2wB0Ajl6X9IIoa6hGUaiMYMyIRzcLnW+mrA+jg1eWoQiBq4VXK5FtuFzor06AC2WSTFnpVMqxbMuyrHRXl+WkHVnadspOp+2UY28S9RmhFfIwwP5lQRFgNLo3ZWRK5G+k3CyRPxF4vERiCBwXSYBR3MgJLH6rFoOy2hkXGlMZ6bJ9FdwZ/xGVdE1lI2d0lkg70qPG/SGjNrQUMZpLpBEpxy1PeCnic/gfIsmiZh2qnIwq1VunvQK/MHYyfyafGJ6enjrH60WEhUuATMWbZV2HfxTeKoQ3p3FaAUW+hkG6AgFG+3L/8YT4jTWZDahxLMo7XMtVKT3ywPt53iHaWIsZR+B16xBmFFdGOYkGdJAEBo48cC3HLdHN2rjBYmYjAg+tg1ZdQvYZ2Azfwb5rfPtigCfF7x5b5aGyx777ZbC2X+1D8JDw09Sp2XPAKhMoU8AHeyf4r6LlEuiM4rVTot6MoOZlFGQBRjOZdvMGVM3KCHUzhhoPr+9nVFvQ99EmjCNI/u6SFefNh2fn+Nk1iQbGtrSgZ0aH7109yb0m12GXjF2kioe/3F36knyin2FZBsIIgnGLhmRLmZtw6+WpKN1ufHFB4nE2OeHheTb1kSSy5iOi/BTMun51PBg4XK/j3oH71adOn18fFzLyoQytur6yOwIzxfdwITyUL4wlhvNnT4/PzgMsQFV5O9svEKKk+he0oBdc+B8GYQQmYQbOq18HAOC0sh4=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 22,
             "name": "Warden's Cowl",
@@ -785,10 +1179,161 @@
       }
     }
   ],
+  "talents": {
+    "string": "050205223101311531-5500003-003",
+    "trees": [
+      {
+        "name": "Arcane",
+        "points": 35
+      },
+      {
+        "name": "Fire",
+        "points": 13
+      },
+      {
+        "name": "Frost",
+        "points": 3
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Arcane",
+        "name": "Improved Channeling",
+        "spell_id": 11237,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Subtlety",
+        "spell_id": 11210,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Concentration",
+        "spell_id": 11213,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Arcane",
+        "name": "Missile Barrage",
+        "spell_id": 400588,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Geometry",
+        "spell_id": 11247,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Impact",
+        "spell_id": 11242,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Blast",
+        "spell_id": 400574,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Arcane",
+        "name": "Improved Counterspell",
+        "spell_id": 11255,
+        "rank": 1,
+        "max_rank": 2
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Meditation",
+        "spell_id": 18462,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Wrath",
+        "spell_id": 1326079,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Arcane",
+        "name": "Presence of Mind",
+        "spell_id": 12043,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Mind",
+        "spell_id": 11232,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Instability",
+        "spell_id": 15058,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Arcane",
+        "name": "Arcane Power",
+        "spell_id": 12042,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Fire",
+        "name": "Incineration",
+        "spell_id": 18459,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Fire",
+        "name": "Accelerant",
+        "spell_id": 11069,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Fire",
+        "name": "Improved Flamestrike",
+        "spell_id": 11108,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Frost",
+        "name": "Precision",
+        "spell_id": 29438,
+        "rank": 3,
+        "max_rank": 3
+      }
+    ]
+  },
   "ties": [
     {
+      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
       "gear": [
         {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Warden's Cowl",
@@ -837,8 +1382,14 @@
     {
       "bonus": "Vault Regalia (2pc)",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 22,
             "name": "Warden's Cowl",

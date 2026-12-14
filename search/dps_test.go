@@ -3,6 +3,7 @@ package search
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"math"
 	"slices"
 	"testing"
@@ -21,7 +22,7 @@ func TestDeterministicDPS(t *testing.T) {
 }
 func deterministicDPS(t *testing.T, fast bool) {
 	base := new(adapter.Settings)
-	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassMage","race":"RaceGnome","mage":{"options":{"classOptions":{}}},"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":20,"targets":[{"level":63}]}}`), base); err != nil {
+	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassMage","talentsString":"--3","race":"RaceGnome","mage":{"options":{"classOptions":{}}},"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":20,"targets":[{"level":63}]}}`), base); err != nil {
 		t.Fatal(err)
 	}
 	db := adapter.LoadItemDatabase()
@@ -47,7 +48,7 @@ func deterministicDPS(t *testing.T, fast bool) {
 	preset[adapter.MainHand] = piece{ItemKey: items[1].Key()}
 	base.Player.Equipment = preset.equipment()
 	race := base.Player.Race
-	s := config.Scenario{Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "mage", Role: config.DPS, DefaultRace: race, EligibleRaces: []adapter.Race{race},
+	s := config.Scenario{UpstreamDirectory: "ui/specs/mage/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "mage", Role: config.DPS, DefaultRace: race, EligibleRaces: []adapter.Race{race},
 		Builds: []config.TalentBuild{{ID: "frost", Settings: base}}}
 	if fast {
 		s.Builds[0].PresetGear = preset.equipment()
@@ -88,6 +89,14 @@ func deterministicDPS(t *testing.T, fast bool) {
 		}
 		if i == 0 {
 			first = data
+			checkPublishedLinks(t, r, s)
+			for _, entry := range []Item{r.Best.Gear[0], r.Alternatives[adapter.MainHand.String()][0].Item} {
+				idx := slices.IndexFunc(items, func(i *pool.Item) bool { return i.Key() == (pool.ItemKey{ID: entry.ID, SuffixID: entry.SuffixID}) })
+				candidate := items[idx]
+				if !maps.Equal(entry.Stats, candidate.Stats.NamedStats()) || entry.Weapon == nil || entry.Weapon.MinDamage != candidate.Stats.WeaponDamageMin || entry.Weapon.MaxDamage != candidate.Stats.WeaponDamageMax || entry.Weapon.Speed != candidate.Gear.GetWeaponSpeed() {
+					t.Fatalf("incorrect published stats for %+v", entry)
+				}
+			}
 		} else if !bytes.Equal(first, data) {
 			t.Fatalf("DPS JSON changed on rerun:\n%s\n%s", first, data)
 		}
@@ -183,4 +192,20 @@ func TestPublishedItemLevel(t *testing.T) {
 		return
 	}
 	t.Fatal("pinned database missing Spellweaver's Turban")
+}
+
+func TestItemEnchantSpellID(t *testing.T) {
+	item := &pool.Item{Gear: &adapter.GearItem{Id: 1}}
+	var c catalog
+	c.items[0] = map[pool.ItemKey]*pool.Item{item.Key(): item}
+	c.enchants[0] = map[int32][]*adapter.Enchant{1: {
+		{EffectId: 2, SpellId: 20, ApplySpellIds: []int32{21, 22}},
+		{EffectId: 3, SpellId: 30},
+	}}
+	for effect, want := range map[int32]int32{0: 0, 2: 21, 3: 30} {
+		got := c.entry(0, piece{ItemKey: item.Key(), enchant: effect})
+		if got.EnchantSpellID != want {
+			t.Errorf("enchant %d: got spell %d, want %d", effect, got.EnchantSpellID, want)
+		}
+	}
 }

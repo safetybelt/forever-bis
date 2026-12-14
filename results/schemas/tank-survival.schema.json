@@ -22,11 +22,11 @@
   "$defs": {
     "metrics": {
       "$dynamicAnchor": "listMetrics",
-      "allOf": [{"$ref": "list.schema.json#/$defs/metrics"}, {"required": ["tmi", "chance_of_death"]}]
+      "allOf": [{"$ref": "list-fields.schema.json#/$defs/metrics"}, {"required": ["tmi", "chance_of_death"]}]
     },
     "change": {
       "$dynamicAnchor": "listChange",
-      "allOf": [{"$ref": "list.schema.json#/$defs/change"}, {"required": ["tmi_pct", "chance_of_death_delta"]}]
+      "allOf": [{"$ref": "list-fields.schema.json#/$defs/change"}, {"required": ["tmi_pct", "chance_of_death_delta"]}]
     }
   }
 }

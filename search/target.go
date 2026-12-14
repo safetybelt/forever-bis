@@ -81,7 +81,7 @@ func (snap targetSnapshot) simulateWithoutBonus(s config.Scenario, b config.Tale
 			choices.BySlot[slot] = append(choices.BySlot[slot], item)
 		}
 	}
-	e := engine{selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
+	e := engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: rc, weights: snap.Weights, selected: choices, sims: sims, measured: map[loadout]measurement{}}
 	winner := fromProto(snap.Gear)
 	var breaking contender
 	if gear := snap.Breaking[bonus]; gear != nil {
@@ -202,7 +202,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 			if err != nil {
 				return err
 			}
-			e := engine{id: s.Spec + "/" + b.ID, base: base, all: all, cfg: c.Ranking, sims: sims, limit: limit, measured: map[loadout]measurement{}}
+			e := engine{directory: s.UpstreamDirectory, id: s.Spec + "/" + b.ID, base: base, all: all, cfg: c.Ranking, sims: sims, limit: limit, measured: map[loadout]measurement{}}
 			var row WithoutBonus
 			if !slices.Contains(snap.Bonuses, task.Bonus) && s.Policy == nil && gap != nil && os.Getenv("GAP_REFERENCE") != "" {
 				g := fromProto(snap.Gear)
@@ -212,7 +212,11 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 				if _, err = e.measure(g); err != nil {
 					return err
 				}
-				row = WithoutBonus{Bonus: task.Bonus, Best: e.set(g), Change: difference(snap.Metrics, snap.Metrics)}
+				best, err := e.set(g)
+				if err != nil {
+					return err
+				}
+				row = WithoutBonus{Bonus: task.Bonus, Best: best, Change: difference(snap.Metrics, snap.Metrics)}
 			} else {
 				row, err = snap.simulateWithoutBonus(s, b, all, c.Ranking, task.Bonus, sims)
 			}

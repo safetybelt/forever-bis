@@ -51,7 +51,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	preset := loadout{}.equipment()
 	base.Player.Equipment = preset
 	troll, _ := adapter.ParseRace("RaceTroll")
-	s := config.Scenario{Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
+	s := config.Scenario{UpstreamDirectory: "ui/specs/warrior/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
 		Policy: &config.SearchPolicy{Search: config.Search{BuildScreenPct: 3, ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
 	for _, id := range []string{"screened", "promoted", "leader"} {
 		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
@@ -126,6 +126,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkPublishedLinks(t, got, s)
 	expected, err := json.Marshal(want)
 	if err != nil {
 		t.Fatal(err)

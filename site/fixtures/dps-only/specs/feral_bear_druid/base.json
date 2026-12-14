@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "source": "presets",
   "upstream_files": [
     "ui/specs/druid/feralbear/gear_sets/bear.gear.siml",

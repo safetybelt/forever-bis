@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -60,8 +66,14 @@
     {
       "race": "RaceDwarf",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -124,6 +136,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -166,16 +183,180 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/shaman/enhancement/builds/default.build.json"
+  },
+  "schema_version": 3,
   "spec": "enhancement_shaman",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "053303102-053030310051012251-02",
+        "trees": [
+          {
+            "name": "Elemental",
+            "points": 17
+          },
+          {
+            "name": "Enhancement",
+            "points": 32
+          },
+          {
+            "name": "Restoration",
+            "points": 2
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Elemental",
+            "name": "Concussion",
+            "spell_id": 16035,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Elemental",
+            "name": "Elemental Devastation",
+            "spell_id": 30160,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Reverberation",
+            "spell_id": 16040,
+            "rank": 3,
+            "max_rank": 5
+          },
+          {
+            "tree": "Elemental",
+            "name": "Call of Flame",
+            "spell_id": 16038,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Elemental Focus",
+            "spell_id": 16164,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Elemental",
+            "name": "Trial by Fire",
+            "spell_id": 16086,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Thundering Strikes",
+            "spell_id": 16255,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Ancestral Knowledge",
+            "spell_id": 17485,
+            "rank": 3,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Mental Dexterity",
+            "spell_id": 415140,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Elemental Weapons",
+            "spell_id": 16266,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Shamanistic Focus",
+            "spell_id": 1223030,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Flurry",
+            "spell_id": 16256,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Stormstrike",
+            "spell_id": 17364,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Spirit Weapons",
+            "spell_id": 16268,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Mental Quickness",
+            "spell_id": 30812,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Improved Stormstrike",
+            "spell_id": 1223031,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Maelstrom Weapon",
+            "spell_id": 408498,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Rage of the Farseer",
+            "spell_id": 425336,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Restoration",
+            "name": "Tidal Focus",
+            "spell_id": 16179,
+            "rank": 2,
+            "max_rank": 5
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/shaman/enhancement/builds/default.build.json"
+      },
       "id": "enhancement",
       "name": "Enhancement",
       "purpose": "Use the upstream melee and spell damage allocation.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -227,5 +408,157 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "053303102-053030310051012251-02",
+    "trees": [
+      {
+        "name": "Elemental",
+        "points": 17
+      },
+      {
+        "name": "Enhancement",
+        "points": 32
+      },
+      {
+        "name": "Restoration",
+        "points": 2
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Elemental",
+        "name": "Concussion",
+        "spell_id": 16035,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Elemental",
+        "name": "Elemental Devastation",
+        "spell_id": 30160,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Reverberation",
+        "spell_id": 16040,
+        "rank": 3,
+        "max_rank": 5
+      },
+      {
+        "tree": "Elemental",
+        "name": "Call of Flame",
+        "spell_id": 16038,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Elemental Focus",
+        "spell_id": 16164,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Elemental",
+        "name": "Trial by Fire",
+        "spell_id": 16086,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Thundering Strikes",
+        "spell_id": 16255,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Ancestral Knowledge",
+        "spell_id": 17485,
+        "rank": 3,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Mental Dexterity",
+        "spell_id": 415140,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Elemental Weapons",
+        "spell_id": 16266,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Shamanistic Focus",
+        "spell_id": 1223030,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Flurry",
+        "spell_id": 16256,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Stormstrike",
+        "spell_id": 17364,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Spirit Weapons",
+        "spell_id": 16268,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Mental Quickness",
+        "spell_id": 30812,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Improved Stormstrike",
+        "spell_id": 1223031,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Maelstrom Weapon",
+        "spell_id": 408498,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Rage of the Farseer",
+        "spell_id": 425336,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Restoration",
+        "name": "Tidal Focus",
+        "spell_id": 16179,
+        "rank": 2,
+        "max_rank": 5
+      }
+    ]
+  }
 }

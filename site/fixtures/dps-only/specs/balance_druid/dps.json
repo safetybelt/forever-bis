@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJzEVE2IHFUQ7uq/fVsdks4TwuzTdSsDK8O4M/TOTuMkl+2sCEazGJKA1+2deZ1unO0euntd8RRBMBcFIQgRkbDmEAJePOleFLzowaveNMRLQJREMUpO8np2jIY5LuQ7dBff91U9qurx8CkGLtSAoAEbEMMILgFcBrgGcAOAs0rVeyB+sJnjOsJGkzmuWZ9zv0kavw69+5tn392Fm2C9l/z0yZFb8HayNs6BAPb0Y76/0ul0vOVl3/OWVzrLrZbv+yu39TsWcpwRFhruvWF9Bi00Wt0Cn0BWnfDFvTMPyWM4K2bQajD2+Xp9FmfQanXa03mvfaLgr/KT62Ea0igrkyyl7XQgc+p5i7QVpuESZWUs852kkFTGkrIokmmRvC737WIOjzaPMIPrm5qqjkbPWxQm6rUaZ8KuIsGXRBOJP42zu8xG071xDR7Nes5bFPsSb4oGLvB5ZLtMNXx/c5p5rHBT6Cc1Pi+efNTTHRdkv/0M/CPgp33KctrKckllmF+UZbGkiC5laV/SepalUZJLCtMBnU4L2S/p/E6Yb1GYS8pSCodDyiI1gS3xCj4vTqHbPMxsbtwGTW0FwccWf7Zi4T9sF3HPVstA9ssZdPZshnbDYu9/DUJFBnvwDvAFMY+86TKT6y9pikez0/YLMcnjx8VCVdmqDDaaqPeKNWdfdk2h8bqgKZZDk9MqzxXg0fkyzKtOd+JkKOmF/jAZFZKSgrZHbboQS+rHsv8a7YRJWVCU5RRSvp2mSXqR/s0tMxqG6WCJikRNLympGMl0UFBI/VhNVzSrBTqfAUOTfflnrQZ4uH4I8XdQTdnsyrqYBNwRD+9lzbijfwB39cFbhlahG9w1ftT/Nh7AZnWZUKt/bMwqRbsUBUfVX9PawdyHVxW+XT0eVfh+tfOXTqvNr3TtsaAMJtHB4OXp9Z759H/89e/8U5P4oHBCfbRz14NJ5WADRjf/gDedc2EyoAtq3eVlgKugRE27tbomGLj6+In0oAcBvAhnYQNiGMEb5j8DAN+c2Ew=",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -60,8 +66,14 @@
     {
       "race": "RaceWindshaperSkyborne",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJzEVE2IHFUQ7uq/fVsdks4TwuzTdSsDK8O4M/TOTuMkl+2sCEazGJKA1+2deZ1unO0euntd8RRBMBcFIQgRkbDmEAJePOleFLzowaveNMRLQJREMUpO8np2jIY5LuQ7dBff91U9qurx8CkGLtSAoAEbEMMILgFcBrgGcAOAs0rVeyB+sJnjOsJGkzmuWZ9zv0kavw69+5tn392Fm2C9l/z0yZFb8HayNs6BAPb0Y76/0ul0vOVl3/OWVzrLrZbv+yu39TsWcpwRFhruvWF9Bi00Wt0Cn0BWnfDFvTMPyWM4K2bQajD2+Xp9FmfQanXa03mvfaLgr/KT62Ea0igrkyyl7XQgc+p5i7QVpuESZWUs852kkFTGkrIokmmRvC737WIOjzaPMIPrm5qqjkbPWxQm6rUaZ8KuIsGXRBOJP42zu8xG071xDR7Nes5bFPsSb4oGLvB5ZLtMNXx/c5p5rHBT6Cc1Pi+efNTTHRdkv/0M/CPgp33KctrKckllmF+UZbGkiC5laV/SepalUZJLCtMBnU4L2S/p/E6Yb1GYS8pSCodDyiI1gS3xCj4vTqHbPMxsbtwGTW0FwccWf7Zi4T9sF3HPVstA9ssZdPZshnbDYu9/DUJFBnvwDvAFMY+86TKT6y9pikez0/YLMcnjx8VCVdmqDDaaqPeKNWdfdk2h8bqgKZZDk9MqzxXg0fkyzKtOd+JkKOmF/jAZFZKSgrZHbboQS+rHsv8a7YRJWVCU5RRSvp2mSXqR/s0tMxqG6WCJikRNLympGMl0UFBI/VhNVzSrBTqfAUOTfflnrQZ4uH4I8XdQTdnsyrqYBNwRD+9lzbijfwB39cFbhlahG9w1ftT/Nh7AZnWZUKt/bMwqRbsUBUfVX9PawdyHVxW+XT0eVfh+tfOXTqvNr3TtsaAMJtHB4OXp9Z759H/89e/8U5P4oHBCfbRz14NJ5WADRjf/gDedc2EyoAtq3eVlgKugRE27tbomGLj6+In0oAcBvAhnYQNiGMEb5j8DAN+c2Ew=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -124,6 +136,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -166,16 +183,166 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/druid/balance/defaults.siml"
+  },
+  "schema_version": 3,
   "spec": "balance_druid",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "5532220115001321--5553",
+        "trees": [
+          {
+            "name": "Balance",
+            "points": 33
+          },
+          {
+            "name": "Feral Combat",
+            "points": 0
+          },
+          {
+            "name": "Restoration",
+            "points": 18
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Balance",
+            "name": "Starlight Wrath",
+            "spell_id": 16814,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Balance",
+            "name": "Genesis",
+            "spell_id": 1223081,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Balance",
+            "name": "Moonglow",
+            "spell_id": 16845,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Balance",
+            "name": "Moon and Stars",
+            "spell_id": 16821,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Balance",
+            "name": "Nature's Majesty",
+            "spell_id": 1223082,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Balance",
+            "name": "Nature's Reach",
+            "spell_id": 16819,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Balance",
+            "name": "Nature's Splendor",
+            "spell_id": 1223083,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Balance",
+            "name": "Insect Swarm",
+            "spell_id": 5570,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Balance",
+            "name": "Vengeance",
+            "spell_id": 16909,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Balance",
+            "name": "Nature's Grace",
+            "spell_id": 16880,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Balance",
+            "name": "Eclipse",
+            "spell_id": 408248,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Balance",
+            "name": "Dreamstate",
+            "spell_id": 408258,
+            "rank": 2,
+            "max_rank": 5
+          },
+          {
+            "tree": "Balance",
+            "name": "Moonkin Form",
+            "spell_id": 24858,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Restoration",
+            "name": "Nature's Focus",
+            "spell_id": 17063,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Restoration",
+            "name": "Heart of the Wild",
+            "spell_id": 17003,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Restoration",
+            "name": "Naturalist",
+            "spell_id": 17069,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Restoration",
+            "name": "Reflection",
+            "spell_id": 17106,
+            "rank": 3,
+            "max_rank": 3
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/druid/balance/defaults.siml"
+      },
       "id": "moonkin",
       "name": "Moonkin",
       "purpose": "Use the upstream Moonkin allocation for sustained caster damage.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJzEVE2IHFUQ7uq/fVsdks4TwuzTdSsDK8O4M/TOTuMkl+2sCEazGJKA1+2deZ1unO0euntd8RRBMBcFIQgRkbDmEAJePOleFLzowaveNMRLQJREMUpO8np2jIY5LuQ7dBff91U9qurx8CkGLtSAoAEbEMMILgFcBrgGcAOAs0rVeyB+sJnjOsJGkzmuWZ9zv0kavw69+5tn392Fm2C9l/z0yZFb8HayNs6BAPb0Y76/0ul0vOVl3/OWVzrLrZbv+yu39TsWcpwRFhruvWF9Bi00Wt0Cn0BWnfDFvTMPyWM4K2bQajD2+Xp9FmfQanXa03mvfaLgr/KT62Ea0igrkyyl7XQgc+p5i7QVpuESZWUs852kkFTGkrIokmmRvC737WIOjzaPMIPrm5qqjkbPWxQm6rUaZ8KuIsGXRBOJP42zu8xG071xDR7Nes5bFPsSb4oGLvB5ZLtMNXx/c5p5rHBT6Cc1Pi+efNTTHRdkv/0M/CPgp33KctrKckllmF+UZbGkiC5laV/SepalUZJLCtMBnU4L2S/p/E6Yb1GYS8pSCodDyiI1gS3xCj4vTqHbPMxsbtwGTW0FwccWf7Zi4T9sF3HPVstA9ssZdPZshnbDYu9/DUJFBnvwDvAFMY+86TKT6y9pikez0/YLMcnjx8VCVdmqDDaaqPeKNWdfdk2h8bqgKZZDk9MqzxXg0fkyzKtOd+JkKOmF/jAZFZKSgrZHbboQS+rHsv8a7YRJWVCU5RRSvp2mSXqR/s0tMxqG6WCJikRNLympGMl0UFBI/VhNVzSrBTqfAUOTfflnrQZ4uH4I8XdQTdnsyrqYBNwRD+9lzbijfwB39cFbhlahG9w1ftT/Nh7AZnWZUKt/bMwqRbsUBUfVX9PawdyHVxW+XT0eVfh+tfOXTqvNr3TtsaAMJtHB4OXp9Z759H/89e/8U5P4oHBCfbRz14NJ5WADRjf/gDedc2EyoAtq3eVlgKugRE27tbomGLj6+In0oAcBvAhnYQNiGMEb5j8DAN+c2Ew=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -227,5 +394,143 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "5532220115001321--5553",
+    "trees": [
+      {
+        "name": "Balance",
+        "points": 33
+      },
+      {
+        "name": "Feral Combat",
+        "points": 0
+      },
+      {
+        "name": "Restoration",
+        "points": 18
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Balance",
+        "name": "Starlight Wrath",
+        "spell_id": 16814,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Balance",
+        "name": "Genesis",
+        "spell_id": 1223081,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Balance",
+        "name": "Moonglow",
+        "spell_id": 16845,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Balance",
+        "name": "Moon and Stars",
+        "spell_id": 16821,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Balance",
+        "name": "Nature's Majesty",
+        "spell_id": 1223082,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Balance",
+        "name": "Nature's Reach",
+        "spell_id": 16819,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Balance",
+        "name": "Nature's Splendor",
+        "spell_id": 1223083,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Balance",
+        "name": "Insect Swarm",
+        "spell_id": 5570,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Balance",
+        "name": "Vengeance",
+        "spell_id": 16909,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Balance",
+        "name": "Nature's Grace",
+        "spell_id": 16880,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Balance",
+        "name": "Eclipse",
+        "spell_id": 408248,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Balance",
+        "name": "Dreamstate",
+        "spell_id": 408258,
+        "rank": 2,
+        "max_rank": 5
+      },
+      {
+        "tree": "Balance",
+        "name": "Moonkin Form",
+        "spell_id": 24858,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Restoration",
+        "name": "Nature's Focus",
+        "spell_id": 17063,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Restoration",
+        "name": "Heart of the Wild",
+        "spell_id": 17003,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Restoration",
+        "name": "Naturalist",
+        "spell_id": 17069,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Restoration",
+        "name": "Reflection",
+        "spell_id": 17106,
+        "rank": 3,
+        "max_rank": 3
+      }
+    ]
+  }
 }

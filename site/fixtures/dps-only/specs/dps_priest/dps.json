@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJzEVU1oXFUUfuf9zX3nJfH10ExmbmI7HaSEgYQ7dzIao5Cxaq2aakhbSnWT2Mx0Jk4zcV5KgqsqLopgKS5G6kKldiEDUnBRQVyIulBBCF241NKVCkISwci4kft+ZhKsrgqexcx79zvn++4534GHIww8SEEGRmEeqrACFwEuAXwA8BEAsQDVJ4F/ypjpWdxGk7memU1739RGf6uLP16afesatMG6XPvpw/tuwxu1I2ENlOAz/aAQxYKQQuRFYawwVhRiQkqRl8V8IS9FMX9H/zyBhAluoeFt1bMJtNAYK/h4CJOIHTuB1slmo17nDO1Rm222oJeSRIcn0Bp12Fensg4m0BrLjxd9GuKD2JdFZJ+AhQbbWlfkbGudhnka+zs2Intiofly5sTC2YDWYlf+Ok6cp3CgY7voPFc7V13NPFmvBL2+sz1DSb4/usxTy43z5eD8xvYMeXzgDrjoPN5o1Bcba8s+mVyf0uh+Poxex+5H98Tp2cxcudIs+9XgroxdPkUjnONAtg9RKnmbbbQg6m+jBeTyXlvUxzGATPb1zvPkMuDBqNjNNXqGH8NHaQoP5EaYRe6vtspLsF9awKMXm+28DZjKJZlN2IaYVF0f9QmfdwtomAEfkoOhD+x9H3EXmL4bFHCrib4OyfiV93FE1rEtNI4fLaSMXHb3aJAzpezd3PDICdvwrpyXB3puEOU8ZpL+gqbU0ZRCCPkI7nt6ebnczBxtnL3gZ+Yu1Ms+HaYHwgle63aFqtgmfSoqnhgv+nJkjwPUn3XRkbEPcn+0XOTeMrv7Jdd2bQAtURWdW2a0CPginUHjTdCioTpLMZdyDI288HGSP4jp3JAa+VLP3i4cQm4belhgx6QvX4nWi6pUiUVvbM/gGTodig7lBveKRpX4EC/GNi/9g/e/JA8GTpGqBXK/M7rOKncQCmGC/NcE+bPegk198TVDC2KitGn8qP9pdOBLCNxmkILse4ajQO1ipbRP/WvaeCn97lUV304fqgTxw7Tc0TPTuS907X+J1VL8dG/i2bvzHf54z/n174uPxc/3Kh5WP9rc9VLMXJqHlfbv8Ko7t1BbzJxcaJ4rr14CuAoh8+3pI5yBp4efAAGTUIJjMAvzUIUVWDf/HgBVKOzK",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -60,8 +66,14 @@
     {
       "race": "RaceHuman",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJzEVU1oXFUUfuf9zX3nJfH10ExmbmI7HaSEgYQ7dzIao5Cxaq2aakhbSnWT2Mx0Jk4zcV5KgqsqLopgKS5G6kKldiEDUnBRQVyIulBBCF241NKVCkISwci4kft+ZhKsrgqexcx79zvn++4534GHIww8SEEGRmEeqrACFwEuAXwA8BEAsQDVJ4F/ypjpWdxGk7memU1739RGf6uLP16afesatMG6XPvpw/tuwxu1I2ENlOAz/aAQxYKQQuRFYawwVhRiQkqRl8V8IS9FMX9H/zyBhAluoeFt1bMJtNAYK/h4CJOIHTuB1slmo17nDO1Rm222oJeSRIcn0Bp12Fensg4m0BrLjxd9GuKD2JdFZJ+AhQbbWlfkbGudhnka+zs2Intiofly5sTC2YDWYlf+Ok6cp3CgY7voPFc7V13NPFmvBL2+sz1DSb4/usxTy43z5eD8xvYMeXzgDrjoPN5o1Bcba8s+mVyf0uh+Poxex+5H98Tp2cxcudIs+9XgroxdPkUjnONAtg9RKnmbbbQg6m+jBeTyXlvUxzGATPb1zvPkMuDBqNjNNXqGH8NHaQoP5EaYRe6vtspLsF9awKMXm+28DZjKJZlN2IaYVF0f9QmfdwtomAEfkoOhD+x9H3EXmL4bFHCrib4OyfiV93FE1rEtNI4fLaSMXHb3aJAzpezd3PDICdvwrpyXB3puEOU8ZpL+gqbU0ZRCCPkI7nt6ebnczBxtnL3gZ+Yu1Ms+HaYHwgle63aFqtgmfSoqnhgv+nJkjwPUn3XRkbEPcn+0XOTeMrv7Jdd2bQAtURWdW2a0CPginUHjTdCioTpLMZdyDI288HGSP4jp3JAa+VLP3i4cQm4belhgx6QvX4nWi6pUiUVvbM/gGTodig7lBveKRpX4EC/GNi/9g/e/JA8GTpGqBXK/M7rOKncQCmGC/NcE+bPegk198TVDC2KitGn8qP9pdOBLCNxmkILse4ajQO1ipbRP/WvaeCn97lUV304fqgTxw7Tc0TPTuS907X+J1VL8dG/i2bvzHf54z/n174uPxc/3Kh5WP9rc9VLMXJqHlfbv8Ko7t1BbzJxcaJ4rr14CuAoh8+3pI5yBp4efAAGTUIJjMAvzUIUVWDf/HgBVKOzK",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -124,6 +136,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -166,16 +183,180 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/priest/dps/defaults.siml"
+  },
+  "schema_version": 3,
   "spec": "dps_priest",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "00530200103-3-50042201251312051",
+        "trees": [
+          {
+            "name": "Discipline",
+            "points": 14
+          },
+          {
+            "name": "Holy",
+            "points": 3
+          },
+          {
+            "name": "Shadow",
+            "points": 34
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Discipline",
+            "name": "Twin Disciplines",
+            "spell_id": 1225132,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Discipline",
+            "name": "Silent Resolve",
+            "spell_id": 14523,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Discipline",
+            "name": "Mental Strength",
+            "spell_id": 18551,
+            "rank": 2,
+            "max_rank": 5
+          },
+          {
+            "tree": "Discipline",
+            "name": "Inner Focus",
+            "spell_id": 14751,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Discipline",
+            "name": "Meditation",
+            "spell_id": 14521,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Holy",
+            "name": "Twilight Focus",
+            "spell_id": 14913,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Shadow",
+            "name": "Shadow Focus",
+            "spell_id": 15260,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Shadow",
+            "name": "Improved Mind Blast",
+            "spell_id": 15273,
+            "rank": 4,
+            "max_rank": 5
+          },
+          {
+            "tree": "Shadow",
+            "name": "Improved Shadow Word: Pain",
+            "spell_id": 15275,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Shadow",
+            "name": "Shadow Reach",
+            "spell_id": 17322,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Shadow",
+            "name": "Mind Flay",
+            "spell_id": 15407,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Shadow",
+            "name": "Improved Mind Flay",
+            "spell_id": 1225139,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Shadow",
+            "name": "Dark Inspiration",
+            "spell_id": 1326159,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Shadow",
+            "name": "Vampiric Embrace",
+            "spell_id": 15286,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Shadow",
+            "name": "Shadow Weaving",
+            "spell_id": 15257,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Shadow",
+            "name": "Silence",
+            "spell_id": 15487,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Shadow",
+            "name": "Devouring Contagion",
+            "spell_id": 1309950,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Shadow",
+            "name": "Darkness",
+            "spell_id": 15259,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Shadow",
+            "name": "Shadowform",
+            "spell_id": 15473,
+            "rank": 1,
+            "max_rank": 1
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/priest/dps/defaults.siml"
+      },
       "id": "shadow",
       "name": "Shadow",
       "purpose": "Use the default Shadowform damage allocation.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJzEVU1oXFUUfuf9zX3nJfH10ExmbmI7HaSEgYQ7dzIao5Cxaq2aakhbSnWT2Mx0Jk4zcV5KgqsqLopgKS5G6kKldiEDUnBRQVyIulBBCF241NKVCkISwci4kft+ZhKsrgqexcx79zvn++4534GHIww8SEEGRmEeqrACFwEuAXwA8BEAsQDVJ4F/ypjpWdxGk7memU1739RGf6uLP16afesatMG6XPvpw/tuwxu1I2ENlOAz/aAQxYKQQuRFYawwVhRiQkqRl8V8IS9FMX9H/zyBhAluoeFt1bMJtNAYK/h4CJOIHTuB1slmo17nDO1Rm222oJeSRIcn0Bp12Fensg4m0BrLjxd9GuKD2JdFZJ+AhQbbWlfkbGudhnka+zs2Intiofly5sTC2YDWYlf+Ok6cp3CgY7voPFc7V13NPFmvBL2+sz1DSb4/usxTy43z5eD8xvYMeXzgDrjoPN5o1Bcba8s+mVyf0uh+Poxex+5H98Tp2cxcudIs+9XgroxdPkUjnONAtg9RKnmbbbQg6m+jBeTyXlvUxzGATPb1zvPkMuDBqNjNNXqGH8NHaQoP5EaYRe6vtspLsF9awKMXm+28DZjKJZlN2IaYVF0f9QmfdwtomAEfkoOhD+x9H3EXmL4bFHCrib4OyfiV93FE1rEtNI4fLaSMXHb3aJAzpezd3PDICdvwrpyXB3puEOU8ZpL+gqbU0ZRCCPkI7nt6ebnczBxtnL3gZ+Yu1Ms+HaYHwgle63aFqtgmfSoqnhgv+nJkjwPUn3XRkbEPcn+0XOTeMrv7Jdd2bQAtURWdW2a0CPginUHjTdCioTpLMZdyDI288HGSP4jp3JAa+VLP3i4cQm4belhgx6QvX4nWi6pUiUVvbM/gGTodig7lBveKRpX4EC/GNi/9g/e/JA8GTpGqBXK/M7rOKncQCmGC/NcE+bPegk198TVDC2KitGn8qP9pdOBLCNxmkILse4ajQO1ipbRP/WvaeCn97lUV304fqgTxw7Tc0TPTuS907X+J1VL8dG/i2bvzHf54z/n174uPxc/3Kh5WP9rc9VLMXJqHlfbv8Ko7t1BbzJxcaJ4rr14CuAoh8+3pI5yBp4efAAGTUIJjMAvzUIUVWDf/HgBVKOzK",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -227,5 +408,157 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "00530200103-3-50042201251312051",
+    "trees": [
+      {
+        "name": "Discipline",
+        "points": 14
+      },
+      {
+        "name": "Holy",
+        "points": 3
+      },
+      {
+        "name": "Shadow",
+        "points": 34
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Discipline",
+        "name": "Twin Disciplines",
+        "spell_id": 1225132,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Discipline",
+        "name": "Silent Resolve",
+        "spell_id": 14523,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Discipline",
+        "name": "Mental Strength",
+        "spell_id": 18551,
+        "rank": 2,
+        "max_rank": 5
+      },
+      {
+        "tree": "Discipline",
+        "name": "Inner Focus",
+        "spell_id": 14751,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Discipline",
+        "name": "Meditation",
+        "spell_id": 14521,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Holy",
+        "name": "Twilight Focus",
+        "spell_id": 14913,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Shadow",
+        "name": "Shadow Focus",
+        "spell_id": 15260,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Shadow",
+        "name": "Improved Mind Blast",
+        "spell_id": 15273,
+        "rank": 4,
+        "max_rank": 5
+      },
+      {
+        "tree": "Shadow",
+        "name": "Improved Shadow Word: Pain",
+        "spell_id": 15275,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Shadow",
+        "name": "Shadow Reach",
+        "spell_id": 17322,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Shadow",
+        "name": "Mind Flay",
+        "spell_id": 15407,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Shadow",
+        "name": "Improved Mind Flay",
+        "spell_id": 1225139,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Shadow",
+        "name": "Dark Inspiration",
+        "spell_id": 1326159,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Shadow",
+        "name": "Vampiric Embrace",
+        "spell_id": 15286,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Shadow",
+        "name": "Shadow Weaving",
+        "spell_id": 15257,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Shadow",
+        "name": "Silence",
+        "spell_id": 15487,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Shadow",
+        "name": "Devouring Contagion",
+        "spell_id": 1309950,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Shadow",
+        "name": "Darkness",
+        "spell_id": 15259,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Shadow",
+        "name": "Shadowform",
+        "spell_id": 15473,
+        "rank": 1,
+        "max_rank": 1
+      }
+    ]
+  }
 }

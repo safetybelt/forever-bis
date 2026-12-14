@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/list-v3.schema.json",
+  "$ref": "list-fields.schema.json",
+  "required": ["talents", "rotation"],
+  "$defs": {
+    "buildDetails": {"$dynamicAnchor": "buildDetails", "required": ["talents", "rotation"]},
+    "itemDetails": {"$dynamicAnchor": "itemDetails", "required": ["stats", "enchant_spell_id"]},
+    "setDetails": {"$dynamicAnchor": "setDetails", "required": ["wowsims_link"]}
+  }
+}
