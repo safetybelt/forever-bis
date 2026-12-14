@@ -72,6 +72,7 @@
     }
   },
   "build": "shieldsworn",
+  "page_notes": [],
   "race": "RaceHuman",
   "race_comparison": [
     {
@@ -215,7 +216,7 @@
   "rotation": {
     "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "protection_paladin",
   "talent_comparison": [
     {

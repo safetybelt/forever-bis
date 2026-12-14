@@ -181,10 +181,12 @@ func (e *engine) set(g loadout) (Set, error) {
 }
 
 type Alternative struct {
-	Item    Item     `json:"item"`
-	Metrics Metrics  `json:"metrics"`
-	Change  Change   `json:"change"`
-	Lost    []string `json:"set_bonuses_lost,omitempty"`
+	PairedWith      *Item    `json:"paired_with,omitempty"`
+	ReplacesOffHand bool     `json:"replaces_off_hand,omitempty"`
+	Item            Item     `json:"item"`
+	Metrics         Metrics  `json:"metrics"`
+	Change          Change   `json:"change"`
+	Lost            []string `json:"set_bonuses_lost,omitempty"`
 }
 
 type RestrictedOption struct {
@@ -266,6 +268,7 @@ func (b BuildSearch) challenger() *Challenger {
 }
 
 type Result struct {
+	PageNotes []config.PageNote `json:"page_notes"`
 	config.BuildDetails
 	Spec string `json:"spec"`
 	BuildSearch

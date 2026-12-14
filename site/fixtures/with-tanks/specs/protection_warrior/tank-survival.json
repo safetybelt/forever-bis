@@ -72,6 +72,7 @@
     }
   },
   "build": "balanced",
+  "page_notes": [],
   "race": "RaceOrc",
   "race_comparison": [
     {
@@ -215,7 +216,7 @@
   "rotation": {
     "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "protection_warrior",
   "talent_comparison": [
     {

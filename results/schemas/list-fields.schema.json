@@ -3,7 +3,11 @@
   "$id": "https://bis.safetybelt.dev/schemas/list-fields.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3]},
+    "schema_version": {"enum": [1, 2, 3, 4]},
+    "page_notes": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["text", "reason"],
+      "properties": {"text": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}
+    }},
     "spec": {"$ref": "common.schema.json#/$defs/spec"},
     "screened": {"type": "boolean"},
     "build": {"type": "string", "minLength": 1},
@@ -131,9 +135,12 @@
         "item": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"},
         "metrics": {"$dynamicRef": "#listMetrics"},
         "change": {"$dynamicRef": "#listChange"},
+        "paired_with": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"},
+        "replaces_off_hand": {"const": true},
         "set_bonuses_lost": {"type": "array", "items": {"type": "string", "minLength": 1}}
       },
       "required": ["item", "metrics", "change"],
+      "not": {"required": ["paired_with", "replaces_off_hand"]},
       "additionalProperties": false
     },
     "restrictedOption": {

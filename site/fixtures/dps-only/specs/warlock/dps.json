@@ -61,6 +61,7 @@
     "set_bonuses": null
   },
   "build": "demo-fire-brand",
+  "page_notes": [],
   "race": "RaceOrc",
   "race_comparison": [
     {
@@ -186,7 +187,7 @@
   "rotation": {
     "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "warlock",
   "talent_comparison": [
     {

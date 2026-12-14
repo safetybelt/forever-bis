@@ -17,22 +17,25 @@ type contender struct {
 }
 
 type engine struct {
-	directory string
-	selection config.Alternatives
-	screened  map[adapter.ItemSlot]map[pool.ItemKey]bool
-	policy    *config.SearchPolicy
-	effects   map[adapter.ItemSlot][]int32
-	variants  map[adapter.ItemSlot]map[int32][]int32
-	hands     map[adapter.ItemSlot][]*pool.Item
-	id        string
-	base      *adapter.Settings
-	all       *catalog
-	cfg       config.Ranking
-	weights   adapter.GearWeights
-	selected  pool.Pool
-	limit     bonusLimit
-	measured  map[loadout]measurement
-	sims      simulations
+	directory    string
+	selection    config.Alternatives
+	screened     map[adapter.ItemSlot]map[pool.ItemKey]bool
+	policy       *config.SearchPolicy
+	effects      map[adapter.ItemSlot][]int32
+	variants     map[adapter.ItemSlot]map[int32][]int32
+	partners     map[adapter.ItemSlot][]piece
+	handEnchants map[adapter.ItemSlot]map[pool.ItemKey]int32
+	bestPair     loadout
+	hands        map[adapter.ItemSlot][]*pool.Item
+	id           string
+	base         *adapter.Settings
+	all          *catalog
+	cfg          config.Ranking
+	weights      adapter.GearWeights
+	selected     pool.Pool
+	limit        bonusLimit
+	measured     map[loadout]measurement
+	sims         simulations
 }
 
 type simulations interface {
@@ -144,7 +147,7 @@ func (e *engine) measure(g loadout) (measurement, error) {
 
 // Finalists keep their simulated proc enchants as a competing option because
 // the optimizer selects static enchants by weight.
-func (e *engine) optimize(g loadout, only *adapter.ItemSlot) (contender, error) {
+func (e *engine) optimize(g loadout, only []adapter.ItemSlot) (contender, error) {
 	opt, err := e.optimizedGear(g, only)
 	if err != nil {
 		return contender{}, err
@@ -319,12 +322,12 @@ func (e *engine) finish(beam []contender, seed loadout) ([]contender, error) {
 	return finalists, nil
 }
 
-func (e *engine) optimizedGear(g loadout, only *adapter.ItemSlot) (loadout, error) {
+func (e *engine) optimizedGear(g loadout, only []adapter.ItemSlot) (loadout, error) {
 	pair, _ := e.pair(g)
 	var options []*adapter.SlotEnchants
 	for i, p := range g {
 		slot := adapter.ItemSlot(i)
-		if only != nil && slot != *only {
+		if len(only) > 0 && !slices.Contains(only, slot) {
 			continue
 		}
 		item := e.all.items[i][p.ItemKey]

@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bis.safetybelt.dev/schemas/list.schema.json",
-  "if": {"properties": {"schema_version": {"const": 3}}},
+  "allOf": [{"if": {"properties": {"schema_version": {"minimum": 4}}}, "then": {"required": ["page_notes"]}}],
+  "if": {"properties": {"schema_version": {"minimum": 3}}},
   "then": {"$ref": "list-v3.schema.json"},
   "else": {"$ref": "list-fields.schema.json"}
 }

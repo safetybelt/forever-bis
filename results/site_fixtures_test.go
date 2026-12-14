@@ -152,6 +152,24 @@ func enrichMageFixture(r *search.Result, updated bool) {
 		}
 		r.Alternatives[slot] = append(r.Alternatives[slot], row)
 	}
+	staff, sword, tome := fixtureItem(873, 0), fixtureItem(22384, 0), fixtureItem(19366, 0)
+	staff.Name, staff.Slot, staff.HandType = "Vault Staff", adapter.MainHand.String(), "HandTypeTwoHand"
+	sword.Name, sword.Slot, sword.HandType = "Vault Sword", adapter.MainHand.String(), "HandTypeOneHand"
+	tome.Name, tome.Slot, tome.HandType = "Vault Tome", adapter.OffHand.String(), "HandTypeOffHand"
+	weaponRow := search.Alternative{Metrics: alternative.Metrics, Change: alternative.Change}
+	r.AlternativeSlots[sword.Slot] = search.AlternativeSlot{Candidates: 2, FloorPct: -15}
+	r.AlternativeSlots[tome.Slot] = search.AlternativeSlot{Candidates: 1, FloorPct: -10}
+	if updated {
+		r.Best.Gear = append(r.Best.Gear, sword, tome)
+		weaponRow.Item, weaponRow.ReplacesOffHand = staff, true
+		r.Alternatives[sword.Slot] = []search.Alternative{weaponRow}
+	} else {
+		r.Best.Gear = append(r.Best.Gear, staff)
+		weaponRow.Item, weaponRow.PairedWith = sword, &tome
+		r.Alternatives[sword.Slot] = []search.Alternative{weaponRow}
+		weaponRow.Item, weaponRow.PairedWith = tome, &sword
+		r.Alternatives[tome.Slot] = []search.Alternative{weaponRow}
+	}
 	different := search.Set{Gear: []search.Item{alternative.Item}, Metrics: alternative.Metrics, Professions: r.Best.Professions}
 	tied := different
 	tied.Metrics = r.Best.Metrics
@@ -169,6 +187,7 @@ func enrichMageFixture(r *search.Result, updated bool) {
 // loadout with its own resolved build, race, professions and encounter.
 func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 	t.Helper()
+	r.PageNotes = append([]config.PageNote{}, s.PageNotes...)
 	main := s.Builds[0]
 	r.BuildDetails = main.BuildDetails
 	link := func(set *search.Set, b config.TalentBuild, race string) {
@@ -183,9 +202,20 @@ func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 		if len(set.Professions) > 1 {
 			player.Profession2, _ = adapter.ParseProfession(set.Professions[1])
 		}
-		// All synthetic sets contain one head piece.
-		head := set.Gear[0]
-		player.Equipment = &adapter.EquipmentSpec{Items: []*adapter.ItemSpec{{Id: head.ID, RandomSuffix: head.SuffixID, Enchant: head.Enchant}}}
+		player.Equipment = &adapter.EquipmentSpec{}
+		for _, item := range set.Gear {
+			var slot adapter.ItemSlot
+			for slot.String() != item.Slot && slot <= adapter.Ranged {
+				slot++
+			}
+			if slot > adapter.Ranged {
+				t.Fatalf("unknown slot %s", item.Slot)
+			}
+			for len(player.Equipment.Items) <= int(slot) {
+				player.Equipment.Items = append(player.Equipment.Items, &adapter.ItemSpec{})
+			}
+			player.Equipment.Items[slot] = &adapter.ItemSpec{Id: item.ID, RandomSuffix: item.SuffixID, Enchant: item.Enchant}
+		}
 		var err error
 		set.WowsimsLink, err = adapter.SimLink(s.UpstreamDirectory, settings)
 		if err != nil {

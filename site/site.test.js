@@ -46,6 +46,7 @@ for (const name of ["dps-only", "with-tanks"])
     assert.equal(pages.length, 3 + Object.keys(run.specs).length + 2 * tankIDs.length);
     for (const p of pages) {
       const html = read(join(output, p));
+      if (p.startsWith("specs")) assert.ok(Buffer.byteLength(html) < 300_000, p);
       for (const text of [
         `href="${upstream}"`,
         `href="${upstream}/commit/${run.upstream_commit}"`,
@@ -66,6 +67,21 @@ for (const name of ["dps-only", "with-tanks"])
       }
     }
     const mage = page("specs/mage");
+    contains(
+      page("specs/enhancement_shaman"),
+      "This version of wowsims does not simulate dual wield for Enhancement.",
+    );
+    if (name === "dps-only") {
+      contains(mage, "Two-hander equipped");
+      contains(mage, "<summary>Alternatives (1)</summary>");
+      contains(
+        mage,
+        '<a href="https://www.wowhead.com/forever/item=22384">Vault Sword</a> + <a href="https://www.wowhead.com/forever/item=19366">Vault Tome</a>',
+      );
+      contains(mage, "BiS · 0%");
+    } else {
+      contains(mage, "Two-hander, replaces off hand");
+    }
     const notices = json(join(results, "warnings.json")).known_issues.mage;
     for (const msg of notices) contains(mage, msg);
     assert.ok(mage.indexOf(notices[0]) < mage.indexOf(notices[1]));

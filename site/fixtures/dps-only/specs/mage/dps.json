@@ -3,6 +3,14 @@
     "ItemSlotHead": {
       "candidates": 8,
       "floor_pct": -10
+    },
+    "ItemSlotMainHand": {
+      "candidates": 2,
+      "floor_pct": -15
+    },
+    "ItemSlotOffHand": {
+      "candidates": 1,
+      "floor_pct": -10
     }
   },
   "alternatives": {
@@ -374,10 +382,156 @@
           "Vault Regalia (2pc)"
         ]
       }
+    ],
+    "ItemSlotMainHand": [
+      {
+        "paired_with": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "hand_type": "HandTypeOffHand",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotOffHand",
+          "id": 19366,
+          "name": "Vault Tome",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "hand_type": "HandTypeOneHand",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotMainHand",
+          "id": 22384,
+          "name": "Vault Sword",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        }
+      }
+    ],
+    "ItemSlotOffHand": [
+      {
+        "paired_with": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "hand_type": "HandTypeOneHand",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotMainHand",
+          "id": 22384,
+          "name": "Vault Sword",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "hand_type": "HandTypeOffHand",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotOffHand",
+          "id": 19366,
+          "name": "Vault Tome",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -1.5,
+          "error_pct": 0.5,
+          "tie_with_bis": false,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        }
+      }
     ]
   },
   "best": {
-    "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWbf8qPb/alsp6Wkq7U1EpnduNJ4yVoQq400FM8lqbU2UGyQIOKpBg8F0YsiNAeR2IMUvOSWnjzGQ0EE9WZL9OBFaBA0eJLN5l9B9FLwO+y+ee9933zvHQaHGGhgQBjGIQ1LkINVgDWAZwAvAHTWrJIJ4J9kJmuMKxhiqiYbO6o5oFWz41+Xxff51IMSbELgYXbned8u3MtO+jRwYYsMC0fYwrHtmCWsmGU5MSvqOEIIEYsKEasS+Q2hNVKj6GCIB5Bq9WUzUiZjjOqDZWIw0JUiCaLMCo0UV4qhdhhEGUnUwjPIuJer1JN/5VXqyQ7vWItXaKRMo0wOM9pLaHXpR/kI9kf6mKyTeYmHMIDUEqM1UFE5f2vlaiafXbmhh/kwcm6gWgaGMtuuGAagUoKW2FlJP8IP7at6g7LPM7rJwz2N9v/+Ctj9ua45HXk3Vrjf8GGmk378btqgkRL0GrrIL+CQzvE/U0Wl3PSxVb2Mylu5tQV7rHVBpZ7EwQIYSNmjOe5NGuxOGo+P6pf4FJ7kJ3ypDt8/+sa9Y/eSP2h9IU9gjyzcpVITp909+pE06E9o6iBhYD6lileSVhfdfu8vSafcgeK6h9eJkcUm3ifsHySciLwi0j9B3m1HB4Pp3+sdf7kvv7HtnGvHB4W495FmN9y2spuG3OY3uKPOZrIL4SuZm9ev5dcA1sFX3k1McgYa8Z8LARPgwhSkIA1LkIPb8q8BADE+nkU=",
+    "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
     "gear": [
       {
         "stats": {
@@ -408,6 +562,29 @@
         ],
         "new_item": false,
         "unsimulated_effect": true
+      },
+      {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "hand_type": "HandTypeTwoHand",
+        "enchant_spell_id": 0,
+        "slot": "ItemSlotMainHand",
+        "id": 873,
+        "name": "Vault Staff",
+        "ilvl": 50,
+        "enchant": 0,
+        "sources": [
+          {
+            "category": "raid",
+            "zone": "Vault",
+            "npc": "Keeper"
+          }
+        ],
+        "restrictions": [],
+        "new_item": false,
+        "unsimulated_effect": false
       }
     ],
     "professions": [
@@ -491,12 +668,13 @@
       "set_bonuses": null
     }
   },
+  "page_notes": [],
   "race": "RaceHuman",
   "race_comparison": [
     {
       "race": "RaceHuman",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWbf8qPb/alsp6Wkq7U1EpnduNJ4yVoQq400FM8lqbU2UGyQIOKpBg8F0YsiNAeR2IMUvOSWnjzGQ0EE9WZL9OBFaBA0eJLN5l9B9FLwO+y+ee9933zvHQaHGGhgQBjGIQ1LkINVgDWAZwAvAHTWrJIJ4J9kJmuMKxhiqiYbO6o5oFWz41+Xxff51IMSbELgYXbned8u3MtO+jRwYYsMC0fYwrHtmCWsmGU5MSvqOEIIEYsKEasS+Q2hNVKj6GCIB5Bq9WUzUiZjjOqDZWIw0JUiCaLMCo0UV4qhdhhEGUnUwjPIuJer1JN/5VXqyQ7vWItXaKRMo0wOM9pLaHXpR/kI9kf6mKyTeYmHMIDUEqM1UFE5f2vlaiafXbmhh/kwcm6gWgaGMtuuGAagUoKW2FlJP8IP7at6g7LPM7rJwz2N9v/+Ctj9ua45HXk3Vrjf8GGmk378btqgkRL0GrrIL+CQzvE/U0Wl3PSxVb2Mylu5tQV7rHVBpZ7EwQIYSNmjOe5NGuxOGo+P6pf4FJ7kJ3ypDt8/+sa9Y/eSP2h9IU9gjyzcpVITp909+pE06E9o6iBhYD6lileSVhfdfu8vSafcgeK6h9eJkcUm3ifsHySciLwi0j9B3m1HB4Pp3+sdf7kvv7HtnGvHB4W495FmN9y2spuG3OY3uKPOZrIL4SuZm9ev5dcA1sFX3k1McgYa8Z8LARPgwhSkIA1LkIPb8q8BADE+nkU=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
         "gear": [
           {
             "stats": {
@@ -527,6 +705,29 @@
             ],
             "new_item": false,
             "unsimulated_effect": true
+          },
+          {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "hand_type": "HandTypeTwoHand",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotMainHand",
+            "id": 873,
+            "name": "Vault Staff",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
           }
         ],
         "professions": [
@@ -565,7 +766,7 @@
     {
       "race": "RaceTroll",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWbf8qPb/alsp6Wkq7U1EpnduNJ4yVoQq400FM8lqbU2UGyQIOKpBg8F0YsiNAeR2IMUvOSWnjzGQ0EE9WZL9OBFaBA0eJLN5l9B9FLwO+y+ee9933zvHQaHGGhgQBjGIQ1LkINVgDWAZwAvAHTWrJIJ4J9kxjTGFQwxVZONHdUc0KrZ8a/L4vt86kEJNiHwMLvzvG8X7mUnfRq4sEWGhSNs4dh2zBJWzLKcmBV1HCGEiEWFiFWJ/IbQGqlRdDDEA0i1+rIZKZMxRvXBMjEY6EqRBFFmhUaKK8VQOwyijCRq4Rlk3MtV6sm/8ir1ZId3rMUrNFKmUSaHGe0ltLr0o3wE+yN9TNbJvMRDGEBqidEaqKicv7VyNZPPrtzQw3wYOTdQLQNDmW1XDANQKUFL7KykH+GH9lW9QdnnGd3k4Z5G+39/Bez+XNecjrwbK9xv+DDTST9+N23QSAl6DV3kF3BI5/ifqaJSbvrYql5G5a3c2oI91rqgUk/iYAEMpOzRHPcmDXYnjcdH9Ut8Ck/yE75Uh+8ffePesXvJH7S+kCewRxbuUqmJ0+4e/Uga9Cc0dZAwMJ9SxStJq4tuv/eXpFPuQHHdw+vEyGIT7xP2DxJORF4R6Z8g77ajg8H07/WOv9yX39h2zrXjg0Lc+0izG25b2U1DbvMb3FFnM9mF8JXMzevX8msA6+Ar7yYmOQON+M+FgAlwYQpSkIYlyMFt+dcAQcKeSQ==",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzwcY0xgfxRBTNdnYVlH640PZl6DZp1Uyo1+XxPe55IMibEDgYWb7ec8O3MtM+KrgwiYZFI6whWPbUUtYUctyotaY4wghRHRMiGiFyG8IrZIqRQdDPIBUqy2ZkRIZYVTvLxGDga4USBBllq8nuVIItcIgykjGLDyDjHu5ci3xT165lmjzjjV5+XrSNErkMKPdhGaXfpQPYW+kh8k6mZN4CANILTFcBRWV87eWr6ZzmeUbepgPIucGqiVgKLOtsmEAKkVoip2V9CP80J6qNyj7NK2bPNzVaB/0V8Duz3bM6cg7scL9hg/T7fTjd1MGjRSh29BFfgEHdI4HTBWVUsPHZuUyKm/l5hbskeYF5VoC+/NgIGWPZrk3abAzaSw2rF/ik3iSn/Cl2nz/6Bv3jp1L/qL1mTyBXTJ/l0oNnHZ36UdSpz+hoYOEgfmUKl5JWllwe72vJJ1y+wprHl7HhxYaeB+3f5BwPPKKSP8FObcV7Q+mfq93/OWe/PqWc64V7xdi3kuaWXdbym4Kshvf4I46k87Mh6+kb16/llsFWANfeSc+wRloxP+bCBgHFyYhCSlYhCzcln8NAE5Bn44=",
         "gear": [
           {
             "stats": {
@@ -596,6 +797,29 @@
             ],
             "new_item": false,
             "unsimulated_effect": true
+          },
+          {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "hand_type": "HandTypeTwoHand",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotMainHand",
+            "id": 873,
+            "name": "Vault Staff",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
           }
         ],
         "professions": [
@@ -729,7 +953,7 @@
   "rotation": {
     "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "mage",
   "talent_comparison": [
     {
@@ -885,7 +1109,7 @@
       "name": "Arcane",
       "purpose": "Use the standard Arcane build and its mana management rotation.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWbf8qPb/alsp6Wkq7U1EpnduNJ4yVoQq400FM8lqbU2UGyQIOKpBg8F0YsiNAeR2IMUvOSWnjzGQ0EE9WZL9OBFaBA0eJLN5l9B9FLwO+y+ee9933zvHQaHGGhgQBjGIQ1LkINVgDWAZwAvAHTWrJIJ4J9kJmuMKxhiqiYbO6o5oFWz41+Xxff51IMSbELgYXbned8u3MtO+jRwYYsMC0fYwrHtmCWsmGU5MSvqOEIIEYsKEasS+Q2hNVKj6GCIB5Bq9WUzUiZjjOqDZWIw0JUiCaLMCo0UV4qhdhhEGUnUwjPIuJer1JN/5VXqyQ7vWItXaKRMo0wOM9pLaHXpR/kI9kf6mKyTeYmHMIDUEqM1UFE5f2vlaiafXbmhh/kwcm6gWgaGMtuuGAagUoKW2FlJP8IP7at6g7LPM7rJwz2N9v/+Ctj9ua45HXk3Vrjf8GGmk378btqgkRL0GrrIL+CQzvE/U0Wl3PSxVb2Mylu5tQV7rHVBpZ7EwQIYSNmjOe5NGuxOGo+P6pf4FJ7kJ3ypDt8/+sa9Y/eSP2h9IU9gjyzcpVITp909+pE06E9o6iBhYD6lileSVhfdfu8vSafcgeK6h9eJkcUm3ifsHySciLwi0j9B3m1HB4Pp3+sdf7kvv7HtnGvHB4W495FmN9y2spuG3OY3uKPOZrIL4SuZm9ev5dcA1sFX3k1McgYa8Z8LARPgwhSkIA1LkIPb8q8BADE+nkU=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
         "gear": [
           {
             "stats": {
@@ -916,6 +1140,29 @@
             ],
             "new_item": false,
             "unsimulated_effect": true
+          },
+          {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "hand_type": "HandTypeTwoHand",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotMainHand",
+            "id": 873,
+            "name": "Vault Staff",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
           }
         ],
         "professions": [

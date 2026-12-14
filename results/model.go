@@ -8,7 +8,7 @@ import (
 	"github.com/safetybelt/forever-bis/tierlist"
 )
 
-const schemaVersion = 3
+const schemaVersion = 4
 
 type List string
 
