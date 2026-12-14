@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-13. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-14. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -34,7 +34,7 @@ The engine is a separate Go project that imports `github.com/wowsims/forever` as
 ```mermaid
 flowchart LR
   subgraph nightly["Nightly GitHub Actions run, one job per spec"]
-    S[Scenarios<br/>builds, profiles] --> P[Item pool<br/>phase + overrides] --> PR[Pruning<br/>stat weights, top K] --> SE[Search<br/>rank, then enchants]
+    S[Scenarios<br/>builds, profiles] --> P[Item pool<br/>main database, phase, overrides] --> PR[Pruning<br/>stat weights, top K] --> SE[Search<br/>rank, then enchants]
     SE --> A[Alternatives<br/>slot swaps, talents, races] --> T[Tier list<br/>ties by error margin] --> J[JSON results<br/>versioned per run] --> W[Static site<br/>Vercel]
   end
   nightly <-->|all upstream calls| AD[Upstream adapter: wowsims/forever, pinned Go module<br/>item database · stat weights · raid sim · bulk ranker · enchant optimizer]
@@ -103,8 +103,11 @@ One standard raid profile (full raid buffs, standard consumables) is the default
 
 **Availability rules**
 
-- An item is available if its phase in upstream's item database is at or below the configured current phase.
-- A manual override file can force-include or force-exclude item ids, each with a reason and a date.
+- An item is available if it is in upstream's main database and its phase there is at or below the configured current phase.
+- An enchant is available if upstream's main database has an enchant record with its effect id and that record's phase is at or below the configured current phase. Enchants are identified by effect id, the id `ItemSpec.enchant` carries.
+- The main database is `assets/database/db.bin` (`db.json` is the same data as JSON) in the pinned module. Upstream's generator writes everything else to `leftover_db.bin`: non-live enchants (`IsLive` false or on its enchant deny list) and items it doesn't offer for simming (below uncommon quality, artifact or heirloom quality, and uncommon items below item level 40, unless on its item allow list). Upstream's site loads only the main database, and loads leftovers only when imported gear holds an item id the main database lacks, so it never offers a leftover enchant and drops one on import. Upstream's `database.Load()` merges both files, so the adapter tells them apart itself (see Upstream sync and watch list, Rules). An item or enchant that is only in `leftover_db` is unavailable, whatever its phase.
+- At the pin, `leftover_db` holds 20 enchant records (non-live, such as Warden's Signet head enchants, Arcane Amalgamation leg enchants and Sharpen Blade; 5 of their effect ids also have a main-database record and stay available through it) and 3,727 items (2,542 uncommon items below item level 40, 1,184 common items and 1 artifact). None of those items is in a published best set; the closest published leftover alternative is 0.39% behind its BiS (run 49049353616). Common-quality items with effects, such as Mithril Mechanical Dragonling and Goblin Jumper Cables XL, are leftovers too and stay out.
+- A manual override file can force-include or force-exclude item ids, each with a reason and a date. A force-include can bring in a leftover item; upstream's site still opens a link with it, because it loads leftovers for gear it can't find. There is no enchant override: a leftover enchant never enters the pool.
 - Items new to upstream's database (from its first-seen tracking) are highlighted for one week on the site.
 
 ## Item pool and pruning
@@ -113,7 +116,7 @@ The search only works if the candidate pool is small, but pruning must never dro
 
 **Pool construction (per spec)**
 
-1. Start from upstream's item database (shipped inside the Go module).
+1. Start from upstream's main item database (shipped inside the Go module), without the leftover database (see Availability rules).
 2. Keep items the class can equip, in slots the spec uses, that pass the availability rules. Faction and profession restrictions never remove an item: they become flags (see Restricted items).
 3. Random suffixes: an item with `random_suffix_options` enters the pool once per suffix option, as its own candidate identified by item id and suffix id. It never enters without a suffix, because in game the item always has one and upstream sims a missing suffix as no suffix stats. A candidate's stats are what upstream computes for that item and suffix: the suffix's stat allocation scaled by the item's random property points and rounded, its flat pseudo-stats, and the reduced caster weapon damage when the suffix calls for it. The adapter gets these from upstream's `ComputeStats` entry point, or computes them from upstream's database fields and proves them equal to `ComputeStats` in an adapter contract test. Every suffix id an item lists must exist in upstream's suffix table, or pool construction fails loudly. Unique-equipped and unique-category rules apply per item id, whatever the suffix.
 4. Attach source metadata from the database. Categories: raid (with boss), dungeon, crafted (with profession), PvP, reputation (with faction and standing), world drop, quest, vendor, and `unknown` for items upstream lists no source for. An item can have several sources.
@@ -146,7 +149,7 @@ Professions in search: upstream applies a profession set bonus only when the pla
 
 **Enchants**
 
-Each slot's candidate enchants come from upstream's enchant data, filtered to available ones. Enchants enter the gear search as described in Search cost (Enchants in the gear search), and upstream's enchant optimizer then refines the enchants of the top sets (Search, step 3).
+Each slot's candidate enchants come from upstream's enchant data, filtered to available ones (main database only, see Availability rules). An enchant's published name and `enchant_spell_id` come from its main-database record. Enchants enter the gear search as described in Search cost (Enchants in the gear search), and upstream's enchant optimizer then refines the enchants of the top sets (Search, step 3).
 
 WoW Forever has no reforging, so no item carries a reforge. Upstream's optimizer keeps the name it had in the Cata-era sims (`ReforgeOptimize`, `sim/core/reforge_optimizer`), but at the pin it changes only enchants: `ItemSpec` has no reforge field, and its reserved fields are old gem fields. This spec calls it the enchant optimizer.
 
@@ -497,6 +500,7 @@ We depend on [wowsims/forever](https://github.com/wowsims/forever) as a pinned G
 **Rules**
 
 - Import only upstream's public request and result types (protobuf messages) and top-level entry points: raid sim, stat weights, compute stats, bulk sim, enchant optimizer (upstream's `ReforgeOptimize`), item database loader. All upstream calls go through one adapter package in our repo.
+- Availability needs the main database on its own, which `database.Load()` doesn't give (it merges `leftover_db.bin`, and the embedded bytes aren't exported). The adapter reads `assets/database/db.bin` and `assets/database/leftover_db.bin` from the pinned module's source and decodes them with upstream's `UIDatabase` proto type. This is upstream's published data, not code, and is never copied into our repo. The adapter fails loudly if either file is missing or can't be decoded, or if the two files together don't hold exactly the items and enchant records `database.Load()` returns.
 - Never copy upstream code into our repo. If we need a change upstream, we propose it there.
 - The nightly job bumps the pin to upstream's latest commit, runs our tests, and only then runs sims. Classes whose sim fingerprint changed run in full (see Simulator updates). It never bumps while an incomplete run holds the pin.
 - If the bump breaks the build or tests, the run keeps the old pin, publishes nothing new, and opens a GitHub issue with the failure.
@@ -510,7 +514,8 @@ Each run reports changes since the last pin in these upstream areas:
 | `proto/api.proto`, `proto/common.proto` | Our adapter's contract |
 | `sim/core/bulk` | Bulk ranker; watch for tank metric support (the TODO in `ranking.go`) |
 | `sim/core/reforge_optimizer` | Enchant optimizer results; a reforge or gem field returning to `ItemSpec` needs a spec change |
-| `assets/database` | New items, phase changes, first-seen dates |
+| `assets/database` | New items, phase changes, first-seen dates; items and enchants moving between `db.bin` and `leftover_db.bin` (an enchant going live becomes available) |
+| `tools/database/gen_db/main.go` (`simmableItemFilter`, `simmableEnchantFilter`), `assets/database/loader.go` | How upstream splits the main and leftover databases, which defines availability; a loader change may let us drop our own split |
 | `ui/sim/constants/missing_effects_auto_gen.ts` | Items gaining or losing simulated effects |
 | `ui/specs/*/*` presets, APLs, known issues | Default rotations and builds; spec caveats we surface |
 | `ui/specs/*/*/defaults.siml`, `builds/`, `spec.ts`, `presets.ts` for specs on `build` or `presets` bases | A new `defaults.siml` switches the spec's base; a changed `spec.ts` or `presets.ts` may make bridge values stale |
@@ -534,13 +539,15 @@ Tests prove two things: the code does what this spec says, and the published BiS
 
 | Test | What it checks | Pass criterion |
 | --- | --- | --- |
-| Unit: pool rules | Class, slot, phase, overrides, unique-equipped (per item id across suffixes), restriction flags (faction, faction-only sources, profession items and profession sets), one candidate per random suffix | Fixture items land in or out of the pool, with the right suffix candidates and restriction flags, exactly as expected; an unknown suffix id fails pool construction |
+| Unit: pool rules | Class, slot, phase, main database only (a leftover item or enchant never enters; a force-included leftover item does), overrides, unique-equipped (per item id across suffixes), restriction flags (faction, faction-only sources, profession items and profession sets), one candidate per random suffix | Fixture items land in or out of the pool, with the right suffix candidates and restriction flags, exactly as expected; an unknown suffix id fails pool construction |
 | Unit: alternatives selection | Selection on a synthetic scorer with planted rows, including enchant-only items and a category with fewer useful items than its size | Each group publishes its true top rows when they are separated by more than the screen error; no row at or under the floor is published; only finalists are simmed at high precision (counted sims) |
 | Site: spec page | Every rule in Spec page layout and Links to Wowhead and wowsims, on fixture output, with a DOM test for the source filter and faction switch | Each rule holds; a DPS page has no TPS; the largest fixture page stays under the size limit |
 | wowsims link | Every `wowsims_link` in a fixture run, decoded | Decodes to the set's gear, talents, race, APL and encounter |
 | Unit: pruning | Must-keep rules (procs, sets, weapons, unsimulated effects, best per source, best unrestricted and best per faction), suffix candidates counting once toward K with the top S kept | No must-keep item is ever pruned, on fixture pools |
 | Unit: ranker | Successive halving with constraints | On a synthetic scoring function, finds the known optimum and respects constraints |
 | Adapter contract | Our adapter against the pinned upstream | Round-trips a raid sim, stat weights, bulk sim and enchant optimizer request for one spec per class; random-suffix candidate stats equal upstream's `ComputeStats` |
+| Availability at the pin | Every DPS and tank candidate pool and every slot's enchant options, built from the real pinned databases | No item id that is only in `leftover_db` (unless force-included) and no enchant effect id without a main-database record enters any pool or enchant list; the main and leftover databases together equal `database.Load()` |
+| Live import check | The `wowsims_link` of the Warrior and Mage `best` sets of a publish run, opened on wowsims.com in a fresh browser profile (no cached database or saved settings), after a change to availability rules and after each pin bump | The site's gear export holds every published item, suffix and enchant id. The site's DPS, at the published iterations or more, is recorded with the site's upstream build; if it is outside the published DPS ± 2 × its error, the check names the build and opens an issue, since a site build ahead of the pin can differ for reasons outside our search |
 | Beat the preset | Our BiS vs upstream's preset BiS gear set, where one exists | Ours sims at least as high, within the error margin. Lower = search bug |
 | Local optimum | Every single-slot swap of the winner | No swap beats it by more than the error margin |
 | Determinism | Same inputs, two runs; inputs include the base state for incremental targets | Identical JSON output, whether a target ran in full, incrementally, or from the cache |
