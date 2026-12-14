@@ -60,7 +60,7 @@
     },
     "enchantNameRule": {
       "if": {"properties": {"enchant": {"const": 0}}},
-      "then": {"properties": {"enchant_name": false}},
+      "then": {"properties": {"enchant_name": false, "enchant_spell_id": {"const": 0}}},
       "else": {"required": ["enchant_name"]}
     },
     "item": {
@@ -72,6 +72,16 @@
         "random_suffix_id": {"type": "integer", "not": {"const": 0}},
         "suffix_name": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
+        "stats": {"type": "object", "additionalProperties": {"type": "number", "not": {"const": 0}}},
+        "armor_type": {"type": "string", "minLength": 1},
+        "weapon_type": {"type": "string", "minLength": 1},
+        "hand_type": {"type": "string", "minLength": 1},
+        "weapon": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"speed": {"type": "number", "exclusiveMinimum": 0}, "min_damage": {"type": "number"}, "max_damage": {"type": "number"}},
+          "required": ["speed", "min_damage", "max_damage"]
+        },
+        "enchant_spell_id": {"type": "integer", "minimum": 0},
         "ilvl": {"type": "integer", "minimum": 0},
         "enchant": {"type": "integer", "minimum": 0},
         "enchant_name": {"type": "string", "minLength": 1},

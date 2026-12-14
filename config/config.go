@@ -95,6 +95,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	UpstreamDirectory      string
 	Alternatives           Alternatives
 	Policy                 *SearchPolicy
 	Spec                   string
@@ -114,6 +115,7 @@ type Scenario struct {
 }
 
 type TalentBuild struct {
+	BuildDetails
 	ID            string
 	Name          string
 	Purpose       string
@@ -271,12 +273,12 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	if err := applyProfiles(base, cfg, fight, buff); err != nil {
 		return Scenario{}, err
 	}
-	builds, err := resolveBuilds(upstream, def, cfg.Builds, base)
+	builds, err := resolveBuilds(upstream, def, cfg.Builds, base, rotationFile(provenance.UpstreamFiles))
 	if err != nil {
 		return Scenario{}, err
 	}
 	return Scenario{
-		Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races, RaceFactions: factions,
+		UpstreamDirectory: def.directory, Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races, RaceFactions: factions,
 		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
 		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
 		Base: provenance, Builds: builds,
@@ -317,11 +319,11 @@ func validateRaces(names []string, defaultRace adapter.Race, factions map[adapte
 	return races, nil
 }
 
-func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []buildConfig, base *adapter.Settings) ([]TalentBuild, error) {
+func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []buildConfig, base *adapter.Settings, baseRotation string) ([]TalentBuild, error) {
 	if len(configs) < 2 || len(configs) > 4 {
 		return nil, fmt.Errorf("expected 2 to 4 talent builds, got %d", len(configs))
 	}
-	trees, err := loadTalentTrees(upstream, def)
+	trees, err := upstream.TalentTrees(def.class)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +337,7 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 		if err != nil {
 			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
 		}
-		talents, err := trees.validate(build.Settings.Player.TalentsString)
+		details, talents, err := describeTalents(trees, build.Settings.Player.TalentsString)
 		if err != nil {
 			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
 		}
@@ -343,6 +345,10 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 			return nil, fmt.Errorf("build %s repeats an id, name or talent allocation", cfg.ID)
 		}
 		ids[cfg.ID], names[cfg.Name], talentStrings[talents] = true, true, true
+		build.Talents = details
+		if build.Rotation.UpstreamFile == "" {
+			build.Rotation.UpstreamFile = baseRotation
+		}
 		builds = append(builds, build)
 	}
 	return builds, nil
@@ -351,6 +357,7 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (TalentBuild, error) {
 	settings := pb.CloneOf(base)
 	files := []string{}
+	var rotationPath string
 	preset := base.Player.Equipment
 	if cfg.BuildFile != "" {
 		if cfg.Talents != "" {
@@ -368,6 +375,7 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		files = uniqueFiles(files, buildFiles)
 		if cfg.Rotation == "" {
+			rotationPath = rotationFile(buildFiles)
 			if err := adapter.SetAPL(settings, build); err != nil {
 				return TalentBuild{}, fmt.Errorf("%s: %w", cfg.BuildFile, err)
 			}
@@ -383,6 +391,7 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		if err := adapter.SetAPL(settings, rotation); err != nil {
 			return TalentBuild{}, fmt.Errorf("%s: %w", cfg.Rotation, err)
 		}
+		rotationPath = rotationFiles[0]
 		files = uniqueFiles(files, rotationFiles)
 	}
 	if cfg.PresetGear != "" {
@@ -396,7 +405,7 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		files = uniqueFiles(files, gearFiles)
 	}
-	return TalentBuild{PresetGear: preset, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
+	return TalentBuild{BuildDetails: BuildDetails{Rotation: Rotation{UpstreamFile: rotationPath}}, PresetGear: preset, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
 }
 
 func validateOverrides(overrides []ItemOverride) error {

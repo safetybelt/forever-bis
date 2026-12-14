@@ -21,7 +21,7 @@ type buildRun struct {
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, refresh bool) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
-	run := &buildRun{engine: engine{selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	run := &buildRun{engine: engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
 	round := 0
 	var finalists []contender
@@ -217,7 +217,8 @@ func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, load
 	if err != nil {
 		return Set{}, loadout{}, err
 	}
-	return e.set(row.gear), row.gear, nil
+	set, err := e.set(row.gear)
+	return set, row.gear, err
 }
 
 func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]RaceResult, adapter.Race, loadout, error) {
@@ -254,5 +255,8 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 }
 
 func (r *Result) addBuild(b config.TalentBuild, report BuildSearch) {
-	r.Builds = append(r.Builds, BuildResult{ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: report.Best, Screened: report.Screened, Without: report.Without, Change: difference(report.Best.Metrics, r.Best.Metrics)})
+	if b.ID == r.Build {
+		r.BuildDetails = b.BuildDetails
+	}
+	r.Builds = append(r.Builds, BuildResult{BuildDetails: b.BuildDetails, ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: report.Best, Screened: report.Screened, Without: report.Without, Change: difference(report.Best.Metrics, r.Best.Metrics)})
 }

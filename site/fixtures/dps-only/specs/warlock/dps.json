@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/warlock/dps/#eJzEV01sE9cWnjMztu8ch8Q55Bnn5qFMBgjJkJjxGIcExIsJPAEBniKI3qKuWgw4wcXYyA4qsCkVqEJtyqJFwmRRRYUFREKqsqhUKlWlUmkbqZsuuiiVirKs1EVp1UrpppofJza2Q2gj9S7imW/u/e757v3uuSf4bwYBCIEKXXAMTsFZuARwFWAa4A4AMfur2A/883XMG1C4F2XmD8haa+DLdNdPGeO34yNvvw8z4LmW/uFW02O4kh5yxkAc7ouaEYn0GlEjZhhR04iYphE1ItFYpNewoJgFz4sPg7gdfdyDUuDnjNYzK3YzidpmxRADUqZEa8Yrk8CVmcVHhl6Ue43wAPYj4y76nCMbUXoCguZDD0q9kQK2OCGw6wlNQR96eo1wpEAyF3cI1Mk3zkMHth9NZ8czqa2Hz2Um0upoMj+emlD3nMsXUuqh3Hj6BO3j/8XtFMOA3si8JM2DYFEiRLFFJ+Yh35xXRjHgcdAY+q2pPpNtbAYUKxSEWABoM9+EIT3IPCQOC7xxwetHZW8ud0adSJ84zRWU2COZxIBIW3g3ti14Qxg8mkrm09lxdSSZzqpjubw6lE9mT3JEmV2eBLuzwcN2aFAWWmQeWnGdI6wkaW9u1BW0lffaIzyVI0IYrFiDpQEX+Xk8xcdwJw1gp76RSdS64A1iy+4zuXPZCTU3ployCmomNTbh0mGTtgb95pIotNRXAMEF71psTmfV2AU1n8yOpyyi6Og8+FHZk8tlTuZezRaog7fX62lNxW4n6Aw/jUl6GbkWqtcV/bPAUGZ3f+UhwE36BncTlrMVrtH8qDyB0hf3l9r5elyrNzNPadjlSeDWjlrPb0wCRXkEu6gTm/UmJpF4XOC2H6OxTTbkzGxDfUbBFnE3Qcgdz1vbqnCfC4ckPftsh67nbRikFvRpHpS+kwRUrBPwJhOZ/CMI1MN11Eh1Pjl9mFDtgGHLsYo+563rgwG+HcPU4zjc9Nh7W/byIGGTSmWkMVvHgwQd5gdxD+3GFk5LvRc57KC+YQI28gYnTCf6aj4nSBrm+3GQdpVNfj2BpAfcbWXv+FxsGU+4iYGmgN8AvAb0FixxNWiI7L7XfXs6rDDvqaOkRaPqoNEk43mjqyu0WENo8dlCiwm6BXwa8AbQ9ZLQYoXQ4t8Xurh+NRUXV6J4DvgXgJ8AfQxuOGwxHMvotk9qz76XD5VtWp+27a8sfDlLcRmWFYgR9Q+hfhreyQfQoPAyp6lqzgeJ0nmyNmYDdTzzAJRMXt2/to9cr+gP5fIkfIgPY5z/B7dQN3I9xCTyv7KUyZ30FokVKvP70zeAld4CV96FFbFFjZWwfXSniQ7yAzjId6FOXdiqr3uazYsyiv0rIGP3nhxaPaHs+2lYRba5aaADfB/uop0rZ6qqChYvmDQfx5foRbQqgXp0plmoigW7abPtGonEFwSn7jL7DKP+vWb+q6zGIddmj2RzR+3qgbRZsZ3J1DwrNjKR3FsVxVihZNFHsnm6xnmj/9NonQpNrqrQKlClJspc1HytXhFGKTqBfXwbrtWasWkWGlBml/74n7WAIcD1ehuTaM19wCXYXa9wrFBeWlyehOUSyeuSYLdt8SnJO5JJXkjlP5DEKbEBERkDVYxL+1XtPUmxOgmXxuLN1q8ghOOtUzet9tVgx5jdvh00fxfVQf1TUfhH2kS89LQ67WBtvs57Ffjtr2O7S8+r1QasP8KR2/ESc/wYnJ35BS76jyTTJ91MfxXgJlgfBeHx4BBnYPnC+ofMgH6Iw34YgWNwCs7CefnPAQD3+SAm",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -60,8 +66,14 @@
     {
       "race": "RaceOrc",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/warlock/dps/#eJzEV01sE9cWnjMztu8ch8Q55Bnn5qFMBgjJkJjxGIcExIsJPAEBniKI3qKuWgw4wcXYyA4qsCkVqEJtyqJFwmRRRYUFREKqsqhUKlWlUmkbqZsuuiiVirKs1EVp1UrpppofJza2Q2gj9S7imW/u/e757v3uuSf4bwYBCIEKXXAMTsFZuARwFWAa4A4AMfur2A/883XMG1C4F2XmD8haa+DLdNdPGeO34yNvvw8z4LmW/uFW02O4kh5yxkAc7ouaEYn0GlEjZhhR04iYphE1ItFYpNewoJgFz4sPg7gdfdyDUuDnjNYzK3YzidpmxRADUqZEa8Yrk8CVmcVHhl6Ue43wAPYj4y76nCMbUXoCguZDD0q9kQK2OCGw6wlNQR96eo1wpEAyF3cI1Mk3zkMHth9NZ8czqa2Hz2Um0upoMj+emlD3nMsXUuqh3Hj6BO3j/8XtFMOA3si8JM2DYFEiRLFFJ+Yh35xXRjHgcdAY+q2pPpNtbAYUKxSEWABoM9+EIT3IPCQOC7xxwetHZW8ud0adSJ84zRWU2COZxIBIW3g3ti14Qxg8mkrm09lxdSSZzqpjubw6lE9mT3JEmV2eBLuzwcN2aFAWWmQeWnGdI6wkaW9u1BW0lffaIzyVI0IYrFiDpQEX+Xk8xcdwJw1gp76RSdS64A1iy+4zuXPZCTU3ployCmomNTbh0mGTtgb95pIotNRXAMEF71psTmfV2AU1n8yOpyyi6Og8+FHZk8tlTuZezRaog7fX62lNxW4n6Aw/jUl6GbkWqtcV/bPAUGZ3f+UhwE36BncTlrMVrtH8qDyB0hf3l9r5elyrNzNPadjlSeDWjlrPb0wCRXkEu6gTm/UmJpF4XOC2H6OxTTbkzGxDfUbBFnE3Qcgdz1vbqnCfC4ckPftsh67nbRikFvRpHpS+kwRUrBPwJhOZ/CMI1MN11Eh1Pjl9mFDtgGHLsYo+563rgwG+HcPU4zjc9Nh7W/byIGGTSmWkMVvHgwQd5gdxD+3GFk5LvRc57KC+YQI28gYnTCf6aj4nSBrm+3GQdpVNfj2BpAfcbWXv+FxsGU+4iYGmgN8AvAb0FixxNWiI7L7XfXs6rDDvqaOkRaPqoNEk43mjqyu0WENo8dlCiwm6BXwa8AbQ9ZLQYoXQ4t8Xurh+NRUXV6J4DvgXgJ8AfQxuOGwxHMvotk9qz76XD5VtWp+27a8sfDlLcRmWFYgR9Q+hfhreyQfQoPAyp6lqzgeJ0nmyNmYDdTzzAJRMXt2/to9cr+gP5fIkfIgPY5z/B7dQN3I9xCTyv7KUyZ30FokVKvP70zeAld4CV96FFbFFjZWwfXSniQ7yAzjId6FOXdiqr3uazYsyiv0rIGP3nhxaPaHs+2lYRba5aaADfB/uop0rZ6qqChYvmDQfx5foRbQqgXp0plmoigW7abPtGonEFwSn7jL7DKP+vWb+q6zGIddmj2RzR+3qgbRZsZ3J1DwrNjKR3FsVxVihZNFHsnm6xnmj/9NonQpNrqrQKlClJspc1HytXhFGKTqBfXwbrtWasWkWGlBml/74n7WAIcD1ehuTaM19wCXYXa9wrFBeWlyehOUSyeuSYLdt8SnJO5JJXkjlP5DEKbEBERkDVYxL+1XtPUmxOgmXxuLN1q8ghOOtUzet9tVgx5jdvh00fxfVQf1TUfhH2kS89LQ67WBtvs57Ffjtr2O7S8+r1QasP8KR2/ESc/wYnJ35BS76jyTTJ91MfxXgJlgfBeHx4BBnYPnC+ofMgH6Iw34YgWNwCs7CefnPAQD3+SAm",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -124,6 +136,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -166,16 +183,173 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
+  },
+  "schema_version": 3,
   "spec": "warlock",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "011-0305003201220301351-0050055003",
+        "trees": [
+          {
+            "name": "Affliction",
+            "points": 2
+          },
+          {
+            "name": "Demonology",
+            "points": 31
+          },
+          {
+            "name": "Destruction",
+            "points": 18
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Affliction",
+            "name": "Suppression",
+            "spell_id": 18174,
+            "rank": 1,
+            "max_rank": 5
+          },
+          {
+            "tree": "Affliction",
+            "name": "Improved Corruption",
+            "spell_id": 17810,
+            "rank": 1,
+            "max_rank": 5
+          },
+          {
+            "tree": "Demonology",
+            "name": "Improved Imp",
+            "spell_id": 18694,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Demonology",
+            "name": "Unholy Power",
+            "spell_id": 18769,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Demonology",
+            "name": "Fel Vitality",
+            "spell_id": 18731,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Demonology",
+            "name": "Demonic Energies",
+            "spell_id": 1225214,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Demonology",
+            "name": "Demonic Sacrifice",
+            "spell_id": 18788,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Demonology",
+            "name": "Master Summoner",
+            "spell_id": 18709,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Demonology",
+            "name": "Decimation",
+            "spell_id": 440870,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Demonology",
+            "name": "Demonic Brand",
+            "spell_id": 1293695,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Demonology",
+            "name": "Soul Link",
+            "spell_id": 19028,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Demonology",
+            "name": "Demonic Knowledge",
+            "spell_id": 412732,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Demonology",
+            "name": "Master Demonologist",
+            "spell_id": 23785,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Demonology",
+            "name": "Demonic Pact",
+            "spell_id": 425464,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Destruction",
+            "name": "Bane",
+            "spell_id": 17788,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Destruction",
+            "name": "Aftermath",
+            "spell_id": 18119,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Destruction",
+            "name": "Ruin",
+            "spell_id": 17959,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Destruction",
+            "name": "Agonizing Flames",
+            "spell_id": 17927,
+            "rank": 3,
+            "max_rank": 3
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
+      },
       "id": "demo-fire-brand",
       "name": "Demonology Fire Brand",
       "purpose": "Use the default Demonology build with Fire Brand.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/warlock/dps/#eJzEV01sE9cWnjMztu8ch8Q55Bnn5qFMBgjJkJjxGIcExIsJPAEBniKI3qKuWgw4wcXYyA4qsCkVqEJtyqJFwmRRRYUFREKqsqhUKlWlUmkbqZsuuiiVirKs1EVp1UrpppofJza2Q2gj9S7imW/u/e757v3uuSf4bwYBCIEKXXAMTsFZuARwFWAa4A4AMfur2A/883XMG1C4F2XmD8haa+DLdNdPGeO34yNvvw8z4LmW/uFW02O4kh5yxkAc7ouaEYn0GlEjZhhR04iYphE1ItFYpNewoJgFz4sPg7gdfdyDUuDnjNYzK3YzidpmxRADUqZEa8Yrk8CVmcVHhl6Ue43wAPYj4y76nCMbUXoCguZDD0q9kQK2OCGw6wlNQR96eo1wpEAyF3cI1Mk3zkMHth9NZ8czqa2Hz2Um0upoMj+emlD3nMsXUuqh3Hj6BO3j/8XtFMOA3si8JM2DYFEiRLFFJ+Yh35xXRjHgcdAY+q2pPpNtbAYUKxSEWABoM9+EIT3IPCQOC7xxwetHZW8ud0adSJ84zRWU2COZxIBIW3g3ti14Qxg8mkrm09lxdSSZzqpjubw6lE9mT3JEmV2eBLuzwcN2aFAWWmQeWnGdI6wkaW9u1BW0lffaIzyVI0IYrFiDpQEX+Xk8xcdwJw1gp76RSdS64A1iy+4zuXPZCTU3ployCmomNTbh0mGTtgb95pIotNRXAMEF71psTmfV2AU1n8yOpyyi6Og8+FHZk8tlTuZezRaog7fX62lNxW4n6Aw/jUl6GbkWqtcV/bPAUGZ3f+UhwE36BncTlrMVrtH8qDyB0hf3l9r5elyrNzNPadjlSeDWjlrPb0wCRXkEu6gTm/UmJpF4XOC2H6OxTTbkzGxDfUbBFnE3Qcgdz1vbqnCfC4ckPftsh67nbRikFvRpHpS+kwRUrBPwJhOZ/CMI1MN11Eh1Pjl9mFDtgGHLsYo+563rgwG+HcPU4zjc9Nh7W/byIGGTSmWkMVvHgwQd5gdxD+3GFk5LvRc57KC+YQI28gYnTCf6aj4nSBrm+3GQdpVNfj2BpAfcbWXv+FxsGU+4iYGmgN8AvAb0FixxNWiI7L7XfXs6rDDvqaOkRaPqoNEk43mjqyu0WENo8dlCiwm6BXwa8AbQ9ZLQYoXQ4t8Xurh+NRUXV6J4DvgXgJ8AfQxuOGwxHMvotk9qz76XD5VtWp+27a8sfDlLcRmWFYgR9Q+hfhreyQfQoPAyp6lqzgeJ0nmyNmYDdTzzAJRMXt2/to9cr+gP5fIkfIgPY5z/B7dQN3I9xCTyv7KUyZ30FokVKvP70zeAld4CV96FFbFFjZWwfXSniQ7yAzjId6FOXdiqr3uazYsyiv0rIGP3nhxaPaHs+2lYRba5aaADfB/uop0rZ6qqChYvmDQfx5foRbQqgXp0plmoigW7abPtGonEFwSn7jL7DKP+vWb+q6zGIddmj2RzR+3qgbRZsZ3J1DwrNjKR3FsVxVihZNFHsnm6xnmj/9NonQpNrqrQKlClJspc1HytXhFGKTqBfXwbrtWasWkWGlBml/74n7WAIcD1ehuTaM19wCXYXa9wrFBeWlyehOUSyeuSYLdt8SnJO5JJXkjlP5DEKbEBERkDVYxL+1XtPUmxOgmXxuLN1q8ghOOtUzet9tVgx5jdvh00fxfVQf1TUfhH2kS89LQ67WBtvs57Ffjtr2O7S8+r1QasP8KR2/ESc/wYnJ35BS76jyTTJ91MfxXgJlgfBeHx4BBnYPnC+ofMgH6Iw34YgWNwCs7CefnPAQD3+SAm",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -227,5 +401,150 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "011-0305003201220301351-0050055003",
+    "trees": [
+      {
+        "name": "Affliction",
+        "points": 2
+      },
+      {
+        "name": "Demonology",
+        "points": 31
+      },
+      {
+        "name": "Destruction",
+        "points": 18
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Affliction",
+        "name": "Suppression",
+        "spell_id": 18174,
+        "rank": 1,
+        "max_rank": 5
+      },
+      {
+        "tree": "Affliction",
+        "name": "Improved Corruption",
+        "spell_id": 17810,
+        "rank": 1,
+        "max_rank": 5
+      },
+      {
+        "tree": "Demonology",
+        "name": "Improved Imp",
+        "spell_id": 18694,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Demonology",
+        "name": "Unholy Power",
+        "spell_id": 18769,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Demonology",
+        "name": "Fel Vitality",
+        "spell_id": 18731,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Demonology",
+        "name": "Demonic Energies",
+        "spell_id": 1225214,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Demonology",
+        "name": "Demonic Sacrifice",
+        "spell_id": 18788,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Demonology",
+        "name": "Master Summoner",
+        "spell_id": 18709,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Demonology",
+        "name": "Decimation",
+        "spell_id": 440870,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Demonology",
+        "name": "Demonic Brand",
+        "spell_id": 1293695,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Demonology",
+        "name": "Soul Link",
+        "spell_id": 19028,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Demonology",
+        "name": "Demonic Knowledge",
+        "spell_id": 412732,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Demonology",
+        "name": "Master Demonologist",
+        "spell_id": 23785,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Demonology",
+        "name": "Demonic Pact",
+        "spell_id": 425464,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Destruction",
+        "name": "Bane",
+        "spell_id": 17788,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Destruction",
+        "name": "Aftermath",
+        "spell_id": 18119,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Destruction",
+        "name": "Ruin",
+        "spell_id": 17959,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Destruction",
+        "name": "Agonizing Flames",
+        "spell_id": 17927,
+        "rank": 3,
+        "max_rank": 3
+      }
+    ]
+  }
 }

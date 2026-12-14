@@ -9,8 +9,14 @@
     "ItemSlotHead": []
   },
   "best": {
+    "wowsims_link": "https://wowsims.com/forever/shaman/elemental/#eJzEVU+IG1UYf9+8mczLl+5m9hHL5HWzm42mjmO3vEwam/aScb0IIiSx3jdr0zaQNksn/j1IFzyUgh7F7UHCtkgpeOnRg3iSuiB48qCiZU97WXAVsrAHkZc/mMyOelnoF0ge3+/3fvm+3/cNg/MMLLAhCw6swjVYh1sAtwF6AA8AOBugWhnEvThLWKaIoc4Slp5LW49bzl5b9teqH2/BQzA+af12L/kEPmq55OJzSP7vw8nKUBt8+ErLlEpSFosF6RWlLBRLhWWpMlKqQ/Enjexof5mYQlMYSK39di6OJhrLpbOlAJ9BNqjq6wN7Mp3CuDDRcHS2XcuZaCBdPvdPlrJ+fZQtTnI3xlkvQAczyA9jSZx5o3XjaruZvdS4ebXZHajG2Ldj1UKAz+M8zh3GZvHE62+3u61Jos5+HksWAn5KpHHOTTLKtTWihJCWZV7oqNk2PyNczPIFjG+xGOrWgx6EuedlXowg7goHF3kG2RZTnvTXoshDhC+KTBgtybxgGHN09ni/yjMMRBqTuRlMPAI2NNOGsa08JfgOJHGm3nyrEXSzlzrd5vWA60K7SHhGnBq59GbQzL7S6bQvd969EahBsS8+5AtiPhJW0r/04D/x7R5wT0jMi2cj7MXZ3AnER2AO/siGkd179WG7R8eh2jXYZt/mJ0VqhaPhGOyHmkXVRaTyejAoJuSTJ/MKdxj7rMYTYrgnyHbfsam7B2FLlsQiplzOgJt3qK72W/mAIEfFbdf4BXEez3A3arMmr9Lpq2rfeFm8hC/yF6K8+PebagHDdelhysYRijZNUc+LtxSql1vuLANOd4AMuQXv9HRd/GQuFdWpVwjNm2fFQlRfcc8czWlX+xQ2KBnEOf8OJXdprNpuvN+8+Tv9VfsDdK4hyX1O44pAbl3x59QvIWf99N1NFd9Vlq4M4seKd6BlK+43Gnkq0fXHp+OJ16L1Tn85lb//fenl8fm44oL6IvX7/ljZX4X1h3/CB4l6o3V5NMPbAJugQEKeVFYEA0sbvm4klMGHV6EKq3AN1uE9/e8BACN3/9k=",
     "gear": [
       {
+        "stats": {
+          "StatStamina": 12
+        },
+        "armor_type": "ArmorTypeCloth",
+        "enchant_spell_id": 0,
         "slot": "ItemSlotHead",
         "id": 11,
         "random_suffix_id": 4,
@@ -60,8 +66,14 @@
     {
       "race": "RaceWindshaperSkyborne",
       "set": {
+        "wowsims_link": "https://wowsims.com/forever/shaman/elemental/#eJzEVU+IG1UYf9+8mczLl+5m9hHL5HWzm42mjmO3vEwam/aScb0IIiSx3jdr0zaQNksn/j1IFzyUgh7F7UHCtkgpeOnRg3iSuiB48qCiZU97WXAVsrAHkZc/mMyOelnoF0ge3+/3fvm+3/cNg/MMLLAhCw6swjVYh1sAtwF6AA8AOBugWhnEvThLWKaIoc4Slp5LW49bzl5b9teqH2/BQzA+af12L/kEPmq55OJzSP7vw8nKUBt8+ErLlEpSFosF6RWlLBRLhWWpMlKqQ/Enjexof5mYQlMYSK39di6OJhrLpbOlAJ9BNqjq6wN7Mp3CuDDRcHS2XcuZaCBdPvdPlrJ+fZQtTnI3xlkvQAczyA9jSZx5o3XjaruZvdS4ebXZHajG2Ldj1UKAz+M8zh3GZvHE62+3u61Jos5+HksWAn5KpHHOTTLKtTWihJCWZV7oqNk2PyNczPIFjG+xGOrWgx6EuedlXowg7goHF3kG2RZTnvTXoshDhC+KTBgtybxgGHN09ni/yjMMRBqTuRlMPAI2NNOGsa08JfgOJHGm3nyrEXSzlzrd5vWA60K7SHhGnBq59GbQzL7S6bQvd969EahBsS8+5AtiPhJW0r/04D/x7R5wT0jMi2cj7MXZ3AnER2AO/siGkd179WG7R8eh2jXYZt/mJ0VqhaPhGOyHmkXVRaTyejAoJuSTJ/MKdxj7rMYTYrgnyHbfsam7B2FLlsQiplzOgJt3qK72W/mAIEfFbdf4BXEez3A3arMmr9Lpq2rfeFm8hC/yF6K8+PebagHDdelhysYRijZNUc+LtxSql1vuLANOd4AMuQXv9HRd/GQuFdWpVwjNm2fFQlRfcc8czWlX+xQ2KBnEOf8OJXdprNpuvN+8+Tv9VfsDdK4hyX1O44pAbl3x59QvIWf99N1NFd9Vlq4M4seKd6BlK+43Gnkq0fXHp+OJ16L1Tn85lb//fenl8fm44oL6IvX7/ljZX4X1h3/CB4l6o3V5NMPbAJugQEKeVFYEA0sbvm4klMGHV6EKq3AN1uE9/e8BACN3/9k=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -124,6 +136,11 @@
       },
       "best_without": {
         "item": {
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
           "slot": "ItemSlotHead",
           "id": 22,
           "name": "Crown",
@@ -166,16 +183,159 @@
       }
     }
   ],
-  "schema_version": 2,
+  "rotation": {
+    "upstream_file": "ui/specs/shaman/elemental/defaults.siml"
+  },
+  "schema_version": 3,
   "spec": "elemental_shaman",
   "talent_comparison": [
     {
+      "talents": {
+        "string": "5500331023001351-05500001-053",
+        "trees": [
+          {
+            "name": "Elemental",
+            "points": 32
+          },
+          {
+            "name": "Enhancement",
+            "points": 11
+          },
+          {
+            "name": "Restoration",
+            "points": 8
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Elemental",
+            "name": "Convection",
+            "spell_id": 16039,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Elemental",
+            "name": "Concussion",
+            "spell_id": 16035,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Elemental",
+            "name": "Elemental Alacrity",
+            "spell_id": 16578,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Call of Flame",
+            "spell_id": 16038,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Elemental Focus",
+            "spell_id": 16164,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Elemental",
+            "name": "Trial by Fire",
+            "spell_id": 16086,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Elemental",
+            "name": "Eye of the Storm",
+            "spell_id": 29062,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Call of Thunder",
+            "spell_id": 16120,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Elemental",
+            "name": "Lightning Overload",
+            "spell_id": 408438,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Elemental",
+            "name": "Elemental Fury",
+            "spell_id": 16089,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Elemental",
+            "name": "Lightning Mastery",
+            "spell_id": 16166,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Thundering Strikes",
+            "spell_id": 16255,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Ancestral Knowledge",
+            "spell_id": 17485,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Enhancement",
+            "name": "Shamanistic Focus",
+            "spell_id": 1223030,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Restoration",
+            "name": "Tidal Focus",
+            "spell_id": 16179,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Restoration",
+            "name": "Mindfulness",
+            "spell_id": 1223033,
+            "rank": 3,
+            "max_rank": 3
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/shaman/elemental/defaults.siml"
+      },
       "id": "elemental",
       "name": "Elemental",
       "purpose": "Use the default Elemental spell damage build.",
       "best": {
+        "wowsims_link": "https://wowsims.com/forever/shaman/elemental/#eJzEVU+IG1UYf9+8mczLl+5m9hHL5HWzm42mjmO3vEwam/aScb0IIiSx3jdr0zaQNksn/j1IFzyUgh7F7UHCtkgpeOnRg3iSuiB48qCiZU97WXAVsrAHkZc/mMyOelnoF0ge3+/3fvm+3/cNg/MMLLAhCw6swjVYh1sAtwF6AA8AOBugWhnEvThLWKaIoc4Slp5LW49bzl5b9teqH2/BQzA+af12L/kEPmq55OJzSP7vw8nKUBt8+ErLlEpSFosF6RWlLBRLhWWpMlKqQ/Enjexof5mYQlMYSK39di6OJhrLpbOlAJ9BNqjq6wN7Mp3CuDDRcHS2XcuZaCBdPvdPlrJ+fZQtTnI3xlkvQAczyA9jSZx5o3XjaruZvdS4ebXZHajG2Ldj1UKAz+M8zh3GZvHE62+3u61Jos5+HksWAn5KpHHOTTLKtTWihJCWZV7oqNk2PyNczPIFjG+xGOrWgx6EuedlXowg7goHF3kG2RZTnvTXoshDhC+KTBgtybxgGHN09ni/yjMMRBqTuRlMPAI2NNOGsa08JfgOJHGm3nyrEXSzlzrd5vWA60K7SHhGnBq59GbQzL7S6bQvd969EahBsS8+5AtiPhJW0r/04D/x7R5wT0jMi2cj7MXZ3AnER2AO/siGkd179WG7R8eh2jXYZt/mJ0VqhaPhGOyHmkXVRaTyejAoJuSTJ/MKdxj7rMYTYrgnyHbfsam7B2FLlsQiplzOgJt3qK72W/mAIEfFbdf4BXEez3A3arMmr9Lpq2rfeFm8hC/yF6K8+PebagHDdelhysYRijZNUc+LtxSql1vuLANOd4AMuQXv9HRd/GQuFdWpVwjNm2fFQlRfcc8czWlX+xQ2KBnEOf8OJXdprNpuvN+8+Tv9VfsDdK4hyX1O44pAbl3x59QvIWf99N1NFd9Vlq4M4seKd6BlK+43Gnkq0fXHp+OJ16L1Tn85lb//fenl8fm44oL6IvX7/ljZX4X1h3/CB4l6o3V5NMPbAJugQEKeVFYEA0sbvm4klMGHV6EKq3AN1uE9/e8BACN3/9k=",
         "gear": [
           {
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
             "slot": "ItemSlotHead",
             "id": 11,
             "random_suffix_id": 4,
@@ -227,5 +387,136 @@
         "seconds_oom_delta": 0
       }
     }
-  ]
+  ],
+  "talents": {
+    "string": "5500331023001351-05500001-053",
+    "trees": [
+      {
+        "name": "Elemental",
+        "points": 32
+      },
+      {
+        "name": "Enhancement",
+        "points": 11
+      },
+      {
+        "name": "Restoration",
+        "points": 8
+      }
+    ],
+    "picks": [
+      {
+        "tree": "Elemental",
+        "name": "Convection",
+        "spell_id": 16039,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Elemental",
+        "name": "Concussion",
+        "spell_id": 16035,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Elemental",
+        "name": "Elemental Alacrity",
+        "spell_id": 16578,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Call of Flame",
+        "spell_id": 16038,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Elemental Focus",
+        "spell_id": 16164,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Elemental",
+        "name": "Trial by Fire",
+        "spell_id": 16086,
+        "rank": 2,
+        "max_rank": 2
+      },
+      {
+        "tree": "Elemental",
+        "name": "Eye of the Storm",
+        "spell_id": 29062,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Call of Thunder",
+        "spell_id": 16120,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Elemental",
+        "name": "Lightning Overload",
+        "spell_id": 408438,
+        "rank": 3,
+        "max_rank": 3
+      },
+      {
+        "tree": "Elemental",
+        "name": "Elemental Fury",
+        "spell_id": 16089,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Elemental",
+        "name": "Lightning Mastery",
+        "spell_id": 16166,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Thundering Strikes",
+        "spell_id": 16255,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Ancestral Knowledge",
+        "spell_id": 17485,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Enhancement",
+        "name": "Shamanistic Focus",
+        "spell_id": 1223030,
+        "rank": 1,
+        "max_rank": 1
+      },
+      {
+        "tree": "Restoration",
+        "name": "Tidal Focus",
+        "spell_id": 16179,
+        "rank": 5,
+        "max_rank": 5
+      },
+      {
+        "tree": "Restoration",
+        "name": "Mindfulness",
+        "spell_id": 1223033,
+        "rank": 3,
+        "max_rank": 3
+      }
+    ]
+  }
 }

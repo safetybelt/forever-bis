@@ -5,6 +5,9 @@
     "name": "Ragefury Eyepatch",
     "ilvl": 57,
     "enchant": 0,
+    "enchant_spell_id": 0,
+    "armor_type": "ArmorTypeLeather",
+    "stats": { "StatStrength": 6, "StatStamina": 10, "StatCritRating": 28, "StatArmor": 132 },
     "sources": [
       {
         "category": "dungeon",

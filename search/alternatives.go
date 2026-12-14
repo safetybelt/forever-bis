@@ -373,7 +373,10 @@ func (e *engine) slotFloor(winner loadout, slot adapter.ItemSlot) (Metrics, erro
 }
 
 func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult, publish bool) (BuildSearch, error) {
-	best := e.set(winner)
+	best, err := e.set(winner)
+	if err != nil {
+		return BuildSearch{}, err
+	}
 	r := BuildSearch{Build: build, Race: e.base.Player.Race.String(), Best: best, AlternativeSlots: map[string]AlternativeSlot{}, Alternatives: map[string][]Alternative{}}
 	seen := map[loadout]bool{winner: true}
 	for _, row := range finalists {
@@ -381,8 +384,11 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			continue
 		}
 		seen[row.gear] = true
-		s := e.set(row.gear)
-		if difference(s.Metrics, best.Metrics).Tie {
+		if difference(e.measured[row.gear].metrics, best.Metrics).Tie {
+			s, err := e.set(row.gear)
+			if err != nil {
+				return BuildSearch{}, err
+			}
 			r.Ties = append(r.Ties, s)
 		}
 	}
@@ -538,7 +544,10 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	if err != nil {
 		return WithoutBonus{}, err
 	}
-	best := constrained.set(g)
+	best, err := constrained.set(g)
+	if err != nil {
+		return WithoutBonus{}, err
+	}
 	if slices.Contains(best.Bonuses, name) {
 		return WithoutBonus{}, fmt.Errorf("best set without %s still activates bonus", name)
 	}

@@ -112,15 +112,8 @@ func MeasureDPS(scenario string, settings *Settings, gear *EquipmentSpec, iterat
 }
 
 func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64, paired bool) (DPSMeasurement, error) {
-	request := SoloRaidRequest(settings, iterations)
+	request := loadoutRequest(settings, gear, iterations)
 	request.SimOptions.SaveAllValues = paired
-	player := pb.CloneOf(settings.Player)
-	player.Equipment = gear
-	if consumes := player.GetConsumables(); consumes != nil {
-		consumes.MhImbueId = fitStone(gear, MainHand, consumes.MhImbueId)
-		consumes.OhImbueId = fitStone(gear, OffHand, consumes.OhImbueId)
-	}
-	request.Raid.Parties[0].Players[0] = player
 	if targetErrorPct > 0 {
 		request.SimOptions.Precision = &proto.SimPrecision{Metric: metric, TargetErrorPct: targetErrorPct}
 	}
@@ -142,6 +135,18 @@ func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
 		ChanceOfDeath: unit.GetChanceOfDeath(), SecondsOOM: unit.GetSecondsOomAvg(),
 	}}, nil
+}
+
+func loadoutRequest(settings *Settings, gear *EquipmentSpec, iterations int32) *RaidSimRequest {
+	request := SoloRaidRequest(settings, iterations)
+	player := pb.CloneOf(settings.Player)
+	player.Equipment = gear
+	if consumes := player.GetConsumables(); consumes != nil {
+		consumes.MhImbueId = fitStone(gear, MainHand, consumes.MhImbueId)
+		consumes.OhImbueId = fitStone(gear, OffHand, consumes.OhImbueId)
+	}
+	request.Raid.Parties[0].Players[0] = player
+	return request
 }
 
 var weaponTypesByID = sync.OnceValue(func() map[int32]proto.WeaponType {

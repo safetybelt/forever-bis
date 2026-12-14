@@ -55,3 +55,18 @@ func StatsForItem(item *GearItem, suffix *RandomSuffix) GearStats {
 	}
 	return result
 }
+
+func (s GearStats) NamedStats() map[string]float64 {
+	result := map[string]float64{}
+	for i, v := range s.Stats {
+		if v != 0 {
+			result[proto.Stat(i).String()] = v
+		}
+	}
+	for i, v := range s.PseudoStats {
+		if v != 0 {
+			result[proto.PseudoStat(i).String()] = v
+		}
+	}
+	return result
+}

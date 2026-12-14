@@ -6,7 +6,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -14,24 +16,43 @@ import (
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/search"
+	pb "google.golang.org/protobuf/proto"
 )
 
 var updateSite = flag.Bool("update-site-fixtures", false, "write assembled site fixtures")
 
-func TestSiteFixtures(t *testing.T) {
-	// Read the same pinned preset files as the publisher. All scores and items below are synthetic.
+var fixtureCatalog = sync.OnceValues(func() (*config.Catalog, error) {
 	dir, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/wowsims/forever").Output()
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	checkout := strings.TrimSpace(string(dir))
-	upstream := adapter.Presets{FS: os.DirFS(checkout), Commit: filepath.Base(checkout)}
-	input := fixtureAssembly()
-	input.Catalog, err = config.Load(os.DirFS("../config"), upstream)
+	return config.Load(os.DirFS("../config"), adapter.Presets{FS: os.DirFS(checkout), Commit: filepath.Base(checkout)})
+})
+
+func fixtureScenario(t *testing.T, spec string) config.Scenario {
+	t.Helper()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
-	input.Metadata.UpstreamCommit = upstream.Commit
+	for _, s := range c.Scenarios {
+		if s.Spec == spec {
+			return s
+		}
+	}
+	t.Fatalf("no fixture scenario for %s", spec)
+	return config.Scenario{}
+}
+
+func TestSiteFixtures(t *testing.T) {
+	input := fixtureAssembly()
+	var err error
+	input.Catalog, err = fixtureCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	input.Metadata.UpstreamCommit = input.Catalog.Scenarios[0].FightProfileProvenance.UpstreamCommit
 	input.KnownIssues = map[string][]string{"mage": {"This sim is in ALPHA and its results may change.", "Spell resistance is not fully modeled."}}
 	for _, name := range []string{"dps-only", "with-tanks"} {
 		lists := map[listKey]search.Result{}
@@ -40,7 +61,7 @@ func TestSiteFixtures(t *testing.T) {
 				continue
 			}
 			for _, list := range listsFor(scenario.Role) {
-				r := fixtureResult(scenario.Spec, list, 4)
+				r := fixtureResult(t, scenario.Spec, list, 4)
 				r.Race = scenario.DefaultRace.String()
 				build := scenario.Builds[0]
 				r.Build, r.Builds[0].ID, r.Builds[0].Name, r.Builds[0].Purpose = build.ID, build.ID, build.Name, build.Purpose
@@ -54,6 +75,7 @@ func TestSiteFixtures(t *testing.T) {
 					r.Races[0].Gear = r.Best
 					r.Restricted[0].Best.Metrics = r.Best.Metrics
 				}
+				applyFixtureBuilds(t, &r, scenario)
 				lists[listKey{scenario.Spec, list}] = r
 			}
 		}
@@ -92,9 +114,9 @@ func TestSiteFixtures(t *testing.T) {
 
 func enrichMageFixture(r *search.Result, updated bool) {
 	best := &r.Best.Gear[0]
-	best.Enchant, best.EnchantName = 1503, "Lesser Arcanum of Constitution"
+	best.Enchant, best.EnchantSpellID, best.EnchantName = 1503, 15389, "Lesser Arcanum of Constitution"
 	if updated {
-		best.Enchant, best.EnchantName, best.NewItem = 1504, "Lesser Arcanum of Tenacity", true
+		best.Enchant, best.EnchantSpellID, best.EnchantName, best.NewItem = 1504, 15391, "Lesser Arcanum of Tenacity", true
 	}
 	r.Best.Professions = []string{"Engineering", "Enchanting"}
 	r.Best.Bonuses = []string{"Vault Regalia (2pc)"}
@@ -126,7 +148,7 @@ func enrichMageFixture(r *search.Result, updated bool) {
 		row.Item.Sources = []adapter.ItemSource{example.source}
 		row.Item.Restrictions = append([]pool.Restriction{}, example.restrictions...)
 		if updated && row.Item.Name == "Weathered Crown" {
-			row.Item.Enchant, row.Item.EnchantName = best.Enchant, best.EnchantName
+			row.Item.Enchant, row.Item.EnchantSpellID, row.Item.EnchantName = best.Enchant, best.EnchantSpellID, best.EnchantName
 		}
 		r.Alternatives[slot] = append(r.Alternatives[slot], row)
 	}
@@ -141,4 +163,55 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	r.Races = append(r.Races, search.RaceResult{Race: "RaceTroll", Gear: r.Best, Change: alternative.Change, Unavailable: []search.Item{*best}})
 	r.AlternativeSlots[slot] = search.AlternativeSlot{Candidates: len(r.Alternatives[slot]) + 1, FloorPct: -10}
 	r.OtherRace = &search.Challenger{Build: r.Build, Race: "RaceTroll", Best: different}
+}
+
+// The illustrative gear and scores are synthetic. Encode each actual fixture
+// loadout with its own resolved build, race, professions and encounter.
+func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
+	t.Helper()
+	main := s.Builds[0]
+	r.BuildDetails = main.BuildDetails
+	link := func(set *search.Set, b config.TalentBuild, race string) {
+		t.Helper()
+		settings := pb.CloneOf(b.Settings)
+		player := settings.Player
+		player.Race, _ = adapter.ParseRace(race)
+		player.Profession1, player.Profession2 = 0, 0
+		if len(set.Professions) > 0 {
+			player.Profession1, _ = adapter.ParseProfession(set.Professions[0])
+		}
+		if len(set.Professions) > 1 {
+			player.Profession2, _ = adapter.ParseProfession(set.Professions[1])
+		}
+		// All synthetic sets contain one head piece.
+		head := set.Gear[0]
+		player.Equipment = &adapter.EquipmentSpec{Items: []*adapter.ItemSpec{{Id: head.ID, RandomSuffix: head.SuffixID, Enchant: head.Enchant}}}
+		var err error
+		set.WowsimsLink, err = adapter.SimLink(s.UpstreamDirectory, settings)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	link(&r.Best, main, r.Race)
+	for i := range r.Ties {
+		link(&r.Ties[i], main, r.Race)
+	}
+	for i := range r.Without {
+		link(&r.Without[i].Best, main, r.Race)
+	}
+	for i := range r.Builds {
+		row := &r.Builds[i]
+		b := main
+		if idx := slices.IndexFunc(s.Builds, func(candidate config.TalentBuild) bool { return candidate.ID == row.ID }); idx >= 0 {
+			b = s.Builds[idx]
+		}
+		row.BuildDetails = b.BuildDetails
+		link(&row.Best, b, r.Race)
+	}
+	for i := range r.Races {
+		link(&r.Races[i].Gear, main, r.Races[i].Race)
+	}
+	if r.OtherRace != nil {
+		link(&r.OtherRace.Best, main, r.OtherRace.Race)
+	}
 }
