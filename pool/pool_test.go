@@ -2,6 +2,7 @@ package pool
 
 import (
 	"encoding/json"
+	"io/fs"
 	"maps"
 	"os"
 	"reflect"
@@ -254,6 +255,54 @@ func TestPinnedPools(t *testing.T) {
 	if len(pools) != len(catalog.Scenarios) {
 		t.Fatalf("got %d pools for %d specs", len(pools), len(catalog.Scenarios))
 	}
+	t.Run("availability at the pin", func(t *testing.T) {
+		// Read the main file independently of the adapter's split and the
+		// upstream loader, which merges both databases.
+		data, err := fs.ReadFile(upstream.FS, "assets/database/db.bin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		mainDB := &adapter.ItemDatabase{}
+		if err := pb.Unmarshal(data, mainDB); err != nil {
+			t.Fatal(err)
+		}
+		allowed := make(map[int32]bool)
+		for _, item := range mainDB.Items {
+			allowed[item.GetId()] = true
+		}
+		for _, override := range catalog.ItemOverrides {
+			allowed[override.ItemID] = override.Action == "include"
+		}
+		enchants := make(map[int32][]*adapter.Enchant)
+		for _, enchant := range mainDB.Enchants {
+			id := enchant.GetEffectId()
+			enchants[id] = append(enchants[id], enchant)
+		}
+		for _, scenario := range catalog.Scenarios {
+			p := pools[scenario.Spec]
+			for slot, items := range p.BySlot {
+				for _, item := range items {
+					if !allowed[item.Gear.GetId()] {
+						t.Fatalf("%s %s: unavailable item %d", scenario.Spec, slot, item.Gear.GetId())
+					}
+				}
+			}
+			foundShared := false
+			for slot, options := range p.Enchants {
+				for _, option := range options {
+					id := option.GetEffectId()
+					if !slices.ContainsFunc(enchants[id], func(row *adapter.Enchant) bool { return pb.Equal(row, option) }) {
+						t.Fatalf("%s %s: enchant %d (%s) has no matching main record", scenario.Spec, slot, id, option.GetName())
+					}
+					// Minor Deflect has both a main and a leftover record.
+					foundShared = foundShared || id == 924
+				}
+			}
+			if !foundShared {
+				t.Errorf("%s: missing main enchant with shared effect ID 924", scenario.Spec)
+			}
+		}
+	})
 	t.Run("pinned set bonus threshold", func(t *testing.T) {
 		// The pinned Embrace of the Viper table has bonuses at two and three pieces.
 		const viperSetID = 162
@@ -291,6 +340,18 @@ func TestPinnedPools(t *testing.T) {
 			}
 		}
 	}
+	t.Run("force include leftover item", func(t *testing.T) {
+		forced := *catalog
+		forced.ItemOverrides = append(slices.Clone(catalog.ItemOverrides), config.ItemOverride{ItemID: 35, Action: "include"})
+		withOverride, err := Build(&forced, upstream, time.Unix(1_796_592_000, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		isBentStaff := func(row *Item) bool { return row.Gear.GetId() == 35 }
+		if !slices.ContainsFunc(withOverride["mage"].BySlot[adapter.MainHand], isBentStaff) {
+			t.Error("force-included leftover Bent Staff missing from mage pool")
+		}
+	})
 	t.Run("pinned profession restrictions", func(t *testing.T) {
 		phaseTwo := *catalog
 		phaseTwo.CurrentPhase = 2
