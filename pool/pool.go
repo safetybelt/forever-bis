@@ -35,7 +35,17 @@ type Pool struct {
 // Build creates one pool for each spec in a resolved catalog. Pass the run's
 // timestamp as asOf so first-seen flags can be reproduced on a rerun.
 func Build(catalog *config.Catalog, upstream adapter.Presets, asOf time.Time) (map[string]Pool, error) {
-	return build(catalog, upstream, adapter.LoadItemDatabase(), asOf)
+	include := make(map[int32]bool)
+	for _, override := range catalog.ItemOverrides {
+		if override.Action == "include" {
+			include[override.ItemID] = true
+		}
+	}
+	db, err := upstream.PoolDatabase(include)
+	if err != nil {
+		return nil, err
+	}
+	return build(catalog, upstream, db, asOf)
 }
 
 func build(catalog *config.Catalog, upstream adapter.Presets, db *adapter.ItemDatabase, asOf time.Time) (map[string]Pool, error) {

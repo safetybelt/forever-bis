@@ -1,0 +1,74 @@
+package adapter
+
+import (
+	"fmt"
+	"io/fs"
+	"slices"
+
+	pb "google.golang.org/protobuf/proto"
+)
+
+// PoolDatabase returns main-database gear and enchants, plus explicitly
+// included leftover items. Keep the simulator's full auxiliary tables for
+// resolving sources and suffixes, including those of an overridden item.
+func (p Presets) PoolDatabase(include map[int32]bool) (*ItemDatabase, error) {
+	read := func(name string) (*ItemDatabase, error) {
+		data, err := fs.ReadFile(p.FS, "assets/database/"+name)
+		if err != nil {
+			return nil, err
+		}
+		db := &ItemDatabase{}
+		if err := pb.Unmarshal(data, db); err != nil {
+			return nil, fmt.Errorf("decode %s: %w", name, err)
+		}
+		return db, nil
+	}
+	mainDB, err := read("db.bin")
+	if err != nil {
+		return nil, err
+	}
+	leftover, err := read("leftover_db.bin")
+	if err != nil {
+		return nil, err
+	}
+	db := LoadItemDatabase()
+	if !sameRecords(db.Items, mainDB.Items, leftover.Items, (*GearItem).GetId) {
+		return nil, fmt.Errorf("db.bin and leftover_db.bin item records differ from upstream database.Load()")
+	}
+	if !sameRecords(db.Enchants, mainDB.Enchants, leftover.Enchants, (*Enchant).GetEffectId) {
+		return nil, fmt.Errorf("db.bin and leftover_db.bin enchant records differ from upstream database.Load()")
+	}
+	db.Items = mainDB.Items
+	for _, item := range leftover.Items {
+		if include[item.GetId()] {
+			db.Items = append(db.Items, item)
+		}
+	}
+	db.Enchants = mainDB.Enchants
+	return db, nil
+}
+
+// Compare complete records with multiplicity. Several distinct enchants can
+// share an effect ID, including across the two files.
+func sameRecords[T pb.Message](loaded, mainRows, leftover []T, id func(T) int32) bool {
+	if len(loaded) != len(mainRows)+len(leftover) {
+		return false
+	}
+	byID := make(map[int32][]T, len(loaded))
+	for _, row := range loaded {
+		key := id(row)
+		byID[key] = append(byID[key], row)
+	}
+	for _, rows := range [][]T{mainRows, leftover} {
+		for _, row := range rows {
+			key := id(row)
+			matches := byID[key]
+			i := slices.IndexFunc(matches, func(other T) bool { return pb.Equal(row, other) })
+			if i < 0 {
+				return false
+			}
+			byID[key] = slices.Delete(matches, i, i+1)
+		}
+	}
+	return true
+}

@@ -122,6 +122,10 @@ func TestPinnedPoolsKeepRequiredCandidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// This leftover relic exercises a registered class effect absent from the
+	// database effect fields. It is eligible only with an explicit override.
+	const markOfUrsEndris = 263435
+	catalog.ItemOverrides = append(catalog.ItemOverrides, config.ItemOverride{ItemID: markOfUrsEndris, Action: "include"})
 	pools, err := pool.Build(catalog, upstream, time.Time{})
 	if err != nil {
 		t.Fatal(err)
@@ -140,9 +144,6 @@ func TestPinnedPoolsKeepRequiredCandidates(t *testing.T) {
 			} else {
 				pruned := assertCoverage(t, full, sets, weights.DPS, DPS, catalog.Pruning)
 				if scenario.Spec == "feral_cat_druid" {
-					// The class-specific effect is registered in the sim and
-					// absent from this item's database effect fields.
-					const markOfUrsEndris = 263435
 					if !slices.ContainsFunc(pruned.BySlot[adapter.Ranged], func(item *pool.Item) bool {
 						return item.Key().ID == markOfUrsEndris
 					}) {
