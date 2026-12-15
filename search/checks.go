@@ -56,7 +56,8 @@ func coverageChecks(run *buildRun) []Check {
 			if item.Key() == run.best[slot].ItemKey {
 				continue
 			}
-			g := run.all.swapItem(run.best, slot, item)
+			base := run.alternativeBase(run.best, slot, item)
+			g := run.withPartner(run.all.swapItem(base, slot, item), slot)
 			g[slot].enchant = 0
 			if _, wearable := run.pair(g); wearable && run.all.legal(g, bonusLimit{}) {
 				required++

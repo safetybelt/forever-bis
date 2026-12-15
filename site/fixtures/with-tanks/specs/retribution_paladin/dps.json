@@ -61,6 +61,7 @@
     "set_bonuses": null
   },
   "build": "unsealed-wrath",
+  "page_notes": [],
   "race": "RaceHuman",
   "race_comparison": [
     {
@@ -186,7 +187,7 @@
   "rotation": {
     "upstream_file": "ui/specs/paladin/retribution/apls/default.apl.siml"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "retribution_paladin",
   "talent_comparison": [
     {

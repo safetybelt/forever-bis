@@ -1,6 +1,7 @@
 package search
 
 import (
+	"cmp"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -50,7 +51,11 @@ func (e *engine) swaps(g loadout, slot adapter.ItemSlot, item *pool.Item) []load
 		return nil
 	}
 	var choices []loadout
-	for _, id := range e.variants[slot][item.Gear.Id] {
+	ids := e.variants[slot][item.Gear.Id]
+	if id, ok := e.handEnchants[slot][item.Key()]; ok {
+		ids = []int32{id}
+	}
+	for _, id := range ids {
 		g[slot].enchant = id
 		choices = append(choices, g)
 	}
@@ -73,6 +78,8 @@ func (e *engine) weaponPairs(start loadout, main, off []*pool.Item) []loadout {
 		if e.twoHand(g) {
 			continue
 		}
+		g[adapter.OffHand] = piece{}
+		choices = append(choices, g)
 		for _, o := range off {
 			choices = append(choices, e.swaps(g, adapter.OffHand, o)...)
 		}
@@ -80,9 +87,84 @@ func (e *engine) weaponPairs(start loadout, main, off []*pool.Item) []loadout {
 	return choices
 }
 
+func (e *engine) bestStatEnchant(slot adapter.ItemSlot, item *pool.Item, options []*adapter.Enchant) int32 {
+	var best int32
+	var score float64
+	for _, en := range options {
+		if adapter.HasEnchantEffect(en.EffectId) {
+			continue
+		}
+		value := e.weights.Score(slot, item.Gear, adapter.GearStats{Stats: en.Stats, PseudoStats: en.PseudoStats, WeaponDamageMin: en.WeaponDamage, WeaponDamageMax: en.WeaponDamage})
+		if value > score || value == score && best == 0 {
+			best, score = en.EffectId, value
+		}
+	}
+	return best
+}
+
+// Partners are ordered by pruning score, with kept-pool order breaking ties.
+// A unique-equipped conflict can make the first choice unavailable.
+func (e *engine) preparePartners() {
+	e.partners = map[adapter.ItemSlot][]piece{}
+	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+		scores := map[pool.ItemKey]float64{}
+		for _, it := range e.selected.BySlot[slot] {
+			if adapter.IsTwoHanded(it.Gear) {
+				continue
+			}
+			scores[it.Key()] = e.weights.Score(slot, it.Gear, it.Stats)
+			enchant := e.bestStatEnchant(slot, it, remaining(e.all.enchants[slot][it.Gear.Id]))
+			e.partners[slot] = append(e.partners[slot], piece{it.Key(), enchant})
+		}
+		slices.SortStableFunc(e.partners[slot], func(a, b piece) int { return cmp.Compare(scores[b.ItemKey], scores[a.ItemKey]) })
+	}
+}
+
+func otherHand(slot adapter.ItemSlot) adapter.ItemSlot {
+	if slot == adapter.MainHand {
+		return adapter.OffHand
+	}
+	return adapter.MainHand
+}
+
+// Fill an incompatible or empty hand with its highest weighted wearable partner.
+func (e *engine) withPartner(g loadout, slot adapter.ItemSlot) loadout {
+	if slot != adapter.MainHand && slot != adapter.OffHand {
+		return g
+	}
+	other := otherHand(slot)
+	if e.twoHand(g) {
+		if slot == adapter.MainHand {
+			return g
+		}
+	} else if g[other].ID != 0 {
+		return g
+	}
+	if e.partners == nil {
+		e.preparePartners()
+	}
+	original := g
+	for _, partner := range e.partners[other] {
+		g[other] = partner
+		if _, ok := e.pair(g); ok && e.all.legal(g, e.limit) {
+			return g
+		}
+	}
+	return original
+}
+
+func (e *engine) setupSwaps(start loadout, slot adapter.ItemSlot, item *pool.Item) []loadout {
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		start = e.withPartner(e.all.swapItem(start, slot, item), slot)
+	}
+	return e.swaps(start, slot, item)
+}
+
 func (e *engine) prepareScreens(start loadout) error {
 	restoreStage := adapter.StageScope("enchant screen")
 	defer restoreStage()
+	e.preparePartners()
+	e.handEnchants = nil
 	if e.effects == nil {
 		e.effects = map[adapter.ItemSlot][]int32{}
 	}
@@ -106,9 +188,7 @@ func (e *engine) prepareScreens(start loadout) error {
 				if !slices.ContainsFunc(e.all.enchants[slot][g[slot].ID], func(a *adapter.Enchant) bool { return a.EffectId == en.EffectId }) {
 					g = e.all.swapItem(g, slot, item)
 				}
-				if slot == adapter.OffHand && e.twoHand(g) {
-					g[adapter.MainHand] = piece{}
-				}
+				g = e.withPartner(g, slot)
 				g[slot].enchant = en.EffectId
 				swaps = append(swaps, g)
 				seen[en.EffectId] = true
@@ -135,19 +215,11 @@ func (e *engine) prepareScreens(start loadout) error {
 			if _, ok := e.variants[slot][id]; ok {
 				continue
 			}
-			var best int32
-			var score float64
+			best := e.bestStatEnchant(slot, item, options[id])
 			var allowed []int32
 			for _, en := range options[id] {
-				if adapter.HasEnchantEffect(en.EffectId) {
-					if slices.Contains(effects, en.EffectId) && !slices.Contains(allowed, en.EffectId) {
-						allowed = append(allowed, en.EffectId)
-					}
-					continue
-				}
-				value := e.weights.Score(slot, item.Gear, adapter.GearStats{Stats: en.Stats, PseudoStats: en.PseudoStats, WeaponDamageMin: en.WeaponDamage, WeaponDamageMax: en.WeaponDamage})
-				if value > score || value == score && best == 0 {
-					score, best = value, en.EffectId
+				if slices.Contains(effects, en.EffectId) && !slices.Contains(allowed, en.EffectId) {
+					allowed = append(allowed, en.EffectId)
 				}
 			}
 			e.variants[slot][id] = append([]int32{best}, allowed...)
@@ -155,29 +227,31 @@ func (e *engine) prepareScreens(start loadout) error {
 	}
 	adapter.SimulationStage("weapon screen")
 	e.hands = map[adapter.ItemSlot][]*pool.Item{}
+	e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{}
 	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand, adapter.Ranged} {
-		items := e.selected.BySlot[slot]
-		if len(items) == 0 {
-			continue
+		e.handEnchants[slot] = map[pool.ItemKey]int32{}
+		for _, twoHand := range []bool{false, true} {
+			if twoHand && slot != adapter.MainHand {
+				continue
+			}
+			var swaps []loadout
+			for _, item := range e.selected.BySlot[slot] {
+				if (slot == adapter.MainHand && adapter.IsTwoHanded(item.Gear)) != twoHand {
+					continue
+				}
+				swaps = append(swaps, e.setupSwaps(start, slot, item)...)
+			}
+			rows, err := e.rankDistinct(slot, swaps, e.policy.Search.WeaponsPerHand)
+			if err != nil {
+				return err
+			}
+			for _, row := range rows {
+				p := row.gear[slot]
+				e.handEnchants[slot][p.ItemKey] = p.enchant
+			}
 		}
-		seed := start
-		if slot == adapter.OffHand && e.twoHand(seed) {
-			seed[adapter.MainHand] = piece{}
-		}
-		var swaps []loadout
-		for _, item := range items {
-			swaps = append(swaps, e.swaps(seed, slot, item)...)
-		}
-		rows, err := e.rankWith(swaps, int32(e.policy.Search.WeaponsPerHand))
-		if err != nil {
-			return err
-		}
-		kept := map[pool.ItemKey]bool{}
-		for _, row := range rows {
-			kept[row.gear[slot].ItemKey] = true
-		}
-		for _, item := range items {
-			if kept[item.Key()] || adapter.HasItemEffects(item.Gear) || item.Gear.GetSetId() != 0 || item.UnsimulatedEffect {
+		for _, item := range e.selected.BySlot[slot] {
+			if _, kept := e.handEnchants[slot][item.Key()]; kept || adapter.HasItemEffects(item.Gear) || item.Gear.GetSetId() != 0 || item.UnsimulatedEffect {
 				e.hands[slot] = append(e.hands[slot], item)
 			}
 		}

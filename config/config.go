@@ -50,7 +50,13 @@ var specs = []specDefinition{
 	spec("protection_warrior", "warrior/protection", "Warrior", Tank),
 }
 
+type PageNote struct {
+	Text   string `json:"text"`
+	Reason string `json:"reason"`
+}
+
 type scenarioConfig struct {
+	PageNotes    []PageNote    `json:"page_notes,omitempty"`
 	Spec         string        `json:"spec"`
 	Role         Role          `json:"role"`
 	FightProfile string        `json:"fight_profile"`
@@ -95,6 +101,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	PageNotes              []PageNote
 	UpstreamDirectory      string
 	Alternatives           Alternatives
 	Policy                 *SearchPolicy
@@ -277,7 +284,13 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	if err != nil {
 		return Scenario{}, err
 	}
+	for _, note := range cfg.PageNotes {
+		if strings.TrimSpace(note.Text) == "" || strings.TrimSpace(note.Reason) == "" {
+			return Scenario{}, fmt.Errorf("page note requires text and reason")
+		}
+	}
 	return Scenario{
+		PageNotes:         append([]PageNote{}, cfg.PageNotes...),
 		UpstreamDirectory: def.directory, Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races, RaceFactions: factions,
 		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
 		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,

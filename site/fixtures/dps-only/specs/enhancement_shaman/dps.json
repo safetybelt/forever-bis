@@ -61,6 +61,12 @@
     "set_bonuses": null
   },
   "build": "enhancement",
+  "page_notes": [
+    {
+      "text": "Enhancement compares two-handers with a one-hander and either a shield or a held off-hand item. This version of wowsims does not simulate dual wield for Enhancement.",
+      "reason": "Enhancement is absent from SPEC_CAN_DUAL_WIELD at upstream pin 9c28cd2."
+    }
+  ],
   "race": "RaceDwarf",
   "race_comparison": [
     {
@@ -186,7 +192,7 @@
   "rotation": {
     "upstream_file": "ui/specs/shaman/enhancement/builds/default.build.json"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "enhancement_shaman",
   "talent_comparison": [
     {

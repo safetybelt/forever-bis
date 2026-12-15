@@ -107,7 +107,13 @@ export function build({
         page(
           tank ? `${path}/${list}` : path,
           tank ? `${name} · ${listNames[list]}` : name,
-          back + source + (tank ? threatNote : "") + content + note + warnings(id, notices, list),
+          back +
+            rows(result?.page_notes, (note) => `<p class="note">${escapeHtml(note.text)}</p>`) +
+            source +
+            (tank ? threatNote : "") +
+            content +
+            note +
+            warnings(id, notices, list),
         );
       }
     }

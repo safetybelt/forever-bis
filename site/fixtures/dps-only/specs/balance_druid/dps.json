@@ -61,6 +61,7 @@
     "set_bonuses": null
   },
   "build": "moonkin",
+  "page_notes": [],
   "race": "RaceWindshaperSkyborne",
   "race_comparison": [
     {
@@ -186,7 +187,7 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/balance/defaults.siml"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "balance_druid",
   "talent_comparison": [
     {

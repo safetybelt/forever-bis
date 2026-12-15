@@ -44,8 +44,13 @@ function restriction(r, sources) {
     ].join(" / ") || `${r.faction} source`
   );
 }
-function itemCells(i) {
-  return `<td class="item${i.new_item ? " new" : ""}"><strong>${escapeHtml(i.name)}</strong> ${i.new_item ? badge("New item") : ""} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}
+function itemLink(i) {
+  return link(`https://www.wowhead.com/forever/item=${i.id}`, i.name);
+}
+function itemCells(i, pairedWith, replacesOffHand) {
+  const pair = i.slot === "ItemSlotOffHand" ? [pairedWith, i] : [i, pairedWith];
+  const name = pairedWith ? pair.map(itemLink).join(" + ") : itemLink(i);
+  return `<td class="item${i.new_item ? " new" : ""}"><strong>${name}</strong>${replacesOffHand ? "<small>Two-hander, replaces off hand</small>" : ""} ${i.new_item ? badge("New item") : ""} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}
   ${i.unsimulated_effect ? link("#warnings", "Unsimulated effect") : ""}<small>Item ${i.id} · ilvl ${i.ilvl}${i.enchant ? ` · ${escapeHtml(i.enchant_name)} (#${i.enchant})` : ""}</small></td>
   <td>${rows(i.sources, (s) => `<div>${escapeHtml(source(s))}</div>`)}</td>`;
 }
@@ -78,7 +83,7 @@ function changes(c, objective) {
   values.push(`Mana left ${mana}`, `Time out of mana ${oom}`);
   return `${values.join(" · ")} ${c.tie_with_bis ? badge("Tied with BiS") : ""}`;
 }
-function gear(set) {
+function gear(set, offHandRow = "") {
   return `<div class="metrics">${metrics(set.metrics)}</div>
   ${set.professions?.length ? `<p>Professions · ${escapeHtml(set.professions.map(words).join(", "))}</p>` : ""}
   ${set.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(set.set_bonuses.join(", "))}</p>` : ""}
@@ -86,18 +91,20 @@ function gear(set) {
     ["Slot", "Item and enchant", "Source"],
     rows(
       set.gear,
-      (i) => `<tr><th scope="row">${escapeHtml(words(i.slot))}</th>${itemCells(i)}</tr>`,
+      (i) =>
+        `<tr><th scope="row">${escapeHtml(words(i.slot))}</th>${itemCells(i)}</tr>${i.slot === "ItemSlotMainHand" ? offHandRow : ""}`,
     ),
   )}`;
 }
 function alternative(a, objective, filterable = false) {
-  return `<tr${filterable ? ` data-sources="${escapeHtml(a.item.sources.map((s) => s.category).join(" "))}"` : ""}>${itemCells(a.item)}
+  return `<tr${filterable ? ` data-sources="${escapeHtml(a.item.sources.map((s) => s.category).join(" "))}"` : ""}>${itemCells(a.item, a.paired_with, a.replaces_off_hand)}
   <td>${changes(a.change, objective)}${a.set_bonuses_lost?.length ? `<small>Lost · ${escapeHtml(a.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 const altHeaders = ["Alternative", "Source", "Change from BiS"];
-function alternatives(result, objective, prefix) {
+function alternatives(result, objective, prefix, offHandInGear) {
   const groups = result.alternatives ?? {};
   const slots = new Set([...result.best.gear.map((i) => i.slot), ...Object.keys(groups)]);
+  if (offHandInGear) slots.delete("ItemSlotOffHand");
   const options = new Set(
     Object.values(groups).flatMap((group) =>
       (group ?? []).flatMap((a) => a.item.sources.map((s) => s.category)),
@@ -120,7 +127,20 @@ function alternatives(result, objective, prefix) {
 }
 function searchResult(result, builds, objective, prefix) {
   const build = builds?.find((b) => b.id === result.build);
-  return `<p class="subtitle">${escapeHtml(build?.name ?? result.build)} · ${escapeHtml(words(result.race))}</p>${gear(result.best)}
+  const staff = result.best.gear.find(
+    (i) => i.slot === "ItemSlotMainHand" && i.hand_type === "HandTypeTwoHand",
+  );
+  const offHand = staff && result.alternative_slots?.ItemSlotOffHand;
+  const alternativesForHand = result.alternatives?.ItemSlotOffHand ?? [];
+  const offHandRow = offHand
+    ? `<tr id="${escapeHtml(prefix)}ItemSlotOffHand"><th scope="row">Off Hand</th><td colspan="2">Two-hander equipped
+    <details><summary>Alternatives (${alternativesForHand.length})</summary>${table(
+      altHeaders,
+      `<tr>${itemCells(staff)}<td>BiS · 0%</td></tr>` +
+        rows(alternativesForHand, (a) => alternative(a, objective)),
+    )}</details></td></tr>`
+    : "";
+  return `<p class="subtitle">${escapeHtml(build?.name ?? result.build)} · ${escapeHtml(words(result.race))}</p>${gear(result.best, offHandRow)}
   ${rows(result.ties, (s, i) => `<details><summary>Tied BiS set ${i + 1}</summary>${gear(s)}</details>`)}
   ${result.restricted_alternatives?.length ? "<h3>Restricted items</h3>" : ""}${rows(
     result.restricted_alternatives,
@@ -130,7 +150,7 @@ function searchResult(result, builds, objective, prefix) {
     ${r.best_without ? table(["Best without restriction", "Source", "Change from BiS"], alternative(r.best_without, objective)) : "<p>No alternative published.</p>"}`;
     },
   )}
-  ${alternatives(result, objective, prefix)}
+  ${alternatives(result, objective, prefix, offHand)}
   ${rows(result.without_bonus, (b) => `<details><summary>Without ${escapeHtml(b.bonus)}</summary><p>${changes(b.change, objective)}</p>${gear(b.best)}</details>`)}`;
 }
 export function renderList(result, list) {

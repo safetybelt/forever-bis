@@ -1,5 +1,11 @@
 {
   "spec": "enhancement_shaman",
+  "page_notes": [
+    {
+      "text": "Enhancement compares two-handers with a one-hander and either a shield or a held off-hand item. This version of wowsims does not simulate dual wield for Enhancement.",
+      "reason": "Enhancement is absent from SPEC_CAN_DUAL_WIELD at upstream pin 9c28cd2."
+    }
+  ],
   "role": "dps",
   "fight_profile": "raid",
   "buff_profile": "standard-raid",

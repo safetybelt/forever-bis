@@ -72,6 +72,7 @@
     }
   },
   "build": "hybrid",
+  "page_notes": [],
   "race": "RaceTauren",
   "race_comparison": [
     {
@@ -215,7 +216,7 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "feral_bear_druid",
   "talent_comparison": [
     {

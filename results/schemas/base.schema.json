@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/base.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3]},
+    "schema_version": {"enum": [1, 2, 3, 4]},
     "source": {"enum": ["siml", "build", "presets"]},
     "upstream_files": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
     "bridge": {

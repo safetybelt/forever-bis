@@ -106,7 +106,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		return nil, err
 	}
 	all := indexPool(full)
-	result := &Result{Spec: s.Spec}
+	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec}
 	screen, err := screenBuilds(s, rc, sims)
 	if err != nil {
 		return nil, err

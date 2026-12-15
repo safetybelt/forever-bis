@@ -61,6 +61,7 @@
     "set_bonuses": null
   },
   "build": "cat",
+  "page_notes": [],
   "race": "RaceTauren",
   "race_comparison": [
     {
@@ -186,7 +187,7 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
   },
-  "schema_version": 3,
+  "schema_version": 4,
   "spec": "feral_cat_druid",
   "talent_comparison": [
     {

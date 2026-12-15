@@ -62,6 +62,12 @@ func visitItems(result search.Result, visit func(search.Item)) {
 			visit(item)
 		}
 	}
+	alt := func(a search.Alternative) {
+		visit(a.Item)
+		if a.PairedWith != nil {
+			visit(*a.PairedWith)
+		}
+	}
 	buildSearch := func(build search.BuildSearch) {
 		set(build.Best)
 		for _, tie := range build.Ties {
@@ -69,12 +75,12 @@ func visitItems(result search.Result, visit func(search.Item)) {
 		}
 		for _, slot := range slices.Sorted(maps.Keys(build.Alternatives)) {
 			for _, alternative := range build.Alternatives[slot] {
-				visit(alternative.Item)
+				alt(alternative)
 			}
 		}
 		for _, option := range build.Restricted {
 			if option.Best != nil {
-				visit(option.Best.Item)
+				alt(*option.Best)
 			}
 		}
 		for _, without := range build.Without {

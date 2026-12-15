@@ -74,7 +74,7 @@ func (e *engine) moves(start loadout, focus pool.Pool, interactions bool) []load
 		items := focus.BySlot[slot]
 		var best *pool.Item
 		for _, item := range items {
-			variants := e.swaps(start, slot, item)
+			variants := e.setupSwaps(start, slot, item)
 			choices = append(choices, variants...)
 			if !interactions {
 				continue
@@ -109,14 +109,15 @@ func (e *engine) moves(start loadout, focus pool.Pool, interactions bool) []load
 			}
 		}
 		if best != nil {
-			if v := e.swaps(together, slot, best); len(v) > 0 {
+			if v := e.setupSwaps(together, slot, best); len(v) > 0 {
 				together = v[0]
 			}
 		}
 	}
-	if interactions {
-		choices = append(choices, together)
+	if !interactions {
+		return choices
 	}
+	choices = append(choices, together)
 	// The weapon screen defines which weapons enter a combinatorial gear search.
 	for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
 		focusKeys := map[pool.ItemKey]bool{}
@@ -197,8 +198,15 @@ func (e *engine) setCombinations(start loadout, fixed adapter.ItemSlot, item *po
 	return out
 }
 
-func (e *engine) improve(start loadout, choices []loadout) (loadout, error) {
-	rows, err := e.rankWith(choices, 1)
+func (e *engine) descend(start loadout) (loadout, error) {
+	choices := e.moves(start, e.selected, false)
+	var rows []contender
+	var err error
+	if e.twoHand(start) {
+		rows, err = e.rankWithOneHandPairs(start, choices, nil)
+	} else {
+		rows, err = e.rankWith(choices, 1)
+	}
 	if err != nil || len(rows) == 0 {
 		return start, err
 	}
@@ -249,7 +257,7 @@ func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error
 	for _, seed := range seeds {
 		g := seed.gear
 		for range e.policy.Local.Rounds {
-			next, err := e.improve(g, e.moves(g, e.selected, false))
+			next, err := e.descend(g)
 			if err != nil {
 				return nil, err
 			}
@@ -298,8 +306,7 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 			return start, nil, err
 		}
 		adapter.SimulationStage("refine")
-		// Weapon pairings are considered in local search. Here the local-optimum gate
-		// compares each legal single swap, including every weapon hidden by the screen.
+		// Include coupled weapon moves alongside the single-slot challengers.
 		var leaders []contender
 		confirmed := map[adapter.ItemSlot]loadout{}
 		for i := range next {

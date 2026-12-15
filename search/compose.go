@@ -142,7 +142,7 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 			winner = snap
 		}
 	}
-	result := &Result{Spec: s.Spec, BuildSearch: reports[winner.Build], Races: winner.Races}
+	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec, BuildSearch: reports[winner.Build], Races: winner.Races}
 	for _, b := range s.Builds {
 		result.addBuild(b, reports[b.ID])
 	}

@@ -244,6 +244,25 @@ func TestAlternativeListVersions(t *testing.T) {
 		}
 	}
 	validate(true)
+	notes := doc["page_notes"]
+	delete(doc, "page_notes")
+	validate(false)
+	doc["schema_version"] = 3
+	validate(true)
+	doc["schema_version"] = schemaVersion
+	doc["page_notes"] = []any{map[string]any{"text": "Incomplete"}}
+	validate(false)
+	doc["page_notes"] = notes
+	off := doc["alternatives"].(map[string]any)["ItemSlotOffHand"].([]any)[0].(map[string]any)
+	off["replaces_off_hand"] = true
+	validate(false)
+	delete(off, "replaces_off_hand")
+	partner := off["paired_with"].(map[string]any)
+	stats := partner["stats"]
+	delete(partner, "stats")
+	validate(false)
+	partner["stats"] = stats
+	validate(true)
 	row := doc["talent_comparison"].([]any)[0].(map[string]any)
 	set := doc["ties"].([]any)[0].(map[string]any)
 	item := set["gear"].([]any)[0].(map[string]any)

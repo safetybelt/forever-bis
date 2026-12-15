@@ -74,7 +74,7 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 	}{{90, searched}, {100, searched}, {110, optimized}} {
 		e := engine{all: &index, base: base, weights: weights, measured: map[loadout]measurement{
 			searched: {metrics: Metrics{DPS: adapter.Estimate{Mean: 100}}}, optimized: {metrics: Metrics{DPS: adapter.Estimate{Mean: tc.score}}}}}
-		row, err := e.optimize(searched, &slot)
+		row, err := e.optimize(searched, []adapter.ItemSlot{slot})
 		if err != nil || row.gear != tc.want {
 			t.Fatalf("optimizer DPS %g: got enchant %d error %v, want %d", tc.score, row.gear[slot].enchant, err, tc.want[slot].enchant)
 		}

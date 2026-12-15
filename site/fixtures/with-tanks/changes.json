@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "first_run": false,
   "previous_run": "sample-dps-only",
   "changes": [
@@ -103,6 +103,71 @@
             "name": "Crown of the Owl",
             "enchant": 1504,
             "enchant_name": "Lesser Arcanum of Tenacity"
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 873,
+            "random_suffix_id": 0,
+            "name": "Vault Staff",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": {
+            "id": 22384,
+            "random_suffix_id": 0,
+            "name": "Vault Sword",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": {
+            "id": 873,
+            "random_suffix_id": 0,
+            "name": "Vault Staff",
+            "enchant": 0
+          },
+          "after": {
+            "id": 22384,
+            "random_suffix_id": 0,
+            "name": "Vault Sword",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": {
+            "id": 19366,
+            "random_suffix_id": 0,
+            "name": "Vault Tome",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "id": 19366,
+            "random_suffix_id": 0,
+            "name": "Vault Tome",
+            "enchant": 0
           }
         }
       ]
