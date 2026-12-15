@@ -38,7 +38,7 @@ type scoredItem struct {
 	score float64
 }
 
-func pruneSlot(slot adapter.ItemSlot, items []*pool.Item, sets map[int32]bool, weights adapter.GearWeights, metric Metric, limit, suffixLimit int) []*pool.Item {
+func sortedScores(slot adapter.ItemSlot, items []*pool.Item, weights adapter.GearWeights, metric Metric) []scoredItem {
 	scored := make([]scoredItem, 0, len(items))
 	for _, item := range items {
 		score := weights.Score(slot, item.Gear, item.Stats)
@@ -50,6 +50,12 @@ func pruneSlot(slot adapter.ItemSlot, items []*pool.Item, sets map[int32]bool, w
 	// The pool is already ordered by item ID and suffix ID. Stable ties give
 	// every rule the same winner, independent of iteration order elsewhere.
 	slices.SortStableFunc(scored, func(a, b scoredItem) int { return cmp.Compare(b.score, a.score) })
+	return scored
+}
+
+// Exhaustive mode uses the original must-keeps and unconditional coverage.
+func pruneSlot(slot adapter.ItemSlot, items []*pool.Item, sets map[int32]bool, weights adapter.GearWeights, metric Metric, limit, suffixLimit int) []*pool.Item {
+	scored := sortedScores(slot, items, weights, metric)
 	suffixes := make(map[int32]int)
 	coverage := slotCoverage{sources: make(map[adapter.SourceCategory]bool)}
 	kept := make(map[pool.ItemKey]bool)

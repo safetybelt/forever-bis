@@ -16,7 +16,7 @@ func addedCandidates(previous, current pool.Pool) pool.Pool {
 			seen[item.Key()] = true
 		}
 		for _, item := range items {
-			if !seen[item.Key()] {
+			if !seen[item.Key()] || current.EffectPass[slot][item.Gear.Id] && !previous.EffectPass[slot][item.Gear.Id] {
 				focus.BySlot[slot] = append(focus.BySlot[slot], item)
 			}
 		}

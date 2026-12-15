@@ -251,7 +251,7 @@ func (e *engine) prepareScreens(start loadout) error {
 			}
 		}
 		for _, item := range e.selected.BySlot[slot] {
-			if _, kept := e.handEnchants[slot][item.Key()]; kept || adapter.HasItemEffects(item.Gear) || item.Gear.GetSetId() != 0 || item.UnsimulatedEffect {
+			if _, kept := e.handEnchants[slot][item.Key()]; kept || e.selected.EffectPass[slot][item.Gear.Id] || item.Gear.GetSetId() != 0 || item.Gear.GetSetName() != "" {
 				e.hands[slot] = append(e.hands[slot], item)
 			}
 		}

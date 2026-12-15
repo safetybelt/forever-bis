@@ -78,14 +78,14 @@ func TestPinnedCatalog(t *testing.T) {
 	if settings.Alternatives != (Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}) {
 		t.Fatalf("alternatives selection: %+v", settings.Alternatives)
 	}
-	fingerprint, err := policy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking)
+	fingerprint, err := policy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking, adapter.EffectTags{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, change := range []func(*Alternatives){func(a *Alternatives) { a.Top++ }, func(a *Alternatives) { a.PerSource++ }, func(a *Alternatives) { a.ScreenMargin++ }} {
 		changed := settings.Alternatives
 		change(&changed)
-		got, err := policy.Fingerprint(changed, settings.Pruning, settings.Ranking)
+		got, err := policy.Fingerprint(changed, settings.Pruning, settings.Ranking, adapter.EffectTags{})
 		if err != nil || got == fingerprint {
 			t.Fatalf("unchanged search fingerprint for %+v: %v", changed, err)
 		}

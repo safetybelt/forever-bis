@@ -331,6 +331,8 @@ export function measure() {
   mkdirSync(reports, { recursive: true });
   const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
   const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID) };
+  const snapshot = join(reports,"output","snapshot.json");
+  if (status === "complete" && existsSync(snapshot)) report.pruning = json(snapshot).pruning;
   save(join(reports, "run.json"), report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
@@ -400,6 +402,10 @@ export function finish(github = gh) {
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
   const targets = totals(rows, "target");
+  for (const row of targets) {
+    const segment = segments.findLast(s => s.target_id === row.target && s.pruning);
+    if (segment) row.pruning = segment.pruning;
+  }
   const slowest = totals(rows, "target_stage");
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {

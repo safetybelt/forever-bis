@@ -233,6 +233,58 @@ func IsWeapon(item *GearItem) bool {
 
 // HasItemEffects protects game effects whose value is absent from the item's stat vector.
 func HasItemEffects(item *GearItem) bool {
-	return core.HasItemEffect(item.GetId()) || len(item.GetItemEffects()) != 0 || item.GetProcRate() != nil ||
+	return HasSimulatedEffect(item) ||
 		len(item.GetAreaTypes()) != 0 || len(item.GetMobTypes()) != 0 || len(item.GetCreatureFamilies()) != 0
+}
+
+// HasSimulatedEffect distinguishes registered effects, procs and item effects from conditional stat tags.
+func HasSimulatedEffect(item *GearItem) bool {
+	return core.HasItemEffect(item.GetId()) || len(item.GetItemEffects()) != 0 || item.GetProcRate() != nil
+}
+
+type EffectTags struct {
+	MobTypes         []proto.MobType
+	CreatureFamilies []proto.CreatureFamily
+	AreaTypes        []proto.AreaType
+}
+
+func ConditionalTags(item *GearItem) EffectTags {
+	return EffectTags{item.GetMobTypes(), item.GetCreatureFamilies(), item.GetAreaTypes()}
+}
+
+func EncounterTags(encounter *proto.Encounter) EffectTags {
+	tags := EffectTags{AreaTypes: encounter.GetAreaTypes()}
+	for _, target := range encounter.GetTargets() {
+		if t := target.GetMobType(); t != 0 {
+			tags.MobTypes = append(tags.MobTypes, t)
+		}
+		if f := target.GetCreatureFamily(); f != 0 {
+			tags.CreatureFamilies = append(tags.CreatureFamilies, f)
+		}
+	}
+	return tags
+}
+
+func overlaps[T ~int32](a, b []T) bool {
+	return slices.ContainsFunc(a, func(tag T) bool { return tag != 0 && slices.Contains(b, tag) })
+}
+
+func (tags EffectTags) Matches(encounter EffectTags) bool {
+	return overlaps(tags.MobTypes, encounter.MobTypes) || overlaps(tags.CreatureFamilies, encounter.CreatureFamilies) || overlaps(tags.AreaTypes, encounter.AreaTypes)
+}
+
+// WeaponGroup distinguishes weapon skill and hand setups within an equip slot.
+// A one-hand and a main-hand-only weapon compete as one-hand main hands.
+type WeaponGroup struct {
+	Hand   proto.HandType
+	Type   proto.WeaponType
+	Ranged proto.RangedWeaponType
+}
+
+func GroupWeapon(item *GearItem) WeaponGroup {
+	hand := item.GetHandType()
+	if hand == proto.HandType_HandTypeMainHand {
+		hand = proto.HandType_HandTypeOneHand
+	}
+	return WeaponGroup{hand, item.GetWeaponType(), item.GetRangedWeaponType()}
 }

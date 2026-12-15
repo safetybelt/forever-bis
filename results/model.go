@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/prune"
 	"github.com/safetybelt/forever-bis/tierlist"
 )
 
@@ -42,6 +43,7 @@ type Work struct {
 }
 
 type Target struct {
+	Pruning []prune.Counts `json:"pruning,omitempty"`
 	Work
 	Stages       map[string]Work `json:"stages"`
 	Mode         string          `json:"mode,omitempty"`

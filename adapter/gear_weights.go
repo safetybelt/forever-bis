@@ -188,3 +188,15 @@ func dot(weights, stats []float64) float64 {
 	}
 	return total
 }
+
+// Negated orders lower-is-better metrics for stat-based gear and enchant choices.
+func (w GearWeights) Negated() GearWeights {
+	negate := func(v []float64) []float64 {
+		out := slices.Clone(v)
+		for i := range out {
+			out[i] = -out[i]
+		}
+		return out
+	}
+	return GearWeights{Stats: negate(w.Stats), PseudoStats: negate(w.PseudoStats)}
+}

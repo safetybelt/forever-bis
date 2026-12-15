@@ -49,7 +49,7 @@ export function measurements(report) {
     if (!Number.isFinite(row[key])) throw Error("Missing "+key+" for "+(row.target_stage ?? row.target));
     return [key,row[key]];
   }));
-  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),stages:{}}]));
+  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),...(row.pruning && {pruning:row.pruning}),stages:{}}]));
   for (const row of report.stages) {
     const split = row.target_stage.indexOf(" / ");
     const id = row.target_stage.slice(0,split);

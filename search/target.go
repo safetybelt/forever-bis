@@ -11,6 +11,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/prune"
 	pb "google.golang.org/protobuf/proto"
 )
 
@@ -28,6 +29,11 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	EffectWeights     *adapter.GearWeights                `json:"effect_screen_weights,omitempty"`
+	Pruning           []prune.Counts                      `json:"pruning,omitempty"`
+	EffectGear        *adapter.EquipmentSpec              `json:"effect_screen_gear,omitempty"`
+	EffectFloors      map[adapter.ItemSlot][]prune.Floor  `json:"effect_screen_floors,omitempty"`
+	EffectPass        map[adapter.ItemSlot]map[int32]bool `json:"effect_pass,omitempty"`
 	SearchFingerprint string                              `json:"search_fingerprint,omitempty"`
 	Screened          bool                                `json:"screened,omitempty"`
 	Races             []RaceResult                        `json:"races,omitempty"`
@@ -48,6 +54,15 @@ type targetSnapshot struct {
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
 	out := targetSnapshot{Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
+	for _, round := range r.pruning {
+		out.Pruning = append(out.Pruning, round.Counts)
+		if round.Gear != nil {
+			out.EffectWeights = &r.pruningWeights
+		}
+		out.EffectGear = round.Gear
+		out.EffectFloors = round.Floors
+	}
+	out.EffectPass = r.selected.EffectPass
 	out.Iterations = out.Metrics.iterations
 	out.Breaking = make(map[string]*adapter.EquipmentSpec, len(r.breaking))
 	for name, row := range r.breaking {
@@ -68,6 +83,7 @@ func (snap targetSnapshot) simulateWithoutBonus(s config.Scenario, b config.Tale
 	base := pb.CloneOf(b.Settings)
 	base.Player.Race = snap.Race
 	choices := all.Pool
+	choices.EffectPass = snap.EffectPass
 	choices.BySlot = make(map[adapter.ItemSlot][]*pool.Item)
 	for slot, keys := range snap.Candidates {
 		if slot < 0 || slot > adapter.Ranged {
@@ -150,7 +166,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims simulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
-	fingerprint, err := policy.Fingerprint(s.Alternatives, c.Pruning, c.Ranking)
+	fingerprint, err := policy.Fingerprint(s.Alternatives, c.Pruning, c.Ranking, adapter.EncounterTags(b.Settings.GetEncounter()))
 	if err != nil {
 		return err
 	}

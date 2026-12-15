@@ -13,9 +13,11 @@ import (
 
 type buildRun struct {
 	engine
-	best     loadout
-	report   BuildSearch
-	breaking map[string]contender
+	pruningWeights adapter.GearWeights
+	pruning        []prune.Round
+	best           loadout
+	report         BuildSearch
+	breaking       map[string]contender
 }
 
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, refresh bool) (*buildRun, error) {
@@ -46,7 +48,10 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 		finalists = rows
 		g := rows[0].gear
 		return withGear(run.base, g, run.measured[g].pair), nil
-	})
+	}, prune.Screens{Rank: run.effectScreen, Record: func(r prune.Round, w adapter.GearWeights) {
+		run.pruning = append(run.pruning, r)
+		run.pruningWeights = w
+	}})
 	if err != nil {
 		return nil, err
 	}

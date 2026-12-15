@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { compareResults } from "./compare-results.mjs";
-import { openResultsPR, publishedInputs, resultsPullRequest } from "./dps-publish.mjs";
+import { measurements, openResultsPR, publishedInputs, resultsPullRequest } from "./dps-publish.mjs";
 import { resumeContext, selectReport } from "./dps-segment.mjs";
 
 test("an explicit spec selection starts fresh while a matching handoff is pending", () => {
@@ -196,4 +196,10 @@ test("comparison excludes only current run identity and timing, and checks the a
   cpSync(join(a,"runs","100","dps.json"),join(b,"runs","200","dps.json"));
   rmSync(join(b,"dps.json"));
   assert.deepEqual(compareResults(a,b),["dps.json"]);
+});
+
+test("published target measurements retain each pruning round by slot", () => {
+  const pruning = [{"0": {weapon: {kept: 24, dropped: 30}, effect: {kept: 26, dropped: 28}}}];
+  const row = {target: "mage-arcane-build", wall_seconds: 1, runner_seconds: 1, sims_run: 1, iterations: 1, cache_hits: 0, pruning};
+  assert.deepEqual(measurements({targets: [row], stages: []})[row.target].pruning, pruning);
 });

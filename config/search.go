@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+
+	"github.com/safetybelt/forever-bis/adapter"
 )
 
 type Search struct {
@@ -63,13 +65,14 @@ func (p SearchPolicy) Validate() error {
 }
 
 // Fingerprint identifies the search settings shared by a build and its dependent targets.
-func (p SearchPolicy) Fingerprint(alternatives Alternatives, pruning Pruning, ranking Ranking) (string, error) {
+func (p SearchPolicy) Fingerprint(alternatives Alternatives, pruning Pruning, ranking Ranking, encounter adapter.EffectTags) (string, error) {
 	settings := struct {
 		Alternatives Alternatives `json:"alternatives"`
 		SearchPolicy
-		Pruning Pruning `json:"pruning"`
-		Ranking Ranking `json:"ranking"`
-	}{alternatives, p, pruning, ranking}
+		Pruning   Pruning            `json:"pruning"`
+		Ranking   Ranking            `json:"ranking"`
+		Encounter adapter.EffectTags `json:"encounter"`
+	}{alternatives, p, pruning, ranking, encounter}
 	data, err := json.Marshal(settings)
 	if err != nil {
 		return "", err
