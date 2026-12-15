@@ -115,9 +115,6 @@ func (e *engine) moves(start loadout, focus pool.Pool, interactions bool) []load
 		}
 	}
 	if !interactions {
-		if e.twoHand(start) {
-			choices = append(choices, e.oneHandPairs(start)...)
-		}
 		return choices
 	}
 	choices = append(choices, together)
@@ -201,8 +198,15 @@ func (e *engine) setCombinations(start loadout, fixed adapter.ItemSlot, item *po
 	return out
 }
 
-func (e *engine) improve(start loadout, choices []loadout) (loadout, error) {
-	rows, err := e.rankWith(choices, 1)
+func (e *engine) descend(start loadout) (loadout, error) {
+	choices := e.moves(start, e.selected, false)
+	var rows []contender
+	var err error
+	if e.twoHand(start) {
+		rows, err = e.rankWithOneHandPairs(start, choices, nil)
+	} else {
+		rows, err = e.rankWith(choices, 1)
+	}
 	if err != nil || len(rows) == 0 {
 		return start, err
 	}
@@ -253,7 +257,7 @@ func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error
 	for _, seed := range seeds {
 		g := seed.gear
 		for range e.policy.Local.Rounds {
-			next, err := e.improve(g, e.moves(g, e.selected, false))
+			next, err := e.descend(g)
 			if err != nil {
 				return nil, err
 			}

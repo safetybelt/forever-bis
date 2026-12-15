@@ -3,6 +3,7 @@ package search
 import (
 	"cmp"
 	"fmt"
+	"iter"
 	"log"
 	"maps"
 	"math"
@@ -59,9 +60,6 @@ func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item
 // Screen every legal replacement together before confirming a slot leader.
 func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender, error) {
 	choices := []loadout{winner}
-	if slot == adapter.MainHand && e.twoHand(winner) {
-		choices = append(choices, e.oneHandPairs(winner)...)
-	}
 	for _, item := range e.selected.BySlot[slot] {
 		if item.Key() == winner[slot].ItemKey {
 			continue
@@ -71,6 +69,9 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 			return nil, err
 		}
 		choices = append(choices, variants...)
+	}
+	if slot == adapter.MainHand && e.twoHand(winner) {
+		return e.rankWithOneHandPairs(winner, choices[:1], choices[1:])
 	}
 	if len(choices) == 1 {
 		return nil, nil
@@ -192,30 +193,72 @@ func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int) 
 }
 
 // Exhaustive mode uses the kept pool directly. Fast mode uses the weapon screen.
-func (e *engine) oneHandPairs(winner loadout) []loadout {
-	hands := e.hands
-	if hands == nil {
-		hands = e.selected.BySlot
-	}
-	var pairs []loadout
-	for _, main := range hands[adapter.MainHand] {
-		if adapter.IsTwoHanded(main.Gear) {
-			continue
+func (e *engine) oneHandPairs(winner loadout) iter.Seq[loadout] {
+	return func(yield func(loadout) bool) {
+		hands := e.hands
+		if hands == nil {
+			hands = e.selected.BySlot
 		}
-		for _, g := range e.swaps(winner, adapter.MainHand, main) {
-			for _, off := range hands[adapter.OffHand] {
-				pairs = append(pairs, e.swaps(g, adapter.OffHand, off)...)
+		for _, main := range hands[adapter.MainHand] {
+			if adapter.IsTwoHanded(main.Gear) {
+				continue
+			}
+			for _, g := range e.swaps(winner, adapter.MainHand, main) {
+				for _, off := range hands[adapter.OffHand] {
+					for _, pair := range e.swaps(g, adapter.OffHand, off) {
+						if !yield(pair) {
+							return
+						}
+					}
+				}
 			}
 		}
 	}
-	return pairs
+}
+
+// Bound both raw loadouts and the subsequent ranking of batch winners. Small
+// screens still compare all moves together, in their original tie-break order.
+const weaponPairBatchLimit = 1024
+
+func (e *engine) rankWithOneHandPairs(winner loadout, before, after []loadout) ([]contender, error) {
+	var batch, finalists []loadout
+	for _, moves := range []iter.Seq[loadout]{slices.Values(before), e.oneHandPairs(winner), slices.Values(after)} {
+		for g := range moves {
+			if len(batch) == weaponPairBatchLimit {
+				rows, err := e.rankWith(batch, 1)
+				if err != nil {
+					return nil, err
+				}
+				if len(rows) > 0 {
+					finalists = append(finalists, rows[0].gear)
+				}
+				if len(finalists) == weaponPairBatchLimit {
+					rows, err = e.rankWith(finalists, 1)
+					if err != nil {
+						return nil, err
+					}
+					finalists = append(finalists[:0], rows[0].gear)
+				}
+				batch = batch[:0]
+			}
+			batch = append(batch, g)
+		}
+	}
+	rows, err := e.rankWith(batch, 1)
+	if err != nil || len(finalists) == 0 {
+		return rows, err
+	}
+	if len(rows) > 0 {
+		finalists = append(finalists, rows[0].gear)
+	}
+	return e.rankWith(finalists, 1)
 }
 
 func (e *engine) bestOneHandPair(winner loadout) (loadout, error) {
 	if !e.twoHand(winner) {
 		return loadout{}, nil
 	}
-	rows, err := e.rankWith(e.oneHandPairs(winner), 1)
+	rows, err := e.rankWithOneHandPairs(winner, nil, nil)
 	if err != nil || len(rows) == 0 {
 		return loadout{}, err
 	}
@@ -236,92 +279,126 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		return nil, err
 	}
 	e.bestPair = pair
-	var results []swapResult
 	e.screened = make(map[adapter.ItemSlot]map[pool.ItemKey]bool)
+	var bySlot [len(winner)][]swapResult
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
-		groups := make(map[string]*selectionGroup)
-		candidates := make(map[pool.ItemKey][]loadout)
-		procOptions := make(map[int32][]*adapter.Enchant)
-		e.screened[slot] = make(map[pool.ItemKey]bool)
-		for _, item := range e.selected.BySlot[slot] {
-			if e.policy != nil && item.Key() == winner[i].ItemKey {
-				continue
-			}
-			base := e.alternativeBase(winner, slot, item)
-			var variants []loadout
-			if base != winner && base[slot].ItemKey == item.Key() {
-				variants = []loadout{base}
-			} else if leader, ok := confirmed[slot]; ok && base == winner && leader[slot].ItemKey == item.Key() {
-				// Refine already screened every enchant on this candidate and confirmed its leader.
-				variants = []loadout{leader}
-			} else {
-				var err error
-				id := item.Key().ID
-				options := e.all.enchants[slot][id]
-				if e.policy != nil {
-					if _, ok := procOptions[id]; !ok {
-						procOptions[id] = remaining(options)
-					}
-					options = procOptions[id]
+		bySlot[i], err = e.slotAlternatives(winner, slot, confirmed)
+		if err != nil {
+			return nil, err
+		}
+	}
+	// A proc or a weapon outside the shortlist can beat the bulk winner.
+	// Only the opposite hand's rows were measured with an obsolete partner.
+	for round := 0; e.bestPair[adapter.OffHand].ID != 0; round++ {
+		best := contender{e.bestPair, e.measured[e.bestPair].metrics.DPS.Mean}
+		var changed adapter.ItemSlot
+		for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+			for _, row := range bySlot[hand] {
+				if row.gear[adapter.OffHand].ID != 0 && row.score > best.score {
+					best, changed = row.contender, hand
 				}
-				variants, err = e.alternativeVariants(base, slot, item, options)
-				if err != nil {
-					return nil, err
-				}
-			}
-			if len(variants) == 0 {
-				continue
-			}
-			e.screened[slot][item.Key()] = true
-			if e.policy == nil {
-				candidates[item.Key()] = variants
-				continue
-			}
-			for name, size := range e.selectionGroups(item, e.all.items[i][winner[i].ItemKey]) {
-				g := groups[name]
-				if g == nil {
-					g = &selectionGroup{size: size}
-					groups[name] = g
-				}
-				g.variants = append(g.variants, variants...)
 			}
 		}
-		leaders := map[pool.ItemKey]contender{}
-		for _, name := range slices.Sorted(maps.Keys(groups)) {
-			rows, err := e.screenGroup(slot, groups[name])
+		if best.gear == e.bestPair {
+			break
+		}
+		if round == 2 {
+			return nil, fmt.Errorf("%s: measured weapon pair still improving after two additional rounds", e.id)
+		}
+		e.bestPair = best.gear
+		other := otherHand(changed)
+		bySlot[other], err = e.slotAlternatives(winner, other, confirmed)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return slices.Concat(bySlot[:]...), nil
+}
+
+func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
+	var results []swapResult
+	groups := make(map[string]*selectionGroup)
+	candidates := make(map[pool.ItemKey][]loadout)
+	procOptions := make(map[int32][]*adapter.Enchant)
+	e.screened[slot] = make(map[pool.ItemKey]bool)
+	for _, item := range e.selected.BySlot[slot] {
+		if e.policy != nil && item.Key() == winner[slot].ItemKey {
+			continue
+		}
+		base := e.alternativeBase(winner, slot, item)
+		var variants []loadout
+		if base != winner && base[slot].ItemKey == item.Key() {
+			variants = []loadout{base}
+		} else if leader, ok := confirmed[slot]; ok && base == winner && leader[slot].ItemKey == item.Key() {
+			// Refine already screened every enchant on this candidate and confirmed its leader.
+			variants = []loadout{leader}
+		} else {
+			var err error
+			id := item.Key().ID
+			options := e.all.enchants[slot][id]
+			if e.policy != nil {
+				if _, ok := procOptions[id]; !ok {
+					procOptions[id] = remaining(options)
+				}
+				options = procOptions[id]
+			}
+			variants, err = e.alternativeVariants(base, slot, item, options)
 			if err != nil {
 				return nil, err
 			}
-			for _, row := range rows {
-				key := row.gear[slot].ItemKey
-				if prev, ok := leaders[key]; !ok || row.score > prev.score {
-					leaders[key] = row
-				}
+		}
+		if len(variants) == 0 {
+			continue
+		}
+		e.screened[slot][item.Key()] = true
+		if e.policy == nil {
+			candidates[item.Key()] = variants
+			continue
+		}
+		for name, size := range e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey]) {
+			g := groups[name]
+			if g == nil {
+				g = &selectionGroup{size: size}
+				groups[name] = g
+			}
+			g.variants = append(g.variants, variants...)
+		}
+	}
+	leaders := map[pool.ItemKey]contender{}
+	for _, name := range slices.Sorted(maps.Keys(groups)) {
+		rows, err := e.screenGroup(slot, groups[name])
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			key := row.gear[slot].ItemKey
+			if prev, ok := leaders[key]; !ok || row.score > prev.score {
+				leaders[key] = row
 			}
 		}
-		for key, row := range leaders {
-			candidates[key] = []loadout{row.gear}
-		}
-		if (slot == adapter.MainHand || slot == adapter.OffHand) && pair[slot].ID != 0 {
-			candidates[pair[slot].ItemKey] = []loadout{pair}
-		}
-		// Pool order is also the tie-breaker for equal measured scores.
-		for _, item := range e.selected.BySlot[slot] {
-			variants := candidates[item.Key()]
-			var best contender
-			for _, variant := range variants {
-				m, err := e.measure(variant)
-				if err != nil {
-					return nil, err
-				}
-				if m.metrics.DPS.Mean > best.score {
-					best = contender{variant, m.metrics.DPS.Mean}
-				}
+	}
+	for key, row := range leaders {
+		candidates[key] = []loadout{row.gear}
+	}
+	if (slot == adapter.MainHand || slot == adapter.OffHand) && e.bestPair[slot].ID != 0 {
+		candidates[e.bestPair[slot].ItemKey] = []loadout{e.bestPair}
+	}
+	// Pool order is also the tie-breaker for equal measured scores.
+	for _, item := range e.selected.BySlot[slot] {
+		variants := candidates[item.Key()]
+		var best contender
+		for _, variant := range variants {
+			m, err := e.measure(variant)
+			if err != nil {
+				return nil, err
 			}
-			if len(variants) > 0 && best.gear != winner {
-				results = append(results, swapResult{slot, best})
+			if m.metrics.DPS.Mean > best.score {
+				best = contender{variant, m.metrics.DPS.Mean}
 			}
+		}
+		if len(variants) > 0 && best.gear != winner {
+			results = append(results, swapResult{slot, best})
 		}
 	}
 	return results, nil

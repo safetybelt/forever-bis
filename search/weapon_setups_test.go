@@ -206,7 +206,7 @@ func TestLocalOptimumCrossesShortlistedHands(t *testing.T) {
 	for _, g := range []loadout{start, want} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 	}
-	next, err := e.improve(start, e.moves(start, e.selected, false))
+	next, err := e.descend(start)
 	if err != nil || next != want {
 		t.Fatalf("descent missed pair: %v, %v", next, err)
 	}
@@ -214,4 +214,138 @@ func TestLocalOptimumCrossesShortlistedHands(t *testing.T) {
 	if err != nil || len(rows) != 1 || rows[0].gear != want {
 		t.Fatalf("local-optimum screen missed pair: %v, %v", rows, err)
 	}
+}
+
+func TestMeasuredProcPairSetsBothTablesAndFloor(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	first := fixtureWeapon(t, 871, "MainHand", "Dagger")
+	second := fixtureWeapon(t, 22384, "MainHand", "Dagger")
+	tome := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	book := fixtureWeapon(t, 13351, "OffHand", "OffHand")
+	var winner, screened, proc, best loadout
+	winner[mh] = piece{ItemKey: staff.Key()}
+	screened[mh], screened[oh] = piece{ItemKey: first.Key()}, piece{ItemKey: tome.Key()}
+	proc = screened
+	proc[mh] = piece{second.Key(), 1900}
+	best = proc
+	best[oh] = piece{ItemKey: book.Key()}
+	score := func(g loadout) float64 {
+		switch g {
+		case winner:
+			return 100
+		case screened:
+			return 90
+		case proc:
+			return 96
+		case best:
+			return 99
+		}
+		if g[oh].ID == 0 {
+			if g[mh] == best[mh] {
+				return 84
+			}
+			return 60
+		}
+		return 88
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, first, second}, oh: {book, tome}}}, score)
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.hands = e.selected.BySlot
+	e.variants = map[adapter.ItemSlot]map[int32][]int32{}
+	e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {first.Key(): 0, second.Key(): 0}, oh: {tome.Key(): 0, book.Key(): 0}}
+	e.all.enchants[mh][second.Key().ID] = []*adapter.Enchant{{EffectId: 1900, ProcKind: 1}}
+	for _, m := range []piece{{}, winner[mh], screened[mh], {ItemKey: second.Key()}, proc[mh]} {
+		for _, o := range []piece{{}, screened[oh], best[oh]} {
+			var g loadout
+			g[mh], g[oh] = m, o
+			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g), Samples: 100}}}
+		}
+	}
+	if got, err := e.bestOneHandPair(winner); err != nil || got != screened {
+		t.Fatalf("initial pair = %v, %v, want %v", got, err, screened)
+	}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, slot := range []adapter.ItemSlot{mh, oh} {
+		rows := report.Alternatives[slot.String()]
+		if len(rows) != 2 || rows[0].Item.ID != best[slot].ID || rows[0].Item.Enchant != best[slot].enchant || math.Abs(rows[0].Change.DPSPct+1) > 1e-10 {
+			t.Errorf("%s: expected the measured 99 DPS pair first, got %+v", slot, rows)
+		}
+		for _, row := range rows {
+			partner := best[otherHand(slot)]
+			if row.PairedWith == nil || row.PairedWith.ID != partner.ID || row.PairedWith.Enchant != partner.enchant {
+				t.Errorf("%s: wrong partner for %d: %+v", slot, row.Item.ID, row.PairedWith)
+			}
+		}
+	}
+	if floor := report.AlternativeSlots[oh.String()].FloorPct; math.Abs(floor+16) > 1e-10 {
+		t.Errorf("off-hand floor = %g%%, want -16%% from proc main hand alone", floor)
+	}
+}
+
+func TestExhaustiveOneHandPairBatches(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff}}}
+	// Cross both enchanted and bare main hands with every off-hand suffix.
+	for suffix := int32(0); int(suffix*suffix) <= weaponPairBatchLimit; suffix++ {
+		main := fixtureWeapon(t, 22384, "MainHand", "Dagger")
+		off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+		main.SuffixID, off.SuffixID = suffix, suffix
+		full.BySlot[mh] = append(full.BySlot[mh], main)
+		full.BySlot[oh] = append(full.BySlot[oh], off)
+	}
+	var start, want loadout
+	start[mh] = piece{ItemKey: staff.Key()}
+	mains, offs := full.BySlot[mh], full.BySlot[oh]
+	want[mh] = piece{mains[len(mains)-1].Key(), 1900}
+	want[oh] = piece{ItemKey: offs[len(offs)-1].Key()}
+	score := func(g loadout) float64 {
+		if g == want {
+			return 120
+		}
+		return 100
+	}
+	e := fixtureEngine(t, full, score)
+	e.all.enchants[mh][want[mh].ID] = []*adapter.Enchant{{EffectId: 1900}}
+	bare := want
+	bare[mh].enchant = 0
+	for _, g := range []loadout{start, want, bare} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
+	}
+	check := func(t *testing.T, got loadout, err error) {
+		t.Helper()
+		if err != nil || got != want {
+			t.Fatalf("ranked %v, %v, want %v", got, err, want)
+		}
+		ranker := e.sims.(*weaponRanking)
+		for _, batch := range ranker.batches {
+			if len(batch) > weaponPairBatchLimit {
+				t.Fatalf("ranked %d loadouts in one call, limit %d", len(batch), weaponPairBatchLimit)
+			}
+		}
+		ranker.batches = nil
+	}
+	t.Run("best pair", func(t *testing.T) {
+		got, err := e.bestOneHandPair(start)
+		check(t, got, err)
+	})
+	t.Run("slot screen", func(t *testing.T) {
+		rows, err := e.screenSlot(start, mh)
+		if err != nil || len(rows) != 1 {
+			t.Fatalf("screen returned %d rows, %v", len(rows), err)
+		}
+		check(t, rows[0].gear, nil)
+	})
+	t.Run("local descent", func(t *testing.T) {
+		got, err := e.descend(start)
+		check(t, got, err)
+	})
 }
