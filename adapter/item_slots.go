@@ -214,6 +214,11 @@ func (r EquipRules) weaponSlots(item *GearItem) []ItemSlot {
 	return nil
 }
 
+// MovesToEmptyMainHand mirrors EquipItem for a lone off-hand partner.
+func MovesToEmptyMainHand(item *GearItem) bool {
+	return item.GetHandType() == proto.HandType_HandTypeOneHand && item.GetWeaponType() != proto.WeaponType_WeaponTypeShield && item.GetWeaponType() != proto.WeaponType_WeaponTypeOffHand
+}
+
 func IsTwoHanded(item *GearItem) bool { return item.GetHandType() == proto.HandType_HandTypeTwoHand }
 
 func IsWeapon(item *GearItem) bool {

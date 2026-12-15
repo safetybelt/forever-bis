@@ -9,6 +9,7 @@
     "effect_items_per_slot": 8,
     "effect_items_per_ring_or_trinket_slot": 16,
     "effect_screen_error_pct": 0.5,
+    "effect_confirm_iterations": 1000,
     "force_keep": []
   },
   "ranking": {

@@ -62,7 +62,7 @@ func TestExhaustivePreservesCoverageAndMustKeepItems(t *testing.T) {
 		},
 		SetBonusPieces: map[int32]int{80: 2, 81: 2},
 	}
-	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 3, SuffixesPerItem: 2, StatWeightIterations: 20}
+	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectConfirmIterations: 10, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 3, SuffixesPerItem: 2, StatWeightIterations: 20}
 	got := candidates(full, full.PossibleSetItems(), adapter.GearWeights{Stats: []float64{1}}, DPS, cfg)
 	for sl, want := range map[adapter.ItemSlot][]int32{
 		head: {1, 2, 4, 5, 6, 7, 8, 9, 10, 11}, chest: {14},

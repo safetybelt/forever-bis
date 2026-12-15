@@ -686,18 +686,23 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 
 // Use the common seed prefix for the confidence interval on (swap - floor).
 func aboveFloor(row, floor Metrics) bool {
-	n := min(len(row.iterations), len(floor.iterations))
-	if n < 2 {
+	if min(len(row.iterations), len(floor.iterations)) < 2 {
 		return row.DPS.Mean-floor.DPS.Mean > math.Hypot(row.DPS.Error95, floor.DPS.Error95)
 	}
+	gain := pairedGain(row.iterations, floor.iterations)
+	return gain.Mean > gain.Error95
+}
+
+func pairedGain(candidate, floor []float64) adapter.Estimate {
+	n := min(len(candidate), len(floor))
 	var mean, squares float64
 	for i := range n {
-		d := row.iterations[i] - floor.iterations[i]
+		d := candidate[i] - floor[i]
 		delta := d - mean
 		mean += delta / float64(i+1)
 		squares += delta * (d - mean)
 	}
-	return mean > 1.96*math.Sqrt(squares/(float64(n)*float64(n-1)))
+	return adapter.Estimate{Mean: mean, Error95: 1.96 * math.Sqrt(squares/(float64(n)*float64(n-1))), Samples: int32(n)}
 }
 
 func restrictionOption(slot string, restriction pool.Restriction, options []Alternative) RestrictedOption {

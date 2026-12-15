@@ -22,6 +22,7 @@ type Pruning struct {
 	EffectItemsPerSlot              int          `json:"effect_items_per_slot"`
 	EffectItemsPerRingOrTrinketSlot int          `json:"effect_items_per_ring_or_trinket_slot"`
 	EffectScreenErrorPct            float64      `json:"effect_screen_error_pct"`
+	EffectConfirmIterations         int32        `json:"effect_confirm_iterations"`
 	ForceKeep                       []ForcedItem `json:"force_keep"`
 }
 
@@ -31,6 +32,9 @@ func (p Pruning) Validate() error {
 	}
 	if min(p.WeaponsPerGroup, p.EffectItemsPerSlot, p.EffectItemsPerRingOrTrinketSlot) < 1 || !(p.EffectScreenErrorPct > 0) || math.IsInf(p.EffectScreenErrorPct, 0) {
 		return fmt.Errorf("pruning requires positive weapon and effect limits and finite positive effect screen precision")
+	}
+	if p.EffectConfirmIterations <= 1 {
+		return fmt.Errorf("pruning.effect_confirm_iterations must be greater than one")
 	}
 	for _, f := range p.ForceKeep {
 		if f.ItemID < 1 || (f.Spec != "*" && !knownSpec(f.Spec)) || strings.TrimSpace(f.Reason) == "" {

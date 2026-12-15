@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/prune"
 	"github.com/safetybelt/forever-bis/rank"
@@ -12,13 +13,14 @@ import (
 
 // effectScreen builds candidate and floor loadouts together so a partner changes
 // both sides of the comparison. Each distinct loadout is measured once per slot.
-func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, weights adapter.GearWeights, metric prune.Metric, slot adapter.ItemSlot, items []*pool.Item, precision float64) ([]prune.ScreenResult, error) {
+func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, weights adapter.GearWeights, metric prune.Metric, slot adapter.ItemSlot, items []*pool.Item, cfg config.Pruning) ([]prune.ScreenResult, error) {
 	restore := adapter.StageScope("pruning effect screen")
 	defer restore()
 	screen := engine{id: e.id, base: current, selected: partners, weights: weights, all: e.all, cfg: e.cfg, sims: e.sims}
 	if metric == prune.TMI {
 		screen.weights = weights.Negated()
 	}
+	precision := cfg.EffectScreenErrorPct
 	start := fromProto(current.Player.Equipment)
 	type swap struct {
 		key         pool.ItemKey
@@ -45,6 +47,9 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 		}
 		floor := g
 		floor[slot] = piece{}
+		if partner := e.all.items[adapter.OffHand][floor[adapter.OffHand].ItemKey]; slot == adapter.MainHand && partner != nil && adapter.MovesToEmptyMainHand(partner.Gear) {
+			floor[adapter.MainHand], floor[adapter.OffHand] = floor[adapter.OffHand], piece{}
+		}
 		pair, ok := screen.pair(g)
 		if !ok {
 			continue
@@ -96,10 +101,92 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 		}
 	}
 	out := make([]prune.ScreenResult, 0, len(swaps))
+	cache := confirmFloors{samples: map[loadout][]float64{}, precise: map[loadout]adapter.Estimate{}}
 	for _, s := range swaps {
-		out = append(out, prune.ScreenResult{Key: s.key, Value: estimates[s.gear], Floor: estimates[s.floor], FloorGear: equipment[s.floor]})
+		r := prune.ScreenResult{Key: s.key, Value: estimates[s.gear], Floor: estimates[s.floor], FloorGear: equipment[s.floor]}
+		if gain := r.Gain(metric); gain.Mean > 0 && gain.Mean <= gain.Error95 {
+			gain, err := screen.confirmEffect(s.gear, s.floor, metric, cfg.EffectConfirmIterations, cache)
+			if err != nil {
+				return nil, err
+			}
+			r.Confirmation = &gain
+		}
+		out = append(out, r)
 	}
 	return out, nil
+}
+
+// Within a slot many swaps share the same floor and seed stream.
+type confirmFloors struct {
+	samples map[loadout][]float64
+	precise map[loadout]adapter.Estimate
+}
+
+func (e *engine) confirmEffect(gear, floorGear loadout, metric prune.Metric, iterations int32, cache confirmFloors) (adapter.Estimate, error) {
+	samples := func(g loadout) ([]float64, error) {
+		p, _ := e.pair(g)
+		m, err := e.sims.loadout(e.id, withGear(e.base, g, p), config.Ranking{MaxIterations: iterations})
+		switch metric {
+		case prune.TPS:
+			return m.TPSIterations, err
+		case prune.TMI:
+			return m.TMIIterations, err
+		default:
+			return m.Iterations, err
+		}
+	}
+	precise := func(g loadout) (adapter.Estimate, error) {
+		p, _ := e.pair(g)
+		target := e.cfg.TargetErrorPct
+		if metric == prune.TMI {
+			target = e.cfg.TMITargetErrorPct
+		}
+		rows, err := e.rankEffects(withGear(e.base, g, p), []*adapter.EquipmentSpec{g.equipment()}, metric, target)
+		if err != nil {
+			return adapter.Estimate{}, err
+		}
+		if metric == prune.TMI {
+			return rows[0].Metrics.TMI, nil
+		}
+		return rows[0].Metrics.TPS, nil
+	}
+
+	values, err := samples(gear)
+	if err != nil {
+		return adapter.Estimate{}, err
+	}
+	floor, ok := cache.samples[floorGear]
+	if !ok {
+		floor, err = samples(floorGear)
+		if err != nil {
+			return adapter.Estimate{}, err
+		}
+		cache.samples[floorGear] = floor
+	}
+	if len(values) == int(iterations) && len(floor) == len(values) {
+		gain := pairedGain(values, floor)
+		if metric == prune.TMI {
+			gain.Mean = -gain.Mean
+		}
+		return gain, nil
+	}
+
+	if metric == prune.DPS {
+		return adapter.Estimate{}, fmt.Errorf("incomplete DPS confirmation for gear %+v", gear)
+	}
+	value, err := precise(gear)
+	if err != nil {
+		return adapter.Estimate{}, err
+	}
+	baseline, ok := cache.precise[floorGear]
+	if !ok {
+		baseline, err = precise(floorGear)
+		if err != nil {
+			return adapter.Estimate{}, err
+		}
+		cache.precise[floorGear] = baseline
+	}
+	return (prune.ScreenResult{Value: value, Floor: baseline}).Gain(metric), nil
 }
 
 func (e *engine) rankEffects(base *adapter.Settings, gear []*adapter.EquipmentSpec, metric prune.Metric, precision float64) ([]rank.Result, error) {

@@ -104,7 +104,8 @@ func SimulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 // DPSMeasurement retains DPS in seed order for paired gear and race comparisons.
 type DPSMeasurement struct {
 	RankMetrics
-	Iterations []float64
+	Iterations                   []float64
+	TPSIterations, TMIIterations []float64
 }
 
 func MeasureDPS(scenario string, settings *Settings, gear *EquipmentSpec, iterations int32, targetErrorPct float64) (DPSMeasurement, error) {
@@ -131,7 +132,7 @@ func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 	if paired && (len(values) < 2 || len(values) != int(raid.GetDps().GetAggregatorData().GetN())) {
 		return DPSMeasurement{}, fmt.Errorf("raid sim: incomplete paired DPS sample (%d values)", len(values))
 	}
-	return DPSMeasurement{Iterations: values, RankMetrics: RankMetrics{
+	return DPSMeasurement{Iterations: values, TPSIterations: unit.GetThreat().GetAllValues(), TMIIterations: unit.GetTmi().GetAllValues(), RankMetrics: RankMetrics{
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
 		ChanceOfDeath: unit.GetChanceOfDeath(), SecondsOOM: unit.GetSecondsOomAvg(),
 	}}, nil

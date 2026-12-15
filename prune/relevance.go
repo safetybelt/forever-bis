@@ -14,15 +14,34 @@ import (
 
 // Screen ranks a slot's eligible swaps and their empty-slot floors at the current gear.
 // The provisional pool contains the score and weapon picks used for partners.
-type Screen func(*adapter.Settings, pool.Pool, adapter.GearWeights, Metric, adapter.ItemSlot, []*pool.Item, float64) ([]ScreenResult, error)
+type Screen func(*adapter.Settings, pool.Pool, adapter.GearWeights, Metric, adapter.ItemSlot, []*pool.Item, config.Pruning) ([]ScreenResult, error)
 
 type ScreenResult struct {
+	Confirmation *adapter.Estimate // gain in objective units, before the cap
 	Key          pool.ItemKey
 	Value, Floor adapter.Estimate
 	FloorGear    *adapter.EquipmentSpec
 }
 
+// Gain is positive for an improvement, including a reduction in TMI.
+func (r ScreenResult) Gain(metric Metric) adapter.Estimate {
+	if r.Confirmation != nil {
+		return *r.Confirmation
+	}
+	mean := r.Value.Mean - r.Floor.Mean
+	if metric == TMI {
+		mean = -mean
+	}
+	return adapter.Estimate{Mean: mean, Error95: math.Hypot(r.Value.Error95, r.Floor.Error95)}
+}
+
+type ConfirmationCount struct {
+	Confirmed int `json:"confirmed"`
+	Passed    int `json:"passed"`
+}
+
 type StepCount struct {
+	*ConfirmationCount
 	Kept    int `json:"kept"`
 	Dropped int `json:"dropped"`
 }
@@ -124,15 +143,12 @@ func eligible(r *itemRank, sets map[int32]bool, encounter adapter.EffectTags) bo
 func applyScreen(rows []*itemRank, results []ScreenResult, metric Metric, limit int) {
 	values := map[int32]float64{}
 	for _, v := range results {
-		value, floor := v.Value.Mean, v.Floor.Mean
-		if metric == TMI {
-			value, floor = -value, -floor
-		}
-		if value-floor <= math.Hypot(v.Value.Error95, v.Floor.Error95) {
+		gain := v.Gain(metric)
+		if gain.Mean <= gain.Error95 {
 			continue
 		}
-		if prev, ok := values[v.Key.ID]; !ok || value > prev {
-			values[v.Key.ID] = value
+		if prev, ok := values[v.Key.ID]; !ok || gain.Mean > prev {
+			values[v.Key.ID] = gain.Mean
 		}
 	}
 	ids := slices.Sorted(maps.Keys(values))
@@ -203,6 +219,7 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 	for _, slot := range slots {
 		rows := ranks[slot]
 		var inputs []*pool.Item
+		var confirmed, passed int
 		for _, r := range rows {
 			if eligible(r, sets, encounter) {
 				inputs = append(inputs, r.suffixes...)
@@ -212,7 +229,7 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 			if screen == nil {
 				return pool.Pool{}, round, fmt.Errorf("missing effect screen for %s", slot)
 			}
-			results, err := screen(current, initial, weights, metric, slot, inputs, cfg.EffectScreenErrorPct)
+			results, err := screen(current, initial, weights, metric, slot, inputs, cfg)
 			if err != nil {
 				return pool.Pool{}, round, fmt.Errorf("effect screen %s: %w", slot, err)
 			}
@@ -223,13 +240,21 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 			applyScreen(rows, results, metric, limit)
 			seen := map[*adapter.EquipmentSpec]bool{}
 			for _, v := range results {
+				if v.Confirmation != nil {
+					confirmed++
+					if v.Confirmation.Mean > v.Confirmation.Error95 {
+						passed++
+					}
+				}
 				if v.FloorGear != nil && !seen[v.FloorGear] {
 					round.Floors[slot] = append(round.Floors[slot], Floor{v.FloorGear, v.Floor})
 					seen[v.FloorGear] = true
 				}
 			}
 		}
-		round.Counts[slot]["effect"] = countKept(rows, len(full.BySlot[slot]), cfg.SuffixesPerItem, "score", "weapon", "effect")
+		effect := countKept(rows, len(full.BySlot[slot]), cfg.SuffixesPerItem, "score", "weapon", "effect")
+		effect.ConfirmationCount = &ConfirmationCount{Confirmed: confirmed, Passed: passed}
+		round.Counts[slot]["effect"] = effect
 		for _, r := range rows {
 			if sets[r.item.Gear.Id] && (r.score > 0 || r.passed) {
 				relevantSets[setOf(r.item)] = true

@@ -23,7 +23,7 @@ func TestRunReweighsAtWinnerAndSearchesOnlyWhenPoolChanges(t *testing.T) {
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{head: {a, b}}}
 	scenario := config.Scenario{Spec: "fixture", Role: config.DPS}
 	build := config.TalentBuild{ID: "build", Settings: preset}
-	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, StatWeightIterations: 30}
+	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectConfirmIterations: 10, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, StatWeightIterations: 30}
 	for _, tc := range []struct {
 		name     string
 		changed  bool
@@ -89,10 +89,10 @@ func TestEffectScreenRunsAtWinnerEvenWithUnchangedWeights(t *testing.T) {
 	p := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{head: {one, two}}}
 	base := settings(t, `{"player":{"equipment":{"items":[{"id":30001}]}}}`)
 	winner := settings(t, `{"player":{"equipment":{"items":[{"id":30002}]}}}`)
-	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, WeaponsPerGroup: 1, EffectItemsPerSlot: 1, EffectItemsPerRingOrTrinketSlot: 1, StatWeightIterations: 2, EffectScreenErrorPct: .5}
+	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, WeaponsPerGroup: 1, EffectItemsPerSlot: 1, EffectItemsPerRingOrTrinketSlot: 1, StatWeightIterations: 2, EffectConfirmIterations: 10, EffectScreenErrorPct: .5}
 	s := config.Scenario{Spec: "mage", Role: config.DPS, Policy: &config.SearchPolicy{}}
 	calls := 0
-	screen := func(current *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, _ float64) ([]ScreenResult, error) {
+	screen := func(current *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, _ config.Pruning) ([]ScreenResult, error) {
 		calls++
 		if calls == 2 && current != winner {
 			t.Fatal("effect screen did not use winning gear")

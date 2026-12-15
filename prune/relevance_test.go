@@ -10,7 +10,7 @@ import (
 )
 
 func TestRelevanceRules(t *testing.T) {
-	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 2, WeaponsPerGroup: 1, EffectItemsPerSlot: 1, EffectItemsPerRingOrTrinketSlot: 2, EffectScreenErrorPct: .5, StatWeightIterations: 20,
+	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 2, WeaponsPerGroup: 1, EffectItemsPerSlot: 1, EffectItemsPerRingOrTrinketSlot: 2, EffectConfirmIterations: 10, EffectScreenErrorPct: .5, StatWeightIterations: 20,
 		ForceKeep: []config.ForcedItem{{ItemID: 110, Spec: "mage", Reason: "fixture"}, {ItemID: 111, Spec: "*", Reason: "fixture"}, {ItemID: 112, Spec: "rogue", Reason: "fixture"}}}
 	head, chest, ring := slot(t, "Head"), slot(t, "Chest"), slot(t, "Finger1")
 	item := func(id int32, score float64, g string) *pool.Item { return candidate(t, id, score, g) }
@@ -31,9 +31,9 @@ func TestRelevanceRules(t *testing.T) {
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{head: items, chest: {item(120, 10, "{}"), item(121, 0, set), item(122, 0, dead)}, ring: ringItems}, SetBonusPieces: map[int32]int{12: 2, 13: 2}}
 	settings := settings(t, `{"encounter":{"targets":[{"mobType":"MobTypeDemon","creatureFamily":1}],"areaTypes":[1]}}`)
 	var screened []int32
-	fake := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, pct float64) ([]ScreenResult, error) {
-		if pct != .5 {
-			t.Fatal(pct)
+	fake := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, policy config.Pruning) ([]ScreenResult, error) {
+		if policy.EffectScreenErrorPct != .5 {
+			t.Fatal(policy.EffectScreenErrorPct)
 		}
 		var rows []ScreenResult
 		for _, i := range items {
@@ -74,6 +74,7 @@ func TestRelevanceRules(t *testing.T) {
 	if got.BySlot[head][1].SuffixID != 2 {
 		t.Fatal("wrong surviving suffix")
 	}
+	assertPinnedRelevance(t, config.Scenario{Spec: "mage", Builds: []config.TalentBuild{{Settings: settings}}}, full, full.PossibleSetItems(), adapter.GearWeights{Stats: []float64{1}}, cfg)
 	screened = nil
 	_, _, err = Select("mage", nil, full, full.PossibleSetItems(), adapter.GearWeights{Stats: []float64{1}}, DPS, cfg, fake)
 	if err != nil {
@@ -122,7 +123,7 @@ func assertPinnedRelevance(t *testing.T, s config.Scenario, full pool.Pool, sets
 	t.Helper()
 	current := s.Builds[0].Settings
 	enc := adapter.EncounterTags(current.GetEncounter())
-	screen := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, _ float64) ([]ScreenResult, error) {
+	screen := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, _ config.Pruning) ([]ScreenResult, error) {
 		var rows []ScreenResult
 		for _, i := range items {
 			if !adapter.HasSimulatedEffect(i.Gear) && !i.UnsimulatedEffect && !sets[i.Gear.Id] && !adapter.ConditionalTags(i.Gear).Matches(enc) {
@@ -157,7 +158,10 @@ func assertPinnedRelevance(t *testing.T, s config.Scenario, full pool.Pool, sets
 			}
 			pass := got.EffectPass[slot][id]
 			covers := (r.score > 0 || pass) && coverage.add(r.item)
-			justified[id] = r.reason != "" || pass || covers || sets[id] && relevantSets[setOf(r.item)]
+			forced := slices.ContainsFunc(cfg.ForceKeep, func(f config.ForcedItem) bool {
+				return f.ItemID == id && (f.Spec == "*" || f.Spec == s.Spec)
+			})
+			justified[id] = forced || r.reason != "" || pass || covers || sets[id] && relevantSets[setOf(r.item)]
 		}
 		for group, n := range byGroup {
 			if n > cfg.WeaponsPerGroup {

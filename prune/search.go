@@ -46,6 +46,17 @@ func RunWeighted(scenario config.Scenario, build config.TalentBuild, full pool.P
 	return weightedRun(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights, screens)
 }
 
+// Exhaustive selects the pre-filter pool at the supplied weights.
+func Exhaustive(spec string, full pool.Pool, sets map[int32]bool, weights adapter.GearWeights, metric Metric, cfg config.Pruning) pool.Pool {
+	required := maps.Clone(sets)
+	for _, f := range cfg.ForceKeep {
+		if f.Spec == "*" || f.Spec == spec {
+			required[f.ItemID] = true
+		}
+	}
+	return candidates(full, required, weights, metric, cfg)
+}
+
 func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, measure measureWeights, screens Screens) (*adapter.Settings, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
@@ -79,13 +90,7 @@ func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.P
 		}
 		var next pool.Pool
 		if scenario.Policy == nil {
-			required := maps.Clone(sets)
-			for _, f := range cfg.ForceKeep {
-				if f.Spec == "*" || f.Spec == scenario.Spec {
-					required[f.ItemID] = true
-				}
-			}
-			next = candidates(full, required, selected, metric, cfg)
+			next = Exhaustive(scenario.Spec, full, sets, selected, metric, cfg)
 			if screens.Record != nil {
 				counts := Counts{}
 				for sl, items := range full.BySlot {
