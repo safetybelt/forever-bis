@@ -13,7 +13,6 @@ const winners = join(root, "winners");
 const cache = resolve(".build/simulations");
 const saved = join(root, "saved");
 const comparison = resolve(".build/comparison");
-const baseline = resolve(".build/baseline-pr83/results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
 const out = (key,value) => appendFileSync(env.GITHUB_OUTPUT,key+"="+JSON.stringify(value)+"\n");
@@ -50,14 +49,15 @@ export function run(simulate = spawnSync) {
   if (!existsSync(join(reports,"output","done"))) {
     const scenario = json("config/scenarios/"+t.spec+".json");
     const job = {...t, build:t.build || scenario.builds[0].id};
-    let reference = join(baseline,["dps",t.kind,t.spec,t.build].join("-"),"snapshot.json");
+    let reference = "";
     if (expected) {
       const dir=join(root,"reference");
       gh("run","download",expected.run,"--name",expected.artifact,"--dir",dir);
       reference=join(dir,t.kind==="bonus"?"bonus.json":"snapshot.json");
       if (!existsSync(reference)) throw Error("Missing fast winner for "+id);
+      if (t.kind === "race" && json(reference).race !== t.referenceRace) throw Error("Wrong fast race for "+id);
     }
-    const match = existsSync(reference) && (t.kind !== "race" || json(reference).race === t.referenceRace);
+
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
     const publish = env.PUBLISH === "true";
     const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
@@ -65,7 +65,7 @@ export function run(simulate = spawnSync) {
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
-        SIM_CACHE:cache,GAP_REFERENCE:match?reference:"",SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
+        SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
     if (incompleteSegment(reports)) return;
@@ -86,11 +86,9 @@ export function run(simulate = spawnSync) {
     const children=[...active].map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus}));
     out("bonuses",children);
     if (t.kind === "build") {
-      const ref = join(baseline,"dps-race-"+t.spec+"-"+t.build,"snapshot.json");
       const races = new Set();
       for (const row of audit?.targets || []) if (row.kind==="race" && row.input===id) races.add(row.race);
       if (t.leader && snap.challenger_race) races.add(snap.challenger_race);
-      if (existsSync(ref)) races.add(json(ref).race);
       children.push(...[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));
     }
     writeFileSync(join(dir,"children.json"), JSON.stringify(children.map(taskID)));
@@ -143,13 +141,10 @@ function select() {
   const lead = rows.find(r=>r.task.leader);
   const races = [];
   if (lead && best!==lead && best.snap.challenger_race) {
-    const b=best.snap.metrics.dps, a=lead.snap.metrics.dps;
-    const ratio=b.Mean/a.Mean;
-    const significant=b.Mean-a.Mean>Math.hypot(b.Error95,ratio*a.Error95);
     const id = {spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race};
     const raceID = taskID(id);
     const scheduled = rows.some(row => row.children.includes(raceID));
-    if ((significant || env.PUBLISH==="true") && !scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
+    if (!scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
   }
   out("races",races);
 }

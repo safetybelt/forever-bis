@@ -18,17 +18,6 @@ const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + val
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
 
-// Frozen release metadata from baseline-pr83/upstream-pin.txt, checked again after download.
-export function frozenBaseline(context, pin) {
-  return !context.publish && context.parallel && context.mode === "fast" && !context.reference &&
-    pin === "9c28cd2e220fda3dd04c6506d3bd5140dc36827a" ? "baseline-pr83" : null;
-}
-
-function comparisonContext() {
-  const context = jsonContext();
-  output("context", JSON.stringify({...context, baseline: frozenBaseline(context, readPin())}));
-}
-
 export function continuation(complete, used, limit) {
   if (complete) return "complete";
   return used < limit ? "dispatch" : "issue";
@@ -131,27 +120,31 @@ function previousReport(run, dir = join(root, "previous")) {
 }
 
 // Cross-run reports and checkpoints must come from this branch's dispatch workflow.
-export function* dispatchArtifactRuns(name, github, excludeRun) {
+export function* dispatchArtifactRuns(name, github, excludeRun, minimumRun) {
   const pages = JSON.parse(github("api", "--paginate", "--slurp", "--method", "GET",
     "repos/{owner}/{repo}/actions/artifacts", "-f", "name=" + name, "-f", "per_page=100"));
   for (const artifact of pages.flatMap(page => page.artifacts).sort((a,b) => b.id - a.id)) {
     const run = artifact.workflow_run;
     if (artifact.expired || !run || String(run.id) === excludeRun || run.head_branch !== env.GITHUB_REF_NAME || String(run.head_repository_id) !== env.GITHUB_REPOSITORY_ID) continue;
+    if (minimumRun && BigInt(run.id) < BigInt(minimumRun)) continue;
     const source = JSON.parse(github("api", "repos/{owner}/{repo}/actions/runs/" + run.id));
     if (source.event === "workflow_dispatch" && source.path === ".github/workflows/dps-acceptance.yml") yield String(run.id);
   }
 }
 
-function* dispatchReports() {
-  for (const run of dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID)) {
+function* dispatchReports(previous) {
+  for (const run of dispatchArtifactRuns(reportName, gh, env.GITHUB_RUN_ID, previous)) {
     yield previousReport(run, join(root, "previous", run));
   }
 }
 
 export function selectReport(request, reports) {
+  let latest;
   for (const report of reports) {
-    if (!request.previous || report.run_id === request.logical) return report;
+    if (!request.previous) return report;
+    if (report.run_id === request.logical && (!latest || BigInt(report.workflow_run) > BigInt(latest.workflow_run))) latest = report;
   }
+  if (latest) return latest;
   if (request.previous) throw Error("Missing continuation handoff " + request.previous);
 }
 
@@ -172,8 +165,11 @@ export function resumeContext(request, report, requestedRevision) {
     if (request.previous) throw Error("Continuation selection differs from the original request");
     return request;
   }
+  if (requestedRevision && requestedRevision !== report.revision) {
+    if (request.previous) throw Error("Continuation revision differs from the original request");
+    return request;
+  }
   if (request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
-  if (requestedRevision && requestedRevision !== report.revision) return request;
   if (!request.previous && (!report.pending.length || report.publish && report.status==="failure")) return request;
   return { ...request, ...(report.publish ? {as_of:report.as_of} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
@@ -196,7 +192,7 @@ function resolveRun() {
   } else if (env.SPECS || env.AS_OF) throw Error("specs and as_of require publish");
   const explicit = request.explicitSpecs || request.spec || request.as_of;
   const lookup = env.GITHUB_EVENT_NAME === "workflow_dispatch" && (!explicit || request.previous);
-  const report = selectReport(request, lookup ? dispatchReports() : []);
+  const report = selectReport(request, lookup ? dispatchReports(request.previous) : []);
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
   if (context.publish && !context.as_of) {
     context.as_of = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+context.logical)).created_at;
@@ -308,14 +304,13 @@ function totals(rows, field) {
   return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
 }
 
-export function measure() {
-  mkdirSync(reports, { recursive: true });
+export function journalMeasurements(path, targetID) {
   const stages = new Map();
   let active, started;
-  if (existsSync(journal)) {
-    for (const line of readFileSync(journal, "utf8").trim().split("\n").filter(Boolean)) {
+  if (existsSync(path)) {
+    for (const line of readFileSync(path, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
-      const target = env.TARGET_ID || [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
+      const target = targetID || [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
       const id = target + " / " + e.stage;
       if (e.at && active) active.wall_seconds += (e.at - started) / 1000;
       if (!e.stage) { active = undefined; continue; }
@@ -329,8 +324,13 @@ export function measure() {
   }
   // One target occupies this runner at a time.
   for (const row of stages.values()) row.runner_seconds = row.wall_seconds;
+  return {targets: totals(stages.values(), "target"), stages: [...stages.values()]};
+}
+
+export function measure() {
+  mkdirSync(reports, { recursive: true });
   const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
-  const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, targets: totals(stages.values(), "target"), stages: [...stages.values()] };
+  const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID) };
   save(join(reports, "run.json"), report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
@@ -339,13 +339,23 @@ export function measure() {
   appendFileSync(env.GITHUB_STEP_SUMMARY, lines.join("\n")+"\n");
 }
 
-export function cleanRemote() {
+export function cleanRemote(github = gh) {
   const endpoint = "repos/{owner}/{repo}/actions/caches";
-  const pages = JSON.parse(gh("api","--paginate","--slurp","--method","GET",endpoint,"-f","ref="+env.GITHUB_REF,"-f","key="+env.PREFIX,"-f","per_page=100"));
+  const pages = JSON.parse(github("api","--paginate","--slurp","--method","GET",endpoint,"-f","ref="+env.GITHUB_REF,"-f","key="+env.PREFIX,"-f","per_page=100"));
   const entries = pages.flatMap(page => page.actions_caches).filter(c => c.ref === env.GITHUB_REF && c.key.startsWith(env.PREFIX));
   const saved = entries.find(c => c.key === env.KEY);
   if (!saved) throw Error("Cache service did not confirm save of " + env.KEY);
-  for (const entry of entries.filter(c => c.id < saved.id)) gh("api","--method","DELETE",endpoint+"/"+entry.id);
+  for (const entry of entries.filter(c => c.id < saved.id)) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        github("api","--method","DELETE",endpoint+"/"+entry.id);
+        break;
+      } catch (err) {
+        if (/\bHTTP 404\b/i.test(err.stderr ?? err.message)) break;
+        if (attempt === 3) console.warn("::warning::Could not delete superseded cache " + entry.id + " after three attempts: " + err.message);
+      }
+    }
+  }
 }
 
 export function specOutcomes(specs, segments, previousFailures = [], finished) {
@@ -395,7 +405,7 @@ export function finish(github = gh) {
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     publish:context.publish, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
-    reference:context.reference, comparison_reference: context.reference || context.baseline || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
+    reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
@@ -408,27 +418,6 @@ export function finish(github = gh) {
   if (!context.publish && context.parallel) gapReport(segments,context,!pending.length && !failed.length);
   output("failed", String(failed.length > 0));
   output("next", continuation(!pending.length,context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
-}
-
-export function baselineTimings(jobs,segments) {
-  const specs=[...new Set(segments.map(s=>s.spec))].sort();
-  const lines=["","## Timing comparison","","| Spec | Baseline measured job hours | Fast measured stage hours |","|---|---:|---:|"];
-  for (const spec of specs) {
-    const before=jobs.filter(j=>j.name.startsWith(spec+" / ") && j.conclusion && j.conclusion!=="skipped" && j.started_at && j.completed_at)
-      .reduce((sum,j)=>sum+Math.max(0,Date.parse(j.completed_at)-Date.parse(j.started_at))/3600000,0);
-    const after=segments.filter(s=>s.spec===spec).reduce((sum,s)=>sum+s.stages.reduce((n,r)=>n+r.runner_seconds,0),0)/3600;
-    lines.push("| "+spec+" | "+before.toFixed(2)+" | "+after.toFixed(2)+" |");
-  }
-  lines.push("","Baseline totals include jobs with a recorded conclusion and both timestamps. Fast stage totals measure simulation workers. The baseline run was cancelled after about 44 hours.",
-    "[Baseline jobs](https://github.com/safetybelt/forever-bis/releases/tag/baseline-pr83)","","### Warlock Destruction",
-    "","#86 measured 510.4 seconds for 152,500 iterations in its first gear-search chunk. Its resumed chunk took 856.2 seconds for 197,600 iterations and reused all five prior calls.",
-    "[Cold segment](https://github.com/safetybelt/forever-bis/actions/runs/48653392977/artifacts/16460140252) · [Resumed segment](https://github.com/safetybelt/forever-bis/actions/runs/48655301542/artifacts/16459993100)","");
-  const stages=totals(segments.flatMap(s=>s.stages).filter(r=>r.target.includes("warlock-destruction-build")),"target_stage");
-  if (stages.length) {
-    lines.push("| Fast Destruction stage | Runner seconds | Iterations | Cache hits |","|---|---:|---:|---:|");
-    for (const r of stages) lines.push("| "+[r.target_stage,r.runner_seconds.toFixed(1),r.iterations,r.cache_hits].join(" | ")+" |");
-  }
-  return lines;
 }
 
 export function verifyTargetCoverage(targets) {
@@ -447,13 +436,10 @@ function gapReport(segments,context,complete) {
   if (complete) verifyTargetCoverage(targets);
   const results = [...targets.values()].filter(r=>r.kind!=="screen").sort((a,b)=>a.id.localeCompare(b.id));
   const compared = results.filter(r=>r.gap);
-  if (complete && context.baseline && !context.spec && (compared.filter(r=>r.kind==="build").length!==25 || compared.filter(r=>r.kind==="race").length!==5)) {
-    throw Error("Complete run requires 25 build and five race gap measurements");
-  }
   if (context.reference && complete) {
     for (const t of json(".build/comparison/audit.json").targets) if (!targets.get(t.id)?.gap) throw Error("Missing audit comparison for "+t.id);
   }
-  const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : context.baseline || null;
+  const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : null;
   const policy = Object.fromEntries(["pruning","ranking","search","local_search","exhaustive","resume","nightly"].map(name=>[name,settings[name]]));
   const fastPolicy=context.reference ? json(".build/comparison/audit.json").policy : policy;
   save(join(root,"gaps.json"),{reference,pin:readPin(),revision:context.revision,policy:fastPolicy,results});
@@ -462,32 +448,39 @@ function gapReport(segments,context,complete) {
   const lines = ["# Gear gaps against "+reference,"","| Target | Fast DPS | Reference DPS | Gap | Paired 95% margin | Samples |",
     "|---|---:|---:|---:|---:|---:|"];
   for (const {id,gap:g} of compared) lines.push("| "+[id,g.fast_dps.toFixed(2),g.reference_dps.toFixed(2),g.gap_pct.toFixed(3)+"%",g.margin_pct.toFixed(3)+"%",g.samples].join(" | ")+" |");
-  lines.push("",context.reference?"## Exhaustive targets without a fast reference":"## Awaiting a non-blocking exhaustive reference","",...results.filter(r=>!r.gap).map(r=>"- "+r.id+(r.bonus?" ("+r.bonus+")":"")),
+  lines.push("","## Exhaustive targets without a fast reference","",...results.filter(r=>!r.gap).map(r=>"- "+r.id+(r.bonus?" ("+r.bonus+")":"")),
     "","## Search settings","","```json",JSON.stringify(fastPolicy,null,2),"```","");
-  if (!context.reference && existsSync(".build/comparison/jobs.json")) {
-    lines.push(...baselineTimings(json(".build/comparison/jobs.json"),segments));
-  }
   writeFileSync(join(root,"gaps.md"),lines.join("\n"));
   appendFileSync(env.GITHUB_STEP_SUMMARY,lines.join("\n"));
+}
+
+function reportIssue(github, search, matches, title, body) {
+  const issues = JSON.parse(github("issue","list","--state","open","--label","type:automated",
+    "--search",search+" in:title","--json","number,title","--limit","1000"));
+  const existing = issues.find(issue => matches(issue.title));
+  if (existing) github("issue","comment",String(existing.number),"--body",body);
+  else github("issue","create","--label","type:automated","--title",title,"--body",body);
 }
 
 export function dispatch(github = gh) {
   const report = json(join(root, "run.json"));
   if (report.publish && report.status==="failure") return;
-  if (!report.publish && report.parallel && existsSync(join(root,"gaps.json"))) {
+  const source = "Commit `"+report.revision+"` · [Workflow run "+report.workflow_run+"](https://github.com/"+env.GITHUB_REPOSITORY+"/actions/runs/"+report.workflow_run+").";
+  if (!report.publish && report.mode === "exhaustive" && report.reference && existsSync(join(root,"gaps.json"))) {
     for (const row of json(join(root,"gaps.json")).results) {
       if (!(row.gap?.gap_pct < -settings.exhaustive.alert_pct)) continue;
-      const title = "Fast search gap for "+row.id+" at "+report.revision.slice(0,12);
-      const prior = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
-      if (!prior.some(issue=>issue.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",
-        "Paired gap "+row.gap.gap_pct.toFixed(3)+"% ±"+row.gap.margin_pct.toFixed(3)+"% on "+row.gap.samples+
-        " iterations. [Gap table and stage measurements](https://github.com/"+env.GITHUB_REPOSITORY+"/actions/runs/"+report.workflow_run+").");
+      const prefix = "Fast search gap for "+row.id;
+      reportIssue(github, '"'+prefix+'"', title => title === prefix || title.startsWith(prefix+" at "),
+        prefix+" at "+report.revision.slice(0,12),source+"\n\nPaired gap "+row.gap.gap_pct.toFixed(3)+"% ±"+
+        row.gap.margin_pct.toFixed(3)+"% on "+row.gap.samples+" iterations.");
     }
   }
   if (!report.publish && report.wall_seconds > settings.nightly.target_hours*3600) {
-    const title = "DPS acceptance "+report.run_id+" exceeded "+settings.nightly.target_hours+" hours";
-    const existing = JSON.parse(github("issue","list","--state","all","--search",title+" in:title","--json","title"));
-    if (!existing.some(i=>i.title===title)) github("issue","create","--label","type:automated","--title",title,"--body",[...report.targets.slice(0,5),...report.stages.slice(0,5)].map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds").join("\n"));
+    const limit = "exceeded "+settings.nightly.target_hours+" hours";
+    const matches = title => title.startsWith("DPS acceptance ") && title.endsWith(" "+limit);
+    const rows = [...report.targets.slice(0,5),...report.stages.slice(0,5)];
+    reportIssue(github, '"DPS acceptance" "'+limit+'"', matches, "DPS acceptance "+report.run_id+" "+limit,
+      [source, "Elapsed: "+(report.wall_seconds/3600).toFixed(2)+" hours.", ...rows.map(r=>(r.target_stage || r.target)+" — "+r.runner_seconds.toFixed(1)+" runner seconds")].join("\n"));
   }
   if (env.NEXT === "complete") return;
   if (env.NEXT === "issue") {
@@ -498,6 +491,6 @@ export function dispatch(github = gh) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const commands = { resolveRun, comparisonContext, setup, restoreState, simulate, measure, trim: trimSegment, cleanRemote, finish, dispatch };
+  const commands = { resolveRun, setup, restoreState, simulate, measure, trim: trimSegment, cleanRemote, finish, dispatch };
   commands[process.argv[2]]();
 }

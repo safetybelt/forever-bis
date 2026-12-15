@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import test from "node:test";
 import { referenceTargets } from "./dps-reference.mjs";
 import { taskID } from "./dps-target.mjs";
-import { baselineTimings, continuation, frozenBaseline, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
+import { cleanRemote, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
 
 test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
   assert.equal(continuation(false, 0, 3), "dispatch");
@@ -75,6 +75,30 @@ test("segment clock includes setup and restore", () => {
   assert.equal(Date.parse(segmentDeadline(start, 320)) - simulateStarts, 300 * 60000);
 });
 
+test("cache cleanup confirms the save, retries twice, and continues past failed or already deleted entries", t => {
+  const ref = "refs/heads/main", prefix = "sims-mage-";
+  const previous = [process.env.GITHUB_REF,process.env.PREFIX,process.env.KEY];
+  const keys = ["GITHUB_REF","PREFIX","KEY"];
+  t.after(()=>keys.forEach((key,i)=>previous[i]===undefined ? delete process.env[key] : process.env[key]=previous[i]));
+  Object.assign(process.env,{GITHUB_REF:ref,PREFIX:prefix,KEY:prefix+"5"});
+  const attempts = [], warnings = t.mock.method(console,"warn",()=>{});
+  const github = (...args) => {
+    if (args.includes("GET")) return JSON.stringify([{actions_caches:[1,2,3,4,5,6].map(id=>({id,ref,key:prefix+id}))}]);
+    assert.ok(args.includes("DELETE"));
+    const id = Number(args.at(-1).split("/").pop());
+    attempts.push(id);
+    if (id===2) throw Object.assign(Error("gh failed"),{stderr:"gh: Not Found (HTTP 404)"});
+    if (id===1 || (id===3 && attempts.filter(n=>n===3).length<3)) throw Error("transient failure");
+  };
+  cleanRemote(github);
+  assert.deepEqual(attempts,[1,1,1,2,3,3,3,4]);
+  assert.equal(warnings.mock.callCount(),1);
+  assert.match(warnings.mock.calls[0].arguments[0],/warning.*cache 1/);
+  process.env.KEY = prefix+"unconfirmed";
+  assert.throws(()=>cleanRemote(github),/Cache service did not confirm save/);
+  assert.equal(attempts.length,8);
+});
+
 test("parallel incomplete target requires an uncached call in this segment", async t => {
   const dir = mkdtempSync(join(tmpdir(), "bis-parallel-progress-"));
   const cwd = process.cwd(), originalEnv = process.env;
@@ -87,12 +111,16 @@ test("parallel incomplete target requires an uncached call in this segment", asy
   mkdirSync(reports, { recursive: true });
   mkdirSync(join(dir, "config/scenarios"), { recursive: true });
   cpSync("config/scenarios/mage.json", join(dir, "config/scenarios/mage.json"));
+  const retired = join(dir,".build/baseline-pr83/results/dps-build-mage-fire");
+  mkdirSync(retired,{recursive:true});
+  writeFileSync(join(retired,"snapshot.json"),"{}");
   process.chdir(dir);
   process.env = { ...originalEnv, TASK: JSON.stringify({kind:"build", spec:"mage", build:"fire"}),
     MINUTES:"30", SEGMENT_STARTED_MS:String(Date.now()) };
   const { run } = await import("./dps-target.mjs?parallel-progress");
   const blocking = "segment limit before bulk (estimated 5m)";
-  const simulate = events => () => {
+  const simulate = events => (_binary,_args,options) => {
+    assert.equal(options.env.GAP_REFERENCE,"");
     writeFileSync(join(reports, "incomplete"), blocking);
     writeFileSync(join(reports, "calls.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
     return { status: 0 };
@@ -259,22 +287,45 @@ test("finish writes partial measurements and dispatches the frozen run after a s
     "-f", "minutes=", "-f", "revision=frozen", "-f", "logical=100", "-f", "previous=101", "-f", "continuation=1"]);
 });
 
-test("dispatch opens a gap issue only for a fast winner below the loss threshold", t => {
-  const { root, run } = finishFixture(t, [["mage", 1, 1, "complete", 100]], markMageFinished,
-    { parallel: true, pending: ["mage"] });
-  const results = [["gain", 1.2], ["at-threshold", -1], ["loss", -1.2]].map(([id, gap_pct]) =>
-    ({ id, gap: { gap_pct, margin_pct: 0.1, samples: 100 } }));
-  writeFileSync(join(root, "gaps.json"), JSON.stringify({ results }));
-  const created = run(`
-    const titles = [];
-    dispatch((command, action, ...args) => {
-      if (command === "issue" && action === "list") return "[]";
-      if (command !== "issue" || action !== "create") throw Error("Unexpected GitHub call");
-      titles.push(args[args.indexOf("--title") + 1]);
+test("only reference audits file gaps, and repeat gaps and overruns update open automated issues", t => {
+  const { root, run, report } = finishFixture(t, [["mage",1,1,"complete",100]],markMageFinished,
+    {parallel:true,pending:["mage"],mode:"fast"});
+  const results = [["gain",1.2],["at-threshold",-1],["loss",-1.2]].map(([id,gap_pct]) =>
+    ({id,gap:{gap_pct,margin_pct:0.1,samples:100}}));
+  writeFileSync(join(root,"gaps.json"),JSON.stringify({results}));
+  const dispatch = existing => JSON.parse(run(`
+    const calls = [];
+    dispatch((...args) => {
+      calls.push(args);
+      if (args[1] === "list") return JSON.stringify(${JSON.stringify(existing)});
     });
-    console.log(JSON.stringify(titles));
-  `, { NEXT: "complete" });
-  assert.deepEqual(JSON.parse(created), ["Fast search gap for loss at frozen"]);
+    console.log(JSON.stringify(calls));
+  `,{NEXT:"complete",GITHUB_REPOSITORY:"owner/repo"}));
+  assert.deepEqual(dispatch([]),[]);
+  const save = () => writeFileSync(join(root,"run.json"),JSON.stringify(report));
+  report.mode = "exhaustive";
+  save();
+  assert.deepEqual(dispatch([]),[]);
+  Object.assign(report,{reference:"98",wall_seconds:32000});
+  save();
+  const first = dispatch([]);
+  assert.deepEqual(first.map(a=>a[1]),["list","create","list","create"]);
+  const open = first.filter(a=>a[1]==="create").map((args,i)=>({number:i+1,title:args[args.indexOf("--title")+1]}));
+  assert.deepEqual(open.map(i=>i.title),["Fast search gap for loss at frozen","DPS acceptance 100 exceeded 8 hours"]);
+  Object.assign(report,{revision:"another",run_id:"102",workflow_run:"103"});
+  save();
+  const second = dispatch([{number:3,title:"Fast search gap for loss-extra at frozen"},...open]);
+  assert.deepEqual(second.map(a=>a[1]),["list","comment","list","comment"]);
+  for (const args of second.filter(a=>a[1]==="list")) {
+    assert.equal(args[args.indexOf("--state")+1],"open");
+    assert.equal(args[args.indexOf("--label")+1],"type:automated");
+  }
+  for (const [i,args] of second.filter(a=>a[1]==="comment").entries()) {
+    assert.equal(args[2],String(i+1));
+    assert.match(args.at(-1),/another/);
+    assert.match(args.at(-1),/owner\/repo\/actions\/runs\/103/);
+    assert.match(args.at(-1),i===0 ? /-1\.200%/ : /8\.89 hours/);
+  }
 });
 
 test("finish uses each segment's latest attempt for status and every attempt for cost", t => {
@@ -299,24 +350,39 @@ function markMageFinished(dir, root) {
   writeFileSync(join(marker, "complete"), "");
 }
 
-test("only matching fast runs use the frozen baseline", () => {
-  const pin = "9c28cd2e220fda3dd04c6506d3bd5140dc36827a";
-  for (const spec of ["", "mage"]) {
-    const context = { parallel: true, mode: "fast", spec };
-    assert.equal(frozenBaseline(context, pin), "baseline-pr83");
-    assert.equal(frozenBaseline(context, "f".repeat(40)), null);
-    assert.equal(frozenBaseline({...context, mode: "exhaustive", reference: "123"}, pin), null);
+test("acceptance and target workflows never download the retired release", () => {
+  for (const name of ["dps-acceptance","dps-target"]) {
+    const workflow = readFileSync(".github/workflows/"+name+".yml","utf8");
+    assert.doesNotMatch(workflow,/baseline-pr83|gh release download|\.baseline\b/);
   }
 });
 
 test("finish without a reference completes without baseline coverage or a gap table", t => {
   for (const spec of ["", "mage"]) {
     const { report, root } = finishFixture(t, [["mage", 1, 1, "complete", 100]], markMageFinished,
-      { parallel: true, mode: "fast", pending: ["mage"], spec, baseline: null });
+      { parallel: true, mode: "fast", pending: ["mage"], spec, baseline: "baseline-pr83" });
     assert.equal(report.status, "complete");
     assert.equal(report.comparison_reference, null);
     assert.equal(existsSync(join(root, "gaps.md")), false);
   }
+});
+
+test("an exhaustive reference produces the paired gap table in the workflow summary", t => {
+  const winner = {id:"mage-fire-build",spec:"mage",build:"fire",kind:"build"};
+  const gap = {fast_dps:99,reference_dps:100,gap_pct:-1,margin_pct:0.1,samples:100};
+  const {root,report} = finishFixture(t,[["mage",1,1,"complete",100,winner.id]],(dir,root)=>{
+    markMageFinished(dir,root);
+    mkdirSync(join(dir,".build/comparison"));
+    writeFileSync(join(dir,".build/comparison/audit.json"),JSON.stringify({targets:[winner],policy:{}}));
+    const target = join(root,"measurements","measurements-"+winner.id+"-1-1");
+    writeFileSync(join(target,"winner.json"),JSON.stringify(winner));
+    writeFileSync(join(target,"gap.json"),JSON.stringify(gap));
+  },{parallel:true,mode:"exhaustive",reference:"98",pending:["mage"]});
+  assert.equal(report.comparison_reference,"98");
+  const table = readFileSync(join(root,"gaps.md"),"utf8");
+  assert.match(table,/fast workflow 98/);
+  assert.match(table,/mage-fire-build \| 99\.00 \| 100\.00 \| -1\.000%/);
+  assert.ok(readFileSync(join(root,"../../summary"),"utf8").includes(table));
 });
 
 test("parallel finish uses the latest attempt per target and counts all costs", t => {
@@ -348,11 +414,11 @@ test("winner selection skips a challenger already scheduled by a build before it
   mkdirSync(source,{recursive:true});
   mkdirSync(join(dir,".build/acceptance/state"));
   writeFileSync(join(source,"done"), "");
-  const baseline = join(dir,".build/baseline-pr83/results/dps-race-mage-frost");
-  mkdirSync(baseline,{recursive:true});
-  writeFileSync(join(baseline,"snapshot.json"), JSON.stringify({race:9}));
+  const comparison = join(dir,".build/comparison");
+  mkdirSync(comparison,{recursive:true});
+  writeFileSync(join(comparison,"audit.json"), JSON.stringify({targets:[{kind:"race",input:taskID(builds[1]),race:9}]}));
   for (const task of builds) {
-    const snapshot = {build:task.build, metrics:{dps:{Mean:task.leader ? 100 : 110, Error95:0.1}}, challenger_race:9};
+    const snapshot = {build:task.build, metrics:{dps:{Mean:task.leader ? 100 : 100.01, Error95:0.1}}, challenger_race:9};
     writeFileSync(join(source,"snapshot.json"), JSON.stringify(snapshot));
     run("run", {TASK:JSON.stringify(task)});
     cpSync(source,join(dir,".build/acceptance/winners/winner-1-"+taskID(task)),{recursive:true});
@@ -367,15 +433,6 @@ test("winner selection skips a challenger already scheduled by a build before it
   const snapshot = JSON.parse(readFileSync(path));
   writeFileSync(path,JSON.stringify({...snapshot,challenger_race:4}));
   assert.deepEqual(selected(), [{...race,referenceRace:4}]);
-});
-
-test("baseline job totals exclude skipped jobs and unfinished intervals",()=>{
-  const job={name:"warlock / build",started_at:"2026-12-10T01:00:00Z",completed_at:"2026-12-10T02:00:00Z",conclusion:"success"};
-  const lines=baselineTimings([job,{...job,conclusion:"skipped"},{...job,completed_at:null}],[{
-    spec:"warlock",stages:[{target:"warlock-destruction-build",target_stage:"descent",runner_seconds:900,iterations:500,cache_hits:4}]
-  }]);
-  assert.ok(lines.includes("| warlock | 1.00 | 0.25 |"));
-  assert.ok(lines.includes("| descent | 900.0 | 500 | 4 |"));
 });
 
 test("exhaustive audits match fast winners by build, race and bonus across continuations",()=>{

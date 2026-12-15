@@ -57,3 +57,9 @@ Dispatch the **DPS run** workflow with `publish` enabled. Leave `specs` empty fo
 Finished targets carry their dependencies, quality checks and simulation outputs. To compose downloaded winner artifacts locally, unpack each under its target ID and run `cmd/bis -compose <spec> -targets <directory> -output <list directory>` with the frozen workspace. The publish workflow assembles these lists on the current main checkout and opens a results PR. Failed quality checks appear first in a draft PR. Review the Vercel preview before merging.
 
 Compare two published trees with `node scripts/compare-results.mjs <first> <second>`. The comparison includes list bytes, cache and simulation counts, and history. It normalizes the current archive directory name, run identity, timestamp and timing values.
+
+If a publish job fails, open the failed workflow run and choose **Re-run failed jobs**. This retries the failed jobs within the same logical run and reuses completed work. If the results branch or its pull request already exists, the publish step checks the branch contents and reuses the open PR. A CI dispatch warning appears in the job summary. To retry that check, dispatch **CI** on the results branch.
+
+If the failed run cannot be recovered, dispatch **DPS run** again with `publish` enabled and the original spec selection. Leave `logical` and `previous` empty to start a new logical run. Use the same revision and `as_of` to reproduce the inputs. Matching simulation cache entries can be reused. Dispatch subsets from main. After a schema change, leave `specs` empty to regenerate every DPS list.
+
+The nightly **DPS cache replay** workflow assembles DPS Priest once and then twice more using the warmed simulation cache. Each warm pass must finish without running a new simulation. The two warm results trees must match under the comparison above. The initial pass can also differ in simulation counts, iterations and cache hits in its run manifests.

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import test from "node:test";
 import { compareResults } from "./compare-results.mjs";
-import { publishedInputs } from "./dps-publish.mjs";
+import { openResultsPR, publishedInputs, resultsPullRequest } from "./dps-publish.mjs";
 import { resumeContext, selectReport } from "./dps-segment.mjs";
 
 test("an explicit spec selection starts fresh while a matching handoff is pending", () => {
@@ -41,7 +42,7 @@ test("a full publish continuation resumes its handoff after an interleaved subse
 
 test("a newer handoff for the same logical run supersedes the continuation before selection validation", () => {
   const newer = { ...fullHandoff, workflow_run: "1000", continuation: 2 };
-  const report = selectReport(fullRequest, [subsetReport, newer, fullHandoff]);
+  const report = selectReport(fullRequest, [fullHandoff, subsetReport, newer]);
   assert.equal(report.workflow_run, "1000");
   assert.deepEqual(resumeContext(fullRequest, report).pending, []);
   assert.deepEqual(resumeContext({ ...fullRequest, specs: ["mage"] }, report).pending, []);
@@ -56,6 +57,12 @@ test("a continuation with only other logical runs fails with a missing handoff",
   assert.throws(() => selectReport(fullRequest, [subsetReport]), /Missing continuation handoff 200/);
 });
 
+test("a hand-typed continuation cannot restore winners from a different revision", () => {
+  const handoff = {...fullHandoff, revision:"original"};
+  assert.throws(()=>resumeContext(fullRequest,handoff,"different"),/Continuation revision differs/);
+  assert.equal(resumeContext(fullRequest,handoff,"original").revision,"original");
+});
+
 test("subset runs require the published settings and retain original list provenance",()=>{
   const published=JSON.parse(readFileSync("site/fixtures/with-tanks/run.json"));
   published.source_runs={hunter:"original-hunter"};
@@ -67,6 +74,100 @@ test("subset runs require the published settings and retain original list proven
   assert.throws(()=>check([],"other pin"),/full run/);
   assert.throws(()=>publishedInputs(specs,available,null,"pin",[]),/full run/);
   assert.deepEqual(publishedInputs(available,available,null,"pin",[]),{});
+});
+
+test("publish plan rejects a stale schema before diffing, and explains an unreachable revision", t => {
+  const dir = mkdtempSync(join(tmpdir(),"publish-plan-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const results = join(dir,".build/main/results");
+  mkdirSync(results,{recursive:true});
+  mkdirSync(join(dir,"results"));
+  cpSync("results/model.go",join(dir,"results/model.go"));
+  cpSync("go.mod",join(dir,"go.mod"));
+  cpSync("config",join(dir,"config"),{recursive:true});
+  const published = JSON.parse(readFileSync("site/fixtures/with-tanks/run.json"));
+  const plan = specs => execFileSync(process.execPath,[resolve("scripts/dps-publish.mjs"),"plan"],{cwd:dir,stdio:"pipe",
+    env:{...process.env,RUN_CONTEXT:JSON.stringify({specs,revision:"unreachable"})}});
+  writeFileSync(join(results,"run.json"),JSON.stringify({...published,schema_version:0}));
+  assert.throws(()=>plan(["mage"]),/schema version.*Dispatch all specs/);
+  const all = Object.keys(published.specs).filter(spec=>published.specs[spec].role==="dps");
+  plan(all);
+  published.upstream_commit = readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
+  writeFileSync(join(results,"run.json"),JSON.stringify(published));
+  assert.throws(()=>plan(["mage"]),/Dispatch the subset from main/);
+});
+
+test("results PRs list bounded failures first, mark drafts, and identify carried lists", () => {
+  const run = {run_id:"7",specs:{mage:{},hunter:{}},wall_seconds:0,runner_seconds:0};
+  const report = {run_id:"7",workflow_run:"9",segments:[],continuation:1};
+  const lists = {mage:{build:"frost",race:"gnome"},hunter:{build:"marksman",race:"orc"}};
+  const tiers = Object.keys(lists).map(spec=>({spec,value:100,error_95:0.1,tier:"A",rank:1}));
+  const check = {id:"mage-frost",name:"local optimum",subject:"ring",numbers:{change_pct:0.5},passed:true};
+  const pr = checks => resultsPullRequest(run,report,lists,tiers,checks,{hunter:"5"},"owner/repo");
+  const passing = pr([check]);
+  assert.equal(passing.draft,false);
+  assert.doesNotMatch(passing.title,/checks failed/);
+  const failures = Array.from({length:400},(_,i)=>({...check,passed:false,subject:"Item "+i+" "+ "x".repeat(240),numbers:{change_pct:-i}}));
+  for (const failed of [failures.slice(1,2),failures]) {
+    const result = pr([check,...failed]);
+    assert.equal(result.draft,true);
+    assert.match(result.title,/^\[checks failed\]/);
+    assert.ok(result.body.startsWith("## Failed checks ("+failed.length+")"));
+    assert.ok(result.body.includes("owner/repo/blob/results/7/results/runs/7/failed-checks.md"));
+    assert.ok(result.body.includes(failed.at(-1).subject));
+    assert.ok(result.body.length < 65536);
+    assert.match(result.body,/Source \|/);
+    assert.match(result.body,/hunter .*Carried from 5/);
+    assert.match(result.body,/mage .*Fresh/);
+    assert.ok(result.body.includes("passed 1 of "+(failed.length+1)));
+  }
+});
+
+test("publish retries reuse an identical remote tree and its PR after a partial failure", t => {
+  const dir = mkdtempSync(join(tmpdir(),"publish-tail-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const remote = join(dir,"remote.git"), work = join(dir,"work");
+  const git = (...args)=>execFileSync("git",["-C",work,...args],{encoding:"utf8",stdio:"pipe"}).trim();
+  execFileSync("git",["init","--bare",remote],{stdio:"pipe"});
+  execFileSync("git",["init","-b","main",work],{stdio:"pipe"});
+  git("config","user.email","test@example.org");
+  git("config","user.name","Test");
+  git("config","commit.gpgsign","false");
+  git("config","core.hooksPath",join(dir,"no-hooks"));
+  git("remote","add","origin",remote);
+  git("commit","--allow-empty","-m","base");
+  const base = git("rev-parse","HEAD");
+  mkdirSync(join(work,"results"));
+  const path = join(work,"results/run.json");
+  const pr = {head:"results/7",base:"main",title:"DPS results for run 7"};
+  const owner = process.env.GITHUB_REPOSITORY_OWNER ?? "test";
+  let created = 0;
+  const url = "https://github.com/"+owner+"/repo/pull/10", messages = [];
+  function github(command) {
+    if (command==="pr") return JSON.stringify(created===2 ? [{url,headRepositoryOwner:{login:owner}}] : []);
+    if (command==="api") {
+      if (++created===1) throw Error("PR unavailable");
+      return url;
+    }
+    if (command==="workflow") throw Error("HTTP 422");
+    throw Error(command);
+  }
+  const retry = () => {
+    git("switch","--detach",base);
+    mkdirSync(join(work,"results"),{recursive:true});
+    writeFileSync(path,"{}");
+    openResultsPR(pr,git,github,line=>messages.push(line),owner);
+  };
+  assert.throws(retry,/PR unavailable/);
+  const head = git("ls-remote","origin","refs/heads/results/7");
+  retry();
+  retry();
+  assert.equal(created,2);
+  assert.equal(git("ls-remote","origin","refs/heads/results/7"),head);
+  assert.equal(messages.filter(m=>m===url).length,2);
+  assert.equal(messages.filter(m=>m.includes("CI dispatch failed")).length,2);
+  writeFileSync(path,"different");
+  assert.throws(()=>openResultsPR(pr,git,github),/different tree/);
 });
 
 test("comparison excludes only current run identity and timing, and checks the archive",t=>{

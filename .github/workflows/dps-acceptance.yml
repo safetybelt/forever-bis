@@ -88,7 +88,7 @@ jobs:
     outputs:
       specs: ${{ steps.plan.outputs.specs }}
       segments: ${{ steps.plan.outputs.segments }}
-      context: ${{ steps.comparison.outputs.context }}
+      context: ${{ steps.context.outputs.context }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,21 +113,6 @@ jobs:
         if: fromJSON(steps.context.outputs.context).publish
         env: {RUN_CONTEXT: "${{ steps.context.outputs.context }}"}
         run: node scripts/dps-publish.mjs plan
-      - id: comparison
-        env:
-          RUN_CONTEXT: ${{ steps.context.outputs.context }}
-        run: node scripts/dps-segment.mjs comparisonContext
-      - name: Read frozen exhaustive reference
-        if: fromJSON(steps.comparison.outputs.context).baseline
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          mkdir -p .build/comparison
-          gh release download baseline-pr83 -p baseline-pr83.zip -D .build
-          unzip -q .build/baseline-pr83.zip -d .build
-          pin=$(awk '$1=="github.com/wowsims/forever" {print $4}' go.mod)
-          grep -F "$pin" .build/baseline-pr83/upstream-pin.txt
-          test "$(find .build/baseline-pr83/results -name snapshot.json | wc -l)" = 30
-          mv .build/baseline-pr83/* .build/comparison/
       - name: Load fast winners for an exhaustive audit
         if: fromJSON(steps.context.outputs.context).reference
         env:
@@ -135,7 +120,7 @@ jobs:
           REFERENCE_RUN: ${{ fromJSON(steps.context.outputs.context).reference }}
         run: node scripts/dps-reference.mjs
       - uses: actions/upload-artifact@v4
-        if: fromJSON(steps.comparison.outputs.context).baseline || fromJSON(steps.comparison.outputs.context).reference
+        if: fromJSON(steps.context.outputs.context).reference
         with:
           name: comparison-input
           path: .build/comparison
@@ -217,7 +202,7 @@ jobs:
           pattern: finished-*
           path: .build/acceptance/measurements
       - uses: actions/download-artifact@v4
-        if: fromJSON(env.RUN_CONTEXT).baseline || fromJSON(env.RUN_CONTEXT).reference
+        if: fromJSON(env.RUN_CONTEXT).reference
         with: {name: comparison-input, path: .build/comparison}
       - id: report
         env:
@@ -274,7 +259,6 @@ jobs:
       actions: write
     env:
       GH_TOKEN: ${{ github.token }}
-      LOGICAL: ${{ fromJSON(needs.plan.outputs.context).logical }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ fromJSON(needs.plan.outputs.context).revision }}", persist-credentials: false}
@@ -289,15 +273,9 @@ jobs:
         with: {ref: main, path: .build/main, fetch-depth: 0}
       - run: node scripts/dps-publish.mjs assemble
       - name: Open the results pull request
-        working-directory: .build/main
         env:
           GIT_AUTHOR_NAME: ${{ vars.RESULTS_GIT_NAME || 'github-actions[bot]' }}
           GIT_AUTHOR_EMAIL: ${{ vars.RESULTS_GIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
-        run: |
-          branch="results/$LOGICAL"
-          git switch -c "$branch"
-          git add -- results/
-          GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL" git commit -m "Publish DPS results for run $LOGICAL"
-          git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
-          gh api repos/{owner}/{repo}/pulls --input ../acceptance/pull-request.json --jq .html_url >> "$GITHUB_STEP_SUMMARY"
-          gh workflow run ci.yml --ref "$branch"
+          GIT_COMMITTER_NAME: ${{ vars.RESULTS_GIT_NAME || 'github-actions[bot]' }}
+          GIT_COMMITTER_EMAIL: ${{ vars.RESULTS_GIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+        run: node scripts/dps-publish.mjs open

@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 
 // Keep the original bytes around each scalar. Re-serializing parsed JSON
 // would also hide whitespace, numeric formatting and property order changes.
-function normalizeManifest(data) {
+function normalizeManifest(data, differentCache) {
   const text = data.toString("utf8");
   JSON.parse(text);
   const scalar = /"(?:\\.|[^"\\])*"|[-\d.eE+]+|[{}[\]:,]|true|false|null/g;
@@ -17,6 +17,7 @@ function normalizeManifest(data) {
       afterColon = false;
       if (depth === 1 && (key === '"run_id"' || key === '"timestamp"')) return '""';
       if ((key === '"wall_seconds"' || key === '"runner_seconds"') && /^-?\d/.test(token)) return "0";
+      if (differentCache && ['"sims_run"','"iterations"','"cache_hits"'].includes(key) && /^-?\d/.test(token)) return "0";
     }
     afterColon = false;
     key = token;
@@ -24,7 +25,7 @@ function normalizeManifest(data) {
   }));
 }
 
-function tree(root) {
+function tree(root, differentCache) {
   const id = JSON.parse(readFileSync(join(root,"run.json"))).run_id;
   const files = new Map();
   function visit(dir, prefix) {
@@ -35,7 +36,7 @@ function tree(root) {
         visit(path, name === "runs/"+id ? "runs/<current>/" : name+"/");
       } else {
         const data = readFileSync(path);
-        files.set(name, name==="run.json" || name==="runs/<current>/run.json" ? normalizeManifest(data) : data);
+        files.set(name, name==="run.json" || name==="runs/<current>/run.json" ? normalizeManifest(data,differentCache) : data);
       }
     }
   }
@@ -43,8 +44,8 @@ function tree(root) {
   return files;
 }
 
-export function compareResults(left,right) {
-  const a = tree(left), b = tree(right);
+export function compareResults(left,right,{differentCache = false} = {}) {
+  const a = tree(left,differentCache), b = tree(right,differentCache);
   return [...new Set([...a.keys(),...b.keys()])].sort().filter(key=>!a.has(key) || !b.has(key) || !a.get(key).equals(b.get(key)));
 }
 
