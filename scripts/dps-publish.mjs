@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dispatchArtifactRuns, verifyTargetCoverage } from "./dps-segment.mjs";
@@ -30,15 +30,21 @@ function baseline(context) {
   const published = existsSync(join(output,"run.json")) ? json(join(output,"run.json")) : null;
   const pin = readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
   let changes = [];
-  if (published && available.some(id=>!context.specs.includes(id))) {
+  if (published && available.some(spec=>!context.specs.includes(spec))) {
+    // Read the write version from the frozen assembler, before diffing main.
+    const version = readFileSync("results/model.go","utf8").match(/^const schemaVersion = (\d+)$/m);
+    if (!version) throw Error("Cannot determine assembler schema version");
+    if (published.schema_version !== Number(version[1])) {
+      throw Error("Published schema version differs from the assembler. Dispatch all specs.");
+    }
     try {
       changes = git("diff","--name-only","--no-renames",published.commit,context.revision,"--","config/").split("\n").filter(Boolean);
-    } catch (err) { throw Error("Cannot compare the published settings. Dispatch a full run.",{cause:err}); }
+    } catch (err) { throw Error("Cannot compare the published settings. Dispatch the subset from main, or dispatch all specs.",{cause:err}); }
   }
   return {published, sourceRuns:publishedInputs(context.specs,available,published,pin,changes)};
 }
 
-function measurements(report) {
+export function measurements(report) {
   const work = row => Object.fromEntries(["wall_seconds","runner_seconds","sims_run","iterations","cache_hits"].map(key=>{
     if (!Number.isFinite(row[key])) throw Error("Missing "+key+" for "+(row.target_stage ?? row.target));
     return [key,row[key]];
@@ -91,14 +97,36 @@ function assemble() {
     ...Object.keys(sourceRuns).map(spec=>join(output,"specs",spec)));
   const run = json(join(output,"run.json"));
   const tiers = json(join(output,"tierlist.json")).dps.entries;
+  const lists = Object.fromEntries(Object.entries(run.specs).filter(([,s]) => s.status !== "pending")
+    .map(([spec]) => [spec,json(join(output,"specs",spec,"dps.json"))]));
+  const failed = checks.filter(c=>!c.passed);
+  if (failed.length) {
+    const lines = failed.map(failureLine);
+    writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
+  }
+  save(join(root,"pull-request.json"),resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY));
+}
+
+function failureLine(c) {
+  return `- ${c.id} · ${c.name} · ${c.subject} · ${JSON.stringify(c.numbers)}`;
+}
+
+export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository) {
   const failed = checks.filter(c=>!c.passed);
   const body = [];
-  if (failed.length) body.push("## Failed checks","",...failed.map(c=>`- ${c.id} · ${c.name} · ${c.subject} · ${JSON.stringify(c.numbers)}`),"");
+  const runURL = "https://github.com/"+repository+"/actions/runs/";
+  if (failed.length) {
+    const severity = c => Math.abs(c.numbers.change_pct ?? 0);
+    const sample = failed.sort((a,b)=>severity(b)-severity(a)).slice(0,20);
+    body.push("## Failed checks ("+failed.length+")","",
+      `[All failed checks](https://github.com/${repository}/blob/results/${run.run_id}/results/runs/${run.run_id}/failed-checks.md)`,"",
+      ...sample.map(c=>failureLine(c).slice(0,1024)),"");
+  }
   body.push("Run "+run.run_id+" at "+run.timestamp,"","Upstream pin `"+run.upstream_commit+"`. Frozen revision `"+run.commit+"`.","",
     "| Spec | Build | Race | DPS ± error | Tier | Rank | Source |","|---|---|---|---:|---|---:|---|");
   for (const [spec,s] of Object.entries(run.specs)) {
     if (s.status==="pending") { body.push(`| ${spec} | Coming soon | | | | | Pending |`); continue; }
-    const list = json(join(output,"specs",spec,"dps.json"));
+    const list = lists[spec];
     const tier = tiers.find(r=>r.spec===spec);
     body.push("| "+[spec,list.build,list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
@@ -109,14 +137,38 @@ function assemble() {
   }
   body.push("",`Wall hours ${(run.wall_seconds/3600).toFixed(2)} · Runner hours ${(run.runner_seconds/3600).toFixed(2)} · Continuations ${report.continuation}`,"");
   const runs = new Set([report.run_id,...report.segments.map(s=>s.workflow_run),report.workflow_run]);
-  for (const id of runs) body.push(`[Workflow run ${id}](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${id})`);
+  for (const id of runs) body.push(`[Workflow run ${id}](${runURL}${id})`);
   body.push("","Merging publishes to bis.safetybelt.dev through Vercel.");
-  save(join(root,"pull-request.json"),{title:(failed.length?"[checks failed] ":"")+"DPS results for run "+run.run_id,
-    head:"results/"+run.run_id,base:"main",draft:failed.length>0,body:body.join("\n")});
+  return {title:(failed.length?"[checks failed] ":"")+"DPS results for run "+run.run_id,
+    head:"results/"+run.run_id,base:"main",draft:failed.length>0,body:body.join("\n")};
+}
+
+export function openResultsPR(pr, gitCommand = git, github = gh, summary = line => appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n"), owner = process.env.GITHUB_REPOSITORY_OWNER) {
+  const ref = "refs/heads/"+pr.head;
+  gitCommand("add","--","results/");
+  const tree = gitCommand("write-tree");
+  if (gitCommand("ls-remote","--heads","origin",ref)) {
+    gitCommand("fetch","--no-tags","origin",ref);
+    if (gitCommand("rev-parse","FETCH_HEAD^{tree}") !== tree) {
+      throw Error("Existing "+pr.head+" has a different tree. Inspect the results branch before retrying.");
+    }
+  } else {
+    gitCommand("commit","-m",pr.title);
+    gitCommand("push","--force-with-lease="+ref+":","origin","HEAD:"+ref);
+  }
+  const open = JSON.parse(github("pr","list","--state","open","--head",pr.head,"--base",pr.base,"--json","url,headRepositoryOwner"));
+  const existing = open.find(p=>p.headRepositoryOwner.login.toLowerCase() === owner.toLowerCase());
+  summary(existing?.url ?? github("api","repos/{owner}/{repo}/pulls","--input",join(root,"pull-request.json"),"--jq",".html_url"));
+  try {
+    github("workflow","run","ci.yml","--ref",pr.head);
+  } catch (err) {
+    summary("Warning: CI dispatch failed for "+pr.head+". Retry the CI workflow on this branch. "+err.message);
+  }
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if (process.argv[2]==="plan") baseline(JSON.parse(process.env.RUN_CONTEXT));
   else if (process.argv[2]==="assemble") assemble();
-  else throw Error("Expected plan or assemble");
+  else if (process.argv[2]==="open") openResultsPR(json(join(root,"pull-request.json")));
+  else throw Error("Expected plan, assemble or open");
 }

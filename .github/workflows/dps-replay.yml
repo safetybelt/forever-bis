@@ -1,0 +1,30 @@
+name: DPS cache replay
+
+on:
+  schedule:
+    - cron: "21 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - id: build
+        run: |
+          make prepare
+          GOWORK="$PWD/.build/go.work" go build -tags=with_db -o .build/bis ./cmd/bis
+          echo "fingerprint=$(.build/bis -sim-fingerprint dps_priest)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .build/simulations
+          key: sims-v1-dps_priest-${{ steps.build.outputs.fingerprint }}-replay
+          restore-keys: sims-v1-dps_priest-${{ steps.build.outputs.fingerprint }}-
+      - run: node scripts/dps-replay.mjs
