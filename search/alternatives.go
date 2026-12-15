@@ -389,9 +389,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 		base := e.alternativeBase(winner, slot, item)
 		var variants []loadout
-		if base != winner && base[slot].ItemKey == item.Key() {
-			variants = []loadout{base}
-		} else if leader, ok := confirmed[slot]; ok && base == winner && leader[slot].ItemKey == item.Key() {
+		if leader, ok := confirmed[slot]; ok && base == winner && leader[slot].ItemKey == item.Key() {
 			// Refine already screened every enchant on this candidate and confirmed its leader.
 			variants = []loadout{leader}
 		} else {
@@ -413,11 +411,19 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			continue
 		}
 		e.screened[slot][item.Key()] = true
-		if e.policy == nil {
+		// The retained pair always gets a row. Measure its enchant variants
+		// against the retained setup, even if another item wins every group.
+		if e.policy == nil || base != winner && base[slot].ItemKey == item.Key() {
 			candidates[item.Key()] = variants
+		}
+		if e.policy == nil {
 			continue
 		}
-		for name, size := range e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey]) {
+		sizes := e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey])
+		if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) {
+			sizes["two-hand"] = 1
+		}
+		for name, size := range sizes {
 			g := groups[name]
 			if g == nil {
 				g = &selectionGroup{size: size}
@@ -440,10 +446,9 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 	}
 	for key, row := range leaders {
-		candidates[key] = []loadout{row.gear}
-	}
-	if (slot == adapter.MainHand || slot == adapter.OffHand) && e.bestPair[slot].ID != 0 {
-		candidates[e.bestPair[slot].ItemKey] = []loadout{e.bestPair}
+		if _, retained := candidates[key]; !retained {
+			candidates[key] = []loadout{row.gear}
+		}
 	}
 	// Pool order is also the tie-breaker for equal measured scores.
 	for _, item := range e.selected.BySlot[slot] {
@@ -568,6 +573,24 @@ func (e *engine) slotFloor(winner loadout, slot adapter.ItemSlot) (Metrics, erro
 	return floor, nil
 }
 
+// Keep the best measured setup of the other weapon type even below the floor
+// or outside the ordinary selection groups. Pool order breaks measured ties.
+func (e *engine) requiredWeaponRow(winner loadout, slot adapter.ItemSlot, swaps []swapResult) loadout {
+	if slot != adapter.MainHand && slot != adapter.OffHand {
+		return loadout{}
+	}
+	if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 {
+		best := contender{score: math.Inf(-1)}
+		for _, swap := range swaps {
+			if swap.slot == slot && e.twoHand(swap.gear) && swap.score > best.score {
+				best = swap.contender
+			}
+		}
+		return best.gear
+	}
+	return e.bestPair
+}
+
 func (e *engine) report(build string, winner loadout, finalists []contender, swaps []swapResult, publish bool) (BuildSearch, error) {
 	best, err := e.set(winner)
 	if err != nil {
@@ -615,6 +638,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			r.Alternatives[name] = []Alternative{}
 		}
 		var options []Alternative
+		required := e.requiredWeaponRow(winner, slot, swaps)
 		for _, swap := range swaps {
 			if swap.slot != slot || swap.gear[i].ItemKey == p.ItemKey {
 				continue
@@ -622,8 +646,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			m := e.measured[swap.gear]
 			// Compare in units of DPS so even a zero or negative synthetic floor
 			// has a well-defined margin.
-			isBestPair := swap.gear == e.bestPair && (slot == adapter.MainHand || slot == adapter.OffHand)
-			if !isBestPair && !aboveFloor(m.metrics, floor) {
+			if swap.gear != required && !aboveFloor(m.metrics, floor) {
 				continue
 			}
 			item := e.all.entry(slot, swap.gear[i])
@@ -642,8 +665,9 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		counts := make(map[string]int)
 		equipped := e.all.items[i][p.ItemKey]
 		for _, row := range options {
-			keep := row.Change.Tie || row.PairedWith != nil && e.bestPair[slot].ID == row.Item.ID && e.bestPair[slot].SuffixID == row.Item.SuffixID
-			for group, limit := range e.selectionGroups(e.all.items[i][pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}], equipped) {
+			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
+			keep := row.Change.Tie || key == required[slot].ItemKey
+			for group, limit := range e.selectionGroups(e.all.items[i][key], equipped) {
 				counts[group]++
 				keep = keep || counts[group] <= limit
 			}

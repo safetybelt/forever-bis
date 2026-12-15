@@ -216,6 +216,122 @@ func TestLocalOptimumCrossesShortlistedHands(t *testing.T) {
 	}
 }
 
+func TestBestPairOwnWeaponProc(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	for _, hand := range []adapter.ItemSlot{mh, oh} {
+		t.Run(hand.String(), func(t *testing.T) {
+			staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+			main := fixtureWeapon(t, 22384, "MainHand", "Dagger")
+			off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+			if hand == oh {
+				off = fixtureWeapon(t, 871, "OneHand", "Dagger")
+			}
+			var winner, bare loadout
+			winner[mh] = piece{ItemKey: staff.Key()}
+			bare[mh], bare[oh] = piece{ItemKey: main.Key()}, piece{ItemKey: off.Key()}
+			proc := bare
+			proc[hand].enchant = 1900
+			e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, main}, oh: {off}}}, nil)
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+			e.hands = e.selected.BySlot
+			e.variants = map[adapter.ItemSlot]map[int32][]int32{}
+			e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {main.Key(): 0}, oh: {off.Key(): 0}}
+			e.all.enchants[hand][bare[hand].ID] = []*adapter.Enchant{{EffectId: 1900, ProcKind: 1}}
+			solo := bare
+			solo[oh] = piece{}
+			scores := map[loadout]float64{winner: 100, bare: 90, proc: 99, solo: 60, {}: 10}
+			wantFloor := -31.0 // 60 + (99 - 90), relative to 100 DPS.
+			if hand == mh {
+				solo[mh] = proc[mh]
+				scores[solo] = 84
+				wantFloor = -16
+			}
+			e.sims.(*weaponRanking).score = func(g loadout) float64 { return scores[g] }
+			for g, dps := range scores {
+				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Samples: 100}}}
+			}
+			swaps, err := e.alternatives(winner, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if e.bestPair != proc {
+				t.Errorf("best pair = %v, want %v", e.bestPair, proc)
+			}
+			report, err := e.report("fixture", winner, nil, swaps, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, slot := range []adapter.ItemSlot{mh, oh} {
+				rows := report.Alternatives[slot.String()]
+				partner := proc[otherHand(slot)]
+				if len(rows) != 1 || rows[0].Item.ID != proc[slot].ID || rows[0].Item.Enchant != proc[slot].enchant ||
+					rows[0].PairedWith == nil || rows[0].PairedWith.ID != partner.ID || rows[0].PairedWith.Enchant != partner.enchant ||
+					math.Abs(rows[0].Change.DPSPct+1) > 1e-10 {
+					t.Errorf("%s rows = %+v, want proc pair at 1%% loss", slot, rows)
+				}
+			}
+			if got := report.AlternativeSlots[oh.String()].FloorPct; math.Abs(got-wantFloor) > 1e-10 {
+				t.Errorf("off-hand floor = %g%%, want %g%%", got, wantFloor)
+			}
+		})
+	}
+}
+
+func TestPairPublishesBestMeasuredTwoHander(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	main := fixtureWeapon(t, 22384, "MainHand", "Dagger")
+	off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	weaker := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	stronger := fixtureWeapon(t, 943, "TwoHand", "Staff")
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{
+		mh: {weaker, fixtureWeapon(t, 871, "MainHand", "Dagger"), stronger, fixtureWeapon(t, 18832, "MainHand", "Dagger"), main},
+		oh: {off},
+	}}
+	var winner loadout
+	winner[mh], winner[oh] = piece{ItemKey: main.Key()}, piece{ItemKey: off.Key()}
+	solo, emptyMain := winner, winner
+	solo[oh], emptyMain[mh] = piece{}, piece{}
+	scores := map[loadout]float64{winner: 100, solo: 40, emptyMain: 85}
+	for _, item := range full.BySlot[mh] {
+		item.Sources = []adapter.ItemSource{{Category: "raid"}}
+		g := winner
+		g[mh] = piece{ItemKey: item.Key()}
+		if adapter.IsTwoHanded(item.Gear) {
+			g[oh] = piece{}
+			scores[g] = 75
+		} else if g != winner {
+			scores[g] = 95
+		}
+	}
+	var best loadout
+	best[mh] = piece{ItemKey: stronger.Key()}
+	scores[best] = 80
+	e := fixtureEngine(t, full, func(g loadout) float64 {
+		if g == best {
+			return 70 // Screen runner-up, high-precision winner.
+		}
+		return scores[g]
+	})
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+	for g, dps := range scores {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: dps, Samples: 100}}}
+	}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := report.Alternatives[mh.String()]
+	if len(rows) != 2 || rows[0].Metrics.DPS.Mean != 95 || rows[1].Item.ID != best[mh].ID ||
+		!rows[1].ReplacesOffHand || math.Abs(rows[1].Change.DPSPct+20) > 1e-10 {
+		t.Fatalf("main-hand rows = %+v, want leading one-hander and best two-hander at 20%% loss", rows)
+	}
+}
+
 func TestMeasuredProcPairSetsBothTablesAndFloor(t *testing.T) {
 	const mh, oh = adapter.MainHand, adapter.OffHand
 	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
