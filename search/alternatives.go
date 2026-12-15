@@ -280,7 +280,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	}
 	e.bestPair = pair
 	e.screened = make(map[adapter.ItemSlot]map[pool.ItemKey]bool)
-	var bySlot [len(winner)][]swapResult
+	bySlot := make([][]swapResult, len(winner))
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
 		bySlot[i], err = e.slotAlternatives(winner, slot, confirmed)
@@ -290,7 +290,8 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	}
 	// A proc or a weapon outside the shortlist can beat the bulk winner.
 	// Only the opposite hand's rows were measured with an obsolete partner.
-	for round := 0; e.bestPair[adapter.OffHand].ID != 0; round++ {
+	var rebuilds [len(winner)]int
+	for e.bestPair[adapter.OffHand].ID != 0 {
 		best := contender{e.bestPair, e.measured[e.bestPair].metrics.DPS.Mean}
 		var changed adapter.ItemSlot
 		for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
@@ -303,17 +304,77 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		if best.gear == e.bestPair {
 			break
 		}
-		if round == 2 {
-			return nil, fmt.Errorf("%s: measured weapon pair still improving after two additional rounds", e.id)
-		}
 		e.bestPair = best.gear
 		other := otherHand(changed)
+		// Each extra round can re-screen each hand once. If the last round
+		// is still improving, finish its fixed finalists together.
+		if rebuilds[other] == 2 {
+			if err := e.finishPairFinalists(bySlot); err != nil {
+				return nil, err
+			}
+			break
+		}
+		rebuilds[other]++
 		bySlot[other], err = e.slotAlternatives(winner, other, confirmed)
 		if err != nil {
 			return nil, err
 		}
 	}
-	return slices.Concat(bySlot[:]...), nil
+	return slices.Concat(bySlot...), nil
+}
+
+// Once the two rounds of pool screening are spent, the finalist weapons and
+// their enchants are fixed. Compare their legal pairs at reporting precision
+// so the winning row and column can be published without another pool screen.
+func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	legal := func(g loadout) bool {
+		_, ok := e.pair(g)
+		return ok && e.all.legal(g, e.limit)
+	}
+	best := contender{e.bestPair, e.measured[e.bestPair].metrics.DPS.Mean}
+	for _, main := range bySlot[mh] {
+		if main.gear[oh].ID == 0 {
+			continue
+		}
+		for _, off := range bySlot[oh] {
+			g := main.gear
+			g[oh] = off.gear[oh]
+			if !legal(g) {
+				continue
+			}
+			// Read just the paired objective. The simulation cache retains
+			// the request, without holding a matrix of samples in memory.
+			m, err := e.objectiveMetrics(g)
+			if err != nil {
+				return err
+			}
+			if m.DPS.Mean > best.score {
+				best = contender{g, m.DPS.Mean}
+			}
+		}
+	}
+	e.bestPair = best.gear
+	for _, hand := range []adapter.ItemSlot{mh, oh} {
+		rows := bySlot[hand][:0]
+		for _, row := range bySlot[hand] {
+			if row.gear[oh].ID != 0 {
+				g := best.gear
+				g[hand] = row.gear[hand]
+				if !legal(g) {
+					continue
+				}
+				m, err := e.measure(g)
+				if err != nil {
+					return err
+				}
+				row.contender = contender{g, m.metrics.DPS.Mean}
+			}
+			rows = append(rows, row)
+		}
+		bySlot[hand] = rows
+	}
+	return nil
 }
 
 func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
@@ -462,22 +523,22 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 	}
 }
 
-// Floors need only the objective and its paired samples. An empty weapon
-// slot can legitimately deal zero DPS and needs no mana or set-bonus sim.
-func (e *engine) floorMetrics(g loadout) (Metrics, error) {
+// Read the objective and its paired samples without retaining a full set.
+// Empty weapon slots can legitimately deal zero DPS.
+func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 	if m, ok := e.measured[g]; ok {
 		return m.metrics, nil
 	}
 	pair, ok := e.pair(g)
 	if !ok {
-		return Metrics{}, fmt.Errorf("invalid professions for floor loadout")
+		return Metrics{}, fmt.Errorf("invalid professions for objective measurement")
 	}
 	m, err := e.sims.loadout(e.id, withGear(e.base, g, pair), e.cfg)
 	if err != nil {
 		return Metrics{}, err
 	}
 	if m.DPS.Samples == 0 {
-		return Metrics{}, fmt.Errorf("%s: floor sim has no samples", e.id)
+		return Metrics{}, fmt.Errorf("%s: objective sim has no samples", e.id)
 	}
 	return Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}, nil
 }
@@ -486,11 +547,11 @@ func (e *engine) slotFloor(winner loadout, slot adapter.ItemSlot) (Metrics, erro
 	empty, bare := winner, winner
 	empty[slot] = piece{}
 	bare[slot].enchant = 0
-	emptySlot, err := e.floorMetrics(empty)
+	emptySlot, err := e.objectiveMetrics(empty)
 	if err != nil {
 		return Metrics{}, err
 	}
-	withoutEnchant, err := e.floorMetrics(bare)
+	withoutEnchant, err := e.objectiveMetrics(bare)
 	if err != nil {
 		return Metrics{}, err
 	}

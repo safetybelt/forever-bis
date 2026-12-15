@@ -290,6 +290,90 @@ func TestMeasuredProcPairSetsBothTablesAndFloor(t *testing.T) {
 	}
 }
 
+// Each improvement exposes the next one in the opposite table. The final
+// round must produce a coherent report even when a single-slot loop would
+// need more than two additional passes.
+func TestMeasuredPairAtRoundLimit(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff}}}
+	var mains, offs []piece
+	for _, id := range []int32{871, 18832, 19346, 22384} {
+		item := fixtureWeapon(t, id, "MainHand", "Dagger")
+		full.BySlot[mh] = append(full.BySlot[mh], item)
+		main := piece{ItemKey: item.Key()}
+		if len(mains) > 0 {
+			main.enchant = 1900
+		}
+		mains = append(mains, main)
+	}
+	for _, id := range []int32{13351, 19366, 19891, 23029} {
+		item := fixtureWeapon(t, id, "OffHand", "OffHand")
+		full.BySlot[oh] = append(full.BySlot[oh], item)
+		offs = append(offs, piece{ItemKey: item.Key()})
+	}
+	var winner loadout
+	winner[mh] = piece{ItemKey: staff.Key()}
+	e := fixtureEngine(t, full, nil)
+	e.hands = full.BySlot
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.variants = map[adapter.ItemSlot]map[int32][]int32{}
+	e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {}, oh: {}}
+	for _, m := range mains {
+		e.handEnchants[mh][m.ItemKey] = 0
+		if m.enchant != 0 {
+			e.all.enchants[mh][m.ID] = []*adapter.Enchant{{EffectId: m.enchant, ProcKind: 1}}
+		}
+		for _, o := range offs {
+			e.handEnchants[oh][o.ItemKey] = 0
+			var g loadout
+			g[mh], g[oh] = m, o
+			bare := g
+			bare[mh].enchant = 0
+			e.measured[bare] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 70}}}
+			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 75}}}
+		}
+	}
+	var want loadout
+	for i, hands := range [][2]int{{0, 0}, {1, 0}, {1, 1}, {2, 1}, {2, 2}, {3, 2}} {
+		want[mh], want[oh] = mains[hands[0]], offs[hands[1]]
+		e.measured[want] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: float64(90 + i)}}}
+	}
+	// Only the final joint comparison sees the strongest off hand with the
+	// last main hand. Reusing either stale table would miss it.
+	want[oh] = offs[3]
+	e.measured[want] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 96}}}
+	e.sims.(*weaponRanking).score = func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }
+	rows, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.bestPair != want {
+		t.Fatalf("best measured pair = %v, want %v", e.bestPair, want)
+	}
+	for _, hand := range []adapter.ItemSlot{mh, oh} {
+		count := 0
+		found := false
+		for _, row := range rows {
+			if row.slot != hand {
+				continue
+			}
+			count++
+			found = found || row.gear == want && row.score == 96
+			if other := otherHand(hand); row.gear[other] != want[other] {
+				t.Fatalf("stale %s partner for %v", hand, row.gear[hand])
+			}
+		}
+		wantCount := len(mains)
+		if hand == oh {
+			wantCount = len(offs)
+		}
+		if !found || count != wantCount {
+			t.Fatalf("%s: found best = %t, measured rows = %d", hand, found, count)
+		}
+	}
+}
+
 func TestExhaustiveOneHandPairBatches(t *testing.T) {
 	const mh, oh = adapter.MainHand, adapter.OffHand
 	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
