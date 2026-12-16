@@ -6,12 +6,96 @@
     }
   },
   "alternatives": {
-    "ItemSlotHead": []
+    "ItemSlotHead": [
+      {
+        "item": {
+          "identical": [
+            {
+              "id": 24,
+              "name": "Scout Cap",
+              "armor_type": "ArmorTypeLeather",
+              "sources": [
+                {
+                  "category": "quest"
+                }
+              ],
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Horde"
+                }
+              ]
+            }
+          ],
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotHead",
+          "id": 22,
+          "name": "Keeper Cap",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 94,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": 0,
+          "error_pct": 0.5,
+          "tie_with_bis": true,
+          "mana_left_delta": 0,
+          "seconds_oom_delta": 0
+        }
+      }
+    ]
   },
   "best": {
     "wowsims_link": "https://wowsims.com/forever/rogue/dps/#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",
     "gear": [
       {
+        "identical": [
+          {
+            "id": 23,
+            "name": "Outrider Crown",
+            "armor_type": "ArmorTypeLeather",
+            "sources": [
+              {
+                "category": "pvp"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Horde"
+              }
+            ]
+          }
+        ],
         "stats": {
           "StatStamina": 12
         },
@@ -70,6 +154,24 @@
         "wowsims_link": "https://wowsims.com/forever/rogue/dps/#eJzUGVtsHNXVZ3a9Hh/nYR+/1jfGuZ6ExGzqZHfsDXlA41cCxoEYkjSm/cnGnngHr2esmXECiFYpFQVBKzUtNIVKlKZGpYhG4JK0SlsKKjICFSRQVSpAlKRFof1CqQrSFsnVzN5dzz68hihVy3x4584997zueRtbZaiFMHDogIOQhCk4BnAfwGMATwCQ7O1KW4C91i0Ha4MshEG5pjaoNHf8+ccro59sfxIqv6X/5Scrn4b3dv4KHt7VlzkBPXBWWh2NxruiXWpUjcY6u9RoNNalegu1S43F47Hz0ntdWIdVrBID8umUEsIgSp1dSOLTBUOpwkoMdKo2bkCOjekQYe1eJ2E5fNDgex0tkXKSrAorO4Lyv5cL4JhNnWyDAN5va3zn7VOmrfFea9K0zkMdrrwxoRtOQjfEDl0A9jfAt4DeBPwFsKcB+6l3EWrYlA7VY52Lt3fy0LSd5HumNEOzsDayQgaStlW4KkIpaqNO48jSoWZsdKG/lDB0O8kPmxYfSEwmxjVsS4dWYYsP09GkZgg43RjHq9h6XKEsQzwvuyKCPGdiY6RerqSq21yNPTKSIXW1javToVZk/dOWpRkOHzZ1w7F5SrNt7iQTBo976rxnhE4C+xHgQ0DfBTzEDiJTwosK1Ec9ZdlXFL6kCEvxhTVKNVapQprMD32ZjeCNbEhcgCDcya9LWJbpaNiQDtXhytznjO6wNR1qweYF4KRpO6k7+I26bWtjnolI8gsr6F1gbwO+DvQaIGdtuExBlE+CS3nOLNJ2AcQFIx/igoEqi2a+nYQsDWxTWssqrgDruQKs54xCzk6n8iFOpzxrC5J0p7C2LZkb/rtB69haZCycOf5GUByXZwUiF1x+5zGgKNuIzdToI1H9RlBsqvUoZwFz3kltrBXDrAlxFqowIH/UHQaUVRfsuX8Nb6ugVsbOQzM27jQ0a/wOPmyaKd0Y5/1JbXTCpq+xu9BiU3gtbRcX22eaDh8y9MMaHzLMo4aQKXA3VLgkEbqKpIziJurEFqW5PArfAfeg/O3v3UyD7Dr8Il1TCBGP5smzXKnJ6uHExd3+5TuPgcuVfGaCNDaKu+mGrOrOTGCYmnxwWH0Ssq++HReh2HFffWRL6PvMBF3DtuEaaveRWeK0izV3ei1TMBxpkkMkPynOMxlDGIxt3DqZBacN7CoRO64zzEmN75y2tIkE7+R7k+Z0aoz3J2zHA565uNszrVbGCkxLcHI6FQYWRCnM6FVgrwA+D/RbwLvYnXglrSlUeyyOK5XlWHNeljHUAfL7p4YxRpuyqpq5uLvwhBov8aWNWkt8zRklXsu2e/uBPKvK+KbICp18t3mUD0xbCUc3DayZBTkjbti779pPttMq1lJsmyJBkeuqDUQeQMgH0M0EE/Q6sNcAXwR6ATz15YT+4Ds3LyzmjwFuZ1uL8XjqK1JWIViXL5I+MIKrlBZsTocakHbp40mH9x4ypx3umHynMYZXKevxynRIwWxm7OTDlnbEjdB7nKRm8V26G0U1y86/pI/n97jE5AdG6FlgzwA+DnQScH06tBaVXoebFu/TUuZRvtcY4P0pfWrK9f99SUuzk2ZqTCSL3kPmEc0D8dKBb/+/wvT7p4ZF9P+om04DmwV8AuhxwKtZXOTsBS3GsZ1WL5z947PhEvexkDNdIXYlUik+ODmpG5rhIEVq5ZBnjPLFgKurmZHPzHnGAk9kLVA+Z9BzEvu1hM9IdErC+4HdC0VsxXE9XVmC2bp0aAUuc2uMvsTohO0kDuWioB+wCzvYOqx5I+gKHpA//OvQ4jchHP6cEYbPIpvrKIU3s7D4eH4Pbmbd+XnubcOrd0Ki3nlA1Dtddv65MhfiSifPjNAfgL0M+Dug38CStRKuYe1YpVRiIB2oEIgHdMu5gw9o2pgtMo3DLGyONMpBqr7N5TaUK8e6bTxA+0Xw9W161akas3FVpEUO0fKzgBiU548BSbWVInjZoo7xV1S6k8yWM544cyYdYPtxiAZL3W69UocrZ2HZAurw0iK71D3wlyT2ooRnJfql5DfGU8dvDkMpakvqcg7Y76HcDXml9ppIu1zpuU3LrNQkAwnv+aibibfjI2WRLNSii4cXng5dgasGDT6QMMY1i5uHuShV+hNeqCqbGDJRriBL9o46+hHNDXw3mQ6/RUuMZa7o+Aj9VGIzEp6Q6EFpaS29BOzF8loaoD5cG1GEltis1JynpeqLAfcKXb/9nKgpF2joBwH2UADvD9C9AWxU6i/JzC6XAuePlcfy/6NAdLuktelQO66+Xps0N2Qbns5Mwe31mfv0STfy5sXUOXNpBnPh4C2JvSnhqxK9IsKBP0H4imNXbZd6dZcrQjz6uYoQj46EA5Fri0cREdYhVJYj4ivFM3frIXjuQGTfYr2WW0cuVdWrTdhgZcvWXPW8Naq25F8gVWMVVh5OpGxNvaJ4HOLfbisxFik4XjiO8W+3L9Ivk9e2ONa0pq5dNDP6EW0uM5GgFmrGBdgFv5ifVDnWD1u6yfem9FGNJ4wxPqCPan7MG8tZMhV2GnF1sIQlUjep2BRpkIMknwVhw9nsH06HGktyoa7H+gLSus2jVFjBRtWhMhZOG9kXimq/WBmq13yawp5KShO11U1lnYkKbO/quLquVMFJosO7QcBttlVtER8kty0vPfjDGNuEtcoKXDYL1Z7/uLWRV4sFadlZ3ze3XcBAbLOt3lTOCylKG0s0EGUihHrr0mUyxalrMQnKof7qp4k8Xt3oC9tum+1veDPzjsyQwd3roHX+ZUukWQ76xgnVJ6vElvoNKBdrSKNRP00fziE26J8nnJnIthdnJsLgUawsSdHrtAKeUeS21QPFEyHqZ73ZbqFS/ubxXMcd9C8C/oXkX4C7UFeX6ABIhA5JvttQXwYML2Rg1/bc/JuJQPQU0M8ysuT1A4LvORMbIiQcAS8GMvv3+LNZ8Wy23HixeIxWLi8KJ8yOrWO2+kNYsqSg2+mI1/3kCSS8E7/CbkXXjF2AyiKAbttrjQIlWyOutJXvgNSnoHgkTCeAHoS8WXJxJ/7ISFmtLdQHi+YOkVMXzwAllPkEFI2q6UGg45diD2W4X4rzYpsoZnX/ouNz2kZb8irIPE37BtVzZlHX+IH0ffh6oMJ7Gno+DLwr/QOCKGGF8mig2v1YcexwT537W1GxsaflkYfd5+Ud7Ye950871I8lviPyvFTxP3mcnuzb5XmGSuNb9/O87zOvxnuz75fr2er+qbhlpieLuecgTD35T7iz5paEPsb3JaxxzbkP4GHIYH5vRx+ToVbK/GcwClugB66HYTgISZiC24P/GQCeYnVz",
         "gear": [
           {
+            "identical": [
+              {
+                "id": 23,
+                "name": "Outrider Crown",
+                "armor_type": "ArmorTypeLeather",
+                "sources": [
+                  {
+                    "category": "pvp"
+                  }
+                ],
+                "restrictions": [
+                  {
+                    "kind": "faction",
+                    "faction": "Horde"
+                  }
+                ]
+              }
+            ],
             "stats": {
               "StatStamina": 12
             },
@@ -137,6 +239,7 @@
       },
       "best_without": {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -187,7 +290,7 @@
   "rotation": {
     "upstream_file": "ui/specs/rogue/dps/apls/default.apl.json"
   },
-  "schema_version": 4,
+  "schema_version": 5,
   "spec": "rogue",
   "talent_comparison": [
     {
@@ -367,6 +470,24 @@
         "wowsims_link": "https://wowsims.com/forever/rogue/dps/#eJzUGVtsHNXVZ3a9Hh/nYR+/1jfGuZ6ExGzqZHfsDXlA41cCxoEYkjSm/cnGnngHr2esmXECiFYpFQVBKzUtNIVKlKZGpYhG4JK0SlsKKjICFSRQVSpAlKRFof1CqQrSFsnVzN5dzz68hihVy3x4584997zueRtbZaiFMHDogIOQhCk4BnAfwGMATwCQ7O1KW4C91i0Ha4MshEG5pjaoNHf8+ccro59sfxIqv6X/5Scrn4b3dv4KHt7VlzkBPXBWWh2NxruiXWpUjcY6u9RoNNalegu1S43F47Hz0ntdWIdVrBID8umUEsIgSp1dSOLTBUOpwkoMdKo2bkCOjekQYe1eJ2E5fNDgex0tkXKSrAorO4Lyv5cL4JhNnWyDAN5va3zn7VOmrfFea9K0zkMdrrwxoRtOQjfEDl0A9jfAt4DeBPwFsKcB+6l3EWrYlA7VY52Lt3fy0LSd5HumNEOzsDayQgaStlW4KkIpaqNO48jSoWZsdKG/lDB0O8kPmxYfSEwmxjVsS4dWYYsP09GkZgg43RjHq9h6XKEsQzwvuyKCPGdiY6RerqSq21yNPTKSIXW1javToVZk/dOWpRkOHzZ1w7F5SrNt7iQTBo976rxnhE4C+xHgQ0DfBTzEDiJTwosK1Ec9ZdlXFL6kCEvxhTVKNVapQprMD32ZjeCNbEhcgCDcya9LWJbpaNiQDtXhytznjO6wNR1qweYF4KRpO6k7+I26bWtjnolI8gsr6F1gbwO+DvQaIGdtuExBlE+CS3nOLNJ2AcQFIx/igoEqi2a+nYQsDWxTWssqrgDruQKs54xCzk6n8iFOpzxrC5J0p7C2LZkb/rtB69haZCycOf5GUByXZwUiF1x+5zGgKNuIzdToI1H9RlBsqvUoZwFz3kltrBXDrAlxFqowIH/UHQaUVRfsuX8Nb6ugVsbOQzM27jQ0a/wOPmyaKd0Y5/1JbXTCpq+xu9BiU3gtbRcX22eaDh8y9MMaHzLMo4aQKXA3VLgkEbqKpIziJurEFqW5PArfAfeg/O3v3UyD7Dr8Il1TCBGP5smzXKnJ6uHExd3+5TuPgcuVfGaCNDaKu+mGrOrOTGCYmnxwWH0Ssq++HReh2HFffWRL6PvMBF3DtuEaaveRWeK0izV3ei1TMBxpkkMkPynOMxlDGIxt3DqZBacN7CoRO64zzEmN75y2tIkE7+R7k+Z0aoz3J2zHA565uNszrVbGCkxLcHI6FQYWRCnM6FVgrwA+D/RbwLvYnXglrSlUeyyOK5XlWHNeljHUAfL7p4YxRpuyqpq5uLvwhBov8aWNWkt8zRklXsu2e/uBPKvK+KbICp18t3mUD0xbCUc3DayZBTkjbti779pPttMq1lJsmyJBkeuqDUQeQMgH0M0EE/Q6sNcAXwR6ATz15YT+4Ds3LyzmjwFuZ1uL8XjqK1JWIViXL5I+MIKrlBZsTocakHbp40mH9x4ypx3umHynMYZXKevxynRIwWxm7OTDlnbEjdB7nKRm8V26G0U1y86/pI/n97jE5AdG6FlgzwA+DnQScH06tBaVXoebFu/TUuZRvtcY4P0pfWrK9f99SUuzk2ZqTCSL3kPmEc0D8dKBb/+/wvT7p4ZF9P+om04DmwV8AuhxwKtZXOTsBS3GsZ1WL5z947PhEvexkDNdIXYlUik+ODmpG5rhIEVq5ZBnjPLFgKurmZHPzHnGAk9kLVA+Z9BzEvu1hM9IdErC+4HdC0VsxXE9XVmC2bp0aAUuc2uMvsTohO0kDuWioB+wCzvYOqx5I+gKHpA//OvQ4jchHP6cEYbPIpvrKIU3s7D4eH4Pbmbd+XnubcOrd0Ki3nlA1Dtddv65MhfiSifPjNAfgL0M+Dug38CStRKuYe1YpVRiIB2oEIgHdMu5gw9o2pgtMo3DLGyONMpBqr7N5TaUK8e6bTxA+0Xw9W161akas3FVpEUO0fKzgBiU548BSbWVInjZoo7xV1S6k8yWM544cyYdYPtxiAZL3W69UocrZ2HZAurw0iK71D3wlyT2ooRnJfql5DfGU8dvDkMpakvqcg7Y76HcDXml9ppIu1zpuU3LrNQkAwnv+aibibfjI2WRLNSii4cXng5dgasGDT6QMMY1i5uHuShV+hNeqCqbGDJRriBL9o46+hHNDXw3mQ6/RUuMZa7o+Aj9VGIzEp6Q6EFpaS29BOzF8loaoD5cG1GEltis1JynpeqLAfcKXb/9nKgpF2joBwH2UADvD9C9AWxU6i/JzC6XAuePlcfy/6NAdLuktelQO66+Xps0N2Qbns5Mwe31mfv0STfy5sXUOXNpBnPh4C2JvSnhqxK9IsKBP0H4imNXbZd6dZcrQjz6uYoQj46EA5Fri0cREdYhVJYj4ivFM3frIXjuQGTfYr2WW0cuVdWrTdhgZcvWXPW8Naq25F8gVWMVVh5OpGxNvaJ4HOLfbisxFik4XjiO8W+3L9Ivk9e2ONa0pq5dNDP6EW0uM5GgFmrGBdgFv5ifVDnWD1u6yfem9FGNJ4wxPqCPan7MG8tZMhV2GnF1sIQlUjep2BRpkIMknwVhw9nsH06HGktyoa7H+gLSus2jVFjBRtWhMhZOG9kXimq/WBmq13yawp5KShO11U1lnYkKbO/quLquVMFJosO7QcBttlVtER8kty0vPfjDGNuEtcoKXDYL1Z7/uLWRV4sFadlZ3ze3XcBAbLOt3lTOCylKG0s0EGUihHrr0mUyxalrMQnKof7qp4k8Xt3oC9tum+1veDPzjsyQwd3roHX+ZUukWQ76xgnVJ6vElvoNKBdrSKNRP00fziE26J8nnJnIthdnJsLgUawsSdHrtAKeUeS21QPFEyHqZ73ZbqFS/ubxXMcd9C8C/oXkX4C7UFeX6ABIhA5JvttQXwYML2Rg1/bc/JuJQPQU0M8ysuT1A4LvORMbIiQcAS8GMvv3+LNZ8Wy23HixeIxWLi8KJ8yOrWO2+kNYsqSg2+mI1/3kCSS8E7/CbkXXjF2AyiKAbttrjQIlWyOutJXvgNSnoHgkTCeAHoS8WXJxJ/7ISFmtLdQHi+YOkVMXzwAllPkEFI2q6UGg45diD2W4X4rzYpsoZnX/ouNz2kZb8irIPE37BtVzZlHX+IH0ffh6oMJ7Gno+DLwr/QOCKGGF8mig2v1YcexwT537W1GxsaflkYfd5+Ud7Ye950871I8lviPyvFTxP3mcnuzb5XmGSuNb9/O87zOvxnuz75fr2er+qbhlpieLuecgTD35T7iz5paEPsb3JaxxzbkP4GHIYH5vRx+ToVbK/GcwClugB66HYTgISZiC24P/GQCeYnVz",
         "gear": [
           {
+            "identical": [
+              {
+                "id": 23,
+                "name": "Outrider Crown",
+                "armor_type": "ArmorTypeLeather",
+                "sources": [
+                  {
+                    "category": "pvp"
+                  }
+                ],
+                "restrictions": [
+                  {
+                    "kind": "faction",
+                    "faction": "Horde"
+                  }
+                ]
+              }
+            ],
             "stats": {
               "StatStamina": 12
             },

@@ -83,6 +83,7 @@ type Weapon struct {
 }
 
 type Item struct {
+	Identical         []IdenticalItem      `json:"identical"`
 	Stats             map[string]float64   `json:"stats"`
 	ArmorType         string               `json:"armor_type,omitempty"`
 	WeaponType        string               `json:"weapon_type,omitempty"`
@@ -116,7 +117,7 @@ func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 			break
 		}
 	}
-	item := Item{
+	item := Item{Identical: []IdenticalItem{},
 		Slot: slot.String(), ID: p.ID, SuffixID: p.SuffixID, SuffixName: i.SuffixName,
 		Name: i.DisplayName, Ilvl: ilvl, Stats: i.Stats.NamedStats(),
 		Enchant: p.enchant, EnchantName: enchant.GetName(), EnchantSpellID: enchant.GetSpellId(),

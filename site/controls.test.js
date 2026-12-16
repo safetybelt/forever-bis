@@ -436,3 +436,62 @@ test("The mobile stylesheet stacks the gear and its inline panels below 640 pixe
     );
   }
 });
+test("Identical members expand in place and follow source and faction selection", () => {
+  const { visible, panel, pick } = browser(fixture("rogue"));
+  const head = () => visible("Head")[0];
+  const gearRow = panel("Head").closest("tr").previousElementSibling;
+  const chip = head().querySelector("details.identical");
+  assert.equal(visible("Head").length, 1);
+  assert.equal(chip.querySelector("summary").textContent, "+1 identical");
+  chip.toggleAttribute("open", true);
+  assert.match(chip.textContent, /Identical for this spec/);
+  assert.equal(chip.querySelector("[data-types]").textContent, "Cloth, Leather");
+  assert.deepEqual(
+    Array.from(chip.querySelectorAll("li .item a"), (a) => [a.textContent, a.href]),
+    [
+      ["Keeper Cap", "https://www.wowhead.com/forever/item=22"],
+      ["Scout Cap", "https://www.wowhead.com/forever/item=24"],
+    ],
+  );
+  assert.match(chip.querySelectorAll("li")[1].textContent, /Horde only.*Leather.*Quest/);
+  assert.match(gearRow.querySelector(".identical summary").textContent, /\+1 identical/);
+  pick("source", "quest");
+  const shown = () =>
+    Array.from(head().querySelectorAll("td:first-child [data-choice]")).find((v) => !v.hidden)
+      .textContent;
+  assert.match(shown(), /Scout Cap/);
+  pick("faction", "Alliance");
+  assert.equal(visible("Head").length, 0);
+  pick("source", "");
+  assert.match(shown(), /Keeper Cap/);
+  assert.ok(head().querySelector(".identical").hidden);
+  assert.doesNotMatch(displayedText(head()), /Scout Cap/);
+  pick("faction", "Horde");
+  assert.match(displayedText(gearRow), /Outrider Crown.*Identical/);
+  assert.doesNotMatch(displayedText(gearRow), /%|Crown of the Owl/);
+  assert.match(
+    displayedText(panel("Head").querySelector(".reference")),
+    /Outrider Crown.*Identical/,
+  );
+});
+test("The faction picks a usable alternative member and keeps a five-group panel", () => {
+  const r = fixture("rogue");
+  const [group] = r.alternatives.ItemSlotHead;
+  group.item.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  for (let n = 0; n < 6; n++) {
+    r.alternatives.ItemSlotHead.push({
+      ...group,
+      item: { ...group.item, id: 1000 + n, name: `Helm ${n}`, restrictions: [], identical: [] },
+    });
+  }
+  const { pick, visible } = browser(r);
+  assert.equal(visible("Head").length, 5);
+  pick("faction", "Horde");
+  const rows = visible("Head");
+  assert.equal(rows.length, 5);
+  assert.match(displayedText(rows[0]), /Scout Cap/);
+  assert.doesNotMatch(displayedText(rows[0]), /Keeper Cap/);
+  assert.match(displayedText(rows[4]), /Helm 3/);
+  pick("source", "quest");
+  assert.equal(visible("Head").length, 1);
+});

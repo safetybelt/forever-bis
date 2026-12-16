@@ -17,6 +17,7 @@
     "ItemSlotHead": [
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -71,6 +72,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -127,6 +129,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -182,6 +185,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -238,6 +242,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -288,6 +293,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -336,6 +342,7 @@
       },
       {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -386,6 +393,7 @@
     "ItemSlotMainHand": [
       {
         "paired_with": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -409,6 +417,7 @@
           "unsimulated_effect": false
         },
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -459,6 +468,7 @@
     "ItemSlotOffHand": [
       {
         "paired_with": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -482,6 +492,7 @@
           "unsimulated_effect": false
         },
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -534,6 +545,7 @@
     "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
     "gear": [
       {
+        "identical": [],
         "stats": {
           "StatStamina": 12
         },
@@ -564,6 +576,7 @@
         "unsimulated_effect": true
       },
       {
+        "identical": [],
         "stats": {
           "StatStamina": 12
         },
@@ -619,6 +632,7 @@
       "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VsRATKhI2YAyGqtmJryvy+0LqYQm2wPco++lF3x7cz055DHBgm4xIW1rStqyYKc2YadoxM2rbUkoZi0oZqxL1LaE1UqNoY0D4kIbqK0akTMYZ5UNlojPgWpH4UWWFRkpoxUA79KOKJGriWWTCzVXqyb/yKvVkh3e8xSs0UoZeJkcZ7SW0uvgxMYr9kT6mcrKgiAD6kJpyrAZB1C7cXr2WyWdXb/KwGEEhdAyWgaHKdiq6DqiVoCV2TuED4siBqjso+zzLDRHuabT+91bAHsx3zXEU3VgTXsPH2U76yfsZnUZK0GvokriIw1zgf0YQtXLTx3b1Cmrv1NYWrPHWBZV6EocKoCNlj+eFO6m/O2k8PsYvi2k8JU56Uh2+d/SMu8fuJX/Q+kKewj5ZvEeVJs44+3SXNOhPaOogYWA8o5pbUtaWnH73ryinncHihos3idGlJj4krB8knIi8Jso/Qd5pR4eDmd/rnXh1IL+5Y59vx4eFuPtR5jadtrKThtzWN7gbnMtkF8NXM7duXM+vA2yAp7yXmBIMQsR7KSRMggPTkII0LEMO7qi/BgCi2Z0v",
       "gear": [
         {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -677,6 +691,7 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -707,6 +722,7 @@
             "unsimulated_effect": true
           },
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -769,6 +785,7 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzwcY0xgfxRBTNdnYVlH640PZl6DZp1Uyo1+XxPe55IMibEDgYWb7ec8O3MtM+KrgwiYZFI6whWPbUUtYUctyotaY4wghRHRMiGiFyG8IrZIqRQdDPIBUqy2ZkRIZYVTvLxGDga4USBBllq8nuVIItcIgykjGLDyDjHu5ci3xT165lmjzjjV5+XrSNErkMKPdhGaXfpQPYW+kh8k6mZN4CANILTFcBRWV87eWr6ZzmeUbepgPIucGqiVgKLOtsmEAKkVoip2V9CP80J6qNyj7NK2bPNzVaB/0V8Duz3bM6cg7scL9hg/T7fTjd1MGjRSh29BFfgEHdI4HTBWVUsPHZuUyKm/l5hbskeYF5VoC+/NgIGWPZrk3abAzaSw2rF/ik3iSn/Cl2nz/6Bv3jp1L/qL1mTyBXTJ/l0oNnHZ36UdSpz+hoYOEgfmUKl5JWllwe72vJJ1y+wprHl7HhxYaeB+3f5BwPPKKSP8FObcV7Q+mfq93/OWe/PqWc64V7xdi3kuaWXdbym4Kshvf4I46k87Mh6+kb16/llsFWANfeSc+wRloxP+bCBgHFyYhCSlYhCzcln8NAE5Bn44=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -799,6 +816,7 @@
             "unsimulated_effect": true
           },
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -855,6 +873,7 @@
       },
       "unavailable_items": [
         {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -896,6 +915,7 @@
       },
       "best_without": {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -953,7 +973,7 @@
   "rotation": {
     "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
   },
-  "schema_version": 4,
+  "schema_version": 5,
   "spec": "mage",
   "talent_comparison": [
     {
@@ -1112,6 +1132,7 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE1oE1EQ3nlvk7ydRbpdf9i+lpKu1tZI5e3GlcZL1oJYbaSheC5JrbWBYoMEEU81eCiIXhShOYjEHqTgJbf05DEeCiKoN1uCBz0IDYIGT7LZ/BX8uRT8Fnbnzcz3vW/msDjAQAMDwjAKKViELKwArAI8A3gBoLNGlYwDzweYrDE+iiGmarKxraL0x4eyL0GzT6tkRr8uie9zyQdF2IDAw8z2854duJeZ8FXBhU0yKBxhC8e2o5awopblRK0xxxFCiOiYENEKkd8QWiVVig6GeACpVlsyIyUywqjeXyIGA10pkCDKLF9PcqUQaoVBlJGMWXgGGfdy5Vrin7xyLdHmHWvy8vWkaZTIYUa7Cc0u/Sgfwt5ID5N1MifxEAaQWmK4Cioq528tX03nMss39DAfRM4NVEvAUGZbZcMAVIrQFDsr6Uf4oT1Vb1D2aVo3ebir0T7or4Ddn+2Y05F3YoX7DR+m2+nH76YMGilCt6GL/AIO6BwPmCoqpYaPzcplVN7KzS3YI80LyrUE9ufBQMoezXJv0mBn0lhsWL/EJ/EkP+FLtfn+0TfuHTuX/EXrM3kCu2T+LpUaOO3u0o+kTn9CQwcJA/MpVbyStLLg9npfSTrl9hXWPLyODy008D5u/yDheOQVkf4Lcm4r2h9M/V7v+Ms9+fUt51wr3i/EvJc0s+62lN0UZDe+wR11Jp2ZD19J37x+LbcKsAa+8k58gjPQiP83ETAOLkxCElKwCFm4Lf8aAD1Bn4o=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -1142,6 +1163,7 @@
             "unsimulated_effect": true
           },
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -1368,6 +1390,7 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IG1kYn++9yeTLy2LiU+Pk6e4ms+rKgDKT7KxmLxllFxZsiYjnYkStAanSeig92dKDl/ZSKFVoqX8OJaUHc2rTSxEESyn01IKHVnKqh1JtoS09lPImmYpFvFTo7zDv432/7zff7zcwrBUhCjokoBNGYBJmYA5gHuA2wB0Ajl6X9IIoa6hGUaiMYMyIRzcLnW+mrA+jg1eWoQiBq4VXK5FtuFzor06AC2WSTFnpVMqxbMuyrHRXl+WkHVnadspOp+2UY28S9RmhFfIwwP5lQRFgNLo3ZWRK5G+k3CyRPxF4vERiCBwXSYBR3MgJLH6rFoOy2hkXGlMZ6bJ9FdwZ/xGVdE1lI2d0lkg70qPG/SGjNrQUMZpLpBEpxy1PeCnic/gfIsmiZh2qnIwq1VunvQK/MHYyfyafGJ6enjrH60WEhUuATMWbZV2HfxTeKoQ3p3FaAUW+hkG6AgFG+3L/8YT4jTWZDahxLMo7XMtVKT3ywPt53iHaWIsZR+B16xBmFFdGOYkGdJAEBo48cC3HLdHN2rjBYmYjAg+tg1ZdQvYZ2Azfwb5rfPtigCfF7x5b5aGyx777ZbC2X+1D8JDw09Sp2XPAKhMoU8AHeyf4r6LlEuiM4rVTot6MoOZlFGQBRjOZdvMGVM3KCHUzhhoPr+9nVFvQ99EmjCNI/u6SFefNh2fn+Nk1iQbGtrSgZ0aH7109yb0m12GXjF2kioe/3F36knyin2FZBsIIgnGLhmRLmZtw6+WpKN1ufHFB4nE2OeHheTb1kSSy5iOi/BTMun51PBg4XK/j3oH71adOn18fFzLyoQytur6yOwIzxfdwITyUL4wlhvNnT4/PzgMsQFV5O9svEKKk+he0oBdc+B8GYQQmYQbOq18HAOC0sh4=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -1575,6 +1598,7 @@
       "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
       "gear": [
         {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -1631,6 +1655,7 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },

@@ -19,7 +19,6 @@ import {
   statChanges,
   usable,
 } from "./items.js";
-
 const { top, per_source: perSource } = settings.alternatives;
 const factions = ["Alliance", "Horde"];
 const mainHand = "ItemSlotMainHand",
@@ -43,7 +42,6 @@ const slotOrder = [
   "OffHand",
   "Ranged",
 ].map((name) => `ItemSlot${name}`);
-
 function handOrder(row) {
   const { item, paired_with: pair } = row;
   return (item.slot === offHand ? [pair, item] : [item, pair]).filter(Boolean);
@@ -60,6 +58,54 @@ function manaChange(c) {
     c.seconds_oom_pct != null ? percent(c.seconds_oom_pct) : `${number(c.seconds_oom_delta)} s`;
   return `<small>Mana left ${mana} · Time out of mana ${oom}</small>`;
 }
+function members(item) {
+  return [item, ...(item.identical ?? [])];
+}
+function matching(row, side, category) {
+  return members(row.item).filter(
+    (item) =>
+      (side === "Any" || usable({ item, paired_with: row.paired_with }, side)) &&
+      (!category || item.sources.some((s) => s.category === category)),
+  );
+}
+function asRepresentative(item, chosen) {
+  return {
+    ...chosen,
+    slot: item.slot,
+    hand_type: item.hand_type,
+    enchant: item.enchant,
+    enchant_name: item.enchant_name,
+    enchant_spell_id: item.enchant_spell_id,
+    identical: members(item).filter((member) => member !== chosen),
+  };
+}
+function memberData(item) {
+  const sides = ["Any", ...factions.filter((f) => usable({ item }, f))];
+  return `data-sides="${sides.join(" ")}" data-categories="${escapeHtml(item.sources.map((s) => s.category).join(" "))}"`;
+}
+function variants(item, render) {
+  if (!item.identical?.length) return render(item);
+  return `<span data-choices>${members(item)
+    .map((m, i) => `<span data-choice ${memberData(m)}${i ? " hidden" : ""}>${render(m)}</span>`)
+    .join("")}</span>`;
+}
+function identicalChip(item) {
+  if (!item.identical?.length) return "";
+  const type = (m) =>
+    m.weapon_type === "WeaponTypeFist"
+      ? "Fist Weapon"
+      : words(
+          (m.weapon_type || m.armor_type || "").replace(/^(?:RangedWeapon|Weapon|Armor)Type/, ""),
+        );
+  const all = members(item);
+  const types = [...new Set(all.map(type).filter(Boolean))].sort().join(", ");
+  return `<details class="identical"><summary class="badge">+${item.identical.length} identical</summary><strong>Identical for this spec</strong>
+    <small data-types>${escapeHtml(types)}</small><ul>${rows(
+      all,
+      (m) =>
+        `<li ${memberData(m)} data-type="${escapeHtml(type(m))}">${itemName(m)} · ${escapeHtml(type(m))}${sources(m)}</li>`,
+    )}</ul></details>`;
+}
 function alternative({ row, sides, visible, pinned }, reference, equippedOffHand, objective, mana) {
   const i = row.item,
     c = row.change;
@@ -68,12 +114,28 @@ function alternative({ row, sides, visible, pinned }, reference, equippedOffHand
   const label = (item, html) =>
     html && row.paired_with ? `${escapeHtml(item.name)} · ${html}` : html;
   const enchants = items
-    .map((item) => label(item, enchant(item)))
+    .map((item) =>
+      item === i && row.paired_with
+        ? variants(i, (m) => label(m, enchant(i)))
+        : label(item, enchant(item)),
+    )
     .filter(Boolean)
     .join(" · ");
-  const sourceDetails = items.map((item) => label(item, sources(item))).join("");
-  return `<tr data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}" data-usable="${sides.join(" ")}"${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
-    <td>${pinned ? badge("Best two-hander") : ""}${names(row)}<small>${enchants}</small></td><td>${sourceDetails}</td><td>${change(c, objective)} ${c.tie_with_bis ? badge("Tied with BiS") : ""}
+  const sourceDetails = items
+    .map((item) =>
+      item === i ? variants(i, (m) => label(m, sources(m))) : label(item, sources(item)),
+    )
+    .join("");
+  const name =
+    items
+      .map((item) => (item === i ? variants(i, itemName) + identicalChip(i) : itemName(item)))
+      .join(" + ") + (row.replaces_off_hand ? "<small>Two-hander, replaces off hand</small>" : "");
+  return `<tr data-sources="${escapeHtml(
+    members(i)
+      .flatMap((m) => m.sources.map((s) => s.category))
+      .join(" "),
+  )}" data-usable="${sides.join(" ")}"${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
+    <td>${pinned ? badge("Best two-hander") : ""}${name}<small>${enchants}</small></td><td>${sourceDetails}</td><td>${change(c, objective)} ${c.tie_with_bis ? badge("Tied with BiS") : ""}
     ${mana ? manaChange(c) : ""}</td><td>${statChanges(items, compared)}${row.set_bonuses_lost?.length ? `<small>Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 // Earlier runs published thousands of rows. Only emit records reachable under
@@ -83,15 +145,15 @@ function reachable(group, pinTwoHander) {
     pins = new Map();
   const initial = new Set();
   for (const side of ["Any", ...factions]) {
-    const eligible = side === "Any" ? group : group.filter((a) => usable(a, side));
+    const eligible = side === "Any" ? group : group.filter((a) => matching(a, side).length);
     const pin = pinTwoHander && eligible.find((row) => row.replaces_off_hand);
     if (pin) pins.set(pin, [...(pins.get(pin) ?? []), side]);
     const candidates = pin ? eligible.filter((row) => row !== pin) : eligible;
     const keep = new Set(candidates.slice(0, top));
     if (side === "Any") for (const row of keep) initial.add(row);
     for (const cat of Object.keys(categories)) {
-      const matching = candidates.filter((a) => a.item.sources.some((s) => s.category === cat));
-      for (const row of matching.slice(0, perSource)) keep.add(row);
+      const found = candidates.filter((a) => matching(a, side, cat).length);
+      for (const row of found.slice(0, perSource)) keep.add(row);
     }
     for (const row of keep) ranked.set(row, [...(ranked.get(row) ?? []), side]);
   }
@@ -111,7 +173,6 @@ function reachable(group, pinTwoHander) {
       })),
   ];
 }
-
 function views(original, replacements, render) {
   if (!replacements.size) return render(original);
   const unchanged = ["Any", ...factions.filter((f) => !replacements.has(f))].join(" ");
@@ -127,6 +188,14 @@ function factionReplacements(r, slots, gear, faction) {
   for (const slot of slots) {
     const item = gear.get(slot);
     if (!item || replacements.has(slot) || usable({ item }, faction)) continue;
+    const twin = matching({ item }, faction)[0];
+    if (twin) {
+      const replacement = asRepresentative(item, twin);
+      replacements.set(slot, { item: replacement, identical: true });
+      if (slot === mainHand && item.hand_type === "HandTypeTwoHand")
+        replacements.set(offHand, { staff: replacement, identical: true });
+      continue;
+    }
     const restriction = r.restricted_alternatives?.find(
       (opt) =>
         opt.slot === slot &&
@@ -135,8 +204,10 @@ function factionReplacements(r, slots, gear, faction) {
         opt.best_without &&
         usable(opt.best_without, faction),
     );
-    const row =
-      restriction?.best_without ?? r.alternatives?.[slot]?.find((a) => usable(a, faction));
+    let row =
+      restriction?.best_without ?? r.alternatives?.[slot]?.find((a) => matching(a, faction).length);
+    if (row && !usable(row, faction))
+      row = { ...row, item: asRepresentative(row.item, matching(row, faction)[0]) };
     if (!row) {
       replacements.set(slot, null);
       if (slot === mainHand && item.hand_type === "HandTypeTwoHand")
@@ -185,8 +256,10 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
     const detail =
       row === original
         ? bestWithout
-        : `<small>Change from BiS · ${change(row.change, objective)}</small>`;
-    return itemName(row.item) + detail;
+        : row.identical
+          ? badge("Identical")
+          : `<small>Change from BiS · ${change(row.change, objective)}</small>`;
+    return variants(row.item, itemName) + identicalChip(row.item) + detail;
   });
   const gearCell = (render) => view((row) => (row?.item ? render(row.item) : ""));
   const refCell = (render, empty = "") =>
@@ -196,19 +269,25 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
       return !row && empty ? unavailable : empty;
     });
   const delta = view((row) =>
-    row === original ? "BiS · 0.00%" : row?.change ? change(row.change, objective) : "—",
+    row === original
+      ? "BiS · 0.00%"
+      : row?.identical
+        ? "Identical"
+        : row?.change
+          ? change(row.change, objective)
+          : "—",
   );
   const equippedOffHand = gear.get(offHand);
   const alternatives = reachable(group, slot === mainHand && item && equippedOffHand);
   const count = alternatives.filter((entry) => entry.visible).length;
   const content = table(
     ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
-    `<tr class="reference"><td>${refCell(itemName, "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell(sources)}</td><td>${delta}</td><td>Reference</td></tr>` +
+    `<tr class="reference"><td>${refCell((i) => variants(i, itemName) + identicalChip(i), "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell((i) => variants(i, sources))}</td><td>${delta}</td><td>Reference</td></tr>` +
       rows(alternatives, (entry) =>
         alternative(entry, reference, equippedOffHand, objective, mana),
       ),
   );
-  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell(enchant)}</td><td>${gearCell(sources)}</td></tr><tr class="panel-row"><td colspan="4">
+  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell(enchant)}</td><td>${gearCell((i) => variants(i, sources))}</td></tr><tr class="panel-row"><td colspan="4">
     <details class="slot-panel" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length ? " hidden" : ""}>No alternatives in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;

@@ -63,10 +63,28 @@
       "then": {"properties": {"enchant_name": false, "enchant_spell_id": {"const": 0}}},
       "else": {"required": ["enchant_name"]}
     },
+    "identicalItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "sources", "restrictions"],
+      "dependentRequired": {"random_suffix_id": ["suffix_name"], "suffix_name": ["random_suffix_id"]},
+      "properties": {
+        "unsimulated_effect": {"type": "boolean"},
+        "new_item": {"type": "boolean"},
+        "id": {"type": "integer", "minimum": 1},
+        "random_suffix_id": {"type": "integer", "not": {"const": 0}},
+        "suffix_name": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "armor_type": {"type": "string", "minLength": 1},
+        "weapon_type": {"type": "string", "minLength": 1},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/itemSource"}, "minItems": 1},
+        "restrictions": {"type": "array", "items": {"$ref": "#/$defs/restriction"}}
+      }
+    },
     "item": {
       "$ref": "#/$defs/enchantNameRule",
       "type": "object",
       "properties": {
+        "identical": {"type": "array", "items": {"$ref": "#/$defs/identicalItem"}},
         "slot": {"type": "string", "minLength": 1},
         "id": {"type": "integer", "minimum": 1},
         "random_suffix_id": {"type": "integer", "not": {"const": 0}},

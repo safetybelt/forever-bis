@@ -361,3 +361,15 @@ dl {
     margin-inline-start: 0.8rem;
   }
 }
+.identical {
+  display: inline;
+}
+.identical[open] {
+  display: block;
+}
+.identical[hidden] {
+  display: none;
+}
+.identical summary {
+  cursor: pointer;
+}

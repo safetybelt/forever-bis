@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/warnings.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3, 4]},
+    "schema_version": {"enum": [1, 2, 3, 4, 5]},
     "unsimulated_effects": {
       "type": "array",
       "items": {

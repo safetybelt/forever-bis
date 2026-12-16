@@ -12,6 +12,7 @@
     "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJzEk89r1EAUx/Mmk+zLW0vTYdU6iG6jlrW46yQhUHtJ7EWlIKH4B7SgtXsrtgepl1Y8FNFLEaEetvbHQQpaKF4sCiLU0kLBwyIoqO2ePAo96FGSuIrSY8EPIXn5zny+JIHQUQQb2qEIJRiAYRiBCYApgMcATwAEpqusG+QUR24zaRLHvM0dab+tlupzrWrrUnx/HpbAuFf9stC6DXeqvZkEEayy4ypQyaG8sgp85bnK81zfV27gu+VAeQ3WYFQgTHufb4CDZBIve2qUDpMlc2SUDHwVO0RIZtntrgTJAkkks2RivQaORTkyym4lGBVcsh5NkMzalmsgPKmos+skcmEtwa9QHlxhApmw5nPNRF/lWupM346FL106JU7Qoa4C6sJaTb31WZDGG8ZQJ+uj2UySp8jh+iyIAGEvba32r5YkiYa4VgNxQGavYuDLBRAVeYaK8hi1OHmyGphsfzEZU8sKEHHcmb4smG2k+zkub/6xOU7X+0ReZt8L8VP8+8bEzbhd/8oewg8Gk7qWUoju6metZNLUXNT2aCbhQ9hudvgpu+HpW4VnF3bGH4SulvIu/KZ/ZivAiZHm1PRMnhiK2pKrplWiI1nLRtgxlPI+9L6zYtj1mmn/hbGoOe0PfXv3dT79K1/cCs435/3iXHLS+hejZnM0ACNLuzCe7x+sXi1eGbxx/drYFMAMZM3bYQ+zoVci2Cz7rxV0QwQXIYYBGIYRuMl/DgDVEIbW",
     "gear": [
       {
+        "identical": [],
         "stats": {
           "StatStamina": 12
         },
@@ -81,6 +82,7 @@
         "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJzEk89r1EAUx/Mmk+zLW0vTYdU6iG6jlrW46yQhUHtJ7EWlIKH4B7SgtXsrtgepl1Y8FNFLEaEetvbHQQpaKF4sCiLU0kLBwyIoqO2ePAo96FGSuIrSY8EPIXn5zny+JIHQUQQb2qEIJRiAYRiBCYApgMcATwAEpqusG+QUR24zaRLHvM0dab+tlupzrWrrUnx/HpbAuFf9stC6DXeqvZkEEayy4ypQyaG8sgp85bnK81zfV27gu+VAeQ3WYFQgTHufb4CDZBIve2qUDpMlc2SUDHwVO0RIZtntrgTJAkkks2RivQaORTkyym4lGBVcsh5NkMzalmsgPKmos+skcmEtwa9QHlxhApmw5nPNRF/lWupM346FL106JU7Qoa4C6sJaTb31WZDGG8ZQJ+uj2UySp8jh+iyIAGEvba32r5YkiYa4VgNxQGavYuDLBRAVeYaK8hi1OHmyGphsfzEZU8sKEHHcmb4smG2k+zkub/6xOU7X+0ReZt8L8VP8+8bEzbhd/8oewg8Gk7qWUoju6metZNLUXNT2aCbhQ9hudvgpu+HpW4VnF3bGH4SulvIu/KZ/ZivAiZHm1PRMnhiK2pKrplWiI1nLRtgxlPI+9L6zYtj1mmn/hbGoOe0PfXv3dT79K1/cCs435/3iXHLS+hejZnM0ACNLuzCe7x+sXi1eGbxx/drYFMAMZM3bYQ+zoVci2Cz7rxV0QwQXIYYBGIYRuMl/DgDVEIbW",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -157,6 +159,7 @@
       },
       "best_without": {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -216,7 +219,7 @@
   "rotation": {
     "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
   },
-  "schema_version": 4,
+  "schema_version": 5,
   "spec": "protection_paladin",
   "talent_comparison": [
     {
@@ -375,6 +378,7 @@
         "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJzEk89r1EAUx/Mmk+zLW0vTYdU6iG6jlrW46yQhUHtJ7EWlIKH4B7SgtXsrtgepl1Y8FNFLEaEetvbHQQpaKF4sCiLU0kLBwyIoqO2ePAo96FGSuIrSY8EPIXn5zny+JIHQUQQb2qEIJRiAYRiBCYApgMcATwAEpqusG+QUR24zaRLHvM0dab+tlupzrWrrUnx/HpbAuFf9stC6DXeqvZkEEayy4ypQyaG8sgp85bnK81zfV27gu+VAeQ3WYFQgTHufb4CDZBIve2qUDpMlc2SUDHwVO0RIZtntrgTJAkkks2RivQaORTkyym4lGBVcsh5NkMzalmsgPKmos+skcmEtwa9QHlxhApmw5nPNRF/lWupM346FL106JU7Qoa4C6sJaTb31WZDGG8ZQJ+uj2UySp8jh+iyIAGEvba32r5YkiYa4VgNxQGavYuDLBRAVeYaK8hi1OHmyGphsfzEZU8sKEHHcmb4smG2k+zkub/6xOU7X+0ReZt8L8VP8+8bEzbhd/8oewg8Gk7qWUoju6metZNLUXNT2aCbhQ9hudvgpu+HpW4VnF3bGH4SulvIu/KZ/ZivAiZHm1PRMnhiK2pKrplWiI1nLRtgxlPI+9L6zYtj1mmn/hbGoOe0PfXv3dT79K1/cCs435/3iXHLS+hejZnM0ACNLuzCe7x+sXi1eGbxx/drYFMAMZM3bYQ+zoVci2Cz7rxV0QwQXIYYBGIYRuMl/DgDVEIbW",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },

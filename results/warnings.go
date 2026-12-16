@@ -56,7 +56,13 @@ func buildWarnings(lists map[listKey]search.Result, known map[string][]string) W
 	return warnings
 }
 
-func visitItems(result search.Result, visit func(search.Item)) {
+func visitItems(result search.Result, each func(search.Item)) {
+	visit := func(item search.Item) {
+		each(item)
+		for _, member := range item.Identical {
+			each(search.Item{ID: member.ID, SuffixID: member.SuffixID, Name: member.Name, UnsimulatedEffect: member.UnsimulatedEffect})
+		}
+	}
 	set := func(s search.Set) {
 		for _, item := range s.Gear {
 			visit(item)

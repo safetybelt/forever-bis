@@ -12,6 +12,7 @@
     "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
     "gear": [
       {
+        "identical": [],
         "stats": {
           "StatStamina": 12
         },
@@ -75,6 +76,7 @@
         "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
@@ -142,6 +144,7 @@
       },
       "best_without": {
         "item": {
+          "identical": [],
           "stats": {
             "StatStamina": 12
           },
@@ -192,7 +195,7 @@
   "rotation": {
     "upstream_file": "ui/specs/shaman/enhancement/builds/default.build.json"
   },
-  "schema_version": 4,
+  "schema_version": 5,
   "spec": "enhancement_shaman",
   "talent_comparison": [
     {
@@ -358,6 +361,7 @@
         "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJzsVk9oK0UY329mN5l8qc12Xlv3jaXGSJ5hMe9tNm99r71kW/+giNiuem+K/ROobWmCqKcGBEv1XGgPWmqFUlSkB7EeRHprQRARDxa0BA8VLAhiCnqR2WTTpNR3KIVe8g0kM9/v+34z358ZFvsY6GBAHFIwBtMwD4sASwDrAFsAnPkouQ/iE86IHhYhVFlUVxM3Ur99BFZ1fBu0Dwq/fhw7gncL5qKGXxGlLZcS/m07dZdMXTAMMviphsoDRpj9uwLGH51ywdvt2m7X623X4dr7Ci58TR61nGzWymYsO205WcufWk7Gyti2k0lb9s9EqZC/Q9iDzH+Fvzk1EhEMo5Z2bjtF5BgWGlJW9RJh1JCm757pyoEuW8RujIgwaimVHYzWtfaZ5WFgmSnyR8RN7DJjjHIyrkgfpE9ZSaEiMQz+pDAxzvsxssFCqOpb63De9p6VFHWI9wlxEawh1avj/kaxxEMY3QFWC8yAIETeL/rwhtnFVK4tU8KIBJDYxXqwPC76m3Fo4EGQ5xnUFoaydx6nLfihx1VBBhWeEXcwxW8h+0GVx/79BexIILINaF7tyBX7srAMhBF+R6RRNzsZcFoBRdIhZCpgYO8rhdmpmYn4q/mFqYlS3Jsr5UuFuVmeFI/7DlqrQyd2DL38bMPMoOb78L8cvaJ7mKOW0tj3ozrUcm29UeQoam3z43vAo6LWA2H2+Si/K2x8gicxcqBKfPfUQMPsZcCje345dv1y+GdxfC9kx2826FarhrkPrQfkz4lncIDfw2iFMQylKNsrA8Z2oKO+P9E1A/Bhs4dpXNsjsmq4RiS3yk68euVOvOZNWuOiF8d1uVCas2H3YOS1YmF2Kv7S0yO8UetjsgJlKu+sonS7y1RZo6GRmfzbEwtfUPIn/YX8AyF5MRgkPqQRaaUsTrpd8l9Rbrs311al7Ocem/Tlp5x9SuI587qe0JIbzK5GXryY79ZnLfrN75yhYH5VMiB/FG/TDZjdMZjf/gveiXr5wuv1y7EEsAoSVJSj3LBgoJPaB68F98GF52EExmAa5uEt9b8BABiG2q0=",
         "gear": [
           {
+            "identical": [],
             "stats": {
               "StatStamina": 12
             },
