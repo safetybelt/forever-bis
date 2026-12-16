@@ -76,39 +76,44 @@ func visitItems(result search.Result, each func(search.Item)) {
 			visit(*a.PairedWith)
 		}
 	}
-	buildSearch := func(build search.BuildSearch) {
-		set(build.Best)
-		for _, tie := range build.Ties {
+	sets := func(best search.Set, ties []search.Set, without []search.WithoutBonus) {
+		set(best)
+		for _, tie := range ties {
 			set(tie)
 		}
-		for _, slot := range slices.Sorted(maps.Keys(build.Alternatives)) {
-			for _, alternative := range build.Alternatives[slot] {
+		for _, row := range without {
+			set(row.Best)
+		}
+	}
+	comparisons := func(alternatives map[string][]search.Alternative, restricted []search.RestrictedOption, races []search.RaceResult) {
+		for _, slot := range slices.Sorted(maps.Keys(alternatives)) {
+			for _, alternative := range alternatives[slot] {
 				alt(alternative)
 			}
 		}
-		for _, option := range build.Restricted {
+		for _, option := range restricted {
 			if option.Best != nil {
 				alt(*option.Best)
 			}
 		}
-		for _, without := range build.Without {
-			set(without.Best)
+		for _, race := range races {
+			set(race.Gear)
+			for _, item := range race.Unavailable {
+				visit(item)
+			}
 		}
 	}
-	buildSearch(result.BuildSearch)
+	sets(result.Best, result.Ties, result.Without)
+	comparisons(result.Alternatives, result.Restricted, result.Races)
 	for _, build := range result.Builds {
-		set(build.Best)
-		for _, without := range build.Without {
-			set(without.Best)
+		if build.BuildComparison == nil {
+			sets(build.Best, nil, build.Without)
+			continue
 		}
+		sets(build.Best, build.Ties, build.Without)
+		comparisons(build.Alternatives, build.Restricted, build.Races)
 	}
-	for _, race := range result.Races {
-		set(race.Gear)
-		for _, item := range race.Unavailable {
-			visit(item)
-		}
-	}
-	if result.OtherRace != nil {
-		buildSearch(search.BuildSearch{Best: result.OtherRace.Best, Ties: result.OtherRace.Ties, Without: result.OtherRace.Without})
+	if other := result.OtherRace; other != nil {
+		sets(other.Best, other.Ties, other.Without)
 	}
 }

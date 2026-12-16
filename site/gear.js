@@ -316,14 +316,24 @@ function extraSet(set, objective) {
 }
 // Most changed slots can reuse the three fields already in the comparison
 // row. Only emit another view when faction projection or identical items need it.
-function challengerView(r, slots, objective) {
+function challengerView(r, slots, objective, factionGear) {
   if (!r.other_race_bis) return;
   const faction = settings.race_to_faction.value[r.other_race_bis.race];
   const gear = new Map(r.other_race_bis.best.gear.map((i) => [i.slot, i]));
+  const searchedStaff =
+    r.best.gear.find((i) => i.slot === mainHand)?.hand_type === "HandTypeTwoHand";
   const replacements = factionReplacements(r, slots, gear, faction);
-  return (slot, original) => {
-    if (!replacements.has(slot) && !original?.identical?.length) return "";
-    const row = replacements.has(slot) ? replacements.get(slot) : { item: original };
+  return (slot, original, companion = false) => {
+    const staff = slot === offHand && gear.get(mainHand)?.hand_type === "HandTypeTwoHand";
+    if (
+      companion &&
+      !replacements.has(slot) &&
+      !factionGear.get(faction).has(slot) &&
+      (slot !== offHand || searchedStaff === staff)
+    )
+      return "";
+    if (!companion && !staff && !replacements.has(slot) && !original?.identical?.length) return "";
+    const row = replacements.has(slot) ? replacements.get(slot) : { item: original, staff };
     const item = row?.item && {
       ...row.item,
       identical: row.item.identical?.filter((i) => usable({ item: i }, faction)),
@@ -340,9 +350,17 @@ function challengerView(r, slots, objective) {
       : row?.change
         ? `<small>Change from BiS · ${change(row.change, objective)}</small>`
         : "";
-    return `<template><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></template>`;
+    return `<template${companion ? ` data-companion-hand="${slot}"` : ""}><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></template>`;
   };
 }
+function setSummary(result, tag, describe) {
+  const searched = describe(result.best);
+  const other = result.other_race_bis ? describe(result.other_race_bis.best) : searched;
+  if (!searched && !other) return "";
+  const override = other === searched ? "" : ` data-challenger-text="${escapeHtml(other)}"`;
+  return `<${tag}${override}${searched ? "" : " hidden"}>${escapeHtml(searched)}</${tag}>`;
+}
+
 export function renderList(
   r,
   list,
@@ -361,7 +379,9 @@ export function renderList(
       ...Object.keys(r.alternative_slots ?? {}),
     ]),
   ].sort((a, b) => slotOrder.indexOf(a) - slotOrder.indexOf(b));
-  const factionGear = factions.map((side) => [side, factionReplacements(r, slots, gear, side)]);
+  const factionGear = new Map(
+    factions.map((side) => [side, factionReplacements(r, slots, gear, side)]),
+  );
   const gearRows = rows(
     slots,
     (slot) => `<tbody>${slotRow(slot, gear, factionGear, r, objective, mana)}</tbody>`,
@@ -369,18 +389,18 @@ export function renderList(
   const constraints = c
     ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
-  return `<section class="hero">${heading}<div class="subtitle">${escapeHtml(name)} · <span id="race-name">${escapeHtml(words(r.race))}</span>${rows(best.professions, (p) => " · " + escapeHtml(words(p)))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
-    ${picker(r, list, published, objective, settings.race_to_faction.value, new Map(factionGear))}<span id="race-delta"></span>
+  return `<section class="hero">${heading}<div class="subtitle">${escapeHtml(name)} · <span id="race-name">${escapeHtml(words(r.race))}</span>${setSummary(r, "span", (set) => rows(set.professions, (p) => " · " + words(p)))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
+    ${picker(r, list, published, objective, settings.race_to_faction.value, factionGear)}<span id="race-delta"></span>
     <div class="actions"><div class="metrics">${metrics(best.metrics, objective)}</div><div class="controls">${simLink(best)} ${buildPanels(r, name, pin)}
     <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label><div class="segments" role="group" aria-label="Faction" hidden>${rows(["Any", ...factions], (f) => `<button type="button" data-faction="${f}">${f}</button>`)}</div></div></div></section>
     ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${warnings}${constraints}
-    <h2>Best in slot</h2>${best.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(best.set_bonuses.join(", "))}</p>` : ""}
+    <h2>Best in slot</h2>${setSummary(r, "p", (set) => (set.set_bonuses?.length ? "Set bonuses · " + set.set_bonuses.join(", ") : ""))}
     <div class="controls"><label>Filter by source <select id="source"><option value="" selected>All sources</option>${rows(Object.entries(categories), ([k, v]) => `<option value="${k}">${v}</option>`)}</select></label>
     <button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
-    ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, slots, objective))}
+    ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, slots, objective, factionGear))}
     <script defer src="/filter.js"></script>`;
 }
 function setToggle(label, set, objective, delta = "") {

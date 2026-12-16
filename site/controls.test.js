@@ -650,3 +650,66 @@ test("A restricted challenger item uses its faction's identical member or measur
   item.identical = [];
   assert.match(displayedText(head()), /Warden's Cowl.*Change from BiS.*Troll BiS/s);
 });
+
+test("Challenger weapon setups update both hands and restore the searched setup", () => {
+  const { result, staff, sword, tome } = weaponFixture();
+  const challenger = result.other_race_bis.best;
+  for (const [from, to, wanted, restored] of [
+    [[staff], [], ["Empty", "Empty"], [staff.name, "Two-hander equipped"]],
+    [[sword, tome], [staff], [staff.name, "Two-hander equipped"], [sword.name, tome.name]],
+    [[staff], [sword, tome], [sword.name, tome.name], [staff.name, "Two-hander equipped"]],
+  ]) {
+    result.best.gear = [result.best.gear[0], ...from];
+    challenger.gear = [challenger.gear[0], ...to];
+    const { panel, pick } = browser(result, "#race=troll");
+    const hands = () =>
+      ["MainHand", "OffHand"].map((slot) =>
+        displayedText(panel(slot).closest("tr").previousElementSibling.querySelector("td")),
+      );
+    assert.deepEqual(hands(), wanted);
+    pick("race", "human");
+    assert.deepEqual(hands(), restored);
+  }
+});
+
+test("Challenger set bonuses and professions follow the selected set", () => {
+  const result = fixture();
+  result.other_race_bis.best.professions = ["Tailoring"];
+  const { document, pick } = browser(result);
+  const subtitle = document.querySelector(".subtitle");
+  const heading = Array.from(document.querySelectorAll("h2")).find(
+    (h) => h.textContent === "Best in slot",
+  );
+  const summary = () =>
+    heading.nextElementSibling.matches("p:not([hidden])")
+      ? heading.nextElementSibling.textContent
+      : "";
+  pick("race", "troll");
+  assert.equal(summary(), "");
+  assert.match(subtitle.textContent, /Troll · Tailoring/);
+  assert.doesNotMatch(subtitle.textContent, /Engineering|Enchanting/);
+  pick("race", "human");
+  assert.equal(summary(), "Set bonuses · Vault Regalia (2pc)");
+  assert.match(subtitle.textContent, /Human · Engineering · Enchanting/);
+});
+
+test("Talent comparison build links preserve the current picker hash", () => {
+  const hash = "#race=orc&faction=horde&slot=alt-ItemSlotHead";
+  const { document, location, pick, window } = browser(fixture(), hash);
+  const heading = Array.from(document.querySelectorAll("h2")).find(
+    (h) => h.textContent === "Talent comparison",
+  );
+  const links = Array.from(heading.nextElementSibling.querySelectorAll("th a"));
+  const paths = ["/specs/mage/", "/specs/mage/builds/frost/", "/specs/mage/builds/fire/"];
+  const check = () =>
+    assert.deepEqual(
+      links.map((a) => a.getAttribute("href")),
+      paths.map((path) => path + location.hash),
+    );
+  check();
+  pick("race", "human");
+  check();
+  location.hash = "";
+  window.dispatchEvent(new window.Event("hashchange"));
+  check();
+});

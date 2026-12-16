@@ -141,6 +141,14 @@ function setupGear() {
   const baseMetric = performance.innerHTML;
   const sim = document.querySelector(".actions .controls > a");
   const baseLink = sim?.getAttribute("href");
+  const summaries = Array.from(document.querySelectorAll("[data-challenger-text]"), (el) => [
+    el,
+    el.textContent,
+  ]);
+  const buildLinks = Array.from(document.querySelectorAll("[data-build-link] > a"), (a) => [
+    a,
+    a.getAttribute("href"),
+  ]);
   const differences = JSON.parse(document.querySelector("#race-data").textContent);
   let decoded = false;
   const undo = [];
@@ -179,7 +187,12 @@ function setupGear() {
       sim.hidden = !url;
       if (url) sim.setAttribute("href", url);
     }
+    for (const [el, searchedText] of summaries) {
+      el.textContent = entry?.challenger ? el.dataset.challengerText : searchedText;
+      el.hidden = !el.textContent;
+    }
     if (!entry) return;
+    const companion = row.querySelector("template[data-companion-hand]");
     const changes = new Map(
       Array.from(row.querySelectorAll("[data-changed]"), (el) => [el.dataset.changed, el]),
     );
@@ -203,6 +216,10 @@ function setupGear() {
         const details = (change.querySelector("template")?.content ?? change.querySelector("dd"))
           .children;
         for (const [i, cell] of cells.entries()) replaceCell(cell, details[i].innerHTML);
+      } else if (companion?.dataset.companionHand === slot) {
+        for (const [i, cell] of cells.entries())
+          replaceCell(cell, companion.content.children[i].innerHTML);
+        continue;
       } else if (Object.hasOwn(entry.enchants, slot)) {
         replaceCell(cells[1], entry.enchants[slot]);
       } else continue;
@@ -231,6 +248,7 @@ function setupGear() {
   }
   function navigate() {
     while (undo.length) undo.pop()();
+    for (const [anchor, path] of buildLinks) anchor.setAttribute("href", path + location.hash);
     const state = params();
     const option =
       Array.from(race.options).find((o) => o.value === state.get("race")) ??

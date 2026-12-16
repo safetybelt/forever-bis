@@ -81,7 +81,7 @@ export function talentComparison(r, objective, published, list) {
         r.talent_comparison,
         (
           b,
-        ) => `<tr${b.id === r.build ? ' aria-current="page"' : ""}><th scope="row">${buildPath(published, list, b) ? link(buildPath(published, list, b), b.name) : escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
+        ) => `<tr${b.id === r.build ? ' aria-current="page"' : ""}><th scope="row" data-build-link>${buildPath(published, list, b) ? link(buildPath(published, list, b), b.name) : escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
     <td>${points(b.talents)}</td><td>${metrics(b.best.metrics, objective)}</td><td>${change(b.change, objective)}</td>
     ${mana ? `<td>${number(b.best.metrics.mana_left)}</td><td>${number(b.best.metrics.seconds_oom)} s</td>` : ""}<td>${simLink(b.best)}</td></tr>`,
       ),
@@ -100,11 +100,21 @@ function raceGear(best, challenger, factionView) {
       a?.enchant !== b?.enchant
     );
   });
+  const hands = ["ItemSlotMainHand", "ItemSlotOffHand"];
+  const setupChanged = hands.some((slot) => old.get(slot)?.id !== next.get(slot)?.id);
+  // A paired faction replacement or the two-hander placeholder can change in
+  // the other hand even when its underlying item did not change.
+  const companion = setupChanged
+    ? rows(
+        hands.filter((slot) => !slots.includes(slot)),
+        (slot) => factionView(slot, next.get(slot), true),
+      )
+    : "";
   if (!slots.length) return `Same gear as BiS ${simLink(challenger)}`;
   return `<details><summary>Gear changes (${slots.length})</summary><dl>${rows(slots, (slot) => {
     const item = next.get(slot);
     return `<div data-changed="${escapeHtml(slot)}"><dt>${escapeHtml(words(slot))}</dt><dd><span>${item ? itemName(item) : "Empty"}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></dd>${factionView(slot, item)}</div>`;
-  })}</dl>${simLink(challenger)}</details>`;
+  })}</dl>${simLink(challenger)}</details>${companion}`;
 }
 export function raceComparison(r, objective, factions, isBuild, factionView) {
   let bestRace = r.race;
