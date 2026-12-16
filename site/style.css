@@ -224,12 +224,54 @@ label {
   gap: 0.8rem;
   align-items: center;
 }
+button,
+input,
 select {
+  color: var(--ink);
   font: inherit;
   background: #222632;
   border: 1px solid #666a78;
   border-radius: 0.3rem;
   padding: 0.35rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.3rem;
+  margin-block: 1rem;
+}
+button {
+  cursor: pointer;
+}
+.build-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.build-panels details {
+  min-width: 0;
+}
+.build-panels input {
+  max-width: 100%;
+}
+.panel-row > td {
+  padding: 0 1rem 0.6rem;
+}
+.slot-panel {
+  margin: 0;
+  border: 0;
+  padding: 0.4rem 0.8rem;
+}
+.slot-panel[open] summary {
+  margin-bottom: 0.6rem;
+}
+.reference {
+  background: #2c2a27;
+}
+.slot-panel > small {
+  margin-block: 0.6rem;
 }
 .directory {
   padding: 0;
@@ -275,6 +317,39 @@ dl {
   display: none;
 }
 @media (max-width: 40rem) {
+  .build-panels,
+  .gear table,
+  .gear tbody,
+  .gear tr,
+  .gear th,
+  .gear td {
+    display: block;
+  }
+  .build-panels {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .gear thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .gear td {
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .gear td:empty {
+    display: none;
+  }
+  .gear tr {
+    border-bottom: 1px solid var(--line);
+  }
+  .gear tr[hidden] {
+    display: none;
+  }
   th,
   td {
     padding: 0.55rem;

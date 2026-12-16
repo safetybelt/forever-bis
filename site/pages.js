@@ -14,6 +14,8 @@ import {
   words,
 } from "./html.js";
 
+import { itemLink } from "./items.js";
+
 export function rankings(tiers, run) {
   return rows(["dps", "tank"], (role) => {
     const ranking = tiers[role];
@@ -57,18 +59,24 @@ export function provenance(base, pin, result) {
   }
   return `<p class="note">${note}</p>`;
 }
-export function warnings(id, doc, list) {
+export function warnings(id, doc, list, best) {
   const effects = doc.unsimulated_effects.filter((i) =>
     i.results.some((r) => r.spec === id && (!list || r.list === list)),
   );
   const entries =
     rows(doc.known_issues[id], (s) => `<li>${escapeHtml(s)}</li>`) +
-    rows(effects, (i) => `<li>Unsimulated effect · ${escapeHtml(i.name)}</li>`);
-  return `<section id="warnings"><h2>Warnings</h2>${entries ? `<ul>${entries}</ul>` : "<p>No warnings published.</p>"}</section>`;
+    rows(effects, (i) => `<li>Unsimulated effect · ${itemLink(i)}</li>`);
+  const count = new Set(
+    best?.gear.filter((i) => i.unsimulated_effect).map((i) => `${i.id}/${i.random_suffix_id || 0}`),
+  ).size;
+  const summary = best
+    ? ` · ${count} unsimulated-effect ${count === 1 ? "item" : "items"} in BiS · ${doc.known_issues[id]?.length ?? 0} known issues`
+    : "";
+  return `<details id="warnings"><summary>Warnings${summary}</summary>${entries ? `<ul>${entries}</ul>` : "<p>No warnings published.</p>"}</details>`;
 }
 function itemRef(i) {
   return i
-    ? `${escapeHtml(i.name)}<small>Item ${i.id}${i.random_suffix_id ? ` · suffix ${i.random_suffix_id}` : ""} · ${i.enchant ? `${escapeHtml(i.enchant_name)} (#${i.enchant})` : "No enchant"}</small>`
+    ? `${itemLink(i)}<small>${i.enchant ? escapeHtml(i.enchant_name) : "No enchant"}</small>`
     : "—";
 }
 export function changes(doc) {

@@ -14,8 +14,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { build } from "./build.js";
-import { renderList, source } from "./gear.js";
+import { renderList } from "./gear.js";
 import { specs, upstream } from "./html.js";
+import { source } from "./items.js";
 import { provenance, rankings } from "./pages.js";
 
 const site = import.meta.dirname;
@@ -67,18 +68,19 @@ for (const name of ["dps-only", "with-tanks"])
       }
     }
     const mage = page("specs/mage");
+    for (const [id, spec] of Object.entries(run.specs)) {
+      if (spec.role === "dps")
+        assert.doesNotMatch(page(`specs/${id}`).replace(/<[^>]*>/g, ""), /\bTPS\b/);
+    }
     contains(
       page("specs/enhancement_shaman"),
       "This version of wowsims does not simulate dual wield for Enhancement.",
     );
     if (name === "dps-only") {
       contains(mage, "Two-hander equipped");
-      contains(mage, "<summary>Alternatives (1)</summary>");
-      contains(
-        mage,
-        '<a href="https://www.wowhead.com/forever/item=22384">Vault Sword</a> + <a href="https://www.wowhead.com/forever/item=19366">Vault Tome</a>',
-      );
-      contains(mage, "BiS · 0%");
+      contains(mage, "<summary>Alternatives (<span>1</span>)</summary>");
+      assert.match(mage, /item=22384">Vault Sword<\/a>.*? \+ .*?item=19366">Vault Tome<\/a>/);
+      contains(mage, "BiS · 0.00%");
     } else {
       contains(mage, "Two-hander, replaces off hand");
     }
@@ -89,7 +91,7 @@ for (const name of ["dps-only", "with-tanks"])
       "Scenario base · presets",
       `${upstream}/blob/${run.upstream_commit}/ui/specs/mage/dps/`,
       "Arcane ·",
-      "Challenger-race BiS",
+      "Best race",
       "Tied BiS set",
       "Screened · shorter gear search",
       'href="#alt-ItemSlotHead"',
@@ -101,7 +103,7 @@ for (const name of ["dps-only", "with-tanks"])
       "Engineering, Enchanting",
       "Without Vault Regalia",
       "Lost · Vault Regalia",
-      "-1.5% ± 0.5%",
+      "−1.50% ± 0.50%",
       'href="#warnings"',
       'data-sources="dungeon world_drop"',
     ])
@@ -132,9 +134,11 @@ for (const name of ["dps-only", "with-tanks"])
             "TPS",
             "TMI",
             "Chance of death",
-            "0.2%",
+            "0.20%",
             "Crit immune",
-            list === "tank-threat" ? "TMI ceiling 46 (15% margin)" : "TPS floor 150 (110% melee)",
+            list === "tank-threat"
+              ? "TMI ceiling 46.0 (15.00% margin)"
+              : "TPS floor 150.0 (110.00% melee)",
           ])
             contains(html, text);
         }
@@ -233,10 +237,14 @@ test("Item sources show conditions and optional details", () => {
   for (const [category, expected] of [
     ["raid", "Raid · Hurley Blackbreath · Guzzler · Blackrock Depths"],
     ["vendor", "Vendor · Hurley Blackbreath · Guzzler · Blackrock Depths"],
-    ["world_drop", "World drop · Hurley Blackbreath · Blackrock Depths"],
+    ["world_drop", "World drop · Hurley Blackbreath · Guzzler · Blackrock Depths"],
   ])
     assert.equal(source({ ...drop, category }), expected);
   assert.equal(source({ category: "pvp" }), "PvP");
+  assert.equal(
+    source({ category: "world_drop", npc_id: 11, zone: "Darkshore" }),
+    "World drop · Darkshore",
+  );
   assert.equal(source({ category: "pvp", pvp_rank: "Marshal" }), "PvP · Marshal");
   assert.equal(
     source({ category: "crafted", profession: "Tailoring", binding: "unknown" }),
@@ -270,7 +278,7 @@ test("Alternative change cells show mana left and time out of mana", () => {
   contains(renderList(result, "dps"), "Mana left -20 · Time out of mana 3.5 s");
   alternative.change.mana_left_pct = -10;
   alternative.change.seconds_oom_pct = 25;
-  contains(renderList(result, "dps"), "Mana left -10% · Time out of mana 25%");
+  contains(renderList(result, "dps"), "Mana left -10.00% · Time out of mana 25.00%");
 });
 test("Scenario notes link the base files and each list's winning build files", (t) => {
   const root = scratch(t);
