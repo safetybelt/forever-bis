@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "run_id": "sample-dps-only",
   "timestamp": "2026-12-12T08:00:00Z",
   "upstream_commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a",

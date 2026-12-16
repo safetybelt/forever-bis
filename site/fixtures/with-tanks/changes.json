@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "first_run": false,
   "previous_run": "sample-dps-only",
   "changes": [

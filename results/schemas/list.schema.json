@@ -1,7 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bis.safetybelt.dev/schemas/list.schema.json",
-  "allOf": [{"if": {"properties": {"schema_version": {"minimum": 4}}}, "then": {"required": ["page_notes"]}}],
+  "allOf": [
+    {"if": {"properties": {"schema_version": {"minimum": 5}}}, "then": {
+      "properties": {
+        "best": {"properties": {"gear": {"items": {"required": ["identical"]}}}},
+        "alternatives": {"additionalProperties": {"items": {"properties": {"item": {"required": ["identical"]}}}}}
+      }
+    }},
+    {"if": {"properties": {"schema_version": {"minimum": 4}}}, "then": {"required": ["page_notes"]}}],
   "if": {"properties": {"schema_version": {"minimum": 3}}},
   "then": {"$ref": "list-v3.schema.json"},
   "else": {"$ref": "list-fields.schema.json"}

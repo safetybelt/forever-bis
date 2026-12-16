@@ -85,8 +85,11 @@ func TestAlternativesSelection(t *testing.T) {
 				t.Fatalf("unmeasured row %+v", row)
 			}
 		}
-		if !slices.Equal(published, ids[1:8]) {
-			t.Errorf("fast=%v published IDs %v, want %v", fast, published, ids[1:8])
+		if !slices.Equal(published, ids[4:8]) {
+			t.Errorf("fast=%v published IDs %v, want %v", fast, published, ids[4:8])
+		}
+		if got := report.Best.Gear[0].Identical; len(got) != 3 || got[0].ID != ids[1] || got[1].ID != ids[2] || got[2].ID != ids[3] {
+			t.Fatalf("fast=%v BiS identical members %v", fast, got)
 		}
 		if len(report.Restricted) != 2 || report.Restricted[0].Best == nil || report.Restricted[1].Best == nil || report.Restricted[0].Best.Item.ID != ids[6] || report.Restricted[1].Best.Item.ID != ids[4] {
 			t.Fatalf("best without: %+v", report.Restricted)
@@ -147,7 +150,7 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 			}
 			defer closeSession()
 		}
-		rows, err := e.screenGroup(slot, &group, 1000)
+		rows, err := e.rankDistinct(slot, group.variants, 2, e.rankAlternativeScreen)
 		if err != nil || len(rows) != 2 {
 			t.Fatalf("rows %v, error %v", rows, err)
 		}
@@ -172,6 +175,11 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 		if len(ranker.batches) != wantBatches {
 			t.Fatalf("got %d bulk requests, want %d", len(ranker.batches), wantBatches)
 		}
+		// Exercise the complete group screen as well, including its lookahead.
+		finalists, err := e.screenGroup(slot, &group, 1000)
+		if err != nil || !slices.Equal(finalists, rows) {
+			t.Fatalf("group finalists %v, error %v", finalists, err)
+		}
 	}
 }
 
@@ -185,12 +193,14 @@ func TestGroupScreenPublishesEveryBiSTie(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
 	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
 	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
-	sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return 99 }}}
+	// Distinct screened scores are all within the BiS cutoff. Distinct TPS
+	// measurements keep every tie as its own published row.
+	sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return 99 + float64(g[slot].ID-11735)/10000 }}}
 	e.sims = sim
-	for _, item := range items {
+	for i, item := range items {
 		var g loadout
 		g[slot] = piece{ItemKey: item.Key()}
-		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 100}}}
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 100}, TPS: adapter.Estimate{Mean: float64(i)}}}
 	}
 	var winner loadout
 	winner[slot] = piece{ItemKey: items[0].Key()}
@@ -212,9 +222,9 @@ func TestGroupScreenPublishesEveryBiSTie(t *testing.T) {
 			t.Errorf("tie %d = %+v", i, row)
 		}
 	}
-	// Every group's cutoff is exactly one screen error below BiS.
-	if !slices.Equal(sim.finalists, []int32{2, 4, 5, 2, 4, 5, 2, 4, 5, 2, 4, 5}) {
-		t.Fatalf("group screen sizes = %v, want 2, 4, 5 per group", sim.finalists)
+	// Even the lowest finalist is exactly one screen error below BiS.
+	if !slices.Equal(sim.finalists, []int32{3, 5, 3, 5, 3, 5, 3, 5}) {
+		t.Fatalf("group screen sizes = %v, want 3, 5 per group", sim.finalists)
 	}
 	// The same widening must work when all five finalists cannot fit in
 	// one bulk call. The initial two finalists still fit normally.

@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "source": "build",
   "upstream_files": [
     "ui/specs/shaman/enhancement/builds/default.build.json"

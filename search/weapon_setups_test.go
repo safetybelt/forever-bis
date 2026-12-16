@@ -22,6 +22,9 @@ func fixtureWeapon(t *testing.T, id int32, hand, kind string) *pool.Item {
 	if err := protojson.Unmarshal([]byte(data), it.Gear); err != nil {
 		t.Fatal(err)
 	}
+	// These fixtures plant distinct weapon effects in the synthetic scorer.
+	// Give each a distinct record even when the hand and weapon types match.
+	it.Gear.Icon = fmt.Sprintf("weapon-%d", id)
 	return it
 }
 

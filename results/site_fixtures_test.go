@@ -75,6 +75,14 @@ func TestSiteFixtures(t *testing.T) {
 					r.Races[0].Gear = r.Best
 					r.Restricted[0].Best.Metrics = r.Best.Metrics
 				}
+				if scenario.Spec == "rogue" {
+					best := &r.Best.Gear[0]
+					best.Identical = []search.IdenticalItem{{ID: 23, Name: "Outrider Crown", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourcePvP}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					row := *r.Restricted[0].Best
+					row.Item.Name = "Keeper Cap"
+					row.Item.Identical = []search.IdenticalItem{{ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					r.Alternatives[best.Slot] = []search.Alternative{row}
+				}
 				applyFixtureBuilds(t, &r, scenario)
 				lists[listKey{scenario.Spec, list}] = r
 			}

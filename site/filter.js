@@ -11,6 +11,30 @@ function filter() {
     race.hidden = side !== "Any" && side !== race.dataset.race;
   for (const set of document.querySelectorAll("[data-set]"))
     set.hidden = side !== "Any" && !set.dataset.set.split(" ").includes(side);
+  for (const group of gear.querySelectorAll("[data-choices]")) {
+    const choices = Array.from(group.children);
+    const eligible = choices.filter((c) => c.dataset.sides.split(" ").includes(side));
+    const matching = eligible.find(
+      (c) => !source.value || c.dataset.categories.split(" ").includes(source.value),
+    );
+    group.dataset.matches = String(Boolean(matching));
+    const selected = matching ?? eligible[0];
+    for (const c of choices) c.hidden = c !== selected;
+  }
+  for (const chip of gear.querySelectorAll(".identical")) {
+    const types = new Set();
+    let count = 0;
+    for (const member of chip.querySelectorAll("li")) {
+      member.hidden = !member.dataset.sides.split(" ").includes(side);
+      if (!member.hidden) {
+        count++;
+        if (member.dataset.type) types.add(member.dataset.type);
+      }
+    }
+    chip.hidden = count < 2;
+    chip.querySelector("summary").textContent = `+${Math.max(0, count - 1)} identical`;
+    chip.querySelector("[data-types]").textContent = [...types].sort().join(", ");
+  }
   for (const panel of panels) {
     let count = 0;
     let ranked = 0;
@@ -18,7 +42,10 @@ function filter() {
     const limit = Number(category ? gear.dataset.perSource : gear.dataset.top);
     for (const row of panel.querySelectorAll("[data-sources]")) {
       const pinned = row.hasAttribute("data-pinned");
-      const matches = !category || row.dataset.sources.split(" ").includes(category);
+      const group = row.querySelector("[data-choices]");
+      const matches = group
+        ? group.dataset.matches === "true"
+        : !category || row.dataset.sources.split(" ").includes(category);
       row.hidden =
         !row.dataset.usable.split(" ").includes(side) || (!pinned && (ranked >= limit || !matches));
       if (!row.hidden) {

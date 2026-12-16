@@ -54,6 +54,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 func TestAssembleFixtureRuns(t *testing.T) {
 	input := fixtureAssembly()
 	dps := fixtureResult(t, "mage", DPS, 4)
+	dps.Best.Gear[0].Identical = []search.IdenticalItem{{ID: 33, Name: "Another crown", Sources: dps.Best.Gear[0].Sources, Restrictions: []pool.Restriction{}, UnsimulatedEffect: true}}
 	dpsDir := fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: dps})
 	input.Inputs = []string{dpsDir}
 	input.Output = t.TempDir()
@@ -89,7 +90,7 @@ func TestAssembleFixtureRuns(t *testing.T) {
 		t.Fatal("publishing changed the DPS input payload")
 	}
 	warnings := readFixture[Warnings](t, firstTree["warnings.json"])
-	if len(warnings.UnsimulatedEffects) != 2 || warnings.UnsimulatedEffects[0].SuffixID != 4 || warnings.UnsimulatedEffects[1].ID != 22 || len(warnings.UnsimulatedEffects[1].Results) != 1 || !reflect.DeepEqual(warnings.KnownIssues, input.KnownIssues) {
+	if len(warnings.UnsimulatedEffects) != 3 || warnings.UnsimulatedEffects[2].ID != 33 || warnings.UnsimulatedEffects[0].SuffixID != 4 || warnings.UnsimulatedEffects[1].ID != 22 || len(warnings.UnsimulatedEffects[1].Results) != 1 || !reflect.DeepEqual(warnings.KnownIssues, input.KnownIssues) {
 		t.Fatalf("unexpected warnings: %+v", warnings)
 	}
 
@@ -289,6 +290,18 @@ func TestAlternativeListVersions(t *testing.T) {
 	validate(false)
 	doc["page_notes"] = notes
 	off := doc["alternatives"].(map[string]any)["ItemSlotOffHand"].([]any)[0].(map[string]any)
+	for _, item := range []map[string]any{off["item"].(map[string]any), doc["best"].(map[string]any)["gear"].([]any)[0].(map[string]any)} {
+		saved := item["identical"]
+		delete(item, "identical")
+		validate(false)
+		doc["schema_version"] = 4
+		validate(true)
+		doc["schema_version"] = schemaVersion
+		item["identical"] = []any{map[string]any{"name": "Missing identity"}}
+		validate(false)
+		item["identical"] = saved
+		validate(true)
+	}
 	off["replaces_off_hand"] = true
 	validate(false)
 	delete(off, "replaces_off_hand")
@@ -448,7 +461,7 @@ func fixtureAssembly() Assembly {
 }
 
 func fixtureItem(id, suffix int32) search.Item {
-	item := search.Item{Stats: map[string]float64{"StatStamina": 12}, ArmorType: "ArmorTypeCloth", Slot: "ItemSlotHead", ID: id, SuffixID: suffix, Name: "Crown", Ilvl: 50,
+	item := search.Item{Identical: []search.IdenticalItem{}, Stats: map[string]float64{"StatStamina": 12}, ArmorType: "ArmorTypeCloth", Slot: "ItemSlotHead", ID: id, SuffixID: suffix, Name: "Crown", Ilvl: 50,
 		Sources: []adapter.ItemSource{{Category: adapter.SourceRaid, Zone: "Vault", NPC: "Keeper"}}, Restrictions: []pool.Restriction{}}
 	if suffix != 0 {
 		item.SuffixName, item.Name = "of the Owl", "Crown of the Owl"

@@ -159,10 +159,32 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 		return []contender{{gear: group.variants[0]}}, nil
 	}
 	cutoff := bis * (1 - e.policy.Search.ScreenErrorPct/100)
-	for n := group.size + e.selection.ScreenMargin; ; n *= 2 {
-		rows, err := e.rankDistinct(slot, group.variants, min(n, group.candidates), e.rankAlternativeScreen)
-		if err != nil || n >= group.candidates || len(rows) == 0 || rows[len(rows)-1].score < cutoff {
-			return rows, err
+	limit := group.size + e.selection.ScreenMargin
+	// Ask for a lookahead candidate so members tied at the last counted
+	// score are recovered even when upstream truncates a run of duplicates.
+	for n := min(limit+1, group.candidates); ; n = min(n*2, group.candidates) {
+		rows, err := e.rankDistinct(slot, group.variants, n, e.rankAlternativeScreen)
+		if err != nil {
+			return nil, err
+		}
+		distinct := 0
+		var previous uint64
+		for i, row := range rows {
+			score := math.Float64bits(row.score)
+			if i > 0 && score == previous {
+				continue
+			}
+			if distinct == limit {
+				if rows[i-1].score < cutoff {
+					return rows[:i], nil
+				}
+				limit *= 2
+			}
+			distinct++
+			previous = score
+		}
+		if n == group.candidates || len(rows) < n {
+			return rows, nil
 		}
 	}
 }
@@ -519,11 +541,19 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 	}
 	// Pool order is also the tie-breaker for equal measured scores.
+	twins := newTwinMeasurements()
+	if item := e.all.items[slot][winner[slot].ItemKey]; item != nil {
+		if _, ok := e.measured[winner]; ok {
+			if _, err := twins.measure(e, slot, item, winner); err != nil {
+				return nil, err
+			}
+		}
+	}
 	for _, item := range e.selected.BySlot[slot] {
 		variants := candidates[item.Key()]
 		var best contender
 		for _, variant := range variants {
-			m, err := e.measure(variant)
+			m, err := twins.measure(e, slot, item, variant)
 			if err != nil {
 				return nil, err
 			}
@@ -730,24 +760,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			options = append(options, row)
 		}
 		slices.SortStableFunc(options, func(a, b Alternative) int { return cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean) })
-		counts := make(map[string]int)
-		equipped := e.all.items[i][p.ItemKey]
-		for _, row := range options {
-			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
-			keep := row.Change.Tie || key == required[slot].ItemKey
-			for group, limit := range e.selectionGroups(e.all.items[i][key], equipped, row.restrictions()) {
-				counts[group]++
-				keep = keep || counts[group] <= limit
-			}
-			if keep {
-				r.Alternatives[name] = append(r.Alternatives[name], row)
-			}
-		}
-		if equipped != nil {
-			for _, restriction := range equipped.Restrictions {
-				r.Restricted = append(r.Restricted, restrictionOption(name, restriction, options))
-			}
-		}
+		e.publishSlot(&r, slot, e.all.items[i][p.ItemKey], options, required[slot])
 	}
 	return r, nil
 }
