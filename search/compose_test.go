@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -127,6 +129,11 @@ func TestComposeParallelDPS(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkPublishedLinks(t, got, s)
+	// The serial search computes race comparisons only on its winner. Compare
+	// the shared output here; the per-target publication is checked separately.
+	for i := range got.Builds {
+		got.Builds[i].BuildComparison = nil
+	}
 	expected, err := json.Marshal(want)
 	if err != nil {
 		t.Fatal(err)
@@ -143,5 +150,112 @@ func TestComposeParallelDPS(t *testing.T) {
 	}
 	if _, err := Compose(s, root); err == nil || !strings.Contains(err.Error(), lastBonus) {
 		t.Fatalf("missing target: %v", err)
+	}
+}
+
+func TestComposePerBuildResults(t *testing.T) {
+	root := t.TempDir()
+	write := func(id, name string, value any) {
+		t.Helper()
+		dir := filepath.Join(root, id)
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name+".json"), data, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	orc, _ := adapter.ParseRace("RaceOrc")
+	human, _ := adapter.ParseRace("RaceHuman")
+	s := config.Scenario{Spec: "mage", DefaultRace: human, EligibleRaces: []adapter.Race{human, orc}}
+	manifest := func(id, kind string) { write(id, "winner", map[string]string{"id": id, "kind": kind}) }
+	manifest("mage-screen", "screen")
+	write("mage-screen", "screen", map[string][]string{"full": {"fire", "arcane"}, "local": {"frost"}})
+	type fixture struct {
+		report BuildSearch
+		snap   targetSnapshot
+	}
+	fixtures := map[string]fixture{}
+	for i, id := range []string{"arcane", "frost", "fire"} {
+		s.Builds = append(s.Builds, config.TalentBuild{ID: id})
+		target := "mage-" + id + "-build"
+		manifest(target, "build")
+		item := Item{ItemAppearance: adapter.ItemAppearance{Icon: "crown", Quality: "rare"}, ID: int32(i + 1), Slot: "ItemSlotHead", Identical: []IdenticalItem{{ID: 42}}}
+		best := Set{Gear: []Item{item}, Metrics: Metrics{DPS: adapter.Estimate{Mean: float64(80 + i*10), Error95: 0.5}}}
+		other := best
+		other.Gear = slices.Clone(best.Gear)
+		other.Gear[0].Enchant = 7
+		other.Metrics.DPS.Mean++
+		report := BuildSearch{Build: id, Race: human.String(), Screened: id == "frost", Best: best, Ties: []Set{best},
+			Alternatives: map[string][]Alternative{item.Slot: {{Item: item}}}, AlternativeSlots: map[string]AlternativeSlot{item.Slot: {Candidates: i + 2, FloorPct: -10}},
+			Restricted: []RestrictedOption{{Slot: item.Slot, Best: &Alternative{Item: item}}}}
+		snap := targetSnapshot{Spec: "mage", Build: id, Race: human, Iterations: []float64{best.Metrics.DPS.Mean - 1, best.Metrics.DPS.Mean + 1},
+			Races: []RaceResult{{Race: human.String(), Gear: best}, {Race: orc.String(), Gear: other, Change: difference(other.Metrics, best.Metrics)}}}
+		if id == "fire" {
+			snap.ChallengerRace = orc
+			child := fmt.Sprintf("mage-fire-race-%d", orc)
+			manifest(child, "race")
+			write(child, "result", BuildSearch{Build: id, Race: orc.String(), Best: other})
+			write(child, "snapshot", targetSnapshot{Spec: "mage", Build: id, Race: orc})
+			write(child, "checks", []Check{})
+		}
+		write(target, "result", report)
+		write(target, "checks", []Check{})
+		write(target, "snapshot", snap)
+		fixtures[id] = fixture{report, snap}
+	}
+	calls := 0
+	session := adapter.SimulationSession{Directory: t.TempDir(), Identity: &adapter.SimIdentity{}, Deadline: time.Unix(1, 0), OnBoundary: func(string, time.Duration) { calls++ }}
+	restore, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restore()
+	got, err := Compose(s, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 0 {
+		t.Fatalf("compose ran %d sims", calls)
+	}
+	if got.Build != "fire" || got.OtherRace == nil {
+		t.Fatal("missing fixture winner or challenger")
+	}
+	for _, row := range got.Builds {
+		f := fixtures[row.ID]
+		if row.ID == got.Build {
+			if row.BuildComparison != nil {
+				t.Fatal("published row repeats its results")
+			}
+			continue
+		}
+		if row.Screened != f.report.Screened || row.BuildComparison == nil {
+			t.Fatalf("%s: missing build results or screened flag", row.ID)
+		}
+		for i := range f.snap.Races {
+			race := &f.snap.Races[i]
+			delta := difference(race.Gear.Metrics, fixtures["fire"].report.Best.Metrics)
+			race.ChangeFromBiS = &delta
+		}
+		want := BuildComparison{Alternatives: f.report.Alternatives, AlternativeSlots: f.report.AlternativeSlots, Restricted: f.report.Restricted, Ties: f.report.Ties, Races: f.snap.Races}
+		if !reflect.DeepEqual(*row.BuildComparison, want) {
+			t.Errorf("%s: build comparison differs from target", row.ID)
+		}
+	}
+	for _, id := range []string{"fire", "arcane", "frost"} {
+		snap := fixtures[id].snap
+		for _, races := range [][]RaceResult{nil, snap.Races[:1], {snap.Races[0], snap.Races[0]}, append(slices.Clone(snap.Races), snap.Races[0])} {
+			incomplete := snap
+			incomplete.Races = races
+			write("mage-"+id+"-build", "snapshot", incomplete)
+			if _, err := Compose(s, root); err == nil || !strings.Contains(err.Error(), id) || !strings.Contains(err.Error(), "race comparison") {
+				t.Fatalf("%s: expected race comparison error, got %v", id, err)
+			}
+		}
+		write("mage-"+id+"-build", "snapshot", snap)
 	}
 }

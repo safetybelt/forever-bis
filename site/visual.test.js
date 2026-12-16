@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -152,6 +153,41 @@ test("Full-size spec pages with identical groups and all available icons stay be
     }
     const bytes = Buffer.byteLength(html);
     assert.ok(bytes < 300000, `${spec}: ${bytes} bytes`);
+  }
+});
+test("Full-size build pages retain identical groups, icons and compact race data", async (t) => {
+  const docs = JSON.parse(gunzipSync(readFileSync(join(site, "fixtures/identical-size.json.gz"))));
+  const root = scratch(t),
+    results = join(root, "results"),
+    output = join(root, "out");
+  // Put the full-sized published rows on another build, too, to exercise that route at scale.
+  const spec = "dps_warrior";
+  const list = docs[`specs/${spec}/dps.json`];
+  const other = list.talent_comparison.find((b) => b.id !== list.build);
+  Object.assign(other, {
+    best: list.best,
+    alternatives: list.alternatives,
+    alternative_slots: list.alternative_slots,
+    restricted_alternatives: list.restricted_alternatives,
+    race_comparison: list.race_comparison.map((row) => ({ ...row, change_from_bis: row.change })),
+  });
+  for (const [name, doc] of Object.entries(docs)) {
+    const path = join(results, name);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, JSON.stringify(doc));
+  }
+  const icons = join(root, "icons");
+  mkdirSync(icons);
+  for (const [, icon] of JSON.stringify(docs).matchAll(/"icon":"([a-z0-9_-]+)"/g))
+    if (!existsSync(join(icons, icon + ".jpg")))
+      copyFileSync(join(fixtureIcons, "inv_helmet_41.jpg"), join(icons, icon + ".jpg"));
+  await build({ results, output, iconSource: icons });
+  for (const path of [`specs/${spec}`, `specs/${spec}/builds/${other.id}`]) {
+    const html = read(join(output, path, "index.html"));
+    const { document } = parseHTML(html);
+    assert.ok(document.querySelector(".identical li [data-i]"));
+    assert.ok(Buffer.byteLength(html) < 300000, `${path}: ${Buffer.byteLength(html)} bytes`);
+    assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
   }
 });
 test("Only valid, rendered icon names are fetched, retried and cached", async (t) => {

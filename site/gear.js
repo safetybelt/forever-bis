@@ -1,3 +1,4 @@
+import { picker } from "./picker.js";
 import settings from "../config/settings.json" with { type: "json" };
 import { badge, escapeHtml, link, number, rows, table, words } from "./html.js";
 import {
@@ -87,7 +88,7 @@ function memberSides(item) {
 const choiceFields = { name: itemName, link: itemLink, sources };
 function choice(item, field) {
   const html = choiceFields[field](item);
-  return item.identical?.length ? `<span data-choice="${field}">${html}</span>` : html;
+  return item.identical?.length ? `<span data-choice=${field}>${html}</span>` : html;
 }
 function identicalChip(item) {
   if (!item.identical?.length) return "";
@@ -99,11 +100,11 @@ function identicalChip(item) {
         );
   const all = members(item);
   const types = [...new Set(all.map(type).filter(Boolean))].sort().join(", ");
-  return `<details class="identical"><summary class="badge">+${item.identical.length} identical</summary><strong>Identical for this spec</strong>
+  return `<details class=identical><summary>+${item.identical.length} identical</summary><strong>Identical for this spec</strong>
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li${memberSides(m)}><span>${itemName(m)}</span> · <span>${escapeHtml(type(m))}</span><div>${sources(m)}</div></li>`,
+        `<li${memberSides(m)}>${itemName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
     )}</ul></details>`;
 }
 function objectiveLoss(row, objective) {
@@ -313,16 +314,53 @@ function extraSet(set, objective) {
       ),
     )}`;
 }
-export function renderList(r, list, { pin, profile, heading = "", warnings = "" } = {}) {
+// Most changed slots can reuse the three fields already in the comparison
+// row. Only emit another view when faction projection or identical items need it.
+function challengerView(r, slots, objective) {
+  if (!r.other_race_bis) return;
+  const faction = settings.race_to_faction.value[r.other_race_bis.race];
+  const gear = new Map(r.other_race_bis.best.gear.map((i) => [i.slot, i]));
+  const replacements = factionReplacements(r, slots, gear, faction);
+  return (slot, original) => {
+    if (!replacements.has(slot) && !original?.identical?.length) return "";
+    const row = replacements.has(slot) ? replacements.get(slot) : { item: original };
+    const item = row?.item && {
+      ...row.item,
+      identical: row.item.identical?.filter((i) => usable({ item: i }, faction)),
+    };
+    const label = item
+      ? itemName(item) + identicalChip(item)
+      : row?.staff
+        ? "Two-hander equipped"
+        : row
+          ? "Empty"
+          : "No usable alternative published.";
+    const note = row?.identical
+      ? badge("Identical")
+      : row?.change
+        ? `<small>Change from BiS · ${change(row.change, objective)}</small>`
+        : "";
+    return `<template><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></template>`;
+  };
+}
+export function renderList(
+  r,
+  list,
+  { pin, profile, published = r, heading = "", warnings = "" } = {},
+) {
   const objective = { dps: "dps", "tank-threat": "tps", "tank-survival": "tmi" }[list];
   const best = r.best,
     c = best.constraints;
   const name = r.talent_comparison.find((b) => b.id === r.build)?.name ?? r.build;
   const mana = hasMana(r);
   const gear = new Map(best.gear.map((item) => [item.slot, item]));
-  const slots = [...new Set([...gear.keys(), ...Object.keys(r.alternative_slots ?? {})])].sort(
-    (a, b) => slotOrder.indexOf(a) - slotOrder.indexOf(b),
-  );
+  const slots = [
+    ...new Set([
+      ...gear.keys(),
+      ...(r.other_race_bis?.best.gear.map((i) => i.slot) ?? []),
+      ...Object.keys(r.alternative_slots ?? {}),
+    ]),
+  ].sort((a, b) => slotOrder.indexOf(a) - slotOrder.indexOf(b));
   const factionGear = factions.map((side) => [side, factionReplacements(r, slots, gear, side)]);
   const gearRows = rows(
     slots,
@@ -331,7 +369,8 @@ export function renderList(r, list, { pin, profile, heading = "", warnings = "" 
   const constraints = c
     ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
-  return `<section class="hero">${heading}<div class="subtitle">${escapeHtml([name, words(r.race), ...(best.professions ?? []).map(words)].join(" · "))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
+  return `<section class="hero">${heading}<div class="subtitle">${escapeHtml(name)} · <span id="race-name">${escapeHtml(words(r.race))}</span>${rows(best.professions, (p) => " · " + escapeHtml(words(p)))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
+    ${picker(r, list, published, objective, settings.race_to_faction.value, new Map(factionGear))}<span id="race-delta"></span>
     <div class="actions"><div class="metrics">${metrics(best.metrics, objective)}</div><div class="controls">${simLink(best)} ${buildPanels(r, name, pin)}
     <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label><div class="segments" role="group" aria-label="Faction" hidden>${rows(["Any", ...factions], (f) => `<button type="button" data-faction="${f}">${f}</button>`)}</div></div></div></section>
     ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${warnings}${constraints}
@@ -341,7 +380,7 @@ export function renderList(r, list, { pin, profile, heading = "", warnings = "" 
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
-    ${talentComparison(r, objective)}${raceComparison(r, objective, settings.race_to_faction.value)}
+    ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, slots, objective))}
     <script defer src="/filter.js"></script>`;
 }
 function setToggle(label, set, objective, delta = "") {

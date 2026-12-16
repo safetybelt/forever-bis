@@ -226,7 +226,17 @@ type WithoutBonus struct {
 	Change Change `json:"change"`
 }
 
+// BuildComparison is present only for builds whose gear lives on a separate page.
+type BuildComparison struct {
+	Alternatives     map[string][]Alternative   `json:"alternatives"`
+	AlternativeSlots map[string]AlternativeSlot `json:"alternative_slots"`
+	Restricted       []RestrictedOption         `json:"restricted_alternatives,omitempty"`
+	Ties             []Set                      `json:"ties,omitempty"`
+	Races            []RaceResult               `json:"race_comparison"`
+}
+
 type BuildResult struct {
+	*BuildComparison
 	config.BuildDetails
 	Without  []WithoutBonus `json:"without_bonus,omitempty"`
 	Screened bool           `json:"screened,omitempty"`
@@ -238,10 +248,11 @@ type BuildResult struct {
 }
 
 type RaceResult struct {
-	Race        string `json:"race"`
-	Gear        Set    `json:"set"`
-	Change      Change `json:"change"`
-	Unavailable []Item `json:"unavailable_items"`
+	ChangeFromBiS *Change `json:"change_from_bis,omitempty"`
+	Race          string  `json:"race"`
+	Gear          Set     `json:"set"`
+	Change        Change  `json:"change"`
+	Unavailable   []Item  `json:"unavailable_items"`
 }
 
 type AlternativeSlot struct {

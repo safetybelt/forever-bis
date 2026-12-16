@@ -68,7 +68,8 @@ nav a,
 .item,
 a[href*="wowhead.com"],
 .controls a,
-.badge {
+.badge,
+.identical summary {
   text-decoration: none;
 }
 a:hover,
@@ -737,5 +738,50 @@ dd {
   }
   dl > div {
     display: block;
+  }
+}
+
+.picker {
+  margin-top: 1rem;
+}
+.picker noscript a + a {
+  margin-left: 0.75rem;
+}
+.race-choice {
+  color: var(--gold);
+  padding: 0.3rem 0.5rem;
+}
+tr[aria-current="page"] {
+  background: var(--reference);
+}
+.race-mark,
+.measured {
+  color: var(--gold);
+}
+#race-delta:not(:empty) {
+  display: block;
+}
+.slot-panel.challenger > :not(summary, .measured) {
+  display: none;
+}
+
+.identical li p {
+  margin: 0;
+}
+
+@supports (appearance: base-select) {
+  .picker select {
+    appearance: base-select;
+  }
+  /* biome-ignore lint/correctness/noUnknownPseudoElement: native customizable select popup */
+  .picker select::picker(select) {
+    appearance: base-select;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--control);
+    color: var(--ink);
+  }
+  .picker option {
+    padding: 0.45rem 0.8rem;
   }
 }
