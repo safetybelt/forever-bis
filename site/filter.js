@@ -13,14 +13,18 @@ function filter() {
     set.hidden = side !== "Any" && !set.dataset.set.split(" ").includes(side);
   for (const panel of panels) {
     let count = 0;
+    let ranked = 0;
     const category = source.value;
     const limit = Number(category ? gear.dataset.perSource : gear.dataset.top);
     for (const row of panel.querySelectorAll("[data-sources]")) {
+      const pinned = row.hasAttribute("data-pinned");
+      const matches = !category || row.dataset.sources.split(" ").includes(category);
       row.hidden =
-        count >= limit ||
-        (side !== "Any" && !row.dataset.usable.split(" ").includes(side)) ||
-        (category && !row.dataset.sources.split(" ").includes(category));
-      if (!row.hidden) count++;
+        !row.dataset.usable.split(" ").includes(side) || (!pinned && (ranked >= limit || !matches));
+      if (!row.hidden) {
+        count++;
+        if (!pinned) ranked++;
+      }
     }
     panel.querySelector("summary span").textContent = count;
     const empty = panel.querySelector("[data-empty]");

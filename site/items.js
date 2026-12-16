@@ -92,7 +92,7 @@ export function statChanges(items, references) {
   }
   const item = items.find((i) => i.slot === "ItemSlotMainHand") ?? items[0];
   const reference = references.find((i) => i.slot === "ItemSlotMainHand") ?? references[0];
-  if (item.weapon && reference.weapon) {
+  if (item.weapon && reference?.weapon) {
     for (const [key, name] of [
       ["speed", "speed"],
       ["min_damage", "min damage"],

@@ -46,6 +46,157 @@ function browser(result, hash = "") {
   return { document, window, location, pick, panel, visible };
 }
 
+function weaponFixture({ pair = false } = {}) {
+  const result = fixture();
+  const [weaponPair] = result.alternatives.ItemSlotMainHand;
+  const sword = weaponPair.item;
+  const tome = weaponPair.paired_with;
+  const staff = result.best.gear.find((i) => i.slot === sword.slot);
+  if (pair) result.best.gear = [...result.best.gear.filter((i) => i !== staff), sword, tome];
+  return { result, sword, tome, staff, change: weaponPair.change };
+}
+
+function displayedText(element) {
+  const copy = element.cloneNode(true);
+  for (const hidden of copy.querySelectorAll("[hidden]")) hidden.remove();
+  return copy.textContent.trim();
+}
+
+test("Best two-hander stays pinned outside the source and faction caps", () => {
+  const { result, sword, staff, change } = weaponFixture({ pair: true });
+  const better = Array.from({ length: 27 }, (_, n) => ({
+    item: { ...sword, id: 1000 + n, name: `Sword ${n}` },
+    change,
+  }));
+  const twoHander = { item: staff, change: { ...change, dps_pct: -9.72 }, replaces_off_hand: true };
+  const group = [...better, twoHander];
+  result.alternatives[sword.slot] = group;
+  const { panel, pick, visible } = browser(result);
+  const checkPin = (rows, expected, count) => {
+    assert.equal(rows.length, count);
+    assert.match(rows[0].textContent, /Best two-hander/i);
+    assert.ok(rows[0].textContent.includes(expected));
+    assert.equal(rows.filter((row) => row.textContent.includes(expected)).length, 1);
+  };
+  for (const faction of ["Any", "Alliance", "Horde"]) {
+    pick("faction", faction);
+    for (const [source, count] of [
+      ["", 6],
+      ["raid", 4],
+      ["vendor", 1],
+    ]) {
+      pick("source", source);
+      checkPin(visible("MainHand"), staff.name, count);
+      assert.match(visible("MainHand")[0].textContent, /−9.72%/);
+      assert.equal(panel("MainHand").querySelector("summary span").textContent, String(count));
+    }
+  }
+  staff.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  assert.equal(browser(result, "#faction=horde").visible("MainHand").length, 5);
+  const hordeStaff = { ...staff, id: 8371, name: "Horde staff", restrictions: [] };
+  group.push({ ...twoHander, item: hordeStaff });
+  checkPin(browser(result, "#faction=horde").visible("MainHand"), hordeStaff.name, 6);
+  result.alternatives[sword.slot] = [twoHander, ...better];
+  checkPin(browser(result).visible("MainHand"), staff.name, 6);
+});
+
+test("An empty off-hand slot shows its published alternatives and their added stats", () => {
+  const { result, staff, sword, tome, change } = weaponFixture();
+  result.best.gear = [
+    ...result.best.gear.filter((i) => i !== staff),
+    sword,
+    { ...sword, slot: "ItemSlotRanged" },
+  ];
+  result.alternatives[tome.slot] = [{ item: { ...tome, weapon: { speed: 2 } }, change }];
+  const { panel, visible } = browser(result);
+  const off = panel("OffHand");
+  assert.ok(off);
+  const gearRow = off.closest("tr").previousElementSibling;
+  assert.deepEqual(Array.from(gearRow.querySelectorAll("td"), displayedText), ["Empty", "", ""]);
+  assert.equal(off.closest("tr").nextElementSibling.querySelector("th").textContent, "Ranged");
+  assert.match(off.querySelector(".reference").textContent, /Empty slot/);
+  assert.match(visible("OffHand")[0].textContent, /Vault Tome.*\+12 Stamina/s);
+});
+
+for (const [description, pair] of [
+  ["Faction staff replaces a restricted staff in both hand views", false],
+  ["Faction two-hander clears the equipped one-hand pair", true],
+]) {
+  test(description, () => {
+    const { result, staff, sword, change } = weaponFixture({ pair });
+    const equipped = pair ? sword : staff;
+    const restriction = { kind: "faction", faction: "Alliance" };
+    const hordeStaff = {
+      ...staff,
+      id: 3287,
+      name: "Horde staff",
+      enchant: 1,
+      enchant_name: "Power",
+    };
+    equipped.restrictions = [restriction];
+    result.restricted_alternatives.push({
+      slot: equipped.slot,
+      restriction,
+      best_without: { item: hordeStaff, change, replaces_off_hand: pair },
+    });
+    const { pick, panel } = browser(result);
+    pick("faction", "Horde");
+    const gearRow = (slot) => panel(slot).closest("tr").previousElementSibling;
+    assert.match(displayedText(gearRow("MainHand")), /Horde staff.*Power/s);
+    assert.deepEqual(Array.from(gearRow("OffHand").querySelectorAll("td"), displayedText), [
+      "Two-hander equipped",
+      "",
+      "",
+    ]);
+    assert.match(
+      displayedText(panel("OffHand").querySelector(".reference")),
+      /Horde staff.*Power/s,
+    );
+    pick("faction", "Any");
+    assert.match(displayedText(gearRow("OffHand")), pair ? /Vault Tome/ : /Two-hander equipped/);
+  });
+}
+
+test("A faction replacement pair shows each item in its own hand", () => {
+  const { result, staff, sword, tome } = weaponFixture();
+  const restriction = { kind: "faction", faction: "Alliance" };
+  staff.restrictions = [restriction];
+  result.restricted_alternatives.push({
+    slot: staff.slot,
+    restriction,
+    best_without: result.alternatives[staff.slot][0],
+  });
+  const { panel } = browser(result, "#faction=horde");
+  for (const [slot, item] of [
+    ["MainHand", sword],
+    ["OffHand", tome],
+  ]) {
+    const gearRow = panel(slot).closest("tr").previousElementSibling;
+    const visibleItems = gearRow.querySelector("td").cloneNode(true);
+    for (const hidden of visibleItems.querySelectorAll("[hidden]")) hidden.remove();
+    assert.deepEqual(Array.from(visibleItems.querySelectorAll(".item"), displayedText), [
+      item.name,
+    ]);
+  }
+});
+
+test("Off-hand pair details label each enchant and source in main-hand order", () => {
+  const { result } = weaponFixture();
+  const [row] = result.alternatives.ItemSlotOffHand;
+  for (const [item, effect, npc] of [
+    [row.paired_with, "Spellpower", "Sword keeper"],
+    [row.item, "Intellect", "Tome keeper"],
+  ]) {
+    Object.assign(item, { enchant: 1, enchant_name: effect, sources: [{ category: "raid", npc }] });
+  }
+  const [name, source] = browser(result).visible("OffHand")[0].querySelectorAll("td");
+  assert.match(
+    name.textContent,
+    /Vault Sword.*Vault Tome.*Vault Sword.*Spellpower.*Vault Tome.*Intellect/s,
+  );
+  assert.match(source.textContent, /Vault Sword.*Sword keeper.*Vault Tome.*Tome keeper/s);
+});
+
 test("Source and faction controls select the best eligible published rows in every panel", () => {
   const r = fixture();
   const head = r.alternatives.ItemSlotHead;
