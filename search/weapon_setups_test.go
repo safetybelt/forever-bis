@@ -1,9 +1,12 @@
 package search
 
 import (
+	"bytes"
 	"fmt"
+	"log"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -423,7 +426,7 @@ func TestMeasuredPairAtRoundLimit(t *testing.T) {
 		}
 		mains = append(mains, main)
 	}
-	for _, id := range []int32{13351, 19366, 19891, 23029} {
+	for _, id := range []int32{13351, 19366, 19891, 22329} {
 		item := fixtureWeapon(t, id, "OffHand", "OffHand")
 		full.BySlot[oh] = append(full.BySlot[oh], item)
 		offs = append(offs, piece{ItemKey: item.Key()})
@@ -458,11 +461,38 @@ func TestMeasuredPairAtRoundLimit(t *testing.T) {
 	// Only the final joint comparison sees the strongest off hand with the
 	// last main hand. Reusing either stale table would miss it.
 	want[oh] = offs[3]
-	e.measured[want] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 96}}}
-	e.sims.(*weaponRanking).score = func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }
+	delete(e.measured, want)
+	sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+		if g == want {
+			return 96
+		}
+		return e.measured[g].metrics.DPS.Mean
+	}}}
+	e.sims = sim
+	var output bytes.Buffer
+	oldLog := log.Writer()
+	log.SetOutput(&output)
+	t.Cleanup(func() { log.SetOutput(oldLog) })
 	rows, err := e.alternatives(winner, nil)
 	if err != nil {
 		t.Fatal(err)
+	}
+	// Count distinct partners used to screen the off-hand pool. Each pass
+	// ranks every off-hand candidate against one main hand. The initial
+	// pass plus two rebuilds must precede the joint comparison.
+	var partners []piece
+	for _, batch := range sim.batches {
+		if slices.EqualFunc(batch, offs, func(g loadout, off piece) bool {
+			return g[mh] == batch[0][mh] && g[oh] == off
+		}) && !slices.Contains(partners, batch[0][mh]) {
+			partners = append(partners, batch[0][mh])
+		}
+	}
+	if !slices.Equal(partners, mains[:3]) {
+		t.Fatalf("off-hand pool screened against %v, want first three main hands %v", partners, mains[:3])
+	}
+	if !strings.Contains(output.String(), "pair finalists compared 16 legal pairs (objective sims requested: 1)") {
+		t.Fatalf("final comparison count missing from log: %s", &output)
 	}
 	if e.bestPair != want {
 		t.Fatalf("best measured pair = %v, want %v", e.bestPair, want)
@@ -537,6 +567,21 @@ func TestExhaustiveOneHandPairBatches(t *testing.T) {
 		got, err := e.bestOneHandPair(start)
 		check(t, got, err)
 	})
+	t.Run("early batch", func(t *testing.T) {
+		early := want
+		early[mh].ItemKey, early[oh].ItemKey = mains[1].Key(), offs[0].Key()
+		e.sims.(*weaponRanking).score = func(g loadout) float64 {
+			if g == early {
+				return 130
+			}
+			return score(g)
+		}
+		defer func() { e.sims.(*weaponRanking).score = score }()
+		rows, err := e.rankWithOneHandPairs(start, nil, nil)
+		if err != nil || len(rows) != 1 || rows[0].gear != early {
+			t.Fatalf("early batch winner lost: %v, %v", rows, err)
+		}
+	})
 	t.Run("slot screen", func(t *testing.T) {
 		rows, err := e.screenSlot(start, mh)
 		if err != nil || len(rows) != 1 {
@@ -548,4 +593,155 @@ func TestExhaustiveOneHandPairBatches(t *testing.T) {
 		got, err := e.descend(start)
 		check(t, got, err)
 	})
+}
+
+func TestGearSearchWinsWithEmptyOffHand(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	main := fixtureWeapon(t, 871, "OneHand", "Dagger")
+	off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	var start, solo loadout
+	solo[mh] = piece{ItemKey: main.Key()}
+	start = solo
+	start[oh] = piece{ItemKey: off.Key()}
+	score := func(g loadout) float64 {
+		if g == solo {
+			return 120
+		}
+		return 100
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {main}, oh: {off}}}, score)
+	e.policy = &config.SearchPolicy{Search: config.Search{WeaponsPerHand: 1, ScreenErrorPct: 1}}
+	for _, g := range []loadout{start, solo} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
+	}
+	rows, err := e.search(start)
+	if err != nil || len(rows) == 0 || rows[0].gear != solo {
+		t.Fatalf("gear search winner = %v, %v, want main hand alone", rows, err)
+	}
+}
+
+// Exercise screen membership, measured group slots and the restricted BiS
+// annotation separately. Only the weaker staff is usable by Alliance.
+func TestPairedFactionEligibility(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	dagger := fixtureWeapon(t, 871, "MainHand", "Dagger")
+	otherStaff := fixtureWeapon(t, 943, "TwoHand", "Staff")
+	off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	staff.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}
+	off.Restrictions = []pool.Restriction{{Kind: pool.FactionSourceRestriction, Faction: adapter.Horde}}
+	var winner, pair, usable loadout
+	winner[mh], usable[mh] = piece{ItemKey: staff.Key()}, piece{ItemKey: otherStaff.Key()}
+	pair[mh], pair[oh] = piece{ItemKey: dagger.Key()}, piece{ItemKey: off.Key()}
+	scores := map[loadout]float64{winner: 100, pair: 95, usable: 85}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, dagger, otherStaff}, oh: {off}}}, func(g loadout) float64 { return scores[g] })
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.selection = config.Alternatives{Top: 1, PerSource: 1}
+	for g, score := range scores {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score}}}
+	}
+	for _, g := range []loadout{{}, {mh: pair[mh]}} {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 50}}}
+	}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := report.Alternatives[mh.String()]
+	if len(rows) != 2 || rows[0].Item.ID != dagger.Key().ID || rows[1].Item.ID != otherStaff.Key().ID {
+		t.Errorf("expected pair and Alliance staff, got %+v", rows)
+	}
+	if len(report.Restricted) != 1 || report.Restricted[0].Best == nil || report.Restricted[0].Best.Item.ID != otherStaff.Key().ID {
+		t.Errorf("expected the unrestricted staff as best without, got %+v", report.Restricted)
+	}
+}
+
+func TestBestPairWhenShortlistsShareUniqueWeapon(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	unique := fixtureWeapon(t, 871, "OneHand", "Dagger")
+	unique.Gear.Unique = true
+	other := fixtureWeapon(t, 22384, "OneHand", "Dagger")
+	var winner, pair loadout
+	winner[mh] = piece{ItemKey: staff.Key()}
+	pair[mh], pair[oh] = piece{ItemKey: unique.Key()}, piece{ItemKey: other.Key()}
+	score := func(g loadout) float64 {
+		switch {
+		case g == winner:
+			return 100
+		case g[mh].ID != 0 && g[oh].ID != 0:
+			return 95
+		case g[mh] == pair[mh]:
+			return 65
+		default:
+			return 40
+		}
+	}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, unique, other}, oh: {unique, other}}}
+	e := fixtureEngine(t, full, score)
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {unique}, oh: {unique}}
+	e.sims = &alternativeSim{weaponRanking: weaponRanking{score: score}}
+	if _, err := e.measure(winner); err != nil {
+		t.Fatal(err)
+	}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, slot := range []adapter.ItemSlot{mh, oh} {
+		rows := report.Alternatives[slot.String()]
+		if len(rows) == 0 || rows[0].Item.ID != pair[slot].ID || rows[0].PairedWith == nil || rows[0].PairedWith.ID != pair[otherHand(slot)].ID || math.Abs(rows[0].Change.DPSPct+5) > 1e-9 {
+			t.Fatalf("%s rows = %+v, want measured pair at 5%% loss", slot, rows)
+		}
+		for _, row := range rows {
+			if row.PairedWith == nil || row.PairedWith.ID != pair[otherHand(slot)].ID {
+				t.Fatalf("%s row has stale partner: %+v", slot, row)
+			}
+		}
+	}
+	if got := report.AlternativeSlots[oh.String()].FloorPct; math.Abs(got+35) > 1e-9 {
+		t.Errorf("off-hand floor = %g%%, want -35%% from main hand alone", got)
+	}
+}
+
+func TestRetainedPairOutsideEveryMainHandGroup(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	main := fixtureWeapon(t, 871, "MainHand", "Dagger")
+	rival := fixtureWeapon(t, 943, "TwoHand", "Staff")
+	off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	for _, item := range []*pool.Item{main, rival} {
+		item.Sources = []adapter.ItemSource{{Category: adapter.SourceRaid}}
+	}
+	var winner, pair, runnerUp loadout
+	winner[mh], runnerUp[mh] = piece{ItemKey: staff.Key()}, piece{ItemKey: rival.Key()}
+	pair[mh], pair[oh] = piece{ItemKey: main.Key()}, piece{ItemKey: off.Key()}
+	scores := map[loadout]float64{winner: 100, runnerUp: 95, pair: 80, {mh: pair[mh]}: 50, {}: 40}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, main, rival}, oh: {off}}}, func(g loadout) float64 { return scores[g] })
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.selection = config.Alternatives{Top: 1, PerSource: 1}
+	for g, score := range scores {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score}}}
+	}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := report.Alternatives[mh.String()]
+	if len(rows) != 2 || rows[0].Item.ID != rival.Key().ID || rows[1].Item.ID != main.Key().ID || rows[1].PairedWith == nil || rows[1].PairedWith.ID != off.Key().ID {
+		t.Fatalf("expected leading staff and forced pair, got %+v", rows)
+	}
 }

@@ -81,19 +81,19 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 
 // A profession-restricted winner also needs a finalist that is wearable without
 // that profession, even when no source or faction group would select one.
-func (e *engine) selectionGroups(item, winner *pool.Item) map[string]int {
+func (e *engine) selectionGroups(item, winner *pool.Item, restrictions []pool.Restriction) map[string]int {
 	groups := map[string]int{"all": e.selection.Top}
 	for _, source := range item.Sources {
 		groups["source/"+string(source.Category)] = e.selection.PerSource
 	}
 	for _, faction := range []adapter.Faction{adapter.Alliance, adapter.Horde} {
-		if !slices.ContainsFunc(item.Restrictions, func(r pool.Restriction) bool { return r.Faction != "" && r.Faction != faction }) {
+		if !slices.ContainsFunc(restrictions, func(r pool.Restriction) bool { return r.Faction != "" && r.Faction != faction }) {
 			groups["faction/"+string(faction)] = e.selection.Top
 		}
 	}
 	if winner != nil {
 		for _, r := range winner.Restrictions {
-			if r.Kind == pool.ProfessionRestriction && usableWithout(Item{Restrictions: item.Restrictions}, r) {
+			if r.Kind == pool.ProfessionRestriction && usableWithout(restrictions, r) {
 				groups["without/"+r.Profession] = 1
 			}
 		}
@@ -102,8 +102,9 @@ func (e *engine) selectionGroups(item, winner *pool.Item) map[string]int {
 }
 
 type selectionGroup struct {
-	variants []loadout
-	size     int
+	variants   []loadout
+	size       int
+	candidates int
 }
 
 // In the worst case all variants of the N-1 most heavily enchanted
@@ -124,10 +125,12 @@ func variantCutoff(gear []loadout, slot adapter.ItemSlot, n int) int {
 	return count
 }
 
+type screenRanking func([]loadout, int32) ([]contender, error)
+
 // When the group exceeds the call budget, split by enchant first. In each
 // partition every row is a distinct candidate, so the bulk ranker only needs
 // N survivors. Rank their union together for the group's final comparison.
-func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int) ([]loadout, error) {
+func narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int, rank screenRanking) ([]loadout, error) {
 	partitions := map[int32][]loadout{}
 	for _, g := range gear {
 		id := g[slot].enchant
@@ -140,7 +143,7 @@ func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, 
 			survivors = append(survivors, batch...)
 			continue
 		}
-		rows, err := e.rankWith(batch, int32(n))
+		rows, err := rank(batch, int32(n))
 		if err != nil {
 			return nil, err
 		}
@@ -151,14 +154,45 @@ func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, 
 	return survivors, nil
 }
 
-func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup) ([]contender, error) {
+func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis float64) ([]contender, error) {
 	if len(group.variants) == 1 {
 		return []contender{{gear: group.variants[0]}}, nil
 	}
-	return e.rankDistinct(slot, group.variants, group.size+e.selection.ScreenMargin)
+	cutoff := bis * (1 - e.policy.Search.ScreenErrorPct/100)
+	for n := group.size + e.selection.ScreenMargin; ; n *= 2 {
+		rows, err := e.rankDistinct(slot, group.variants, min(n, group.candidates), e.rankAlternativeScreen)
+		if err != nil || n >= group.candidates || len(rows) == 0 || rows[len(rows)-1].score < cutoff {
+			return rows, err
+		}
+	}
 }
 
-func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int) ([]contender, error) {
+// The bulk ranker chunks large inputs, but its final comparison must fit all
+// requested finalists in one call. When even the finalists exceed that
+// budget, score all variants in batches and merge their screened scores.
+func (e *engine) rankAlternativeScreen(gear []loadout, finalists int32) ([]contender, error) {
+	count := int(finalists)
+	pct := e.policy.Search.ScreenErrorPct
+	if !adapter.BulkNeedsChunks(min(len(gear), count+1), count, pct) || count <= 1 {
+		return e.rankWith(gear, finalists)
+	}
+	batchSize := count
+	for batchSize > 1 && adapter.BulkNeedsChunks(batchSize, batchSize, pct) {
+		batchSize /= 2
+	}
+	var rows []contender
+	for batch := range slices.Chunk(gear, batchSize) {
+		ranked, err := e.rankWith(batch, int32(len(batch)))
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, ranked...)
+	}
+	slices.SortStableFunc(rows, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+	return rows[:min(len(rows), count)], nil
+}
+
+func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int, rank screenRanking) ([]contender, error) {
 	n := min(limit, len(gear))
 	if n == 0 {
 		return nil, nil
@@ -166,13 +200,13 @@ func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int) 
 	count := variantCutoff(gear, slot, n)
 	if count > n && adapter.BulkNeedsChunks(len(gear), count, e.policy.Search.ScreenErrorPct) {
 		var err error
-		gear, err = e.narrowEnchantPartitions(gear, slot, n)
+		gear, err = narrowEnchantPartitions(gear, slot, n, rank)
 		if err != nil {
 			return nil, err
 		}
 		count = variantCutoff(gear, slot, n)
 	}
-	rows, err := e.rankWith(gear, int32(count))
+	rows, err := rank(gear, int32(count))
 	if err != nil {
 		return nil, err
 	}
@@ -291,12 +325,16 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	// A proc or a weapon outside the shortlist can beat the bulk winner.
 	// Only the opposite hand's rows were measured with an obsolete partner.
 	var rebuilds [len(winner)]int
-	for e.bestPair[adapter.OffHand].ID != 0 {
-		best := contender{e.bestPair, e.measured[e.bestPair].metrics.DPS.Mean}
+	for e.twoHand(winner) {
+		hadPair := e.bestPair[adapter.OffHand].ID != 0
+		var best contender
+		if hadPair {
+			best = contender{e.bestPair, e.measured[e.bestPair].metrics.DPS.Mean}
+		}
 		var changed adapter.ItemSlot
 		for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
 			for _, row := range bySlot[hand] {
-				if row.gear[adapter.OffHand].ID != 0 && row.score > best.score {
+				if row.gear[adapter.MainHand].ID != 0 && row.gear[adapter.OffHand].ID != 0 && row.score > best.score {
 					best, changed = row.contender, hand
 				}
 			}
@@ -305,6 +343,14 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 			break
 		}
 		e.bestPair = best.gear
+		if !hadPair {
+			// No legal shortlisted pair. The provisional rows may have
+			// different partners, even within the table that supplied best.
+			bySlot[changed], err = e.slotAlternatives(winner, changed, confirmed)
+			if err != nil {
+				return nil, err
+			}
+		}
 		other := otherHand(changed)
 		// Each extra round can re-screen each hand once. If the last round
 		// is still improving, finish its fixed finalists together.
@@ -328,6 +374,9 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 // so the winning row and column can be published without another pool screen.
 func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 	const mh, oh = adapter.MainHand, adapter.OffHand
+	restore := adapter.StageScope("pair finalists")
+	defer restore()
+	comparisons, sims := 0, 0
 	legal := func(g loadout) bool {
 		_, ok := e.pair(g)
 		return ok && e.all.legal(g, e.limit)
@@ -345,6 +394,10 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 			}
 			// Read just the paired objective. The simulation cache retains
 			// the request, without holding a matrix of samples in memory.
+			comparisons++
+			if _, measured := e.measured[g]; !measured {
+				sims++
+			}
 			m, err := e.objectiveMetrics(g)
 			if err != nil {
 				return err
@@ -354,6 +407,7 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 			}
 		}
 	}
+	log.Printf("%s: pair finalists compared %d legal pairs (objective sims requested: %d)", e.id, comparisons, sims)
 	e.bestPair = best.gear
 	for _, hand := range []adapter.ItemSlot{mh, oh} {
 		rows := bySlot[hand][:0]
@@ -375,6 +429,15 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 		bySlot[hand] = rows
 	}
 	return nil
+}
+
+// Only a one-hand setup measured against a two-hander has a paired row.
+func (e *engine) pairedItem(winner, gear loadout, slot adapter.ItemSlot) *pool.Item {
+	if (slot != adapter.MainHand && slot != adapter.OffHand) || !e.twoHand(winner) || e.twoHand(gear) {
+		return nil
+	}
+	other := otherHand(slot)
+	return e.all.items[other][gear[other].ItemKey]
 }
 
 func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
@@ -419,7 +482,11 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		if e.policy == nil {
 			continue
 		}
-		sizes := e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey])
+		restrictions := item.Restrictions
+		if partner := e.pairedItem(winner, variants[0], slot); partner != nil {
+			restrictions = slices.Concat(restrictions, partner.Restrictions)
+		}
+		sizes := e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey], restrictions)
 		if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) {
 			sizes["two-hand"] = 1
 		}
@@ -430,11 +497,12 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 				groups[name] = g
 			}
 			g.variants = append(g.variants, variants...)
+			g.candidates++
 		}
 	}
 	leaders := map[pool.ItemKey]contender{}
 	for _, name := range slices.Sorted(maps.Keys(groups)) {
-		rows, err := e.screenGroup(slot, groups[name])
+		rows, err := e.screenGroup(slot, groups[name], e.measured[winner].metrics.DPS.Mean)
 		if err != nil {
 			return nil, err
 		}
@@ -653,7 +721,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			row := Alternative{Item: item, Metrics: m.metrics, Change: difference(m.metrics, best.Metrics), Lost: lost(best.Bonuses, m.sets)}
 			if slot == adapter.MainHand || slot == adapter.OffHand {
 				other := otherHand(slot)
-				if e.twoHand(winner) && !e.twoHand(swap.gear) && swap.gear[other].ID != 0 {
+				if e.pairedItem(winner, swap.gear, slot) != nil {
 					partner := e.all.entry(other, swap.gear[other])
 					row.PairedWith = &partner
 				}
@@ -667,7 +735,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		for _, row := range options {
 			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
 			keep := row.Change.Tie || key == required[slot].ItemKey
-			for group, limit := range e.selectionGroups(e.all.items[i][key], equipped) {
+			for group, limit := range e.selectionGroups(e.all.items[i][key], equipped, row.restrictions()) {
 				counts[group]++
 				keep = keep || counts[group] <= limit
 			}
@@ -703,7 +771,7 @@ func aboveFloor(row, floor Metrics) bool {
 func restrictionOption(slot string, restriction pool.Restriction, options []Alternative) RestrictedOption {
 	r := RestrictedOption{Slot: slot, Restriction: restriction}
 	for i := range options {
-		if usableWithout(options[i].Item, restriction) {
+		if usableWithout(options[i].restrictions(), restriction) {
 			r.Best = &options[i]
 			break
 		}
