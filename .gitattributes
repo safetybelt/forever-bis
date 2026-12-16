@@ -4,3 +4,4 @@
 go.mod text eol=lf
 site/** text eol=lf
 site/fixtures/icons/*.jpg binary
+site/fixtures/*.json.gz binary

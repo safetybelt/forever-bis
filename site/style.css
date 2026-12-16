@@ -324,7 +324,7 @@ details summary {
 .q7 {
   color: #00ccff;
 }
-.ic {
+.item > i {
   display: inline-grid;
   vertical-align: middle;
   place-items: center;
@@ -336,7 +336,7 @@ details summary {
   border-radius: 4px;
   background: var(--dark) center / cover;
 }
-.ic:not(.loaded):before {
+.item > i:not(.loaded):before {
   content: "";
   background: var(--muted);
   width: 24%;

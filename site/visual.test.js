@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, mkdirSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  mkdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import { parseHTML } from "linkedom";
 import { build } from "./build.js";
@@ -54,7 +64,7 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
     const names = document.querySelectorAll(
       'a[href*="wowhead.com/forever/item="],a[href^="#alt-"]',
     );
-    assert.equal(names.length, document.querySelectorAll("i.ic").length, path);
+    assert.equal(names.length, document.querySelectorAll(".item > i").length, path);
     for (const link of names) {
       const item = link.href.startsWith("#")
         ? [...art.values()].find((i) => i.name === link.textContent)
@@ -62,10 +72,7 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
       assert.ok(item, link.outerHTML);
       const quality = "q" + qualities.indexOf(item.quality);
       const icon = link.firstElementChild;
-      assert.ok(
-        link.classList.contains(quality) && icon.matches("i.ic." + quality),
-        link.outerHTML,
-      );
+      assert.ok(link.classList.contains(quality) && icon.matches("i"), link.outerHTML);
       assert.equal(icon.textContent, "");
       colors.add(quality);
       const available = ["inv_helmet_41", "inv_helmet_03"].includes(item.icon);
@@ -109,6 +116,44 @@ test("Published and fixture spec pages stay below 300,000 bytes", async (t) => {
     }
   }
 });
+test("Full-size spec pages with identical groups and all available icons stay below 300,000 bytes", async (t) => {
+  // Saved run 49692453810 with #236's measured alternatives, including Moonkin back and legs.
+  // The fixture retains the full DPS lists and the warnings rendered on these three pages.
+  const docs = JSON.parse(gunzipSync(readFileSync(join(site, "fixtures/identical-size.json.gz"))));
+  const root = scratch(t),
+    results = join(root, "results"),
+    iconSource = join(root, "icons"),
+    output = join(root, "dist");
+  const iconsByID = new Map();
+  function collect(value) {
+    if (!value || typeof value !== "object") return;
+    if (value.id && value.icon) iconsByID.set(value.id, value.icon);
+    for (const child of Object.values(value)) collect(child);
+  }
+  for (const [name, doc] of Object.entries(docs)) {
+    const file = join(results, name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(doc));
+    collect(doc);
+  }
+  mkdirSync(iconSource);
+  for (const name of new Set(iconsByID.values())) {
+    assert.match(name, /^[a-z0-9_-]+$/);
+    copyFileSync(join(fixtureIcons, "inv_helmet_41.jpg"), join(iconSource, name + ".jpg"));
+  }
+  await build({ results, output, iconSource });
+  for (const spec of Object.keys(docs["run.json"].specs)) {
+    const html = read(join(output, "specs", spec, "index.html"));
+    const { document } = parseHTML(html);
+    assert.ok(document.querySelector(".identical li"), spec);
+    for (const item of document.querySelectorAll('a[href*="wowhead.com/forever/item="]')) {
+      const icon = iconsByID.get(Number(item.href.split("=").at(-1)));
+      assert.equal(item.firstElementChild.getAttribute("data-i"), icon ?? null, item.href);
+    }
+    const bytes = Buffer.byteLength(html);
+    assert.ok(bytes < 300000, `${spec}: ${bytes} bytes`);
+  }
+});
 test("Only valid, rendered icon names are fetched, retried and cached", async (t) => {
   const root = scratch(t),
     output = join(root, "dist"),
@@ -143,14 +188,18 @@ test("Only valid, rendered icon names are fetched, retried and cached", async (t
   const url = (name) => "https://wow.zamimg.com/images/wow/icons/medium/" + name + ".jpg";
   assert.deepEqual(calls.sort(), ["never", "never", "retry", "retry", "valid"].map(url));
   assert.deepEqual(readdirSync(join(output, "icons")).sort(), ["retry.jpg", "valid.jpg"]);
-  assert.doesNotMatch(first.get("gear"), /data-i="(?:never|\.\.)/);
+  const { document } = parseHTML(first.get("gear"));
+  assert.deepEqual(
+    Array.from(document.querySelectorAll("[data-i]"), (icon) => icon.dataset.i),
+    ["valid", "valid", "retry"],
+  );
   calls.length = 0;
   await copyIcons(pages(), output, options);
   assert.deepEqual(calls, [url("never"), url("never")]);
   for (const item of [{}, { quality: "rare" }, { icon: "valid" }]) {
     const pages = new Map([["old", itemLink({ id: 1, name: "Old", ...item })]]);
     await copyIcons(pages, output, { iconSource: fixtureIcons });
-    assert.match(pages.get("old"), /class="item q1".*class="ic q1"/);
+    assert.match(pages.get("old"), /class="item q1".*<i><\/i>/);
     assert.doesNotMatch(pages.get("old"), /data-i=/);
   }
 });

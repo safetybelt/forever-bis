@@ -267,6 +267,17 @@ test("Source and faction controls select the best eligible published rows in eve
   );
 });
 
+test("Returning to Any loads Mage race-comparison icons revealed by the faction switch", () => {
+  const { document, pick } = browser(fixture("mage"), "#faction=alliance");
+  const race = document.querySelector('[data-race="Horde"]');
+  const icon = race.querySelector('a[href^="#alt-"] [data-i]');
+  assert.ok(race.hidden);
+  assert.ok(icon.dataset.i);
+  assert.ok(!icon.style.backgroundImage);
+  pick("faction", "Any");
+  assert.equal(race.hidden, false);
+  assert.equal(icon.style.backgroundImage, `url("/icons/${icon.dataset.i}.jpg")`);
+});
 test("Faction deep links check both hands and slot links open the panel while retaining faction", () => {
   const r = fixture();
   r.alternatives.ItemSlotOffHand[0].paired_with.restrictions = [

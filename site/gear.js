@@ -80,15 +80,14 @@ function asRepresentative(item, chosen) {
     identical: members(item).filter((member) => member !== chosen),
   };
 }
-function memberData(item) {
-  const sides = ["Any", ...factions.filter((f) => usable({ item }, f))];
-  return `data-sides="${sides.join(" ")}" data-categories="${escapeHtml(item.sources.map((s) => s.category).join(" "))}"`;
+function memberSides(item) {
+  const sides = factions.filter((f) => usable({ item }, f));
+  return sides.length === factions.length ? "" : ` data-sides="${sides.join(" ")}"`;
 }
-function variants(item, render) {
-  if (!item.identical?.length) return render(item);
-  return `<span data-choices>${members(item)
-    .map((m, i) => `<span data-choice ${memberData(m)}${i ? " hidden" : ""}>${render(m)}</span>`)
-    .join("")}</span>`;
+const choiceFields = { name: itemName, link: itemLink, sources };
+function choice(item, field) {
+  const html = choiceFields[field](item);
+  return item.identical?.length ? `<span data-choice="${field}">${html}</span>` : html;
 }
 function identicalChip(item) {
   if (!item.identical?.length) return "";
@@ -104,7 +103,7 @@ function identicalChip(item) {
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li ${memberData(m)} data-type="${escapeHtml(type(m))}">${itemName(m)} · ${escapeHtml(type(m))}<div>${sources(m)}</div></li>`,
+        `<li${memberSides(m)}><span>${itemName(m)}</span> · <span>${escapeHtml(type(m))}</span><div>${sources(m)}</div></li>`,
     )}</ul></details>`;
 }
 function objectiveLoss(row, objective) {
@@ -117,23 +116,18 @@ function alternative({ row, sides, visible, pinned }, reference, equippedOffHand
     c = row.change;
   const items = handOrder(row);
   const compared = [reference, row.replaces_off_hand && equippedOffHand].filter(Boolean);
-  const label = (item, html) => (html && row.paired_with ? `${itemLink(item)} · ${html}` : html);
+  const label = (item, html) =>
+    html && row.paired_with ? `${item === i ? choice(i, "link") : itemLink(item)} · ${html}` : html;
   const enchants = items
-    .map((item) =>
-      item === i && row.paired_with
-        ? variants(i, (m) => label(m, enchant(i)))
-        : label(item, enchant(item)),
-    )
+    .map((item) => label(item, enchant(item)))
     .filter(Boolean)
     .join(" · ");
   const sourceDetails = items
-    .map((item) =>
-      item === i ? variants(i, (m) => label(m, sources(m))) : label(item, sources(item)),
-    )
+    .map((item) => label(item, item === i ? choice(i, "sources") : sources(item)))
     .join("<br>");
   const name =
     items
-      .map((item) => (item === i ? variants(i, itemName) + identicalChip(i) : itemName(item)))
+      .map((item) => (item === i ? choice(i, "name") + identicalChip(i) : itemName(item)))
       .join(" + ") + (row.replaces_off_hand ? "<small>Two-hander, replaces off hand</small>" : "");
   const usableSides =
     sides.length === factions.length + 1 ? "" : ` data-usable="${sides.join(" ")}"`;
@@ -143,11 +137,10 @@ function alternative({ row, sides, visible, pinned }, reference, equippedOffHand
   const lossAttr = c.tie_with_bis
     ? ' class="tied"'
     : ` class=loss style=--amount:${Number(loss.toFixed(4))}`;
-  return `<tr data-sources="${escapeHtml(
-    members(i)
-      .flatMap((m) => m.sources.map((s) => s.category))
-      .join(" "),
-  )}"${usableSides}${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
+  const sourceAttr = i.identical?.length
+    ? "data-sources"
+    : `data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}"`;
+  return `<tr ${sourceAttr}${usableSides}${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
     <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${c.tie_with_bis ? badge("Tied with BiS") : ""}
     ${mana ? manaChange(c) : ""}</td><td>${statChanges(items, compared)}${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
@@ -272,7 +265,7 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
         : row.identical
           ? badge("Identical")
           : `<small>Change from BiS · ${change(row.change, objective)}</small>`;
-    return variants(row.item, itemName) + identicalChip(row.item) + detail;
+    return choice(row.item, "name") + identicalChip(row.item) + detail;
   });
   const gearCell = (render) => view((row) => (row?.item ? render(row.item) : ""));
   const refCell = (render, empty = "") =>
@@ -297,12 +290,12 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
   const largest = Math.max(0, ...initial.map((entry) => objectiveLoss(entry.row, objective)));
   const content = table(
     ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
-    `<tr class="reference"><td>${refCell((i) => variants(i, itemName) + identicalChip(i), "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell((i) => variants(i, sources))}</td><td>${delta}</td><td>Reference</td></tr>` +
+    `<tr class="reference"><td>${refCell((i) => choice(i, "name") + identicalChip(i), "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell((i) => choice(i, "sources"))}</td><td>${delta}</td><td>Reference</td></tr>` +
       rows(alternatives, (entry) =>
         alternative(entry, reference, equippedOffHand, objective, mana),
       ),
   );
-  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => variants(i, sources))}</td></tr><tr class="panel-row"><td colspan="4">
+  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
     <details class="slot-panel" style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length ? " hidden" : ""}>No alternatives in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;

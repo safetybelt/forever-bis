@@ -63,8 +63,9 @@ export async function copyIcons(
   for (const [route, html] of pages)
     pages.set(
       route,
-      html.replace(/ data-i="([^"]*)"/g, (attr, name) => {
-        if (ready.has(name)) return attr;
+      html.replace(/ data-i="([^"]*)"/g, (_, name) => {
+        // Ready names have passed the filename allowlist and are safe unquoted.
+        if (ready.has(name)) return ` data-i=${name}`;
         placeholders++;
         return "";
       }),
