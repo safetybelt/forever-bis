@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { copyIcons, fixtureIcons } from "./icons.js";
 import { renderList } from "./gear.js";
 import {
+  buildPath,
   escapeHtml,
   heading,
   link,
@@ -131,25 +132,45 @@ export async function build({
       for (const [list, status] of lists) {
         const tank = spec.role === "tank";
         const result = status === "pending" ? null : read(`${path}/${list}.json`);
-        const callout = warnings(id, notices, list, result?.best);
         const title = tank ? `${name} · ${listNames[list]}` : name;
-        const content = result
-          ? renderList(result, list, {
-              heading: heading(title, run),
-              pin: run.upstream_commit,
-              profile: json(join(config, "scenarios", `${id}.json`)).fight_profile,
-              warnings: callout,
-            })
-          : soon + callout + '<script defer src="/filter.js"></script>';
-        const note = provenance(base, run.upstream_commit, result);
-        const back = tank ? `<p>${specLink(id)}</p>` : "";
-        page(
-          tank ? `${path}/${list}` : path,
-          title,
-          content + back + source + (tank ? threatNote : "") + note,
-          undefined,
-          Boolean(result),
-        );
+        const route = tank ? `${path}/${list}` : path;
+        const profile = result && json(join(config, "scenarios", `${id}.json`)).fight_profile;
+        function listPage(route, view, pageTitle) {
+          const callout = warnings(id, notices, list, view?.best);
+          const content = view
+            ? renderList(view, list, {
+                heading: heading(title, run),
+                pin: run.upstream_commit,
+                published: result,
+                profile,
+                warnings: callout,
+              })
+            : soon + callout + '<script defer src="/filter.js"></script>';
+          page(
+            route,
+            pageTitle,
+            content +
+              (tank ? `<p>${specLink(id)}</p>` : "") +
+              source +
+              (tank ? threatNote : "") +
+              provenance(base, run.upstream_commit, view),
+            undefined,
+            Boolean(view),
+          );
+        }
+        listPage(route, result, title);
+        for (const build of result?.talent_comparison ?? []) {
+          if (build.id === result.build || !build.race_comparison) continue;
+          const view = {
+            ...build,
+            spec: id,
+            race: result.race,
+            build: build.id,
+            page_notes: result.page_notes,
+            talent_comparison: result.talent_comparison,
+          };
+          listPage(buildPath(result, list, build).slice(1, -1), view, `${title} · ${build.name}`);
+        }
       }
     }
   }
@@ -160,6 +181,7 @@ export async function build({
       route,
       html
         .replace(/<\/(?:td|th)>(?=\s*<(?:td\b|th\b|\/tr>))/g, "")
+        .replace(/<\/p><\/li>(?=\s*<(?:li\b|\/ul>))/g, "")
         .replace(/<\/tr>(?=\s*<(?:tr\b|\/tbody>|\/thead>))/g, "")
         .replace(/\n\s*</g, "<"),
     );

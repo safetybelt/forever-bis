@@ -9,10 +9,11 @@ import { warnings } from "./pages.js";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const fixture = (spec = "mage") => JSON.parse(read(`fixtures/dps-only/specs/${spec}/dps.json`));
 const pin = "9c28cd2e220fda3dd04c6506d3bd5140dc36827a";
-function render(result) {
+function render(result, published = result) {
   return parseHTML(
     renderList(result, "dps", {
       pin,
+      published,
       profile: "raid",
       warnings: warnings(
         result.spec,
@@ -25,8 +26,8 @@ function render(result) {
 }
 // LinkeDOM supplies DOM events and selectors. Model browser URL navigation
 // separately so the actual deployed script can also handle history and deep links.
-function browser(result, hash = "") {
-  const { window, document } = render(result);
+function browser(result, hash = "", published = result) {
+  const { window, document } = render(result, published);
   const location = new URL(`https://example.com/specs/mage/${hash}`);
   const history = {
     pushState(_state, _title, path) {
@@ -34,7 +35,15 @@ function browser(result, hash = "") {
     },
   };
   for (const target of document.querySelectorAll("details")) target.scrollIntoView = () => {};
-  runInNewContext(read("filter.js"), { window, document, location, history, URLSearchParams });
+  runInNewContext(read("filter.js"), {
+    window,
+    document,
+    location,
+    history,
+    URLSearchParams,
+    atob,
+    btoa,
+  });
   const pick = (id, value) => {
     const select = document.getElementById(id);
     Array.from(select.options).find((o) => o.value === value).selected = true;
@@ -336,7 +345,7 @@ test("Gear, header and build panels use published identities, ranks and pinned f
   const gear = document.querySelector(".gear");
   assert.match(document.querySelector(".subtitle").textContent, /Arcane · Human · Engineering/);
   assert.match(document.querySelector(".metrics").textContent, /DPS 100.0 ± 0.5/);
-  assert.ok(href(document.querySelector(".controls"), r.best.wowsims_link));
+  assert.ok(href(document.querySelector(".actions .controls"), r.best.wowsims_link));
   assert.equal(href(document.querySelector(".subtitle"), "/methodology/").textContent, "raid");
   const callout = document.querySelector("#warnings");
   assert.match(callout.querySelector("summary").textContent, /1 unsimulated-effect item in BiS/);
@@ -383,7 +392,7 @@ test("Gear, header and build panels use published identities, ranks and pinned f
   ])
     assert.ok(row.textContent.includes(expected), expected);
   assert.deepEqual(
-    Array.from(document.querySelectorAll("script"), (s) => s.getAttribute("src")),
+    Array.from(document.querySelectorAll("script[src]"), (s) => s.getAttribute("src")),
     ["/filter.js"],
   );
 });
@@ -523,4 +532,184 @@ test("The faction picks a usable alternative member and keeps a five-group panel
   assert.match(displayedText(rows[4]), /Helm 3/);
   pick("source", "quest");
   assert.equal(visible("Head").length, 1);
+});
+
+test("Build navigation preserves race, faction and slot; race gear and metrics round trip", () => {
+  const published = fixture();
+  for (const build of published.talent_comparison) {
+    const r =
+      build.id === published.build
+        ? published
+        : {
+            ...build,
+            spec: published.spec,
+            build: build.id,
+            race: published.race,
+            talent_comparison: published.talent_comparison,
+          };
+    const { document, pick, panel, location, window } = browser(
+      r,
+      "#slot=alt-ItemSlotHead",
+      published,
+    );
+    const select = document.querySelector("#race");
+    const hero = document.querySelector(".hero");
+    const metric = () => hero.querySelector(".metrics").textContent;
+    const sim = () => hero.querySelector(".actions .controls > a").getAttribute("href");
+    const startMetric = metric(),
+      originalGear = panel("Head").closest("tr").previousElementSibling.textContent;
+    const faction = document.querySelector("#faction");
+    const orc = r.race_comparison.find((row) => row.race === "RaceOrc");
+    pick("race", "orc");
+    assert.equal(location.hash, "#race=orc&faction=horde&slot=alt-ItemSlotHead");
+    assert.equal(select.value, "orc");
+    assert.equal(sim(), orc.set.wowsims_link);
+    assert.ok(metric().includes(orc.set.metrics.dps.Mean.toFixed(1)));
+    assert.ok(metric().includes("± " + orc.set.metrics.dps.Error95.toFixed(1)));
+    const delta = orc.change_from_bis ?? orc.change;
+    assert.ok(
+      hero
+        .querySelector("#race-delta")
+        .textContent.includes(Math.abs(delta.dps_pct).toFixed(2) + "%"),
+    );
+    assert.equal(faction.value, "Horde");
+    assert.ok(faction.disabled);
+    assert.equal(hero.querySelector('[data-faction="Horde"]').textContent, "Horde (Orc)");
+    assert.equal(document.querySelectorAll(".race-mark").length, 1);
+    assert.match(
+      document.querySelector(".race-mark").parentElement.textContent,
+      /Spell Power.*Re-optimized for Orc/,
+    );
+    for (const note of document.querySelectorAll(".slot-panel .measured"))
+      assert.equal(note.textContent, "Measured on Human");
+    assert.equal(panel("Head").hasAttribute("open"), true);
+    if (r !== published) {
+      assert.match(hero.querySelector("#build-gap").textContent, /behind Arcane/);
+      assert.match(
+        document.querySelector('[data-select-race="orc"]').textContent,
+        /Best race.*Gear searched on Human/s,
+      );
+      assert.equal(document.querySelector('[data-select-race="orc"] details'), null);
+    }
+    pick("race", "human");
+    assert.equal(location.hash, "#slot=alt-ItemSlotHead");
+    assert.equal(faction.disabled, false);
+    assert.equal(faction.value, "Any");
+    assert.equal(metric(), startMetric);
+    assert.equal(sim(), r.best.wowsims_link);
+    assert.equal(document.querySelector(".race-mark,.measured"), null);
+    assert.equal(panel("Head").closest("tr").previousElementSibling.textContent, originalGear);
+    location.hash = "#race=unknown&faction=alliance";
+    window.dispatchEvent(new window.Event("hashchange"));
+    assert.equal(select.value, "human");
+    assert.equal(faction.value, "Alliance");
+    for (const row of r.race_comparison) {
+      const key = row.race.slice(4).toLowerCase();
+      document.querySelector(`[data-select-race="${key}"] button`).click();
+      assert.equal(select.value, key);
+      assert.equal(
+        sim(),
+        (r.other_race_bis?.race === row.race ? r.other_race_bis.best : row.set).wowsims_link,
+      );
+    }
+    pick("race", "orc");
+    const hash = location.hash;
+    pick("build", "/specs/mage/builds/fire/");
+    assert.equal(location.pathname, "/specs/mage/builds/fire/");
+    assert.equal(location.hash, hash);
+  }
+});
+test("The challenger uses its searched items and hides alternatives for changed slots", () => {
+  const r = fixture();
+  const { document, panel, pick } = browser(r, "#race=troll");
+  const set = r.other_race_bis.best;
+  assert.equal(
+    document.querySelector(".actions .controls > a").getAttribute("href"),
+    set.wowsims_link,
+  );
+  assert.match(document.querySelector(".actions .metrics").textContent, /104.0/);
+  assert.match(document.querySelector("#race-delta").textContent, /4.00% from BiS/);
+  const gear = panel("Head").closest("tr").previousElementSibling;
+  assert.ok(gear.textContent.includes(set.gear[0].name));
+  assert.equal(document.querySelectorAll(".race-mark").length, 2);
+  assert.match(gear.textContent, /Troll BiS/);
+  assert.ok(panel("Head").classList.contains("challenger"));
+  assert.match(panel("Head").querySelector(".measured").textContent, /measured for the Human BiS/);
+  pick("race", "human");
+  assert.ok(!panel("Head").classList.contains("challenger"));
+  assert.match(gear.textContent, /Crown of the Owl/);
+});
+
+test("A restricted challenger item uses its faction's identical member or measured replacement", () => {
+  const r = fixture();
+  const item = r.other_race_bis.best.gear[0];
+  item.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  item.identical = [{ ...item, id: 282, name: "Horde Crown", restrictions: [], identical: [] }];
+  const head = () => browser(r, "#race=troll").panel("Head").closest("tr").previousElementSibling;
+  assert.match(displayedText(head()), /Horde Crown.*Identical.*Troll BiS/s);
+  item.identical = [];
+  assert.match(displayedText(head()), /Warden's Cowl.*Change from BiS.*Troll BiS/s);
+});
+
+test("Challenger weapon setups update both hands and restore the searched setup", () => {
+  const { result, staff, sword, tome } = weaponFixture();
+  const challenger = result.other_race_bis.best;
+  for (const [from, to, wanted, restored] of [
+    [[staff], [], ["Empty", "Empty"], [staff.name, "Two-hander equipped"]],
+    [[sword, tome], [staff], [staff.name, "Two-hander equipped"], [sword.name, tome.name]],
+    [[staff], [sword, tome], [sword.name, tome.name], [staff.name, "Two-hander equipped"]],
+  ]) {
+    result.best.gear = [result.best.gear[0], ...from];
+    challenger.gear = [challenger.gear[0], ...to];
+    const { panel, pick } = browser(result, "#race=troll");
+    const hands = () =>
+      ["MainHand", "OffHand"].map((slot) =>
+        displayedText(panel(slot).closest("tr").previousElementSibling.querySelector("td")),
+      );
+    assert.deepEqual(hands(), wanted);
+    pick("race", "human");
+    assert.deepEqual(hands(), restored);
+  }
+});
+
+test("Challenger set bonuses and professions follow the selected set", () => {
+  const result = fixture();
+  result.other_race_bis.best.professions = ["Tailoring"];
+  const { document, pick } = browser(result);
+  const subtitle = document.querySelector(".subtitle");
+  const heading = Array.from(document.querySelectorAll("h2")).find(
+    (h) => h.textContent === "Best in slot",
+  );
+  const summary = () =>
+    heading.nextElementSibling.matches("p:not([hidden])")
+      ? heading.nextElementSibling.textContent
+      : "";
+  pick("race", "troll");
+  assert.equal(summary(), "");
+  assert.match(subtitle.textContent, /Troll · Tailoring/);
+  assert.doesNotMatch(subtitle.textContent, /Engineering|Enchanting/);
+  pick("race", "human");
+  assert.equal(summary(), "Set bonuses · Vault Regalia (2pc)");
+  assert.match(subtitle.textContent, /Human · Engineering · Enchanting/);
+});
+
+test("Talent comparison build links preserve the current picker hash", () => {
+  const hash = "#race=orc&faction=horde&slot=alt-ItemSlotHead";
+  const { document, location, pick, window } = browser(fixture(), hash);
+  const heading = Array.from(document.querySelectorAll("h2")).find(
+    (h) => h.textContent === "Talent comparison",
+  );
+  const links = Array.from(heading.nextElementSibling.querySelectorAll("th a"));
+  const paths = ["/specs/mage/", "/specs/mage/builds/frost/", "/specs/mage/builds/fire/"];
+  const check = () =>
+    assert.deepEqual(
+      links.map((a) => a.getAttribute("href")),
+      paths.map((path) => path + location.hash),
+    );
+  check();
+  pick("race", "human");
+  check();
+  location.hash = "";
+  window.dispatchEvent(new window.Event("hashchange"));
+  check();
 });

@@ -33,7 +33,10 @@ export function words(value) {
     .replace(/^./, (c) => c.toUpperCase());
 }
 export const rows = (values, render) => (values ?? []).map(render).join("");
-export const link = (url, label) => `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
+// Text nodes need no quote escaping, including apostrophes in item and source names.
+export const escapeText = (value) =>
+  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+export const link = (url, label) => `<a href="${escapeHtml(url)}">${escapeText(label)}</a>`;
 export const badge = (label) => `<span class="badge">${escapeHtml(label)}</span>`;
 export const soon = '<p class="pending">Coming soon</p>';
 export const number = (value) => value.toLocaleString("en-US", { maximumSignificantDigits: 6 });
@@ -73,4 +76,15 @@ export function shell({
 <main id="main" class="${color ?? (route === "changes" ? "changes" : "")}">${hasHero ? "" : `<section class="hero">${heading(title, run)}</section>`}${content}</main>
 <footer><div>Simulation engine · ${link(upstream, "wowsims/forever")} (MIT) · ${link(`${upstream}/commit/${pin}`, pin.slice(0, 7))}</div>
 ${run ? `<div>Run ${link("/results/run.json", run.run_id)} · <time datetime="${escapeHtml(run.timestamp)}">${escapeHtml(run.timestamp.slice(0, 10))}</time> · ${escapeHtml(words(run.status))}</div><div>Fight profile · ${link("/methodology/", profiles)}</div>` : ""}</footer></body></html>`;
+}
+
+export const raceKey = (race) => race.replace(/^Race/, "").toLowerCase();
+
+export function buildPath(result, list, build) {
+  const base = `/specs/${result.spec}/${list === "dps" ? "" : list + "/"}`;
+  return build.id === result.build
+    ? base
+    : build.race_comparison
+      ? base + "builds/" + encodeURIComponent(build.id) + "/"
+      : "";
 }

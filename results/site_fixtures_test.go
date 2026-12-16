@@ -2,6 +2,7 @@ package results
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"os"
 	"os/exec"
@@ -82,6 +83,9 @@ func TestSiteFixtures(t *testing.T) {
 					row.Item.Name = "Keeper Cap"
 					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					r.Alternatives[best.Slot] = []search.Alternative{row}
+				}
+				if scenario.Spec == "mage" || scenario.Spec == "protection_warrior" {
+					addPickerFixture(&r, scenario)
 				}
 				applyFixtureBuilds(t, &r, scenario)
 				lists[listKey{scenario.Spec, list}] = r
@@ -193,9 +197,69 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	r.Builds[0].Best = r.Best
 	r.Builds = append(r.Builds, search.BuildResult{ID: "frost", Name: "Frost", Purpose: "Conserve mana", Screened: true, Best: different, Change: alternative.Change})
 	r.Races[0].Gear = r.Best
-	r.Races = append(r.Races, search.RaceResult{Race: "RaceTroll", Gear: r.Best, Change: alternative.Change, Unavailable: []search.Item{*best}})
+	troll := r.Best
+	troll.Metrics.DPS.Mean = 103
+	raceChange := alternative.Change
+	raceChange.DPSPct = 3
+	r.Races = append(r.Races, search.RaceResult{Race: "RaceTroll", Gear: troll, Change: raceChange, Unavailable: []search.Item{*best}})
 	r.AlternativeSlots[slot] = search.AlternativeSlot{Candidates: len(r.Alternatives[slot]) + 1, FloorPct: -10}
 	r.OtherRace = &search.Challenger{Build: r.Build, Race: "RaceTroll", Best: different}
+	r.OtherRace.Best.Metrics.DPS.Mean = 104
+}
+
+// Keep the Troll challenger first among Horde rows for the gear comparison.
+func addPickerFixture(r *search.Result, s config.Scenario) {
+	rows := func(best search.Set, change search.Change, existing []search.RaceResult) []search.RaceResult {
+		for _, race := range s.EligibleRaces {
+			if slices.ContainsFunc(existing, func(row search.RaceResult) bool { return row.Race == race.String() }) {
+				continue
+			}
+			set := best
+			set.Constraints = nil
+			delta := change
+			delta.DPSPct = 0
+			delta.Tie = true
+			if race.String() == "RaceOrc" && race != s.DefaultRace {
+				set.Gear = slices.Clone(best.Gear)
+				item := &set.Gear[len(set.Gear)-1]
+				item.Enchant, item.EnchantSpellID, item.EnchantName = 2504, 22749, "Spell Power"
+				set.Metrics.DPS.Mean *= 1.02
+				delta.DPSPct, delta.Tie = 2, false
+			}
+			row := search.RaceResult{Race: race.String(), Gear: set, Change: delta}
+			for _, item := range set.Gear {
+				if slices.ContainsFunc(item.Restrictions, func(restriction pool.Restriction) bool {
+					return restriction.Faction != "" && restriction.Faction != s.RaceFactions[race]
+				}) {
+					row.Unavailable = append(row.Unavailable, item)
+				}
+			}
+			existing = append(existing, row)
+		}
+		return existing
+	}
+	r.Races = rows(r.Best, r.Builds[0].Change, r.Races)
+	build := s.Builds[1]
+	best := r.Best
+	best.Constraints = nil
+	best.Metrics.DPS.Mean *= .97
+	change := r.Builds[0].Change
+	change.DPSPct, change.Tie = -3, false
+	if best.Metrics.TMI != nil {
+		best.Metrics.TPS.Mean *= .97
+		change.TPSPct = &change.DPSPct
+	}
+	r.Builds = append(r.Builds, search.BuildResult{ID: build.ID, Name: build.Name, Purpose: build.Purpose, Best: best, Change: change})
+	for i := 1; i < len(r.Builds); i++ {
+		b := &r.Builds[i]
+		b.BuildComparison = &search.BuildComparison{Alternatives: r.Alternatives, AlternativeSlots: r.AlternativeSlots, Restricted: r.Restricted, Ties: []search.Set{b.Best}, Races: rows(b.Best, b.Change, nil)}
+		for j := range b.Races {
+			row := &b.Races[j]
+			delta := b.Change
+			delta.DPSPct = 100 * (row.Gear.Metrics.DPS.Mean/r.Best.Metrics.DPS.Mean - 1)
+			row.ChangeFromBiS = &delta
+		}
+	}
 }
 
 // The illustrative gear and scores are synthetic. Encode each actual fixture
@@ -252,11 +316,69 @@ func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 		}
 		row.BuildDetails = b.BuildDetails
 		link(&row.Best, b, r.Race)
+		if row.BuildComparison != nil {
+			for j := range row.Races {
+				link(&row.Races[j].Gear, b, row.Races[j].Race)
+			}
+			for j := range row.Ties {
+				link(&row.Ties[j], b, r.Race)
+			}
+		}
 	}
 	for i := range r.Races {
 		link(&r.Races[i].Gear, main, r.Races[i].Race)
 	}
 	if r.OtherRace != nil {
 		link(&r.OtherRace.Best, main, r.OtherRace.Race)
+	}
+}
+
+func TestPickerSchemaCompatibility(t *testing.T) {
+	// Validate the archived publication and every site fixture in its legacy shape.
+	for _, root := range []string{"runs/49049353616", "../site/fixtures/dps-only", "../site/fixtures/with-tanks"} {
+		files, err := filepath.Glob(filepath.Join(root, "specs", "*", "*.json"))
+		if err != nil || len(files) == 0 {
+			t.Fatalf("%s: missing lists: %v", root, err)
+		}
+		for _, file := range files {
+			name := filepath.Base(file)
+			if name == "base.json" {
+				continue
+			}
+			data, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := Validate(name, data); err != nil {
+				t.Fatal(err)
+			}
+			if root == "runs/49049353616" {
+				continue
+			}
+			var doc map[string]json.RawMessage
+			var builds []map[string]json.RawMessage
+			if err := json.Unmarshal(data, &doc); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(doc["talent_comparison"], &builds); err != nil {
+				t.Fatal(err)
+			}
+			for _, b := range builds {
+				for _, key := range []string{"alternatives", "alternative_slots", "restricted_alternatives", "ties", "race_comparison"} {
+					delete(b, key)
+				}
+			}
+			doc["talent_comparison"], err = json.Marshal(builds)
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err = json.Marshal(doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := Validate(name, data); err != nil {
+				t.Fatalf("%s without picker fields: %v", file, err)
+			}
+		}
 	}
 }

@@ -190,6 +190,11 @@
       "$dynamicRef": "#buildDetails",
       "type": "object",
       "properties": {
+        "alternatives": {"$ref": "#/properties/alternatives"},
+        "alternative_slots": {"$ref": "#/properties/alternative_slots"},
+        "restricted_alternatives": {"$ref": "#/properties/restricted_alternatives"},
+        "ties": {"$ref": "#/properties/ties"},
+        "race_comparison": {"type": "array", "items": {"$ref": "#/$defs/race", "required": ["change_from_bis"]}},
         "without_bonus": {"type": "array", "items": {"$ref": "#/$defs/withoutBonus"}},
         "screened": {"type": "boolean"},
         "id": {"type": "string", "minLength": 1},
@@ -209,6 +214,7 @@
         "race": {"type": "string", "minLength": 1},
         "set": {"$ref": "#/$defs/set"},
         "change": {"$dynamicRef": "#listChange"},
+        "change_from_bis": {"$dynamicRef": "#listChange"},
         "unavailable_items": {"anyOf": [{"type": "array", "items": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"}}, {"type": "null"}]}
       },
       "required": ["race", "set", "change", "unavailable_items"],

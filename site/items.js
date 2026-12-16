@@ -1,4 +1,4 @@
-import { badge, escapeHtml, link, rows, words } from "./html.js";
+import { badge, escapeHtml, escapeText, link, rows, words } from "./html.js";
 
 export const categories = {
   raid: "Raid",
@@ -76,7 +76,7 @@ export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.i
   const known = qualities.indexOf(i.quality);
   const quality = known >= 0 && typeof i.icon === "string" ? known : 1;
   const name = known >= 0 ? (i.icon ?? "") : "";
-  return `<a class="item q${quality}${i.new_item ? " new" : ""}" href="${escapeHtml(href)}"><i data-i="${escapeHtml(name)}"></i>${escapeHtml(i.name)}</a>`;
+  return `<a class="item q${quality}${i.new_item ? " new" : ""}" href="${escapeHtml(href)}"><i data-i="${escapeHtml(name)}"></i>${escapeText(i.name)}</a>`;
 }
 export function itemName(i) {
   return `${itemLink(i)} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}${i.new_item ? badge("New item") : ""}${i.unsimulated_effect ? '<a class="badge warn" href="#warnings">Unsimulated effect</a>' : ""}`;

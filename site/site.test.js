@@ -10,8 +10,9 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { parseHTML } from "linkedom";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import test from "node:test";
 import { fixtureIcons } from "./icons.js";
 import { build } from "./build.js";
@@ -45,7 +46,10 @@ for (const name of ["dps-only", "with-tanks"])
     const page = (route) => read(join(output, route, "index.html"));
     const pages = allPages(output);
     const tankIDs = Object.keys(run.specs).filter((id) => run.specs[id].role === "tank");
-    assert.equal(pages.length, 3 + Object.keys(run.specs).length + 2 * tankIDs.length);
+    assert.equal(
+      pages.filter((p) => !p.split(/[\\\\/]/).includes("builds")).length,
+      3 + Object.keys(run.specs).length + 2 * tankIDs.length,
+    );
     for (const p of pages) {
       const html = read(join(output, p));
       if (p.startsWith("specs")) assert.ok(Buffer.byteLength(html) < 300_000, p);
@@ -351,4 +355,61 @@ test("Tier lanes retain published ranks and ties in best-tier order", () => {
   contains(html, 'class="rank">8 <span class="badge">Tie');
   contains(html, 'class="tier">B');
   assert.ok(html.indexOf("/specs/rogue/") < html.indexOf("/specs/mage/"));
+});
+
+test("Build pages, comparison links and the no-script picker follow available results", async (t) => {
+  const output = scratch(t);
+  for (const results of [
+    fixture("dps-only"),
+    fixture("with-tanks"),
+    join(site, "../results/runs/49049353616"),
+  ]) {
+    await build({ output, results, iconSource: fixtureIcons });
+    const paths = allPages(output).map((p) => p.split(sep).join("/"));
+    const buildPages = paths.filter((p) => p.includes("/builds/"));
+    if (
+      results === join(site, "../results/runs/49049353616") &&
+      !json(join(results, "specs/mage/dps.json")).talent_comparison.some((b) => b.race_comparison)
+    ) {
+      assert.equal(buildPages.length, 0);
+      const { document } = parseHTML(read(join(output, "specs/mage/index.html")));
+      assert.ok(document.querySelector('#race option[value="orc"]'));
+      continue;
+    }
+    const pathsExpected = [
+      "specs/mage/builds/fire/index.html",
+      "specs/mage/builds/frost/index.html",
+    ];
+    if (results === fixture("with-tanks"))
+      for (const list of ["tank-threat", "tank-survival"])
+        pathsExpected.push(`specs/protection_warrior/${list}/builds/offensive/index.html`);
+    assert.deepEqual(buildPages.sort(), pathsExpected.sort());
+    for (const path of [...buildPages, "specs/mage/index.html"]) {
+      const { document } = parseHTML(read(join(output, path)));
+      const build = document.querySelector("#build");
+      const race = document.querySelector("#race");
+      const options = Array.from(build.options, (o) => o.value);
+      assert.equal(build.value, "/" + path.replace("index.html", ""));
+      assert.equal(race.value, race.dataset.searched);
+      assert.equal(document.querySelector(".race-mark"), null);
+      assert.deepEqual(
+        Array.from(document.querySelectorAll("noscript a"), (a) => a.href),
+        options,
+      );
+      assert.ok(document.querySelector('th a[href="' + options[0] + '"]'));
+      assert.ok(document.querySelector('tr[aria-current="page"] a[href="' + build.value + '"]'));
+      assert.equal(
+        document.querySelector(".hero .build-panels details summary").textContent,
+        "Talents",
+      );
+      if (path.includes("/frost/")) {
+        assert.match(build.querySelector("option[selected]").textContent, /Frost \(screened\)/);
+        assert.match(
+          document.querySelector(".hero").textContent,
+          /Screened.*Gear found by a shorter search from Arcane's gear/s,
+        );
+      }
+      assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
+    }
+  }
 });

@@ -1,5 +1,17 @@
-import { badge, decimal, escapeHtml, link, number, rows, table, upstream, words } from "./html.js";
-import { itemDetail, itemLink, wowhead } from "./items.js";
+import {
+  buildPath,
+  raceKey,
+  badge,
+  decimal,
+  escapeHtml,
+  link,
+  number,
+  rows,
+  table,
+  upstream,
+  words,
+} from "./html.js";
+import { enchant, sources, itemName, itemLink, wowhead } from "./items.js";
 
 export const percent = (n) => `${n.toFixed(2)}%`;
 export const simLink = (set) => (set.wowsims_link ? link(set.wowsims_link, "Open in wowsims") : "");
@@ -52,7 +64,7 @@ export const hasMana = (r) =>
           b.change.seconds_oom_pct,
       ),
   );
-export function talentComparison(r, objective) {
+export function talentComparison(r, objective, published, list) {
   const mana = hasMana(r);
   return (
     "<h2>Talent comparison</h2>" +
@@ -69,14 +81,14 @@ export function talentComparison(r, objective) {
         r.talent_comparison,
         (
           b,
-        ) => `<tr><th scope="row">${escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
+        ) => `<tr${b.id === r.build ? ' aria-current="page"' : ""}><th scope="row" data-build-link>${buildPath(published, list, b) ? link(buildPath(published, list, b), b.name) : escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
     <td>${points(b.talents)}</td><td>${metrics(b.best.metrics, objective)}</td><td>${change(b.change, objective)}</td>
     ${mana ? `<td>${number(b.best.metrics.mana_left)}</td><td>${number(b.best.metrics.seconds_oom)} s</td>` : ""}<td>${simLink(b.best)}</td></tr>`,
       ),
     )
   );
 }
-function raceGear(best, challenger) {
+function raceGear(best, challenger, factionView) {
   const old = new Map(best.gear.map((i) => [i.slot, i]));
   const next = new Map(challenger.gear.map((i) => [i.slot, i]));
   const slots = [...new Set([...old.keys(), ...next.keys()])].filter((slot) => {
@@ -88,10 +100,32 @@ function raceGear(best, challenger) {
       a?.enchant !== b?.enchant
     );
   });
+  const hands = ["ItemSlotMainHand", "ItemSlotOffHand"];
+  const setupChanged = hands.some((slot) => old.get(slot)?.id !== next.get(slot)?.id);
+  // A paired faction replacement or the two-hander placeholder can change in
+  // the other hand even when its underlying item did not change.
+  const companion = setupChanged
+    ? rows(
+        hands.filter((slot) => !slots.includes(slot)),
+        (slot) => factionView(slot, next.get(slot), true),
+      )
+    : "";
   if (!slots.length) return `Same gear as BiS ${simLink(challenger)}`;
-  return `<details><summary>Gear changes (${slots.length})</summary><dl>${rows(slots, (slot) => `<div><dt>${escapeHtml(words(slot))}</dt><dd>${next.has(slot) ? itemDetail(next.get(slot)) : "Empty"}</dd></div>`)}</dl>${simLink(challenger)}</details>`;
+  return `<details><summary>Gear changes (${slots.length})</summary><dl>${rows(slots, (slot) => {
+    const item = next.get(slot);
+    return `<div data-changed="${escapeHtml(slot)}"><dt>${escapeHtml(words(slot))}</dt><dd><span>${item ? itemName(item) : "Empty"}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></dd>${factionView(slot, item)}</div>`;
+  })}</dl>${simLink(challenger)}</details>${companion}`;
 }
-export function raceComparison(r, objective, factions) {
+export function raceComparison(r, objective, factions, isBuild, factionView) {
+  let bestRace = r.race;
+  let bestGain = 0;
+  for (const row of r.race_comparison ?? []) {
+    const gain = row.change[objective + "_pct"] * (objective === "tmi" ? -1 : 1);
+    if (!row.change.tie_with_bis && gain > bestGain) {
+      bestRace = row.race;
+      bestGain = gain;
+    }
+  }
   return (
     "<h2>Race comparison</h2>" +
     table(
@@ -103,9 +137,9 @@ export function raceComparison(r, objective, factions) {
           challenger && bisMean
             ? percent(100 * (challenger.metrics[objective].Mean / bisMean - 1))
             : "";
-        return `<tr data-race="${escapeHtml(factions[race.race])}"><th scope="row">${escapeHtml(words(race.race))} ${challenger ? badge("Best race") : ""}</th>
-    <td>${escapeHtml(factions[race.race])}</td><td>${metrics(race.set.metrics, objective)}${challenger ? `<small>Best gear</small>${metrics(challenger.metrics, objective)}` : ""}</td><td>${change(race.change, objective)}${bestDelta ? `<small>Best gear · ${bestDelta}</small>` : ""}</td>
-    <td>${rows(race.unavailable_items, (i) => `<div>${itemLink(i, `#alt-${i.slot}`)}</div>`) || "—"}${challenger ? raceGear(r.best, challenger) : ""}</td></tr>`;
+        return `<tr data-select-race="${escapeHtml(raceKey(race.race))}" data-race="${escapeHtml(factions[race.race])}"><th scope="row"><button type="button" class="race-choice">${escapeHtml(words(race.race))}</button> ${challenger || (isBuild && race.race === bestRace) ? badge("Best race") : ""}</th>
+    <td>${escapeHtml(factions[race.race])}</td><td><span data-performance>${metrics(race.set.metrics, objective)}</span>${challenger ? `<small>Best gear</small><span data-best-performance>${metrics(challenger.metrics, objective)}</span>` : ""}</td><td><span data-delta>${change(race.change_from_bis ?? race.change, objective)}</span>${bestDelta ? `<small>Best gear · <span data-best-delta>${bestDelta}</span></small>` : ""}</td>
+    <td>${rows(race.unavailable_items, (i) => `<div>${itemLink(i, `#alt-${i.slot}`)}</div>`) || "—"}${challenger ? raceGear(r.best, challenger, factionView) : isBuild && race.race === bestRace ? "<small>Gear searched on " + escapeHtml(words(r.race)) + "</small>" : ""}</td></tr>`;
       }),
     )
   );

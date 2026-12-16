@@ -124,6 +124,7 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 		return nil, fmt.Errorf("%s: incomplete build screen", id)
 	}
 	reports := make(map[string]BuildSearch)
+	races := make(map[string][]RaceResult)
 	var winner targetSnapshot
 	for _, build := range order {
 		idx := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == build })
@@ -137,6 +138,15 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 		if snap.Spec != s.Spec || snap.Build != build || report.Build != build || snap.Race != s.DefaultRace {
 			return nil, fmt.Errorf("%s/%s: mismatched build output", s.Spec, build)
 		}
+		for _, race := range s.EligibleRaces {
+			if !slices.ContainsFunc(snap.Races, func(row RaceResult) bool { return row.Race == race.String() }) {
+				return nil, fmt.Errorf("%s/%s: race comparison missing eligible race %s", s.Spec, build, race)
+			}
+		}
+		if len(snap.Races) == 0 || len(snap.Races) != len(s.EligibleRaces) {
+			return nil, fmt.Errorf("%s/%s: unexpected race comparison size %d", s.Spec, build, len(snap.Races))
+		}
+		races[build] = snap.Races
 		reports[build] = report
 		if winner.Build == "" || report.Best.Metrics.DPS.Mean > reports[winner.Build].Best.Metrics.DPS.Mean {
 			winner = snap
@@ -144,7 +154,20 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 	}
 	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec, BuildSearch: reports[winner.Build], Races: winner.Races}
 	for _, b := range s.Builds {
-		result.addBuild(b, reports[b.ID])
+		report := reports[b.ID]
+		result.addBuild(b, report)
+		if b.ID == winner.Build {
+			continue
+		}
+		for i := range races[b.ID] {
+			row := &races[b.ID][i]
+			change := difference(row.Gear.Metrics, result.Best.Metrics)
+			row.ChangeFromBiS = &change
+		}
+		result.Builds[len(result.Builds)-1].BuildComparison = &BuildComparison{
+			Alternatives: report.Alternatives, AlternativeSlots: report.AlternativeSlots,
+			Restricted: report.Restricted, Ties: report.Ties, Races: races[b.ID],
+		}
 	}
 	if winner.ChallengerRace != 0 {
 		child := fmt.Sprintf("%s-%s-race-%d", s.Spec, winner.Build, winner.ChallengerRace)
