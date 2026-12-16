@@ -12,22 +12,11 @@ import (
 // included leftover items. Keep the simulator's full auxiliary tables for
 // resolving sources and suffixes, including those of an overridden item.
 func (p Presets) PoolDatabase(include map[int32]bool) (*ItemDatabase, error) {
-	read := func(name string) (*ItemDatabase, error) {
-		data, err := fs.ReadFile(p.FS, "assets/database/"+name)
-		if err != nil {
-			return nil, err
-		}
-		db := &ItemDatabase{}
-		if err := pb.Unmarshal(data, db); err != nil {
-			return nil, fmt.Errorf("decode %s: %w", name, err)
-		}
-		return db, nil
-	}
-	mainDB, err := read("db.bin")
+	mainDB, err := p.readDatabase("db.bin")
 	if err != nil {
 		return nil, err
 	}
-	leftover, err := read("leftover_db.bin")
+	leftover, err := p.readDatabase("leftover_db.bin")
 	if err != nil {
 		return nil, err
 	}
@@ -43,6 +32,10 @@ func (p Presets) PoolDatabase(include map[int32]bool) (*ItemDatabase, error) {
 		if include[item.GetId()] {
 			db.Items = append(db.Items, item)
 		}
+	}
+	art := itemAppearances(mainDB, leftover)
+	for _, item := range db.Items {
+		item.Icon = art[item.GetId()].Icon
 	}
 	db.Enchants = mainDB.Enchants
 	return db, nil
@@ -71,4 +64,16 @@ func sameRecords[T pb.Message](loaded, mainRows, leftover []T, id func(T) int32)
 		}
 	}
 	return true
+}
+
+func (p Presets) readDatabase(name string) (*ItemDatabase, error) {
+	data, err := fs.ReadFile(p.FS, "assets/database/"+name)
+	if err != nil {
+		return nil, err
+	}
+	db := &ItemDatabase{}
+	if err := pb.Unmarshal(data, db); err != nil {
+		return nil, fmt.Errorf("decode %s: %w", name, err)
+	}
+	return db, nil
 }

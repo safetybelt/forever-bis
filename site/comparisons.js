@@ -1,8 +1,7 @@
-import { badge, escapeHtml, link, number, rows, table, upstream, words } from "./html.js";
-import { itemDetail, wowhead } from "./items.js";
+import { badge, decimal, escapeHtml, link, number, rows, table, upstream, words } from "./html.js";
+import { itemDetail, itemLink, wowhead } from "./items.js";
 
 export const percent = (n) => `${n.toFixed(2)}%`;
-export const metricValue = (e) => `${e.Mean.toFixed(1)} ± ${e.Error95.toFixed(1)}`;
 export const simLink = (set) => (set.wowsims_link ? link(set.wowsims_link, "Open in wowsims") : "");
 export function change(c, objective) {
   const value = c[`${objective}_pct`];
@@ -14,7 +13,8 @@ export function metrics(m, objective) {
       objective === "dps"
         ? ["dps"]
         : [objective, ...["tps", "tmi", "dps"].filter((k) => k !== objective)],
-      (k) => `<span class="metric"><small>${k.toUpperCase()}</small> ${metricValue(m[k])}</span>`,
+      (k) =>
+        `<span class="metric"><small>${k.toUpperCase()}</small> ${decimal(m[k].Mean)} <em>± ${m[k].Error95.toFixed(1)}</em></span>`,
     ) +
     (objective !== "dps"
       ? `<span class="metric"><small>Chance of death</small> ${percent(100 * m.chance_of_death)}</span>`
@@ -105,7 +105,7 @@ export function raceComparison(r, objective, factions) {
             : "";
         return `<tr data-race="${escapeHtml(factions[race.race])}"><th scope="row">${escapeHtml(words(race.race))} ${challenger ? badge("Best race") : ""}</th>
     <td>${escapeHtml(factions[race.race])}</td><td>${metrics(race.set.metrics, objective)}${challenger ? `<small>Best gear</small>${metrics(challenger.metrics, objective)}` : ""}</td><td>${change(race.change, objective)}${bestDelta ? `<small>Best gear · ${bestDelta}</small>` : ""}</td>
-    <td>${rows(race.unavailable_items, (i) => `<div>${link(`#alt-${i.slot}`, i.name)}</div>`) || "—"}${challenger ? raceGear(r.best, challenger) : ""}</td></tr>`;
+    <td>${rows(race.unavailable_items, (i) => `<div>${itemLink(i, `#alt-${i.slot}`)}</div>`) || "—"}${challenger ? raceGear(r.best, challenger) : ""}</td></tr>`;
       }),
     )
   );

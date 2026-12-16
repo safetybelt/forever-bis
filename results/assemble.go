@@ -100,7 +100,28 @@ func Assemble(input Assembly) error {
 			return fmt.Errorf("previous directory must contain a distinct complete run: %s", input.Previous)
 		}
 	}
-	if err := files.add("changes.json", buildChanges(run, previous, lists, priorLists)); err != nil {
+	changes := buildChanges(run, previous, lists, priorLists)
+	if !changes.FirstRun && previous.SchemaVersion < 6 {
+		pin, err := adapter.PinnedPresets()
+		if err != nil {
+			return err
+		}
+		art, err := pin.ItemAppearances()
+		if err != nil {
+			return err
+		}
+		for _, list := range changes.Changes {
+			for _, change := range list.Items {
+				if ref := change.Before; ref != nil && ref.Quality == "" {
+					ref.ItemAppearance = art[ref.ID]
+					if ref.Quality == "" {
+						ref.Quality = "common"
+					}
+				}
+			}
+		}
+	}
+	if err := files.add("changes.json", changes); err != nil {
 		return err
 	}
 	return publish(input.Output, input.Previous, run.RunID, previous.RunID, files, priorFiles)

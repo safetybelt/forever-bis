@@ -2,6 +2,7 @@ package results
 
 import (
 	"cmp"
+	"github.com/safetybelt/forever-bis/adapter"
 	"maps"
 	"slices"
 
@@ -16,6 +17,7 @@ type Warnings struct {
 }
 
 type EffectWarning struct {
+	adapter.ItemAppearance
 	ID       int32  `json:"id"`
 	SuffixID int32  `json:"random_suffix_id"`
 	Name     string `json:"name"`
@@ -39,7 +41,7 @@ func buildWarnings(lists map[listKey]search.Result, known map[string][]string) W
 			id := itemKey(item)
 			warning, ok := items[id]
 			if !ok {
-				warning = EffectWarning{ID: item.ID, SuffixID: item.SuffixID, Name: item.Name}
+				warning = EffectWarning{ItemAppearance: item.ItemAppearance, ID: item.ID, SuffixID: item.SuffixID, Name: item.Name}
 			}
 			use := Use(key)
 			if len(warning.Results) == 0 || warning.Results[len(warning.Results)-1] != use {
@@ -60,7 +62,7 @@ func visitItems(result search.Result, each func(search.Item)) {
 	visit := func(item search.Item) {
 		each(item)
 		for _, member := range item.Identical {
-			each(search.Item{ID: member.ID, SuffixID: member.SuffixID, Name: member.Name, UnsimulatedEffect: member.UnsimulatedEffect})
+			each(search.Item{ItemAppearance: member.ItemAppearance, ID: member.ID, SuffixID: member.SuffixID, Name: member.Name, UnsimulatedEffect: member.UnsimulatedEffect})
 		}
 	}
 	set := func(s search.Set) {

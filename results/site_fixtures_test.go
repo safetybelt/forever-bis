@@ -77,10 +77,10 @@ func TestSiteFixtures(t *testing.T) {
 				}
 				if scenario.Spec == "rogue" {
 					best := &r.Best.Gear[0]
-					best.Identical = []search.IdenticalItem{{ID: 23, Name: "Outrider Crown", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourcePvP}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					best.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 23, Name: "Outrider Crown", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourcePvP}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					row := *r.Restricted[0].Best
 					row.Item.Name = "Keeper Cap"
-					row.Item.Identical = []search.IdenticalItem{{ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					r.Alternatives[best.Slot] = []search.Alternative{row}
 				}
 				applyFixtureBuilds(t, &r, scenario)
@@ -152,6 +152,13 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	} {
 		row := alternative
 		row.Item = fixtureItem(int32(100+i), 0)
+		row.Item.Quality = []string{"poor", "common", "uncommon", "legendary", "artifact", "heirloom"}[i]
+		if i == 0 {
+			row.Item.Icon = ""
+		}
+		if i == 1 {
+			row.Item.Icon = "../invalid"
+		}
 		row.Item.Name = example.name
 		row.Item.Sources = []adapter.ItemSource{example.source}
 		row.Item.Restrictions = append([]pool.Restriction{}, example.restrictions...)

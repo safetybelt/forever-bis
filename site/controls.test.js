@@ -113,7 +113,7 @@ test("An empty off-hand slot shows its published alternatives and their added st
   assert.ok(off);
   const gearRow = off.closest("tr").previousElementSibling;
   assert.deepEqual(Array.from(gearRow.querySelectorAll("td"), displayedText), ["Empty", "", ""]);
-  assert.equal(off.closest("tr").nextElementSibling.querySelector("th").textContent, "Ranged");
+  assert.equal(off.closest("tbody").nextElementSibling.querySelector("th").textContent, "Ranged");
   assert.match(off.querySelector(".reference").textContent, /Empty slot/);
   assert.match(visible("OffHand")[0].textContent, /Vault Tome.*\+12 Stamina/s);
 });
@@ -156,6 +156,24 @@ for (const [description, pair] of [
     assert.match(displayedText(gearRow("OffHand")), pair ? /Vault Tome/ : /Two-hander equipped/);
   });
 }
+
+test("Visible losses rescale with the filter and the segmented control keeps its hash", () => {
+  const r = fixture();
+  for (const [index, row] of r.alternatives.ItemSlotHead.entries()) {
+    row.change = { ...row.change, dps_pct: -(index + 1), tie_with_bis: index === 2 };
+  }
+  const { document, panel, pick, location, window } = browser(r);
+  const cell = () => panel("Head").querySelector("[data-sources] .loss");
+  assert.equal(cell().style.getPropertyValue("--amount"), "1");
+  assert.equal(panel("Head").style.getPropertyValue("--largest"), "5");
+  pick("source", "dungeon");
+  assert.equal(panel("Head").style.getPropertyValue("--largest"), "1");
+  const button = document.querySelector('[data-faction="Horde"]');
+  button.dispatchEvent(new window.Event("click"));
+  assert.equal(location.hash, "#faction=horde");
+  assert.equal(button.getAttribute("aria-pressed"), "true");
+  assert.equal(panel("Head").querySelector(".reference .loss, .tied.loss"), null);
+});
 
 test("A faction replacement pair shows each item in its own hand", () => {
   const { result, staff, sword, tome } = weaponFixture();
@@ -207,7 +225,7 @@ test("Source and faction controls select the best eligible published rows in eve
     head.push(row);
   }
   const { document, pick, panel, visible, location } = browser(r);
-  const names = () => visible("Head").map((row) => row.querySelector(".item a").textContent);
+  const names = () => visible("Head").map((row) => row.querySelector("a.item").textContent);
   assert.deepEqual(
     names(),
     head.slice(0, 5).map((a) => a.item.name),
@@ -249,6 +267,17 @@ test("Source and faction controls select the best eligible published rows in eve
   );
 });
 
+test("Returning to Any loads Mage race-comparison icons revealed by the faction switch", () => {
+  const { document, pick } = browser(fixture("mage"), "#faction=alliance");
+  const race = document.querySelector('[data-race="Horde"]');
+  const icon = race.querySelector('a[href^="#alt-"] [data-i]');
+  assert.ok(race.hidden);
+  assert.ok(icon.dataset.i);
+  assert.ok(!icon.style.backgroundImage);
+  pick("faction", "Any");
+  assert.equal(race.hidden, false);
+  assert.equal(icon.style.backgroundImage, `url("/icons/${icon.dataset.i}.jpg")`);
+});
 test("Faction deep links check both hands and slot links open the panel while retaining faction", () => {
   const r = fixture();
   r.alternatives.ItemSlotOffHand[0].paired_with.restrictions = [
@@ -308,10 +337,10 @@ test("Gear, header and build panels use published identities, ranks and pinned f
   assert.match(document.querySelector(".subtitle").textContent, /Arcane · Human · Engineering/);
   assert.match(document.querySelector(".metrics").textContent, /DPS 100.0 ± 0.5/);
   assert.ok(href(document.querySelector(".controls"), r.best.wowsims_link));
-  assert.equal(href(document.querySelector(".controls"), "/methodology/").textContent, "raid");
+  assert.equal(href(document.querySelector(".subtitle"), "/methodology/").textContent, "raid");
   const callout = document.querySelector("#warnings");
   assert.match(callout.querySelector("summary").textContent, /1 unsimulated-effect item in BiS/);
-  assert.ok(callout.nextElementSibling.matches(".build-panels"));
+  assert.ok(document.querySelector(".hero .build-panels"));
   const [talents, rotation] = document.querySelectorAll(".build-panels details");
   assert.equal(talents.querySelector("input").getAttribute("value"), r.talents.string);
   assert.match(
@@ -447,7 +476,7 @@ test("Identical members expand in place and follow source and faction selection"
   assert.match(chip.textContent, /Identical for this spec/);
   assert.equal(chip.querySelector("[data-types]").textContent, "Cloth, Leather");
   assert.deepEqual(
-    Array.from(chip.querySelectorAll("li .item a"), (a) => [a.textContent, a.href]),
+    Array.from(chip.querySelectorAll("li a.item"), (a) => [a.textContent, a.href]),
     [
       ["Keeper Cap", "https://www.wowhead.com/forever/item=22"],
       ["Scout Cap", "https://www.wowhead.com/forever/item=24"],

@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fixtureIcons } from "./icons.js";
 import { build } from "./build.js";
 import { renderList } from "./gear.js";
 import { specs, upstream } from "./html.js";
@@ -36,10 +37,10 @@ const allPages = (output) =>
   readdirSync(output, { recursive: true }).filter((p) => p.endsWith("index.html"));
 
 for (const name of ["dps-only", "with-tanks"])
-  test(`Every route in ${name} renders with provenance and working links`, (t) => {
+  test(`Every route in ${name} renders with provenance and working links`, async (t) => {
     const output = join(scratch(t), "dist"),
       results = fixture(name);
-    build({ results, output, environment: "production" });
+    await build({ iconSource: fixtureIcons, results, output, environment: "production" });
     const run = json(join(results, "run.json"));
     const page = (route) => read(join(output, route, "index.html"));
     const pages = allPages(output);
@@ -79,7 +80,10 @@ for (const name of ["dps-only", "with-tanks"])
     if (name === "dps-only") {
       contains(mage, "Two-hander equipped");
       contains(mage, "<summary>Alternatives (<span>1</span>)</summary>");
-      assert.match(mage, /item=22384">Vault Sword<\/a>.*? \+ .*?item=19366">Vault Tome<\/a>/);
+      assert.match(
+        mage,
+        /item=22384"><i[^>]*><\/i>Vault Sword<\/a>.*? \+ .*?item=19366"><i[^>]*><\/i>Vault Tome<\/a>/,
+      );
       contains(mage, "BiS · 0.00%");
     } else {
       contains(mage, "Two-hander, replaces off hand");
@@ -107,7 +111,7 @@ for (const name of ["dps-only", "with-tanks"])
       'href="#warnings"',
       'data-sources="dungeon world_drop"',
     ])
-      contains(mage, text);
+      contains(mage.replace(/<\/?em>/g, ""), text);
     for (const text of [
       "Raid · Keeper · Vault",
       "Dungeon · Warden · Lower Vault",
@@ -119,7 +123,7 @@ for (const name of ["dps-only", "with-tanks"])
       "PvP",
       "Source unknown",
     ])
-      contains(mage, text);
+      contains(mage.replace(/<[^>]+>/g, ""), text);
     assert.doesNotMatch(page("specs/protection_paladin"), /Scenario base/);
     for (const id of Object.keys(run.specs)) contains(page(""), `href="/specs/${id}/"`);
     for (const id of tankIDs)
@@ -152,7 +156,7 @@ for (const name of ["dps-only", "with-tanks"])
       contains(changes, "Lesser Arcanum of Constitution");
       contains(changes, "Lesser Arcanum of Tenacity");
       contains(mage, "Lesser Arcanum of Tenacity");
-      contains(mage, 'class="item new"');
+      contains(mage, 'class="item q4 new"');
     }
     const method = page("methodology");
     for (const text of [
@@ -164,20 +168,27 @@ for (const name of ["dps-only", "with-tanks"])
     ])
       contains(method, text);
   });
-test("Preview uses samples until publication and production clears a previous preview", (t) => {
+test("Preview uses samples until publication and production clears a previous preview", async (t) => {
   const root = scratch(t),
     results = join(root, "results"),
     output = join(root, "dist");
   mkdirSync(results);
-  build({ results, output, environment: "preview" });
+  await build({ iconSource: fixtureIcons, results, output, environment: "preview" });
   for (const p of allPages(output))
     contains(read(join(output, p)), "Sample data, not real results");
-  build({ results, output, environment: "production" });
+  await build({ iconSource: fixtureIcons, results, output, environment: "production" });
   assert.deepEqual(readdirSync(output).sort(), ["index.html", "style.css"]);
   contains(read(join(output, "index.html")), "No results published yet");
   assert.doesNotMatch(read(join(output, "index.html")), /sample|fixture/i);
-  assert.throws(
-    () => build({ results, output, environment: "production", fixture: true }),
+  await assert.rejects(
+    () =>
+      build({
+        iconSource: fixtureIcons,
+        results,
+        output,
+        environment: "production",
+        fixture: true,
+      }),
     /disabled/,
   );
   cpSync(fixture("dps-only"), results, { recursive: true });
@@ -192,7 +203,7 @@ test("Preview uses samples until publication and production clears a previous pr
     "specs/feral_bear_druid/tank-threat.json",
   ])
     writeFileSync(join(results, path), "unpublished");
-  const bytes = build({ results, output, environment: "preview" });
+  const bytes = await build({ iconSource: fixtureIcons, results, output, environment: "preview" });
   assert.doesNotMatch(read(join(output, "index.html")), /Sample data/);
   const files = readdirSync(output, { recursive: true }).filter((p) =>
     statSync(join(output, p)).isFile(),
@@ -206,7 +217,7 @@ test("Preview uses samples until publication and production clears a previous pr
     readdirSync(fixture("dps-only"), { recursive: true }).sort(),
   );
 });
-test("Profile mismatch stops the build for either profile kind", (t) => {
+test("Profile mismatch stops the build for either profile kind", async (t) => {
   const root = scratch(t);
   const profiles = join(root, "profiles");
   mkdirSync(profiles);
@@ -217,8 +228,14 @@ test("Profile mismatch stops the build for either profile kind", (t) => {
       data = json(file);
     Object.values(data)[0].version = "different";
     writeFileSync(file, JSON.stringify(data));
-    assert.throws(
-      () => build({ results: fixture("with-tanks"), output: join(root, "dist"), config: profiles }),
+    await assert.rejects(
+      () =>
+        build({
+          iconSource: fixtureIcons,
+          results: fixture("with-tanks"),
+          output: join(root, "dist"),
+          config: profiles,
+        }),
       new RegExp(`${kind} profile version mismatch`),
     );
   }
@@ -280,7 +297,7 @@ test("Alternative change cells show mana left and time out of mana", () => {
   alternative.change.seconds_oom_pct = 25;
   contains(renderList(result, "dps"), "Mana left -10.00% · Time out of mana 25.00%");
 });
-test("Scenario notes link the base files and each list's winning build files", (t) => {
+test("Scenario notes link the base files and each list's winning build files", async (t) => {
   const root = scratch(t);
   const results = join(root, "results");
   const output = join(root, "dist");
@@ -298,7 +315,7 @@ test("Scenario notes link the base files and each list's winning build files", (
   const tankBase = json(tankBasePath);
   tankBase.build_upstream_files = { balanced: ["balanced.json"], offensive: ["offensive.json"] };
   writeFileSync(tankBasePath, JSON.stringify(tankBase));
-  build({ results, output, environment: "production" });
+  await build({ iconSource: fixtureIcons, results, output, environment: "production" });
   const page = (route) => read(join(output, "specs", route, "index.html"));
   const pin = json(join(results, "run.json")).upstream_commit;
   const href = (file) => `href="${upstream}/blob/${pin}/${file}"`;
@@ -324,7 +341,7 @@ test("Scenario notes link the base files and each list's winning build files", (
   for (const file of tankBase.upstream_files) contains(index, href(file));
   assert.doesNotMatch(index, /balanced\.json|offensive\.json/);
 });
-test("Rank, tier, tie and entry order come directly from the ranking", () => {
+test("Tier lanes retain published ranks and ties in best-tier order", () => {
   const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
   tiers.dps.entries = [
     { spec: "mage", rank: 8, tier: "B", tie: true, value: 600, error_95: 1 },
@@ -333,5 +350,5 @@ test("Rank, tier, tie and entry order come directly from the ranking", () => {
   const html = rankings(tiers, { specs: {} });
   contains(html, 'class="rank">8 <span class="badge">Tie');
   contains(html, 'class="tier">B');
-  assert.ok(html.indexOf("/specs/mage/") < html.indexOf("/specs/rogue/"));
+  assert.ok(html.indexOf("/specs/rogue/") < html.indexOf("/specs/mage/"));
 });

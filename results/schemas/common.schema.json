@@ -63,6 +63,7 @@
       "then": {"properties": {"enchant_name": false, "enchant_spell_id": {"const": 0}}},
       "else": {"required": ["enchant_name"]}
     },
+    "quality": {"enum": ["poor", "common", "uncommon", "rare", "epic", "legendary", "artifact", "heirloom"]},
     "identicalItem": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "name", "sources", "restrictions"],
@@ -74,6 +75,8 @@
         "random_suffix_id": {"type": "integer", "not": {"const": 0}},
         "suffix_name": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
+        "quality": {"$ref": "common.schema.json#/$defs/quality"},
+        "icon": {"type": "string"},
         "armor_type": {"type": "string", "minLength": 1},
         "weapon_type": {"type": "string", "minLength": 1},
         "sources": {"type": "array", "items": {"$ref": "#/$defs/itemSource"}, "minItems": 1},
@@ -90,6 +93,8 @@
         "random_suffix_id": {"type": "integer", "not": {"const": 0}},
         "suffix_name": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
+        "quality": {"$ref": "common.schema.json#/$defs/quality"},
+        "icon": {"type": "string"},
         "stats": {"type": "object", "additionalProperties": {"type": "number", "not": {"const": 0}}},
         "armor_type": {"type": "string", "minLength": 1},
         "weapon_type": {"type": "string", "minLength": 1},

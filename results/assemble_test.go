@@ -54,7 +54,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 func TestAssembleFixtureRuns(t *testing.T) {
 	input := fixtureAssembly()
 	dps := fixtureResult(t, "mage", DPS, 4)
-	dps.Best.Gear[0].Identical = []search.IdenticalItem{{ID: 33, Name: "Another crown", Sources: dps.Best.Gear[0].Sources, Restrictions: []pool.Restriction{}, UnsimulatedEffect: true}}
+	dps.Best.Gear[0].Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 33, Name: "Another crown", Sources: dps.Best.Gear[0].Sources, Restrictions: []pool.Restriction{}, UnsimulatedEffect: true}}
 	dpsDir := fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: dps})
 	input.Inputs = []string{dpsDir}
 	input.Output = t.TempDir()
@@ -306,6 +306,15 @@ func TestAlternativeListVersions(t *testing.T) {
 	validate(false)
 	delete(off, "replaces_off_hand")
 	partner := off["paired_with"].(map[string]any)
+	for _, field := range []string{"quality", "icon"} {
+		saved := partner[field]
+		delete(partner, field)
+		validate(false)
+		doc["schema_version"] = 5
+		validate(true)
+		doc["schema_version"] = schemaVersion
+		partner[field] = saved
+	}
 	stats := partner["stats"]
 	delete(partner, "stats")
 	validate(false)
@@ -461,7 +470,7 @@ func fixtureAssembly() Assembly {
 }
 
 func fixtureItem(id, suffix int32) search.Item {
-	item := search.Item{Identical: []search.IdenticalItem{}, Stats: map[string]float64{"StatStamina": 12}, ArmorType: "ArmorTypeCloth", Slot: "ItemSlotHead", ID: id, SuffixID: suffix, Name: "Crown", Ilvl: 50,
+	item := search.Item{ItemAppearance: adapter.ItemAppearance{Quality: "epic", Icon: "inv_helmet_41"}, Identical: []search.IdenticalItem{}, Stats: map[string]float64{"StatStamina": 12}, ArmorType: "ArmorTypeCloth", Slot: "ItemSlotHead", ID: id, SuffixID: suffix, Name: "Crown", Ilvl: 50,
 		Sources: []adapter.ItemSource{{Category: adapter.SourceRaid, Zone: "Vault", NPC: "Keeper"}}, Restrictions: []pool.Restriction{}}
 	if suffix != 0 {
 		item.SuffixName, item.Name = "of the Owl", "Crown of the Owl"

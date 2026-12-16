@@ -6,6 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
 
@@ -58,5 +59,44 @@ func TestPoolDatabaseRejectsInvalidSplit(t *testing.T) {
 		files[leftoverFile] = &fstest.MapFile{Data: data}
 		checkError(kind + " records differ")
 		files[leftoverFile] = saved
+	}
+}
+
+func TestItemAppearancePriority(t *testing.T) {
+	main := &ItemDatabase{Items: []*GearItem{{Id: 1, Icon: "main"}, {Id: 2}, {Id: 3}, {Id: 4}}, ItemIcons: []*proto.IconData{{Id: 1, Icon: "table"}, {Id: 2, Icon: "table"}}}
+	leftover := &ItemDatabase{Items: []*GearItem{{Id: 1, Icon: "leftover"}, {Id: 2, Icon: "leftover"}, {Id: 3, Icon: "leftover"}}, ItemIcons: []*proto.IconData{{Id: 4, Icon: "extra_icon"}}}
+	art := itemAppearances(main, leftover)
+	for id, icon := range map[int32]string{1: "main", 2: "table", 3: "leftover", 4: "extra_icon"} {
+		if art[id].Icon != icon {
+			t.Errorf("item %d: icon %q, want %q", id, art[id].Icon, icon)
+		}
+	}
+	for q, name := range []string{"poor", "common", "uncommon", "rare", "epic", "legendary", "artifact", "heirloom"} {
+		if got := Appearance(&GearItem{Quality: proto.ItemQuality(q)}).Quality; got != name {
+			t.Errorf("quality %d: %q, want %q", q, got, name)
+		}
+	}
+}
+
+func TestPinnedItemAppearance(t *testing.T) {
+	pin, err := PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := pin.PoolDatabase(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[int32]ItemAppearance{226829: {"epic", "inv_helmet_41"}, 252483: {"epic", ""}}
+	for _, item := range db.Items {
+		if expected, ok := want[item.GetId()]; ok {
+			if got := Appearance(item); got != expected {
+				t.Errorf("%s: got %+v, want %+v", item.GetName(), got, expected)
+			}
+			delete(want, item.GetId())
+		}
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing pinned items: %v", want)
 	}
 }
