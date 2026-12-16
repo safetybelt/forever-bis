@@ -13,8 +13,43 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/prune"
 	"github.com/safetybelt/forever-bis/search"
 )
+
+func TestRunSchemaWithEffectConfirmation(t *testing.T) {
+	item := &pool.Item{Gear: &adapter.GearItem{Id: 1}, UnsimulatedEffect: true}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.Ranged: {item}}}
+	cfg := config.Pruning{ItemsPerSlot: 8, SuffixesPerItem: 1, EffectItemsPerSlot: 8}
+	screen := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ prune.Metric, _ adapter.ItemSlot, _ []*pool.Item, _ config.Pruning) ([]prune.ScreenResult, error) {
+		return []prune.ScreenResult{{Key: item.Key(), Confirmation: &adapter.Estimate{Mean: 2, Error95: 1}}}, nil
+	}
+	_, round, err := prune.Select("mage", nil, full, nil, adapter.GearWeights{}, prune.DPS, cfg, screen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := fixtureAssembly()
+	target := input.Metadata.Targets["mage/fire"]
+	target.Pruning = []prune.Counts{round.Counts}
+	input.Metadata.Targets["mage/fire"] = target
+	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: fixtureResult(t, "mage", DPS, 0)})}
+	input.Output = t.TempDir()
+	if err := Assemble(input); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(input.Output, "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Validate("run.json", raw); err != nil {
+		t.Fatal(err)
+	}
+	run := readFixture[Run](t, raw)
+	effect := run.Targets["mage/fire"].Pruning[0][adapter.Ranged]["effect"]
+	if effect.ConfirmationCount == nil || effect.Confirmed != 1 || effect.Passed != 1 {
+		t.Fatalf("assembled effect counters: %+v", effect)
+	}
+}
 
 func TestAssembleFixtureRuns(t *testing.T) {
 	input := fixtureAssembly()

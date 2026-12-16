@@ -255,7 +255,7 @@ test("serial segment preserves each completed target's pruning counts through fi
     const events = builds.map((Build, i) => {
       const snapshot = join(root, "state", "dps-build-mage-" + Build);
       mkdirSync(snapshot, { recursive: true });
-      writeFileSync(join(snapshot, "snapshot.json"), JSON.stringify({ pruning: [{ head: { effect: { confirmed: i + 1 } } }] }));
+      writeFileSync(join(snapshot, "snapshot.json"), JSON.stringify({ pruning: [{ head: { effect: { kept: 1, dropped: 2, confirmed: i + 1, passed: i } } }] }));
       return { target: { Spec: "mage", Build, Kind: "build" }, stage: "pruning", hit: false, iterations: 100 };
     });
     writeFileSync(join(reports, "calls.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
@@ -265,7 +265,7 @@ test("serial segment preserves each completed target's pruning counts through fi
     cpSync(reports, join(root, "measurements/measurements-mage-1-1"), { recursive: true });
   }, { pending: ["mage"] });
   assert.deepEqual(report.targets.map(row => [row.target, row.pruning]), builds.map((b, i) =>
-    ["mage / " + b + " / build", [{ head: { effect: { confirmed: i + 1 } } }]]));
+    ["mage / " + b + " / build", [{ head: { effect: { kept: 1, dropped: 2, confirmed: i + 1, passed: i } } }]]));
 });
 
 test("a failed checkpoint upload reaches the final report even when simulation completed", t => {

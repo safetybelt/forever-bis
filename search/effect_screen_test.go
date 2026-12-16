@@ -96,8 +96,10 @@ func TestEffectConfirmationBeforeCap(t *testing.T) {
 	for id := int32(1); id <= 6; id++ {
 		items = append(items, &pool.Item{Gear: &adapter.GearItem{Id: id}, UnsimulatedEffect: true})
 	}
+	items[0].Stats.Stats = []float64{1}
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: items}}
 	e := fixtureEngine(t, full, nil)
+	e.weights.Stats = []float64{1}
 	f := &confirmFixture{t: t, calls: map[int32]int{}}
 	e.id, e.sims = "shared", f
 	cfg := config.Pruning{ItemsPerSlot: 1, SuffixesPerItem: 1, EffectItemsPerSlot: 1, EffectScreenErrorPct: .5, EffectConfirmIterations: 3}

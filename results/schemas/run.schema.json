@@ -89,7 +89,12 @@
             "type": "array",
             "items": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
               "type": "object", "required": ["kept", "dropped"], "additionalProperties": false,
-              "properties": {"kept": {"type": "integer", "minimum": 0}, "dropped": {"type": "integer", "minimum": 0}}
+              "properties": {
+                "kept": {"type": "integer", "minimum": 0},
+                "dropped": {"type": "integer", "minimum": 0},
+                "confirmed": {"type": "integer", "minimum": 0},
+                "passed": {"type": "integer", "minimum": 0}
+              }
             }}}
           },
           "stages": {

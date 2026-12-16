@@ -199,7 +199,7 @@ test("comparison excludes only current run identity and timing, and checks the a
 });
 
 test("published target measurements retain each pruning round by slot", () => {
-  const pruning = [{"0": {weapon: {kept: 24, dropped: 30}, effect: {kept: 26, dropped: 28}}}];
+  const pruning = [{"0": {weapon: {kept: 24, dropped: 30}, effect: {kept: 26, dropped: 28, confirmed: 5, passed: 2}}}];
   const row = {target: "mage-arcane-build", wall_seconds: 1, runner_seconds: 1, sims_run: 1, iterations: 1, cache_hits: 0, pruning};
   assert.deepEqual(measurements({targets: [row], stages: []})[row.target].pruning, pruning);
 });

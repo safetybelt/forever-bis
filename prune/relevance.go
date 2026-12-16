@@ -120,9 +120,12 @@ func keepScores(slot adapter.ItemSlot, rows []*itemRank, cfg config.Pruning) {
 	scoreCount := map[bool]int{}
 	weapons := map[adapter.WeaponGroup]int{}
 	for _, r := range rows {
+		if r.score <= 0 {
+			continue
+		}
 		twoHand := slot == adapter.MainHand && adapter.IsTwoHanded(r.item.Gear)
-		scoreCount[twoHand]++
-		if scoreCount[twoHand] <= limit {
+		if scoreCount[twoHand] < limit {
+			scoreCount[twoHand]++
 			r.reason = "score"
 		}
 		if adapter.IsWeapon(r.item.Gear) {
@@ -160,6 +163,7 @@ func applyScreen(rows []*itemRank, results []ScreenResult, metric Metric, limit 
 	counts := map[adapter.WeaponGroup]int{}
 	for _, id := range ids {
 		r := byID[id]
+		r.passed = true
 		var g adapter.WeaponGroup
 		if adapter.IsWeapon(r.item.Gear) {
 			g = adapter.GroupWeapon(r.item.Gear)
@@ -168,7 +172,6 @@ func applyScreen(rows []*itemRank, results []ScreenResult, metric Metric, limit 
 			continue
 		}
 		counts[g]++
-		r.passed = true
 		if r.reason == "" {
 			r.reason = "effect"
 		}

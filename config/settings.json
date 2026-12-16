@@ -10,7 +10,13 @@
     "effect_items_per_ring_or_trinket_slot": 16,
     "effect_screen_error_pct": 0.5,
     "effect_confirm_iterations": 1000,
-    "force_keep": []
+    "force_keep": [
+      {
+        "item_id": 272432,
+        "spec": "enhancement_shaman",
+        "reason": "Proc effect the 1,000-iteration paired confirm can't resolve (+2.59 ±4.32 DPS; +4.64 ±2.39 at 3,400); reference BiS in run 49516683886; remove with #233"
+      }
+    ]
   },
   "ranking": {
     "initial_iterations": 100,

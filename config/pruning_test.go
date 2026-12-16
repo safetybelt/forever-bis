@@ -13,8 +13,11 @@ func TestPruningSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := settings.Pruning
-	if p.WeaponsPerGroup != 24 || p.EffectItemsPerSlot != 8 || p.EffectItemsPerRingOrTrinketSlot != 16 || p.EffectConfirmIterations != 1000 || p.EffectScreenErrorPct != .5 || len(p.ForceKeep) != 0 {
+	if p.WeaponsPerGroup != 24 || p.EffectItemsPerSlot != 8 || p.EffectItemsPerRingOrTrinketSlot != 16 || p.EffectConfirmIterations != 1000 || p.EffectScreenErrorPct != .5 {
 		t.Fatalf("defaults %+v", p)
+	}
+	if len(p.ForceKeep) != 1 || p.ForceKeep[0].ItemID != 272432 || p.ForceKeep[0].Spec != "enhancement_shaman" {
+		t.Fatalf("expected only the Enhancement totem override, got %+v", p.ForceKeep)
 	}
 	hash := func(p Pruning) string {
 		h, err := settings.Fingerprint(settings.Alternatives, p, settings.Ranking, adapter.EffectTags{})
