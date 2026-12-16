@@ -45,6 +45,7 @@ type ItemChange struct {
 }
 
 type ItemRef struct {
+	adapter.ItemAppearance
 	ID          int32  `json:"id"`
 	SuffixID    int32  `json:"random_suffix_id"`
 	Name        string `json:"name"`
@@ -60,7 +61,7 @@ func itemRef(item search.Item) *ItemRef {
 	if item.ID == 0 {
 		return nil
 	}
-	return &ItemRef{ID: item.ID, SuffixID: item.SuffixID, Name: item.Name, Enchant: item.Enchant, EnchantName: item.EnchantName}
+	return &ItemRef{ItemAppearance: item.ItemAppearance, ID: item.ID, SuffixID: item.SuffixID, Name: item.Name, Enchant: item.Enchant, EnchantName: item.EnchantName}
 }
 
 func changeReason(current, previous Run) ChangeReason {

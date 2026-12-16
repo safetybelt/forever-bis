@@ -3,7 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/changes.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3, 4, 5]},
+    "schema_version": {"enum": [1, 2, 3, 4, 5, 6]},
     "first_run": {"type": "boolean"},
     "previous_run": {"$ref": "common.schema.json#/$defs/runId"},
     "changes": {
@@ -38,6 +38,11 @@
       }
     }
   },
+  "allOf": [{"if": {"properties": {"schema_version": {"minimum": 6}}}, "then": {
+    "properties": {"changes": {"items": {"properties": {"items": {"items": {"properties": {
+      "before": {"required": ["quality", "icon"]}, "after": {"required": ["quality", "icon"]}
+    }}}}}}}
+  }}],
   "$defs": {
     "itemRef": {
       "type": ["object", "null"],
@@ -46,6 +51,8 @@
         "id": {"type": "integer", "minimum": 1},
         "random_suffix_id": {"type": "integer"},
         "name": {"type": "string", "minLength": 1},
+        "quality": {"$ref": "common.schema.json#/$defs/quality"},
+        "icon": {"type": "string"},
         "enchant": {"type": "integer", "minimum": 0},
         "enchant_name": {"type": "string", "minLength": 1}
       },

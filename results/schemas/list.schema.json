@@ -10,6 +10,6 @@
     }},
     {"if": {"properties": {"schema_version": {"minimum": 4}}}, "then": {"required": ["page_notes"]}}],
   "if": {"properties": {"schema_version": {"minimum": 3}}},
-  "then": {"$ref": "list-v3.schema.json"},
+  "then": {"if": {"properties": {"schema_version": {"minimum": 6}}}, "then": {"$ref": "list-v6.schema.json"}, "else": {"$ref": "list-v3.schema.json"}},
   "else": {"$ref": "list-fields.schema.json"}
 }

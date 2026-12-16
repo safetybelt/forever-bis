@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "first_run": false,
   "previous_run": "sample-dps-only",
   "changes": [
@@ -20,6 +20,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -45,6 +47,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -73,12 +77,16 @@
           "kind": "alternative",
           "reason": "result_change",
           "before": {
+            "quality": "heirloom",
+            "icon": "inv_helmet_41",
             "id": 105,
             "random_suffix_id": 0,
             "name": "Weathered Crown",
             "enchant": 0
           },
           "after": {
+            "quality": "heirloom",
+            "icon": "inv_helmet_41",
             "id": 105,
             "random_suffix_id": 0,
             "name": "Weathered Crown",
@@ -91,6 +99,8 @@
           "kind": "bis",
           "reason": "result_change",
           "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -98,6 +108,8 @@
             "enchant_name": "Lesser Arcanum of Constitution"
           },
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -111,6 +123,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 873,
             "random_suffix_id": 0,
             "name": "Vault Staff",
@@ -122,6 +136,8 @@
           "kind": "alternative",
           "reason": "result_change",
           "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 22384,
             "random_suffix_id": 0,
             "name": "Vault Sword",
@@ -134,12 +150,16 @@
           "kind": "bis",
           "reason": "result_change",
           "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 873,
             "random_suffix_id": 0,
             "name": "Vault Staff",
             "enchant": 0
           },
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 22384,
             "random_suffix_id": 0,
             "name": "Vault Sword",
@@ -151,6 +171,8 @@
           "kind": "alternative",
           "reason": "result_change",
           "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 19366,
             "random_suffix_id": 0,
             "name": "Vault Tome",
@@ -164,6 +186,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 19366,
             "random_suffix_id": 0,
             "name": "Vault Tome",
@@ -189,6 +213,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -214,6 +240,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -239,6 +267,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",
@@ -264,6 +294,8 @@
           "reason": "result_change",
           "before": null,
           "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "id": 11,
             "random_suffix_id": 4,
             "name": "Crown of the Owl",

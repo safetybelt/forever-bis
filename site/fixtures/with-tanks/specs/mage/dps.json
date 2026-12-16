@@ -17,6 +17,8 @@
     "ItemSlotHead": [
       {
         "item": {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -72,6 +74,8 @@
       },
       {
         "item": {
+          "quality": "poor",
+          "icon": "",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -129,6 +133,8 @@
       },
       {
         "item": {
+          "quality": "common",
+          "icon": "../invalid",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -185,6 +191,8 @@
       },
       {
         "item": {
+          "quality": "uncommon",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -242,6 +250,8 @@
       },
       {
         "item": {
+          "quality": "legendary",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -293,6 +303,8 @@
       },
       {
         "item": {
+          "quality": "artifact",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -342,6 +354,8 @@
       },
       {
         "item": {
+          "quality": "heirloom",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -395,6 +409,8 @@
       {
         "replaces_off_hand": true,
         "item": {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -448,6 +464,8 @@
     "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IFG8Ynuf7Zt1v3uWH4/wqxk+Rdcq0Deub2Sa0y05CZGm4SGdRM3NBUkIiOpl0MKIuRaGHCJMIoQ57W08d7SBEUN1KpEOXwCUo6RSzs+sq9Oci9AzMvN/7vs/zPe97GGoUMGEjiTYMYgyTmAZmgcfAM8ASpSrrgLwVE7op5FGKi4Sp22sJ0n776GLjBUgXTx/CqTdXcm1fxtW34eydBSwhdjf38UntGm7muiJxBFhmTcpXnvI9L+0qN+26ftpt932llEq3K5VeYfprxtfZOief4jJG3CyOO6k8axXcasgzW8Ay5lkN6WJmMyuN+XglrCGdWLtLx0nIMFco9v6VVyj2bvEOlHkzm1nHzrO9gm8nlLus/bKZ6lK1QrfYsCbjFCPuqpZ1JMg4dXXiwtBUbuKylZRNJKVNiTwE6WK1YNsgYwFlsROatU/u2VENBxWf+ixHJrc1ev9HKxC3B6rmLJLV2JBRw/u+rfT9tz02Ty1gu6Ez8jQ1WpL+cxJk5Es+llfOkfFGL2/Bay1fUCj2UsMMbOLi3oAMJ62pTtrZ2WKdld10WB6KpLb40TEyHh6rl/xB6zN7gA02coNrJRwLNvgHtsl/oKRDTMB5xI2wpE2PBnXhV9OOBPXzcyFeZZpHS3iX8b6zZCb1kmn/BFNBJdod9Pxa7+DzHfnFVf9kJd4tdIYvrX8xqCgHg5hc+orrif6h3Ejy/NCVSxenZoE5RMprmS4pYLLop6LQgQDdyGIQY5jENf3nAPzzoZ4=",
     "gear": [
       {
+        "quality": "epic",
+        "icon": "inv_helmet_41",
         "identical": [],
         "stats": {
           "StatStamina": 12
@@ -479,6 +497,8 @@
         "unsimulated_effect": true
       },
       {
+        "quality": "epic",
+        "icon": "inv_helmet_41",
         "identical": [],
         "stats": {
           "StatStamina": 12
@@ -503,6 +523,8 @@
         "unsimulated_effect": false
       },
       {
+        "quality": "epic",
+        "icon": "inv_helmet_41",
         "identical": [],
         "stats": {
           "StatStamina": 12
@@ -559,6 +581,8 @@
       "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VsRATKhI2YAyGqtmJryvy+0LqYQm2wPco++lF3x7cz055DHBgm4xIW1rStqyYKc2YadoxM2rbUkoZi0oZqxL1LaE1UqNoY0D4kIbqK0akTMYZ5UNlojPgWpH4UWWFRkpoxUA79KOKJGriWWTCzVXqyb/yKvVkh3e8xSs0UoZeJkcZ7SW0uvgxMYr9kT6mcrKgiAD6kJpyrAZB1C7cXr2WyWdXb/KwGEEhdAyWgaHKdiq6DqiVoCV2TuED4siBqjso+zzLDRHuabT+91bAHsx3zXEU3VgTXsPH2U76yfsZnUZK0GvokriIw1zgf0YQtXLTx3b1Cmrv1NYWrPHWBZV6EocKoCNlj+eFO6m/O2k8PsYvi2k8JU56Uh2+d/SMu8fuJX/Q+kKewj5ZvEeVJs44+3SXNOhPaOogYWA8o5pbUtaWnH73ryinncHihos3idGlJj4krB8knIi8Jso/Qd5pR4eDmd/rnXh1IL+5Y59vx4eFuPtR5jadtrKThtzWN7gbnMtkF8NXM7duXM+vA2yAp7yXmBIMQsR7KSRMggPTkII0LEMO7qi/BgCi2Z0v",
       "gear": [
         {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -618,6 +642,8 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IFG8Ynuf7Zt1v3uWH4/wqxk+Rdcq0Deub2Sa0y05CZGm4SGdRM3NBUkIiOpl0MKIuRaGHCJMIoQ57W08d7SBEUN1KpEOXwCUo6RSzs+sq9Oci9AzMvN/7vs/zPe97GGoUMGEjiTYMYgyTmAZmgcfAM8ASpSrrgLwVE7op5FGKi4Sp22sJ0n776GLjBUgXTx/CqTdXcm1fxtW34eydBSwhdjf38UntGm7muiJxBFhmTcpXnvI9L+0qN+26ftpt932llEq3K5VeYfprxtfZOief4jJG3CyOO6k8axXcasgzW8Ay5lkN6WJmMyuN+XglrCGdWLtLx0nIMFco9v6VVyj2bvEOlHkzm1nHzrO9gm8nlLus/bKZ6lK1QrfYsCbjFCPuqpZ1JMg4dXXiwtBUbuKylZRNJKVNiTwE6WK1YNsgYwFlsROatU/u2VENBxWf+ixHJrc1ev9HKxC3B6rmLJLV2JBRw/u+rfT9tz02Ty1gu6Ez8jQ1WpL+cxJk5Es+llfOkfFGL2/Bay1fUCj2UsMMbOLi3oAMJ62pTtrZ2WKdld10WB6KpLb40TEyHh6rl/xB6zN7gA02coNrJRwLNvgHtsl/oKRDTMB5xI2wpE2PBnXhV9OOBPXzcyFeZZpHS3iX8b6zZCb1kmn/BFNBJdod9Pxa7+DzHfnFVf9kJd4tdIYvrX8xqCgHg5hc+orrif6h3Ejy/NCVSxenZoE5RMprmS4pYLLop6LQgQDdyGIQY5jENf3nAPzzoZ4=",
         "gear": [
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -649,6 +675,8 @@
             "unsimulated_effect": true
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -673,6 +701,8 @@
             "unsimulated_effect": false
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -736,6 +766,8 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IFG8Ynuf7Zt1v3uWH4/wqxk+Rdcq0Deub2Sa0y05CZGm4SGdRM3NBUkIiOpl0MKIuRaGHCJMIoQ57W08d7SBEUN1KpEOXwCUo6RSzs+sq9Oci9AzMvN/7vs/zPe97GGoUMGEjiTYMYgyTmAZmgcfAM8ASpSrrgLwVE8IU8ijFRcLU7bUEab99dLHxAqSLpw/h1JsrubYv4+rbcPbOApYQu5v7+KR2DTdzXZE4AiyzJuUrT/mel3aVm3ZdP+22+75SSqXblUqvMP014+tsnZNPcRkjbhbHnVSetQpuNeSZLWAZ86yGdDGzmZXGfLwS1pBOrN2l4yRkmCsUe//KKxR7t3gHyryZzaxj59lewbcTyl3WftlMdalaoVtsWJNxihF3Vcs6EmScujpxYWgqN3HZSsomktKmRB6CdLFasG2QsYCy2AnN2if37KiGg4pPfZYjk9savf+jFYjbA1VzFslqbMio4X3fVvr+2x6bpxaw3dAZeZoaLUn/OQky8iUfyyvnyHijl7fgtZYvKBR7qWEGNnFxb0CGk9ZUJ+3sbLHOym46LA9FUlv86BgZD4/VS/6g9Zk9wAYbucG1Eo4FG/wD2+Q/UNIhJuA84kZY0qZHg7rwq2lHgvr5uRCvMs2jJbzLeN9ZMpN6ybR/gqmgEu0Oen6td/D5jvziqn+yEu8WOsOX1r8YVJSDQUwufcX1RP9QbiR5fujKpYtTs8AcIuW1TJcUMFn0U1HoQIBuZDGIMUzimv5zAA4eoaI=",
         "gear": [
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -767,6 +799,8 @@
             "unsimulated_effect": true
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -791,6 +825,8 @@
             "unsimulated_effect": false
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -848,6 +884,8 @@
       },
       "unavailable_items": [
         {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -890,6 +928,8 @@
       },
       "best_without": {
         "item": {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -948,7 +988,7 @@
   "rotation": {
     "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
   },
-  "schema_version": 5,
+  "schema_version": 6,
   "spec": "mage",
   "talent_comparison": [
     {
@@ -1107,6 +1147,8 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IFG8Ynuf7Zt1v3uWH4/wqxk+Rdcq0Deub2Sa0y05CZGm4SGdRM3NBUkIiOpl0MKIuRaGHCJMIoQ57W08d7SBEUN1KpEOXwCUo6RSzs+sq9Oci9AzMvN/7vs/zPe97GGoUMGEjiTYMYgyTmAZmgcfAM8ASpSrrgLwVE7op5FGKi4Sp22sJ0n776GLjBUgXTx/CqTdXcm1fxtW34eydBSwhdjf38UntGm7muiJxBFhmTcpXnvI9L+0qN+26ftpt932llEq3K5VeYfprxtfZOief4jJG3CyOO6k8axXcasgzW8Ay5lkN6WJmMyuN+XglrCGdWLtLx0nIMFco9v6VVyj2bvEOlHkzm1nHzrO9gm8nlLus/bKZ6lK1QrfYsCbjFCPuqpZ1JMg4dXXiwtBUbuKylZRNJKVNiTwE6WK1YNsgYwFlsROatU/u2VENBxWf+ixHJrc1ev9HKxC3B6rmLJLV2JBRw/u+rfT9tz02Ty1gu6Ez8jQ1WpL+cxJk5Es+llfOkfFGL2/Bay1fUCj2UsMMbOLi3oAMJ62pTtrZ2WKdld10WB6KpLb40TEyHh6rl/xB6zN7gA02coNrJRwLNvgHtsl/oKRDTMB5xI2wpE2PBnXhV9OOBPXzcyFeZZpHS3iX8b6zZCb1kmn/BFNBJdod9Pxa7+DzHfnFVf9kJd4tdIYvrX8xqCgHg5hc+orrif6h3Ejy/NCVSxenZoE5RMprmS4pYLLop6LQgQDdyGIQY5jENf3nAPzzoZ4=",
         "gear": [
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -1138,6 +1180,8 @@
             "unsimulated_effect": true
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -1162,6 +1206,8 @@
             "unsimulated_effect": false
           },
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -1389,6 +1435,8 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9IG1kYn++9yeTLy2LiU+Pk6e4ms+rKgDKT7KxmLxllFxZsiYjnYkStAanSeig92dKDl/ZSKFVoqX8OJaUHc2rTSxEESyn01IKHVnKqh1JtoS09lPImmYpFvFTo7zDv432/7zff7zcwrBUhCjokoBNGYBJmYA5gHuA2wB0Ajl6X9IIoa6hGUaiMYMyIRzcLnW+mrA+jg1eWoQiBq4VXK5FtuFzor06AC2WSTFnpVMqxbMuyrHRXl+WkHVnadspOp+2UY28S9RmhFfIwwP5lQRFgNLo3ZWRK5G+k3CyRPxF4vERiCBwXSYBR3MgJLH6rFoOy2hkXGlMZ6bJ9FdwZ/xGVdE1lI2d0lkg70qPG/SGjNrQUMZpLpBEpxy1PeCnic/gfIsmiZh2qnIwq1VunvQK/MHYyfyafGJ6enjrH60WEhUuATMWbZV2HfxTeKoQ3p3FaAUW+hkG6AgFG+3L/8YT4jTWZDahxLMo7XMtVKT3ywPt53iHaWIsZR+B16xBmFFdGOYkGdJAEBo48cC3HLdHN2rjBYmYjAg+tg1ZdQvYZ2Azfwb5rfPtigCfF7x5b5aGyx777ZbC2X+1D8JDw09Sp2XPAKhMoU8AHeyf4r6LlEuiM4rVTot6MoOZlFGQBRjOZdvMGVM3KCHUzhhoPr+9nVFvQ99EmjCNI/u6SFefNh2fn+Nk1iQbGtrSgZ0aH7109yb0m12GXjF2kioe/3F36knyin2FZBsIIgnGLhmRLmZtw6+WpKN1ufHFB4nE2OeHheTb1kSSy5iOi/BTMun51PBg4XK/j3oH71adOn18fFzLyoQytur6yOwIzxfdwITyUL4wlhvNnT4/PzgMsQFV5O9svEKKk+he0oBdc+B8GYQQmYQbOq18HAOC0sh4=",
         "gear": [
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12
@@ -1597,6 +1645,8 @@
       "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
       "gear": [
         {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
           "identical": [],
           "stats": {
             "StatStamina": 12
@@ -1654,6 +1704,8 @@
         "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJzEVE9oE08U3jezSWZf+NF0flq201LS1doaicxuXGm8ZC2I1UYaiueS1FobKDZIEPFUg4eC6EURmoNI7EEKXnJLTx7joSCCeqslePAiNAgaPMlm868gein4HXbfvPe+b773DoPDDEKgQxgmIA3LkIM1gHWA5wAvAThrVskkiF2VqSEmVCRswBgMVbMTX1fk94XUwxJsge9R9tOLvj24n53yGODANhmRtrSkbVkxU5ox07RjZtS2pZQyFpUyViXqW0JrpEbRxoDwIQ3VV4xImYwzyofKRGfAtSLxo8oKjZTQioF26EcVSdTEs8iEm6vUk3/lVerJDu94i1dopAy9TI4y2ktodfFjYhT7I31M5WRBEQH0ITXlWA2CqF24vXotk8+u3uRhMYJC6BgsA0OV7VR0HVArQUvsnMIHxJEDVXdQ9nmWGyLc02j9762APZjvmuMourEmvIaPs530k/czOo2UoNfQJXERh7nA/4wgauWmj+3qFdTeqa0tWOOtCyr1JA4VQEfKHs8Ld1J/d9J4fIxfFtN4Spz0pDp87+gZd4/dS/6g9YU8hX2yeI8qTZxx9ukuadCf0NRBwsB4RjW3pKwtOf3uX1FOO4PFDRdvEqNLTXxIWD9IOBF5TZR/grzTjg4HM7/XO/HqQH5zxz7fjg8LcfejzG06bWUnDbmtb3A3OJfJLoavZm7duJ5fB9gAT3kvMSUYhIj3UkiYBAemIQVpWIYc3FF/DQCSaZ0r",
         "gear": [
           {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
             "identical": [],
             "stats": {
               "StatStamina": 12

@@ -13,6 +13,7 @@ import {
 import {
   categories,
   enchant,
+  itemLink,
   itemName,
   restriction,
   sources,
@@ -103,16 +104,20 @@ function identicalChip(item) {
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li ${memberData(m)} data-type="${escapeHtml(type(m))}">${itemName(m)} · ${escapeHtml(type(m))}${sources(m)}</li>`,
+        `<li ${memberData(m)} data-type="${escapeHtml(type(m))}">${itemName(m)} · ${escapeHtml(type(m))}<div>${sources(m)}</div></li>`,
     )}</ul></details>`;
+}
+function objectiveLoss(row, objective) {
+  return row.change.tie_with_bis
+    ? 0
+    : Math.max(0, (objective === "tmi" ? 1 : -1) * row.change[`${objective}_pct`]);
 }
 function alternative({ row, sides, visible, pinned }, reference, equippedOffHand, objective, mana) {
   const i = row.item,
     c = row.change;
   const items = handOrder(row);
   const compared = [reference, row.replaces_off_hand && equippedOffHand].filter(Boolean);
-  const label = (item, html) =>
-    html && row.paired_with ? `${escapeHtml(item.name)} · ${html}` : html;
+  const label = (item, html) => (html && row.paired_with ? `${itemLink(item)} · ${html}` : html);
   const enchants = items
     .map((item) =>
       item === i && row.paired_with
@@ -125,18 +130,26 @@ function alternative({ row, sides, visible, pinned }, reference, equippedOffHand
     .map((item) =>
       item === i ? variants(i, (m) => label(m, sources(m))) : label(item, sources(item)),
     )
-    .join("");
+    .join("<br>");
   const name =
     items
       .map((item) => (item === i ? variants(i, itemName) + identicalChip(i) : itemName(item)))
       .join(" + ") + (row.replaces_off_hand ? "<small>Two-hander, replaces off hand</small>" : "");
+  const usableSides =
+    sides.length === factions.length + 1 ? "" : ` data-usable="${sides.join(" ")}"`;
+  const delta = change(c, objective);
+  const [value, error] = delta.split(" ± ");
+  const loss = objectiveLoss(row, objective);
+  const lossAttr = c.tie_with_bis
+    ? ' class="tied"'
+    : ` class=loss style=--amount:${Number(loss.toFixed(4))}`;
   return `<tr data-sources="${escapeHtml(
     members(i)
       .flatMap((m) => m.sources.map((s) => s.category))
       .join(" "),
-  )}" data-usable="${sides.join(" ")}"${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
-    <td>${pinned ? badge("Best two-hander") : ""}${name}<small>${enchants}</small></td><td>${sourceDetails}</td><td>${change(c, objective)} ${c.tie_with_bis ? badge("Tied with BiS") : ""}
-    ${mana ? manaChange(c) : ""}</td><td>${statChanges(items, compared)}${row.set_bonuses_lost?.length ? `<small>Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
+  )}"${usableSides}${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
+    <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${c.tie_with_bis ? badge("Tied with BiS") : ""}
+    ${mana ? manaChange(c) : ""}</td><td>${statChanges(items, compared)}${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 // Earlier runs published thousands of rows. Only emit records reachable under
 // at least one combination of controls, retaining the publisher's rank order.
@@ -279,7 +292,9 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
   );
   const equippedOffHand = gear.get(offHand);
   const alternatives = reachable(group, slot === mainHand && item && equippedOffHand);
-  const count = alternatives.filter((entry) => entry.visible).length;
+  const initial = alternatives.filter((entry) => entry.visible);
+  const count = initial.length;
+  const largest = Math.max(0, ...initial.map((entry) => objectiveLoss(entry.row, objective)));
   const content = table(
     ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
     `<tr class="reference"><td>${refCell((i) => variants(i, itemName) + identicalChip(i), "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell((i) => variants(i, sources))}</td><td>${delta}</td><td>Reference</td></tr>` +
@@ -287,8 +302,8 @@ function slotRow(slot, gear, factionGear, r, objective, mana) {
         alternative(entry, reference, equippedOffHand, objective, mana),
       ),
   );
-  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell(enchant)}</td><td>${gearCell((i) => variants(i, sources))}</td></tr><tr class="panel-row"><td colspan="4">
-    <details class="slot-panel" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
+  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => variants(i, sources))}</td></tr><tr class="panel-row"><td colspan="4">
+    <details class="slot-panel" style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length ? " hidden" : ""}>No alternatives in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
@@ -305,7 +320,7 @@ function extraSet(set, objective) {
       ),
     )}`;
 }
-export function renderList(r, list, { pin, profile, warnings = "" } = {}) {
+export function renderList(r, list, { pin, profile, heading = "", warnings = "" } = {}) {
   const objective = { dps: "dps", "tank-threat": "tps", "tank-survival": "tmi" }[list];
   const best = r.best,
     c = best.constraints;
@@ -316,18 +331,21 @@ export function renderList(r, list, { pin, profile, warnings = "" } = {}) {
     (a, b) => slotOrder.indexOf(a) - slotOrder.indexOf(b),
   );
   const factionGear = factions.map((side) => [side, factionReplacements(r, slots, gear, side)]);
-  const gearRows = rows(slots, (slot) => slotRow(slot, gear, factionGear, r, objective, mana));
+  const gearRows = rows(
+    slots,
+    (slot) => `<tbody>${slotRow(slot, gear, factionGear, r, objective, mana)}</tbody>`,
+  );
   const constraints = c
     ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
-  return `<div class="subtitle">${escapeHtml([name, words(r.race), ...(best.professions ?? []).map(words)].join(" · "))}</div>
-    <div class="metrics">${metrics(best.metrics, objective)}</div><div class="controls">${simLink(best)} ${profile ? link("/methodology/", profile) : ""}
-    <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label></div>
-    ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${warnings}${buildPanels(r, name, pin)}${constraints}
+  return `<section class="hero">${heading}<div class="subtitle">${escapeHtml([name, words(r.race), ...(best.professions ?? []).map(words)].join(" · "))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
+    <div class="actions"><div class="metrics">${metrics(best.metrics, objective)}</div><div class="controls">${simLink(best)} ${buildPanels(r, name, pin)}
+    <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label><div class="segments" role="group" aria-label="Faction" hidden>${rows(["Any", ...factions], (f) => `<button type="button" data-faction="${f}">${f}</button>`)}</div></div></div></section>
+    ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${warnings}${constraints}
     <h2>Best in slot</h2>${best.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(best.set_bonuses.join(", "))}</p>` : ""}
     <div class="controls"><label>Filter by source <select id="source"><option value="" selected>All sources</option>${rows(Object.entries(categories), ([k, v]) => `<option value="${k}">${v}</option>`)}</select></label>
     <button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
-    <div class="gear" data-top="${top}" data-per-source="${perSource}">${table(["Slot", "Item", "Enchant", "Source"], gearRows)}</div>
+    <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
     ${talentComparison(r, objective)}${raceComparison(r, objective, settings.race_to_faction.value)}

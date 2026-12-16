@@ -16,7 +16,7 @@ export function wowhead(kind, id, label) {
   return id ? link(`https://www.wowhead.com/forever/${kind}=${id}`, label) : escapeHtml(label);
 }
 
-export function source(s) {
+export function source(s, tagged = false) {
   const place = (kind, id, name) =>
     (id || name) && wowhead(kind, id, name || `${words(kind)} #${id}`);
   const zone = place("zone", s.zone_id, s.zone);
@@ -37,7 +37,12 @@ export function source(s) {
     pvp: [text(s.pvp_rank)],
     unknown: [],
   };
-  return [categories[s.category], ...details[s.category]].filter(Boolean).join(" · ");
+  return [
+    tagged ? `<b class=${s.category}>${categories[s.category]}</b>` : categories[s.category],
+    ...details[s.category],
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function restriction(r, sources) {
@@ -57,13 +62,32 @@ export function restriction(r, sources) {
   );
 }
 
-export const itemLink = (i) => wowhead("item", i.id, i.name);
+const qualities = [
+  "poor",
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legendary",
+  "artifact",
+  "heirloom",
+];
+export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.id) {
+  const known = qualities.indexOf(i.quality);
+  const quality = known >= 0 && typeof i.icon === "string" ? known : 1;
+  const name = known >= 0 ? (i.icon ?? "") : "";
+  return `<a class="item q${quality}${i.new_item ? " new" : ""}" href="${escapeHtml(href)}"><i class="ic q${quality}" data-i="${escapeHtml(name)}"></i>${escapeHtml(i.name)}</a>`;
+}
 export function itemName(i) {
-  return `<span class="item${i.new_item ? " new" : ""}">${itemLink(i)}</span> ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}${i.new_item ? badge("New item") : ""}${i.unsimulated_effect ? '<a class="badge" href="#warnings">Unsimulated effect</a>' : ""}`;
+  return `${itemLink(i)} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}${i.new_item ? badge("New item") : ""}${i.unsimulated_effect ? '<a class="badge warn" href="#warnings">Unsimulated effect</a>' : ""}`;
 }
 export const enchant = (i) =>
-  i.enchant ? wowhead("spell", i.enchant_spell_id, i.enchant_name) : "";
-export const sources = (i) => rows(i.sources, (s) => `<div>${source(s)}</div>`);
+  i.enchant
+    ? i.enchant_spell_id
+      ? wowhead("spell", i.enchant_spell_id, i.enchant_name)
+      : `<span class=ench>${escapeHtml(i.enchant_name)}</span>`
+    : "";
+export const sources = (i) => (i.sources ?? []).map((s) => source(s, true)).join("<br>");
 export const itemDetail = (i) => `${itemName(i)}<small>${enchant(i)}</small>${sources(i)}`;
 
 export function usable(row, faction) {

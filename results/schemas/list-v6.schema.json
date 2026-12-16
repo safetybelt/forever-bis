@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/list-v6.schema.json",
+  "$ref": "list-v3.schema.json",
+  "$defs": {
+    "itemDetails": {
+      "$dynamicAnchor": "itemDetails",
+      "required": ["stats", "enchant_spell_id", "quality", "icon"],
+      "properties": {"identical": {"items": {"required": ["quality", "icon"]}}}
+    }
+  }
+}

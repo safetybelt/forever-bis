@@ -11,6 +11,7 @@ import (
 
 // IdenticalItem describes another way to obtain the measured result.
 type IdenticalItem struct {
+	adapter.ItemAppearance
 	ID                int32                `json:"id"`
 	SuffixID          int32                `json:"random_suffix_id,omitempty"`
 	SuffixName        string               `json:"suffix_name,omitempty"`
@@ -24,7 +25,7 @@ type IdenticalItem struct {
 }
 
 func member(i Item) IdenticalItem {
-	return IdenticalItem{ID: i.ID, SuffixID: i.SuffixID, SuffixName: i.SuffixName, Name: i.Name,
+	return IdenticalItem{ItemAppearance: i.ItemAppearance, ID: i.ID, SuffixID: i.SuffixID, SuffixName: i.SuffixName, Name: i.Name,
 		WeaponType: i.WeaponType, ArmorType: i.ArmorType, Sources: i.Sources, Restrictions: i.Restrictions,
 		UnsimulatedEffect: i.UnsimulatedEffect, NewItem: i.NewItem}
 }

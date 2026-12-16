@@ -1,5 +1,6 @@
 import {
   badge,
+  decimal,
   escapeHtml,
   estimate,
   link,
@@ -14,9 +15,25 @@ import {
   words,
 } from "./html.js";
 
+import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
 import { itemLink } from "./items.js";
 
-export function rankings(tiers, run) {
+function tierLanes(ranking, boundaries) {
+  const ranked = ranking.entries.toSorted((a, b) => a.rank - b.rank);
+  const tiers = boundaries.map((b) => b.tier);
+  // An archived ranking can contain tier names that predate the current config.
+  const labels = ranked.some((e) => !tiers.includes(e.tier))
+    ? [...new Set([...ranked.map((e) => e.tier), ...tiers])]
+    : tiers;
+  return (
+    `<p class="legend">${escapeHtml(ranking.metric.toUpperCase())} ± 95% error</p>` +
+    rows(labels, (tier) => {
+      const entries = ranked.filter((e) => e.tier === tier);
+      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => `<div class="chip"><span class="rank">${e.rank} ${e.tie ? badge("Tie") : ""}</span>${specLink(e.spec)} <small>${decimal(e.value)} ± ${decimal(e.error_95)}</small></div>`) || "<small>No spec in this tier</small>"}</div></div>`;
+    })
+  );
+}
+export function rankings(tiers, run, boundaries = defaultBoundaries) {
   return rows(["dps", "tank"], (role) => {
     const ranking = tiers[role];
     const ranked = new Set(ranking.entries.map((e) => e.spec));
@@ -24,16 +41,7 @@ export function rankings(tiers, run) {
       ([id, s]) => s.role === role && !ranked.has(id),
     );
     return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${
-      ranking.status === "pending"
-        ? soon
-        : table(
-            ["Rank", "Specialization", "Tier", `${ranking.metric.toUpperCase()} ± 95% error`],
-            rows(
-              ranking.entries,
-              (e) =>
-                `<tr><td class="rank">${e.rank} ${e.tie ? badge("Tie") : ""}</td><th scope="row">${specLink(e.spec)}</th><td><span class="tier">${escapeHtml(e.tier)}</span></td><td>${number(e.value)} ± ${number(e.error_95)}</td></tr>`,
-            ),
-          )
+      ranking.status === "pending" ? soon : tierLanes(ranking, boundaries)
     }
       ${unranked.length ? `<ul class="directory">${rows(unranked, ([id, s]) => `<li>${specLink(id)}${s.status === "pending" ? " · Coming soon" : ""}</li>`)}</ul>` : ""}</section>`;
   });
@@ -76,7 +84,7 @@ export function warnings(id, doc, list, best) {
 }
 function itemRef(i) {
   return i
-    ? `${itemLink(i)}<small>${i.enchant ? escapeHtml(i.enchant_name) : "No enchant"}</small>`
+    ? `${itemLink(i)}<small${i.enchant ? ' class="ench"' : ""}>${i.enchant ? escapeHtml(i.enchant_name) : "No enchant"}</small>`
     : "—";
 }
 export function changes(doc) {
@@ -105,7 +113,7 @@ function settings(value) {
   if (Array.isArray(value)) return value.map(escapeHtml).join(", ");
   if (typeof value !== "object" || value === null)
     return escapeHtml(value === true ? "Enabled" : value);
-  return `<dl>${rows(Object.entries(value), ([key, v]) => `<div><dt>${escapeHtml(specs[key]?.[0] ?? words(key))}</dt><dd>${settings(v)}</dd></div>`)}</dl>`;
+  return `<dl>${rows(Object.entries(value), ([key, v]) => `<div><dt>${specs[key] ? `<span class="spec ${specs[key][1]}">${escapeHtml(specs[key][0])}</span>` : escapeHtml(words(key))}</dt><dd>${settings(v)}</dd></div>`)}</dl>`;
 }
 export function methodology(run, config) {
   const groups = [

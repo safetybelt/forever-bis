@@ -2,6 +2,8 @@
   "item": {
     "slot": "ItemSlotHead",
     "id": 11735,
+    "quality": "rare",
+    "icon": "inv_helmet_46",
     "name": "Ragefury Eyepatch",
     "ilvl": 57,
     "enchant": 0,

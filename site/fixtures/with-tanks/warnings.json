@@ -1,7 +1,9 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "unsimulated_effects": [
     {
+      "quality": "epic",
+      "icon": "inv_helmet_41",
       "id": 11,
       "random_suffix_id": 4,
       "name": "Crown of the Owl",
@@ -77,6 +79,8 @@
       ]
     },
     {
+      "quality": "epic",
+      "icon": "inv_helmet_41",
       "id": 22,
       "random_suffix_id": 0,
       "name": "Crown",

@@ -1,5 +1,6 @@
 import {
   copyFileSync,
+  readdirSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -8,8 +9,19 @@ import {
   statSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { copyIcons, fixtureIcons } from "./icons.js";
 import { renderList } from "./gear.js";
-import { escapeHtml, link, listNames, rows, shell, soon, specs } from "./html.js";
+import {
+  escapeHtml,
+  heading,
+  link,
+  listNames,
+  rows,
+  shell,
+  soon,
+  specLink,
+  specs,
+} from "./html.js";
 import { changes, methodology, provenance, rankings, warnings } from "./pages.js";
 
 const site = import.meta.dirname;
@@ -18,12 +30,14 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const threatNote =
   "<p class='note'><strong>Threat partly unverified</strong> · Some upstream threat values still await in-game checks.</p>";
 
-export function build({
+export async function build({
   results = join(site, "../results"),
   config = join(site, "../config"),
   output = join(site, "dist"),
   environment = process.env.VERCEL_ENV,
   fixture = false,
+  iconSource = fixture ? fixtureIcons : undefined,
+  fetchIcon,
 } = {}) {
   if (fixture && environment === "production")
     throw new Error("Fixture builds are disabled in production");
@@ -52,8 +66,15 @@ export function build({
     copy(join(root, name), `results/${name}`);
     return json(join(root, name));
   }
-  function page(route, title, content, pin) {
-    const html = shell({ title, content, run, sample, pin });
+  const pages = new Map();
+  function page(route, title, content, pin, hasHero = false) {
+    const id = route.split("/")[1];
+    pages.set(
+      route,
+      shell({ title, content, run, sample, pin, color: specs[id]?.[1], route, hasHero }),
+    );
+  }
+  function writePage(route, html) {
     const dir = join(output, route);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), html);
@@ -70,8 +91,16 @@ export function build({
   } else {
     copy(join(root, "run.json"), "results/run.json");
     copy(join(site, "filter.js"), "filter.js");
-    page("", "Tier list", rankings(read("tierlist.json"), run));
-    page("changes", "Changes", changes(read("changes.json")));
+    page(
+      "",
+      "Tier list",
+      rankings(read("tierlist.json"), run, json(join(config, "tierlist.json"))),
+    );
+    page(
+      "changes",
+      "Changes",
+      changes(read("changes.json")) + '<script defer src="/filter.js"></script>',
+    );
     page("methodology", "Methodology", profilePage);
     const notices = read("warnings.json");
     for (const [id, spec] of Object.entries(run.specs)) {
@@ -95,31 +124,57 @@ export function build({
             `<ul class="directory">${nav}</ul>` +
             threatNote +
             provenance(base, run.upstream_commit) +
-            warnings(id, notices),
+            warnings(id, notices) +
+            '<script defer src="/filter.js"></script>',
         );
       }
       for (const [list, status] of lists) {
         const tank = spec.role === "tank";
         const result = status === "pending" ? null : read(`${path}/${list}.json`);
         const callout = warnings(id, notices, list, result?.best);
+        const title = tank ? `${name} · ${listNames[list]}` : name;
         const content = result
           ? renderList(result, list, {
+              heading: heading(title, run),
               pin: run.upstream_commit,
               profile: json(join(config, "scenarios", `${id}.json`)).fight_profile,
               warnings: callout,
             })
-          : soon + callout;
+          : soon + callout + '<script defer src="/filter.js"></script>';
         const note = provenance(base, run.upstream_commit, result);
-        const back = tank ? `<p>${link(`/${path}/`, name)}</p>` : "";
+        const back = tank ? `<p>${specLink(id)}</p>` : "";
         page(
           tank ? `${path}/${list}` : path,
-          tank ? `${name} · ${listNames[list]}` : name,
-          back + source + (tank ? threatNote : "") + content + note,
+          title,
+          content + back + source + (tank ? threatNote : "") + note,
+          undefined,
+          Boolean(result),
         );
       }
     }
   }
+  await copyIcons(pages, output, { iconSource, fetchIcon });
+  // Omit optional HTML table end tags where the following tag closes the cell or row.
+  for (const [route, html] of pages)
+    writePage(
+      route,
+      html
+        .replace(/<\/(?:td|th)>(?=\s*<(?:td\b|th\b|\/tr>))/g, "")
+        .replace(/<\/tr>(?=\s*<(?:tr\b|\/tbody>|\/thead>))/g, "")
+        .replace(/\n\s*</g, "<"),
+    );
+  if (existsSync(join(output, "icons")))
+    for (const file of readdirSync(join(output, "icons")))
+      bytes += statSync(join(output, "icons", file)).size;
   console.log(`Static deploy size: ${bytes.toLocaleString("en-US")} bytes`);
   return bytes;
 }
-if (import.meta.main) build({ fixture: process.argv.includes("--fixture") });
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const index = args.indexOf("--icon-source");
+  if (index !== -1 && !args[index + 1]) throw new Error("--icon-source requires a directory");
+  await build({
+    fixture: args.includes("--fixture"),
+    iconSource: index === -1 ? undefined : args[index + 1],
+  });
+}
