@@ -1,181 +1,260 @@
-import { badge, escapeHtml, estimate, link, number, rows, table, words } from "./html.js";
+import settings from "../config/settings.json" with { type: "json" };
+import { badge, escapeHtml, link, number, rows, table, words } from "./html.js";
+import {
+  buildPanels,
+  change,
+  hasMana,
+  metrics,
+  percent,
+  raceComparison,
+  simLink,
+  talentComparison,
+} from "./comparisons.js";
+import {
+  categories,
+  enchant,
+  itemName,
+  restriction,
+  sources,
+  statChanges,
+  usable,
+} from "./items.js";
 
-export const categories = {
-  raid: "Raid",
-  dungeon: "Dungeon",
-  crafted: "Crafted",
-  quest: "Quest",
-  vendor: "Vendor",
-  reputation: "Reputation",
-  world_drop: "World drop",
-  pvp: "PvP",
-  unknown: "Source unknown",
-};
-export function source(s) {
-  const zone = s.zone || (s.zone_id && `Zone #${s.zone_id}`);
-  const npc = s.npc || s.drop_name || (s.npc_id && `NPC #${s.npc_id}`);
-  const details = {
-    raid: [s.condition, npc, zone],
-    dungeon: [s.condition, npc, zone],
-    crafted: [
-      s.profession && words(s.profession),
-      s.binding?.toLowerCase() !== "unknown" && s.binding,
-    ],
-    quest: [s.quest || (s.quest_id && `Quest #${s.quest_id}`), s.side],
-    vendor: [s.condition, npc, zone],
-    reputation: [s.faction || (s.faction_id && `Faction #${s.faction_id}`), s.standing],
-    world_drop: [s.condition, zone],
-    pvp: [s.pvp_rank],
-    unknown: [],
-  };
-  return [categories[s.category], ...details[s.category]].filter(Boolean).join(" · ");
+const { top, per_source: perSource } = settings.alternatives;
+const factions = ["Alliance", "Horde"];
+const mainHand = "ItemSlotMainHand",
+  offHand = "ItemSlotOffHand";
+const slotOrder = [
+  "Head",
+  "Neck",
+  "Shoulder",
+  "Back",
+  "Chest",
+  "Wrist",
+  "Hands",
+  "Waist",
+  "Legs",
+  "Feet",
+  "Finger1",
+  "Finger2",
+  "Trinket1",
+  "Trinket2",
+  "MainHand",
+  "OffHand",
+  "Ranged",
+].map((name) => `ItemSlot${name}`);
+
+function handOrder(row) {
+  const { item, paired_with: pair } = row;
+  return (item.slot === offHand ? [pair, item] : [item, pair]).filter(Boolean);
 }
-function restriction(r, sources) {
-  if (r.kind === "profession")
-    return ["Requires", words(r.profession), r.skill_rank].filter(Boolean).join(" ");
-  if (r.kind === "faction") return `${r.faction} only`;
+function names(row) {
   return (
-    [
-      ...new Set(
-        sources
-          .filter((s) => s.side === r.faction)
-          .map((s) => `${r.faction} ${categories[s.category].toLowerCase()}`),
-      ),
-    ].join(" / ") || `${r.faction} source`
+    handOrder(row).map(itemName).join(" + ") +
+    (row.replaces_off_hand ? "<small>Two-hander, replaces off hand</small>" : "")
   );
 }
-function itemLink(i) {
-  return link(`https://www.wowhead.com/forever/item=${i.id}`, i.name);
-}
-function itemCells(i, pairedWith, replacesOffHand) {
-  const pair = i.slot === "ItemSlotOffHand" ? [pairedWith, i] : [i, pairedWith];
-  const name = pairedWith ? pair.map(itemLink).join(" + ") : itemLink(i);
-  return `<td class="item${i.new_item ? " new" : ""}"><strong>${name}</strong>${replacesOffHand ? "<small>Two-hander, replaces off hand</small>" : ""} ${i.new_item ? badge("New item") : ""} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}
-  ${i.unsimulated_effect ? link("#warnings", "Unsimulated effect") : ""}<small>Item ${i.id} · ilvl ${i.ilvl}${i.enchant ? ` · ${escapeHtml(i.enchant_name)} (#${i.enchant})` : ""}</small></td>
-  <td>${rows(i.sources, (s) => `<div>${escapeHtml(source(s))}</div>`)}</td>`;
-}
-function metrics(m) {
-  const data = [
-    ["DPS", estimate(m.dps)],
-    ["TPS", estimate(m.tps)],
-  ];
-  if (m.tmi) data.push(["TMI", estimate(m.tmi)]);
-  if (m.chance_of_death != null)
-    data.push(["Chance of death", `${number(100 * m.chance_of_death)}%`]);
-  return rows(data, ([k, v]) => `<span class="metric"><small>${k}</small> ${v}</span>`);
-}
-function changes(c, objective) {
-  const data = [
-    ["DPS", c.dps_pct],
-    ["TPS", c.tps_pct],
-    ["TMI", c.tmi_pct],
-  ];
-  const values = data
-    .filter(([, v]) => v != null)
-    .map(([k, v]) => `${k} ${number(v)}%${k === objective ? ` ± ${number(c.error_pct)}%` : ""}`);
-  if (c.chance_of_death_delta != null)
-    values.push(`Death chance ${number(100 * c.chance_of_death_delta)} pp`);
-  const mana = c.mana_left_pct != null ? `${number(c.mana_left_pct)}%` : number(c.mana_left_delta);
+function manaChange(c) {
+  const mana = c.mana_left_pct != null ? percent(c.mana_left_pct) : number(c.mana_left_delta);
   const oom =
-    c.seconds_oom_pct != null
-      ? `${number(c.seconds_oom_pct)}%`
-      : `${number(c.seconds_oom_delta)} s`;
-  values.push(`Mana left ${mana}`, `Time out of mana ${oom}`);
-  return `${values.join(" · ")} ${c.tie_with_bis ? badge("Tied with BiS") : ""}`;
+    c.seconds_oom_pct != null ? percent(c.seconds_oom_pct) : `${number(c.seconds_oom_delta)} s`;
+  return `<small>Mana left ${mana} · Time out of mana ${oom}</small>`;
 }
-function gear(set, offHandRow = "") {
-  return `<div class="metrics">${metrics(set.metrics)}</div>
-  ${set.professions?.length ? `<p>Professions · ${escapeHtml(set.professions.map(words).join(", "))}</p>` : ""}
-  ${set.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(set.set_bonuses.join(", "))}</p>` : ""}
-  ${table(
-    ["Slot", "Item and enchant", "Source"],
-    rows(
-      set.gear,
-      (i) =>
-        `<tr><th scope="row">${escapeHtml(words(i.slot))}</th>${itemCells(i)}</tr>${i.slot === "ItemSlotMainHand" ? offHandRow : ""}`,
-    ),
-  )}`;
+function alternative({ row, sides, visible, pinned }, reference, equippedOffHand, objective, mana) {
+  const i = row.item,
+    c = row.change;
+  const items = handOrder(row);
+  const compared = [reference, row.replaces_off_hand && equippedOffHand].filter(Boolean);
+  const label = (item, html) =>
+    html && row.paired_with ? `${escapeHtml(item.name)} · ${html}` : html;
+  const enchants = items
+    .map((item) => label(item, enchant(item)))
+    .filter(Boolean)
+    .join(" · ");
+  const sourceDetails = items.map((item) => label(item, sources(item))).join("");
+  return `<tr data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}" data-usable="${sides.join(" ")}"${pinned ? " data-pinned" : ""}${visible ? "" : " hidden"}>
+    <td>${pinned ? badge("Best two-hander") : ""}${names(row)}<small>${enchants}</small></td><td>${sourceDetails}</td><td>${change(c, objective)} ${c.tie_with_bis ? badge("Tied with BiS") : ""}
+    ${mana ? manaChange(c) : ""}</td><td>${statChanges(items, compared)}${row.set_bonuses_lost?.length ? `<small>Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
-function alternative(a, objective, filterable = false) {
-  return `<tr${filterable ? ` data-sources="${escapeHtml(a.item.sources.map((s) => s.category).join(" "))}"` : ""}>${itemCells(a.item, a.paired_with, a.replaces_off_hand)}
-  <td>${changes(a.change, objective)}${a.set_bonuses_lost?.length ? `<small>Lost · ${escapeHtml(a.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
+// Earlier runs published thousands of rows. Only emit records reachable under
+// at least one combination of controls, retaining the publisher's rank order.
+function reachable(group, pinTwoHander) {
+  const ranked = new Map(),
+    pins = new Map();
+  const initial = new Set();
+  for (const side of ["Any", ...factions]) {
+    const eligible = side === "Any" ? group : group.filter((a) => usable(a, side));
+    const pin = pinTwoHander && eligible.find((row) => row.replaces_off_hand);
+    if (pin) pins.set(pin, [...(pins.get(pin) ?? []), side]);
+    const candidates = pin ? eligible.filter((row) => row !== pin) : eligible;
+    const keep = new Set(candidates.slice(0, top));
+    if (side === "Any") for (const row of keep) initial.add(row);
+    for (const cat of Object.keys(categories)) {
+      const matching = candidates.filter((a) => a.item.sources.some((s) => s.category === cat));
+      for (const row of matching.slice(0, perSource)) keep.add(row);
+    }
+    for (const row of keep) ranked.set(row, [...(ranked.get(row) ?? []), side]);
+  }
+  return [
+    ...Array.from(pins, ([row, sides]) => ({
+      row,
+      sides,
+      pinned: true,
+      visible: sides.includes("Any"),
+    })),
+    ...group
+      .filter((row) => ranked.has(row))
+      .map((row) => ({
+        row,
+        sides: ranked.get(row),
+        visible: initial.has(row),
+      })),
+  ];
 }
-const altHeaders = ["Alternative", "Source", "Change from BiS"];
-function alternatives(result, objective, prefix, offHandInGear) {
-  const groups = result.alternatives ?? {};
-  const slots = new Set([...result.best.gear.map((i) => i.slot), ...Object.keys(groups)]);
-  if (offHandInGear) slots.delete("ItemSlotOffHand");
-  const options = new Set(
-    Object.values(groups).flatMap((group) =>
-      (group ?? []).flatMap((a) => a.item.sources.map((s) => s.category)),
-    ),
+
+function views(original, replacements, render) {
+  if (!replacements.size) return render(original);
+  const unchanged = ["Any", ...factions.filter((f) => !replacements.has(f))].join(" ");
+  return (
+    `<div data-view="${unchanged}">${render(original)}</div>` +
+    rows([...replacements], ([f, row]) => `<div hidden data-view="${f}">${render(row)}</div>`)
   );
-  return `<section class="alternatives"><h3>Per-slot alternatives</h3>
-  ${options.size ? `<label hidden data-filter>Filter by source <select><option value="">All sources</option>${rows([...options].sort(), (c) => `<option value="${escapeHtml(c)}">${categories[c]}</option>`)}</select></label>` : ""}
-  ${rows(
-    [...slots],
-    (slot) =>
-      `<section id="${escapeHtml(prefix + slot)}"><h4>${escapeHtml(words(slot))}</h4>${
-        groups[slot]?.length
-          ? `${table(
-              altHeaders,
-              rows(groups[slot], (a) => alternative(a, objective, true)),
-            )}<p hidden data-no-matches>No matching alternatives.</p>`
-          : "<p>No alternatives published.</p>"
-      }</section>`,
-  )}</section>`;
 }
-function searchResult(result, builds, objective, prefix) {
-  const build = builds?.find((b) => b.id === result.build);
-  const staff = result.best.gear.find(
-    (i) => i.slot === "ItemSlotMainHand" && i.hand_type === "HandTypeTwoHand",
+// Project a measured replacement onto the slots it occupies. A two-hander
+// is the off-hand panel's reference even though that gear slot has no item.
+function factionReplacements(r, slots, gear, faction) {
+  const replacements = new Map();
+  for (const slot of slots) {
+    const item = gear.get(slot);
+    if (!item || replacements.has(slot) || usable({ item }, faction)) continue;
+    const restriction = r.restricted_alternatives?.find(
+      (opt) =>
+        opt.slot === slot &&
+        opt.restriction.faction &&
+        opt.restriction.faction !== faction &&
+        opt.best_without &&
+        usable(opt.best_without, faction),
+    );
+    const row =
+      restriction?.best_without ?? r.alternatives?.[slot]?.find((a) => usable(a, faction));
+    if (!row) {
+      replacements.set(slot, null);
+      if (slot === mainHand && item.hand_type === "HandTypeTwoHand")
+        replacements.set(offHand, null);
+      continue;
+    }
+    for (const replacement of handOrder(row)) {
+      replacements.set(replacement.slot, { item: replacement, change: row.change });
+    }
+    if (row.replaces_off_hand || row.item.hand_type === "HandTypeTwoHand") {
+      replacements.set(offHand, { staff: row.item, change: row.change });
+    } else if (item.hand_type === "HandTypeTwoHand" && !row.paired_with) {
+      replacements.set(offHand, {});
+    }
+  }
+  return replacements;
+}
+function slotRow(slot, gear, factionGear, r, objective, mana) {
+  const group = r.alternatives?.[slot] ?? [];
+  const item = gear.get(slot);
+  const staff = gear.get(mainHand);
+  const original = {
+    item,
+    staff: slot === offHand && staff?.hand_type === "HandTypeTwoHand" ? staff : undefined,
+  };
+  const reference = original.item ?? original.staff;
+  const replacements = new Map();
+  for (const [side, changes] of factionGear) {
+    if (changes.has(slot)) replacements.set(side, changes.get(slot));
+  }
+  const view = (render) => views(original, replacements, render);
+  const unavailable = "No usable alternative published.";
+  const restrictions = (r.restricted_alternatives ?? []).filter((opt) => opt.slot === slot);
+  const bestWithout = rows(restrictions, (opt) => {
+    const row = opt.best_without;
+    const sides = ["Any", ...factions.filter((f) => !row || usable(row, f))].join(" ");
+    const detail = row
+      ? `${names(row)} ${change(row.change, objective)}`
+      : "No alternative published.";
+    return `<small data-view="${sides}">${escapeHtml(restriction(opt.restriction, item?.sources ?? []))} · Best without restriction · ${detail}</small>`;
+  });
+  const candidates = r.alternative_slots?.[slot]?.candidates;
+  const name = view((row) => {
+    if (!row) return unavailable;
+    if (!row.item) return row.staff ? "Two-hander equipped" : "Empty";
+    const detail =
+      row === original
+        ? bestWithout
+        : `<small>Change from BiS · ${change(row.change, objective)}</small>`;
+    return itemName(row.item) + detail;
+  });
+  const gearCell = (render) => view((row) => (row?.item ? render(row.item) : ""));
+  const refCell = (render, empty = "") =>
+    view((row) => {
+      const ref = row?.item ?? row?.staff;
+      if (ref) return render(ref);
+      return !row && empty ? unavailable : empty;
+    });
+  const delta = view((row) =>
+    row === original ? "BiS · 0.00%" : row?.change ? change(row.change, objective) : "—",
   );
-  const offHand = staff && result.alternative_slots?.ItemSlotOffHand;
-  const alternativesForHand = result.alternatives?.ItemSlotOffHand ?? [];
-  const offHandRow = offHand
-    ? `<tr id="${escapeHtml(prefix)}ItemSlotOffHand"><th scope="row">Off Hand</th><td colspan="2">Two-hander equipped
-    <details><summary>Alternatives (${alternativesForHand.length})</summary>${table(
-      altHeaders,
-      `<tr>${itemCells(staff)}<td>BiS · 0%</td></tr>` +
-        rows(alternativesForHand, (a) => alternative(a, objective)),
-    )}</details></td></tr>`
-    : "";
-  return `<p class="subtitle">${escapeHtml(build?.name ?? result.build)} · ${escapeHtml(words(result.race))}</p>${gear(result.best, offHandRow)}
-  ${rows(result.ties, (s, i) => `<details><summary>Tied BiS set ${i + 1}</summary>${gear(s)}</details>`)}
-  ${result.restricted_alternatives?.length ? "<h3>Restricted items</h3>" : ""}${rows(
-    result.restricted_alternatives,
-    (r) => {
-      const i = result.best.gear.find((i) => i.slot === r.slot);
-      return `<h4>${escapeHtml(words(r.slot))} · ${escapeHtml(i?.name ?? "")} ${badge(restriction(r.restriction, i?.sources ?? []))}</h4>
-    ${r.best_without ? table(["Best without restriction", "Source", "Change from BiS"], alternative(r.best_without, objective)) : "<p>No alternative published.</p>"}`;
-    },
-  )}
-  ${alternatives(result, objective, prefix, offHand)}
-  ${rows(result.without_bonus, (b) => `<details><summary>Without ${escapeHtml(b.bonus)}</summary><p>${changes(b.change, objective)}</p>${gear(b.best)}</details>`)}`;
+  const equippedOffHand = gear.get(offHand);
+  const alternatives = reachable(group, slot === mainHand && item && equippedOffHand);
+  const count = alternatives.filter((entry) => entry.visible).length;
+  const content = table(
+    ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
+    `<tr class="reference"><td>${refCell(itemName, "Empty slot")}<div>${refCell(enchant)}</div></td><td>${refCell(sources)}</td><td>${delta}</td><td>Reference</td></tr>` +
+      rows(alternatives, (entry) =>
+        alternative(entry, reference, equippedOffHand, objective, mana),
+      ),
+  );
+  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell(enchant)}</td><td>${gearCell(sources)}</td></tr><tr class="panel-row"><td colspan="4">
+    <details class="slot-panel" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
+    ${content}<p data-empty${group.length ? " hidden" : ""}>No alternatives in this slot</p>
+    ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
-export function renderList(result, list) {
-  const objective = { dps: "DPS", "tank-threat": "TPS", "tank-survival": "TMI" }[list];
-  const c = result.best.constraints;
+function extraSet(set, objective) {
+  return `<div class="metrics">${metrics(set.metrics, objective)}</div>${simLink(set)}
+    ${set.professions?.length ? `<p>Professions · ${escapeHtml(set.professions.map(words).join(", "))}</p>` : ""}
+    ${set.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(set.set_bonuses.join(", "))}</p>` : ""}
+    ${table(
+      ["Slot", "Item and enchant", "Source"],
+      rows(
+        set.gear,
+        (i) =>
+          `<tr><th scope="row">${escapeHtml(words(i.slot))}</th><td>${itemName(i)}<small>${enchant(i)}</small></td><td>${sources(i)}</td></tr>`,
+      ),
+    )}`;
+}
+export function renderList(r, list, { pin, profile, warnings = "" } = {}) {
+  const objective = { dps: "dps", "tank-threat": "tps", "tank-survival": "tmi" }[list];
+  const best = r.best,
+    c = best.constraints;
+  const name = r.talent_comparison.find((b) => b.id === r.build)?.name ?? r.build;
+  const mana = hasMana(r);
+  const gear = new Map(best.gear.map((item) => [item.slot, item]));
+  const slots = [...new Set([...gear.keys(), ...Object.keys(r.alternative_slots ?? {})])].sort(
+    (a, b) => slotOrder.indexOf(a) - slotOrder.indexOf(b),
+  );
+  const factionGear = factions.map((side) => [side, factionReplacements(r, slots, gear, side)]);
+  const gearRows = rows(slots, (slot) => slotRow(slot, gear, factionGear, r, objective, mana));
   const constraints = c
-    ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${number(c.tmi_max)} (${number(c.tmi_margin_pct)}% margin)` : `TPS floor ${number(c.tps_min)} (${c.tps_rule === "melee_110" ? "110% melee" : "130% ranged"})`}</p>`
+    ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
-  return `${constraints}<h2>Best in slot</h2>${searchResult(result, result.talent_comparison, objective, "alt-")}
-  <h2>Talent comparison</h2>${table(
-    ["Build", "Performance", "Change from BiS"],
-    rows(
-      result.talent_comparison,
-      (b) =>
-        `<tr><th scope="row">${escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th><td>${metrics(b.best.metrics)}<small>Mana left ${number(b.best.metrics.mana_left)} · ${number(b.best.metrics.seconds_oom)} s out of mana</small></td><td>${changes(b.change, objective)}</td></tr>`,
-    ),
-  )}
-  <h2>Race comparison</h2>${table(
-    ["Race", "Performance", "Change from BiS", "Unavailable gear"],
-    rows(
-      result.race_comparison,
-      (r) =>
-        `<tr><th scope="row">${escapeHtml(words(r.race))}</th><td>${metrics(r.set.metrics)}</td><td>${changes(r.change, objective)}</td><td>${rows(r.unavailable_items, (i) => `<div>${link(`#alt-${i.slot}`, i.name)}</div>`) || "—"}</td></tr>`,
-    ),
-  )}
-  ${result.other_race_bis ? `<h2>Challenger-race BiS</h2>${searchResult(result.other_race_bis, result.talent_comparison, objective, "challenger-alt-")}` : ""}
-  <script defer src="/filter.js"></script>`;
+  return `<div class="subtitle">${escapeHtml([name, words(r.race), ...(best.professions ?? []).map(words)].join(" · "))}</div>
+    <div class="metrics">${metrics(best.metrics, objective)}</div><div class="controls">${simLink(best)} ${profile ? link("/methodology/", profile) : ""}
+    <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label></div>
+    ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${warnings}${buildPanels(r, name, pin)}${constraints}
+    <h2>Best in slot</h2>${best.set_bonuses?.length ? `<p>Set bonuses · ${escapeHtml(best.set_bonuses.join(", "))}</p>` : ""}
+    <div class="controls"><label>Filter by source <select id="source"><option value="" selected>All sources</option>${rows(Object.entries(categories), ([k, v]) => `<option value="${k}">${v}</option>`)}</select></label>
+    <button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
+    <div class="gear" data-top="${top}" data-per-source="${perSource}">${table(["Slot", "Item", "Enchant", "Source"], gearRows)}</div>
+    ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
+    ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
+    ${talentComparison(r, objective)}${raceComparison(r, objective, settings.race_to_faction.value)}
+    <script defer src="/filter.js"></script>`;
+}
+function setToggle(label, set, objective, delta = "") {
+  const allowed = factions.filter((f) => set.gear.every((item) => usable({ item }, f))).join(" ");
+  return `<details data-set="${allowed}"><summary>${escapeHtml(label)}</summary>${delta}${extraSet(set, objective)}</details>`;
 }

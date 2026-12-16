@@ -101,19 +101,20 @@ export function build({
       for (const [list, status] of lists) {
         const tank = spec.role === "tank";
         const result = status === "pending" ? null : read(`${path}/${list}.json`);
-        const content = result ? renderList(result, list) : soon;
+        const callout = warnings(id, notices, list, result?.best);
+        const content = result
+          ? renderList(result, list, {
+              pin: run.upstream_commit,
+              profile: json(join(config, "scenarios", `${id}.json`)).fight_profile,
+              warnings: callout,
+            })
+          : soon + callout;
         const note = provenance(base, run.upstream_commit, result);
         const back = tank ? `<p>${link(`/${path}/`, name)}</p>` : "";
         page(
           tank ? `${path}/${list}` : path,
           tank ? `${name} · ${listNames[list]}` : name,
-          back +
-            rows(result?.page_notes, (note) => `<p class="note">${escapeHtml(note.text)}</p>`) +
-            source +
-            (tank ? threatNote : "") +
-            content +
-            note +
-            warnings(id, notices, list),
+          back + source + (tank ? threatNote : "") + content + note,
         );
       }
     }
