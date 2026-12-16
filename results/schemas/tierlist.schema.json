@@ -4,27 +4,18 @@
   "type": "object",
   "properties": {
     "schema_version": {"enum": [1, 2, 3, 4, 5, 6]},
-    "dps": {
+    "dps": {"$ref": "#/$defs/ranking", "properties": {"metric": {"const": "dps"}}},
+    "tank": {"$ref": "#/$defs/ranking", "properties": {"metric": {"const": "tps"}}}
+  },
+  "required": ["schema_version", "dps", "tank"],
+  "additionalProperties": false,
+  "$defs": {
+    "ranking": {
       "type": "object",
       "properties": {
-        "metric": {"const": "dps"},
+        "metric": {"type": "string"},
         "status": {"enum": ["complete", "pending"]},
-        "entries": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "spec": {"$ref": "common.schema.json#/$defs/spec"},
-              "value": {"type": "number", "exclusiveMinimum": 0},
-              "error_95": {"type": "number", "minimum": 0},
-              "rank": {"type": "integer", "minimum": 1},
-              "tier": {"type": "string", "minLength": 1},
-              "tie": {"type": "boolean"}
-            },
-            "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
-            "additionalProperties": false
-          }
-        }
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}}
       },
       "required": ["metric", "status", "entries"],
       "additionalProperties": false,
@@ -32,35 +23,32 @@
       "then": {"properties": {"entries": {"maxItems": 0}}},
       "else": {"properties": {"entries": {"minItems": 1}}}
     },
-    "tank": {
+    "entry": {
       "type": "object",
       "properties": {
-        "metric": {"const": "tps"},
-        "status": {"enum": ["complete", "pending"]},
-        "entries": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "spec": {"$ref": "common.schema.json#/$defs/spec"},
-              "value": {"type": "number", "exclusiveMinimum": 0},
-              "error_95": {"type": "number", "minimum": 0},
-              "rank": {"type": "integer", "minimum": 1},
-              "tier": {"type": "string", "minLength": 1},
-              "tie": {"type": "boolean"}
-            },
-            "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
-            "additionalProperties": false
-          }
-        }
+        "spec": {"$ref": "common.schema.json#/$defs/spec"},
+        "build": {"type": "string", "minLength": 1},
+        "build_name": {"type": "string", "minLength": 1},
+        "race": {"type": "string", "minLength": 1},
+        "searched_race": {"type": "string", "minLength": 1},
+        "screened": {"type": "boolean"},
+        "published_build": {"type": "boolean"},
+        "value": {"type": "number", "exclusiveMinimum": 0},
+        "error_95": {"type": "number", "minimum": 0},
+        "rank": {"type": "integer", "minimum": 1},
+        "tier": {"type": "string", "minLength": 1},
+        "tie": {"type": "boolean"}
       },
-      "required": ["metric", "status", "entries"],
-      "additionalProperties": false,
-      "if": {"properties": {"status": {"const": "pending"}}},
-      "then": {"properties": {"entries": {"maxItems": 0}}},
-      "else": {"properties": {"entries": {"minItems": 1}}}
+      "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
+      "dependentRequired": {
+        "build": ["build_name", "race", "searched_race", "screened", "published_build"],
+        "build_name": ["build"],
+        "race": ["build"],
+        "searched_race": ["build"],
+        "screened": ["build"],
+        "published_build": ["build"]
+      },
+      "additionalProperties": false
     }
-  },
-  "required": ["schema_version", "dps", "tank"],
-  "additionalProperties": false
+  }
 }

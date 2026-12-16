@@ -65,11 +65,13 @@ for (const name of ["dps-only", "with-tanks"])
       assert.doesNotMatch(html, /Sample data|undefined|\bNaN\b/);
       for (const [, url] of html.matchAll(/href="([^"]+)"/g)) {
         if (url.startsWith("#")) contains(html, `id="${url.slice(1)}"`);
-        if (url.startsWith("/"))
+        if (url.startsWith("/")) {
+          const { pathname } = new URL(url, "https://fixture.test");
           assert.ok(
-            existsSync(join(output, url, url.endsWith("/") ? "index.html" : "")),
+            existsSync(join(output, pathname, pathname.endsWith("/") ? "index.html" : "")),
             `${p} links to ${url}`,
           );
+        }
       }
     }
     const mage = page("specs/mage");
@@ -129,7 +131,19 @@ for (const name of ["dps-only", "with-tanks"])
     ])
       contains(mage.replace(/<[^>]+>/g, ""), text);
     assert.doesNotMatch(page("specs/protection_paladin"), /Scenario base/);
-    for (const id of Object.keys(run.specs)) contains(page(""), `href="/specs/${id}/"`);
+    const home = parseHTML(page("")).document;
+    for (const [id, spec] of Object.entries(run.specs)) {
+      assert.ok(
+        [...home.querySelectorAll("main a")].some((a) => {
+          const target = new URL(a.href, "https://fixture.test").pathname;
+          return (
+            target ===
+            `/specs/${id}/${spec.role === "tank" && spec.status === "complete" ? "tank-threat/" : ""}`
+          );
+        }),
+        id,
+      );
+    }
     for (const id of tankIDs)
       for (const list of ["tank-threat", "tank-survival"]) {
         const html = page(`specs/${id}/${list}`);
@@ -355,6 +369,62 @@ test("Tier lanes retain published ranks and ties in best-tier order", () => {
   contains(html, 'class="rank">8 <span class="badge">Tie');
   contains(html, 'class="tier">B');
   assert.ok(html.indexOf("/specs/rogue/") < html.indexOf("/specs/mage/"));
+});
+
+test("Tier chips name each ranked build and open its built page on the ranked race", async (t) => {
+  const output = scratch(t);
+  const archive = join(site, "../results/runs/49049353616");
+  for (const results of [fixture("with-tanks"), fixture("dps-only"), archive]) {
+    await build({ results, output, iconSource: fixtureIcons });
+    const html = read(join(output, "index.html"));
+    assert.ok(Buffer.byteLength(html) < 300_000);
+    const { document } = parseHTML(html);
+    const note = "Each row is a talent build on its best race; open a row to see the race.";
+    assert.equal(html.includes(note), results !== archive);
+    const tiers = json(join(results, "tierlist.json"));
+    for (const [index, role] of ["dps", "tank"].entries()) {
+      const { entries, status } = tiers[role];
+      const section = document.querySelectorAll("main > section:not(.hero)")[index];
+      const chips = [...section.querySelectorAll(".chip")];
+      assert.equal(chips.length, entries.length);
+      if (status === "pending")
+        assert.equal(section.querySelector(".pending").textContent, "Coming soon");
+      if (results === archive) assert.equal(chips.length, new Set(entries.map((e) => e.spec)).size);
+      for (const [i, e] of entries.entries()) {
+        const chip = chips[i];
+        const [name, color] = specs[e.spec];
+        assert.ok(chip.matches(`a.${color}`));
+        assert.equal(chip.querySelector(".spec").textContent, name);
+        assert.equal(chip.closest(".lane").querySelector(".tier").textContent, e.tier);
+        const variant =
+          entries.filter((row) => row.spec === e.spec).length > 1 ? " · " + e.build_name : "";
+        // Check the entire visible label, including the absence of race names.
+        const metric = chip.querySelector("small").textContent;
+        const decimal = (v) =>
+          v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        assert.equal(metric, decimal(e.value) + " ± " + decimal(e.error_95));
+        assert.equal(
+          chip.textContent.replaceAll(/\s/g, ""),
+          `${e.rank}${e.tie ? "Tie" : ""}${name}${variant}${e.screened ? "Screened" : ""}${metric}`.replaceAll(
+            /\s/g,
+            "",
+          ),
+        );
+        const pill = chip.querySelector("[title]");
+        assert.equal(
+          pill?.title ?? null,
+          e.screened ? "Gear found by a shorter search; may be slightly low" : null,
+        );
+        const base = `/specs/${e.spec}/${role === "tank" && e.build ? "tank-threat/" : ""}`;
+        const path = e.build && !e.published_build ? `${base}builds/${e.build}/` : base;
+        const key = e.race !== e.searched_race ? e.race.slice(4).toLowerCase() : "";
+        assert.equal(chip.href, path + (key ? "#race=" + key : ""));
+        const target = parseHTML(read(join(output, path, "index.html"))).document;
+        if (key) assert.ok(target.querySelector(`#race option[value="${key}"]`), chip.href);
+      }
+    }
+    if (results !== archive) contains(html, "No build in this tier");
+  }
 });
 
 test("Build pages, comparison links and the no-script picker follow available results", async (t) => {

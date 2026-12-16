@@ -1,4 +1,4 @@
-// Package tierlist ranks specs using their measured output and precision.
+// Package tierlist ranks talent builds using their measured output and precision.
 package tierlist
 
 import (
@@ -11,13 +11,23 @@ import (
 	"github.com/safetybelt/forever-bis/config"
 )
 
+type BuildInfo struct {
+	Spec           string `json:"spec"`
+	Build          string `json:"build"`
+	BuildName      string `json:"build_name"`
+	Race           string `json:"race"`
+	SearchedRace   string `json:"searched_race"`
+	Screened       bool   `json:"screened"`
+	PublishedBuild bool   `json:"published_build"`
+}
+
 type Score struct {
-	Spec string
+	BuildInfo
 	adapter.Estimate
 }
 
 type Entry struct {
-	Spec    string  `json:"spec"`
+	BuildInfo
 	Value   float64 `json:"value"`
 	Error95 float64 `json:"error_95"`
 	Rank    int     `json:"rank"`
@@ -42,19 +52,21 @@ func Build(metric string, scores []Score, boundaries []config.TierBoundary) (Ran
 	if len(scores) == 0 {
 		return ranking, nil
 	}
-	seen := make(map[string]bool, len(scores))
+	type key struct{ spec, build string }
+	seen := make(map[key]bool, len(scores))
 	for _, score := range scores {
-		if score.Spec == "" || seen[score.Spec] || !(score.Mean > 0) || math.IsInf(score.Mean, 0) || !(score.Error95 >= 0) || math.IsInf(score.Error95, 0) || score.Samples <= 0 {
-			return Ranking{}, fmt.Errorf("invalid %s score for %q", metric, score.Spec)
+		id := key{score.Spec, score.Build}
+		if score.Spec == "" || score.Build == "" || seen[id] || !(score.Mean > 0) || math.IsInf(score.Mean, 0) || !(score.Error95 >= 0) || math.IsInf(score.Error95, 0) || score.Samples <= 0 {
+			return Ranking{}, fmt.Errorf("invalid %s score for %s/%s", metric, score.Spec, score.Build)
 		}
-		seen[score.Spec] = true
+		seen[id] = true
 	}
 	scores = slices.Clone(scores)
 	slices.SortFunc(scores, func(a, b Score) int {
 		if byValue := cmp.Compare(b.Mean, a.Mean); byValue != 0 {
 			return byValue
 		}
-		return cmp.Compare(a.Spec, b.Spec)
+		return cmp.Or(cmp.Compare(a.Spec, b.Spec), cmp.Compare(a.Build, b.Build))
 	})
 	ranking.Status = "complete"
 	for start := 0; start < len(scores); {
@@ -75,7 +87,7 @@ func Build(metric string, scores []Score, boundaries []config.TierBoundary) (Ran
 		}
 		for _, score := range scores[start:end] {
 			ranking.Entries = append(ranking.Entries, Entry{
-				Spec: score.Spec, Value: score.Mean, Error95: score.Error95,
+				BuildInfo: score.BuildInfo, Value: score.Mean, Error95: score.Error95,
 				Rank: start + 1, Tier: boundaries[boundary].Tier, Tie: end-start > 1,
 			})
 		}

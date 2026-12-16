@@ -49,7 +49,7 @@ export function table(headers, body) {
 }
 export function specLink(id, list) {
   const [name, color] = specs[id];
-  return `<a class="spec ${color}" href="/specs/${id}/${list && list !== "dps" ? `${list}/` : ""}">${name}</a>`;
+  return `<a class="spec ${color}" href="${listPath(id, list)}">${name}</a>`;
 }
 export function heading(title, run) {
   return `${run ? `<div class="meta">WoW Forever · Phase ${run.current_phase}</div>` : ""}<h1>${escapeHtml(title)}</h1>`;
@@ -80,11 +80,12 @@ ${run ? `<div>Run ${link("/results/run.json", run.run_id)} · <time datetime="${
 
 export const raceKey = (race) => race.replace(/^Race/, "").toLowerCase();
 
+export function listPath(spec, list = "dps", build) {
+  const base = `/specs/${spec}/${list === "dps" ? "" : list + "/"}`;
+  return build ? base + "builds/" + encodeURIComponent(build) + "/" : base;
+}
+
 export function buildPath(result, list, build) {
-  const base = `/specs/${result.spec}/${list === "dps" ? "" : list + "/"}`;
-  return build.id === result.build
-    ? base
-    : build.race_comparison
-      ? base + "builds/" + encodeURIComponent(build.id) + "/"
-      : "";
+  if (build.id === result.build) return listPath(result.spec, list);
+  return build.race_comparison ? listPath(result.spec, list, build.id) : "";
 }

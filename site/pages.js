@@ -5,7 +5,9 @@ import {
   estimate,
   link,
   listNames,
+  listPath,
   number,
+  raceKey,
   rows,
   soon,
   specLink,
@@ -18,8 +20,25 @@ import {
 import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
 import { itemLink } from "./items.js";
 
-function tierLanes(ranking, boundaries) {
+function tierChip(entry, list, showBuild) {
+  const [name, color] = specs[entry.spec];
+  const path = listPath(
+    entry.spec,
+    entry.build ? list : "dps",
+    entry.published_build ? undefined : entry.build,
+  );
+  const hash = entry.race !== entry.searched_race ? "#race=" + raceKey(entry.race) : "";
+  const label = showBuild ? " · " + escapeHtml(entry.build_name) : "";
+  const screened = entry.screened
+    ? '<span class="badge" title="Gear found by a shorter search; may be slightly low">Screened</span>'
+    : "";
+  return `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank} ${entry.tie ? badge("Tie") : ""}</span><span><span class="spec">${name}</span>${label}</span>${screened}<small>${decimal(entry.value)} ± ${decimal(entry.error_95)}</small></a>`;
+}
+
+function tierLanes(ranking, boundaries, list) {
   const ranked = ranking.entries.toSorted((a, b) => a.rank - b.rank);
+  const bySpec = Object.groupBy(ranked, (e) => e.spec);
+  const perBuild = ranked.some((e) => e.build);
   const tiers = boundaries.map((b) => b.tier);
   // An archived ranking can contain tier names that predate the current config.
   const labels = ranked.some((e) => !tiers.includes(e.tier))
@@ -29,22 +48,30 @@ function tierLanes(ranking, boundaries) {
     `<p class="legend">${escapeHtml(ranking.metric.toUpperCase())} ± 95% error</p>` +
     rows(labels, (tier) => {
       const entries = ranked.filter((e) => e.tier === tier);
-      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => `<div class="chip"><span class="rank">${e.rank} ${e.tie ? badge("Tie") : ""}</span>${specLink(e.spec)} <small>${decimal(e.value)} ± ${decimal(e.error_95)}</small></div>`) || "<small>No spec in this tier</small>"}</div></div>`;
+      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
     })
   );
 }
 export function rankings(tiers, run, boundaries = defaultBoundaries) {
-  return rows(["dps", "tank"], (role) => {
-    const ranking = tiers[role];
-    const ranked = new Set(ranking.entries.map((e) => e.spec));
-    const unranked = Object.entries(run.specs).filter(
-      ([id, s]) => s.role === role && !ranked.has(id),
-    );
-    return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${
-      ranking.status === "pending" ? soon : tierLanes(ranking, boundaries)
-    }
+  const note = [tiers.dps, tiers.tank].some((ranking) => ranking.entries.some((e) => e.build))
+    ? '<p class="note">Each row is a talent build on its best race; open a row to see the race.</p>'
+    : "";
+  return (
+    note +
+    rows(["dps", "tank"], (role) => {
+      const ranking = tiers[role];
+      const ranked = new Set(ranking.entries.map((e) => e.spec));
+      const unranked = Object.entries(run.specs).filter(
+        ([id, s]) => s.role === role && !ranked.has(id),
+      );
+      return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${
+        ranking.status === "pending"
+          ? soon
+          : tierLanes(ranking, boundaries, role === "dps" ? "dps" : "tank-threat")
+      }
       ${unranked.length ? `<ul class="directory">${rows(unranked, ([id, s]) => `<li>${specLink(id)}${s.status === "pending" ? " · Coming soon" : ""}</li>`)}</ul>` : ""}</section>`;
-  });
+    })
+  );
 }
 export function provenance(base, pin, result) {
   if (base.source === "siml") return "";
