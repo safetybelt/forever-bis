@@ -93,7 +93,7 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
     const section = sections[i];
     const chips = [...section.querySelectorAll(".chip")];
     assert.deepEqual(
-      chips.map((c) => c.querySelector(".spec").href.split("/")[2]),
+      chips.map((c) => c.href.split("/")[2]),
       ranks[role].entries.map((e) => e.spec),
     );
     for (const chip of chips)

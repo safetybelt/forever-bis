@@ -234,11 +234,14 @@ func objective(list List, result search.Result) *adapter.Estimate {
 func buildTierList(results map[listKey]search.Result, boundaries []config.TierBoundary) (TierList, error) {
 	var dps, tank []tierlist.Score
 	for _, key := range sortedLists(results) {
-		switch key.List {
-		case DPS:
-			dps = append(dps, tierlist.Score{Spec: key.Spec, Estimate: *objective(key.List, results[key])})
-		case TankThreat:
-			tank = append(tank, tierlist.Score{Spec: key.Spec, Estimate: *objective(key.List, results[key])})
+		result := results[key]
+		for _, build := range result.Builds {
+			switch key.List {
+			case DPS:
+				dps = append(dps, buildScore(result, build, DPS))
+			case TankThreat:
+				tank = append(tank, buildScore(result, build, TankThreat))
+			}
 		}
 	}
 	dpsRanking, err := tierlist.Build("dps", dps, boundaries)
@@ -250,4 +253,46 @@ func buildTierList(results map[listKey]search.Result, boundaries []config.TierBo
 		return TierList{}, err
 	}
 	return TierList{schemaVersion, dpsRanking, tankRanking}, nil
+}
+
+func buildScore(result search.Result, build search.BuildResult, list List) tierlist.Score {
+	estimate := func(set search.Set) adapter.Estimate {
+		if list == TankThreat {
+			return set.Metrics.TPS
+		}
+		return set.Metrics.DPS
+	}
+	score := tierlist.Score{
+		BuildInfo: tierlist.BuildInfo{
+			Spec: result.Spec, Build: build.ID, BuildName: build.Name, Screened: build.Screened,
+			Race: result.Race, SearchedRace: result.Race, PublishedBuild: build.ID == result.Build,
+		},
+		Estimate: estimate(build.Best),
+	}
+	if score.PublishedBuild {
+		score.Estimate = estimate(result.Best)
+		if other := result.OtherRace; other != nil {
+			score.Race, score.Estimate = other.Race, estimate(other.Best)
+		}
+		return score
+	}
+	if build.BuildComparison == nil {
+		return score
+	}
+	var highest float64
+	for _, row := range build.Races {
+		gain := row.Change.DPSPct
+		if list == TankThreat {
+			if row.Change.TPSPct == nil {
+				continue
+			}
+			gain = *row.Change.TPSPct
+		}
+		candidate := estimate(row.Gear)
+		if gain > row.Change.ErrorPct && candidate.Mean > highest {
+			score.Race, score.Estimate = row.Race, candidate
+			highest = candidate.Mean
+		}
+	}
+	return score
 }
