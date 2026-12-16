@@ -166,7 +166,7 @@ func (e *engine) optimize(g loadout, only []adapter.ItemSlot) (contender, error)
 	return contender{g, best.metrics.DPS.Mean}, nil
 }
 
-// All weapons survive pruning. Rank each parent's weapon combinations before
+// Rank each parent's weapon combinations before
 // comparing the shortlisted full sets together, so one bulk request does not
 // contain the entire beam crossed with every weapon, suffix and enchant.
 func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool.Item) ([]contender, error) {

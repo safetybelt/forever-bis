@@ -23,7 +23,7 @@ func TestRunReweighsAtWinnerAndSearchesOnlyWhenPoolChanges(t *testing.T) {
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{head: {a, b}}}
 	scenario := config.Scenario{Spec: "fixture", Role: config.DPS}
 	build := config.TalentBuild{ID: "build", Settings: preset}
-	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, StatWeightIterations: 30}
+	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectConfirmIterations: 10, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, StatWeightIterations: 30}
 	for _, tc := range []struct {
 		name     string
 		changed  bool
@@ -65,7 +65,7 @@ func TestRunReweighsAtWinnerAndSearchesOnlyWhenPoolChanges(t *testing.T) {
 					return nil, errors.New("more than two searches")
 				}
 			}
-			got, err := run(scenario, build, full, cfg, DPS, search, measure)
+			got, err := run(scenario, build, full, cfg, DPS, search, measure, Screens{})
 			if err != nil || got != tc.want || measured != 2 || searched != tc.searches {
 				t.Fatalf("run = %v, %v, %d measurements, %d searches", got, err, measured, searched)
 			}
@@ -80,4 +80,38 @@ func settings(t *testing.T, input string) *adapter.Settings {
 		t.Fatal(err)
 	}
 	return result
+}
+
+func TestEffectScreenRunsAtWinnerEvenWithUnchangedWeights(t *testing.T) {
+	head := slot(t, "Head")
+	one, two := candidate(t, 30001, 10, "{}"), candidate(t, 30002, 0, "{}")
+	two.UnsimulatedEffect = true
+	p := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{head: {one, two}}}
+	base := settings(t, `{"player":{"equipment":{"items":[{"id":30001}]}}}`)
+	winner := settings(t, `{"player":{"equipment":{"items":[{"id":30002}]}}}`)
+	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 1, SuffixesPerItem: 1, WeaponsPerGroup: 1, EffectItemsPerSlot: 1, EffectItemsPerRingOrTrinketSlot: 1, StatWeightIterations: 2, EffectConfirmIterations: 10, EffectScreenErrorPct: .5}
+	s := config.Scenario{Spec: "mage", Role: config.DPS, Policy: &config.SearchPolicy{}}
+	calls := 0
+	screen := func(current *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ Metric, _ adapter.ItemSlot, items []*pool.Item, _ config.Pruning) ([]ScreenResult, error) {
+		calls++
+		if calls == 2 && current != winner {
+			t.Fatal("effect screen did not use winning gear")
+		}
+		return []ScreenResult{{Key: items[0].Key(), Value: adapter.Estimate{Mean: float64(calls - 1)}}}, nil
+	}
+	measure := func(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error) {
+		return adapter.MetricWeights{DPS: adapter.GearWeights{Stats: []float64{1}}}, nil
+	}
+	searches := 0
+	search := func(_ *adapter.Settings, p pool.Pool, _ adapter.GearWeights) (*adapter.Settings, error) {
+		searches++
+		if len(p.BySlot[head]) != searches {
+			t.Fatal("unexpected kept pool", p.BySlot[head])
+		}
+		return winner, nil
+	}
+	_, err := weightedRun(s, config.TalentBuild{ID: "fixture", Settings: base}, p, cfg, DPS, search, measure, Screens{Rank: screen})
+	if err != nil || calls != 2 || searches != 2 {
+		t.Fatalf("screens %d searches %d: %v", calls, searches, err)
+	}
 }

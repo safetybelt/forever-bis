@@ -247,6 +247,27 @@ function finishFixture(t, measurements, prepareMeasurements, overrides = {}) {
   return { report, outputs, run, root };
 }
 
+test("serial segment preserves each completed target's pruning counts through finish", t => {
+  const builds = ["fire", "frost"];
+  const { report } = finishFixture(t, [], (dir, root) => {
+    const reports = join(root, "reports");
+    mkdirSync(reports, { recursive: true });
+    const events = builds.map((Build, i) => {
+      const snapshot = join(root, "state", "dps-build-mage-" + Build);
+      mkdirSync(snapshot, { recursive: true });
+      writeFileSync(join(snapshot, "snapshot.json"), JSON.stringify({ pruning: [{ head: { effect: { kept: 1, dropped: 2, confirmed: i + 1, passed: i } } }] }));
+      return { target: { Spec: "mage", Build, Kind: "build" }, stage: "pruning", hit: false, iterations: 100 };
+    });
+    writeFileSync(join(reports, "calls.jsonl"), events.map(e => JSON.stringify(e)).join("\n"));
+    execFileSync(process.execPath, [resolve("scripts/dps-segment.mjs"), "measure"], {
+      cwd: dir, env: { ...process.env, TARGET_ID: "", SPEC: "mage", SEGMENT: "1", JOB_STATUS: "success", GITHUB_STEP_SUMMARY: join(dir, "summary") }
+    });
+    cpSync(reports, join(root, "measurements/measurements-mage-1-1"), { recursive: true });
+  }, { pending: ["mage"] });
+  assert.deepEqual(report.targets.map(row => [row.target, row.pruning]), builds.map((b, i) =>
+    ["mage / " + b + " / build", [{ head: { effect: { kept: 1, dropped: 2, confirmed: i + 1, passed: i } } }]]));
+});
+
 test("a failed checkpoint upload reaches the final report even when simulation completed", t => {
   const workflow = readFileSync(".github/workflows/dps-acceptance-spec.yml", "utf8");
   const steps = workflow.split(/^      - /m).slice(1);

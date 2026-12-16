@@ -27,6 +27,7 @@ type Item struct {
 // Pool groups candidates by their actual equip slots, ordered by item and suffix ID.
 // An item that fits two slots appears in both. The entries are read-only.
 type Pool struct {
+	EffectPass     map[adapter.ItemSlot]map[int32]bool // Item IDs retained by the effect screen, by slot.
 	BySlot         map[adapter.ItemSlot][]*Item
 	Enchants       map[adapter.ItemSlot][]*adapter.Enchant
 	SetBonusPieces map[int32]int

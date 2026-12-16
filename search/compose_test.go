@@ -56,7 +56,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	for _, id := range []string{"screened", "promoted", "leader"} {
 		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
 	}
-	cfg := config.Catalog{Pruning: config.Pruning{ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}, Ranking: config.Ranking{InitialIterations: 10, MaxIterations: 200, TargetErrorPct: 5, Finalists: 2}}
+	cfg := config.Catalog{Pruning: config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectConfirmIterations: 10, EffectScreenErrorPct: 0.5, ItemsPerSlot: 2, ItemsPerRingOrTrinketSlot: 2, SuffixesPerItem: 1, StatWeightIterations: 12}, Ranking: config.Ranking{InitialIterations: 10, MaxIterations: 200, TargetErrorPct: 5, Finalists: 2}}
 	sim := &composeSim{challenger: troll, weaponRanking: weaponRanking{score: func(g loadout) float64 {
 		score := 100.0
 		for _, p := range g {

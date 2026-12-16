@@ -16,7 +16,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-func TestPruningPreservesCoverageAndMustKeepItems(t *testing.T) {
+func TestExhaustivePreservesCoverageAndMustKeepItems(t *testing.T) {
 	head, chest, ring, shoulder := slot(t, "Head"), slot(t, "Chest"), slot(t, "Finger1"), slot(t, "Shoulder")
 	item := func(id int32, score float64, gear string) *pool.Item {
 		return candidate(t, id, score, gear)
@@ -62,7 +62,7 @@ func TestPruningPreservesCoverageAndMustKeepItems(t *testing.T) {
 		},
 		SetBonusPieces: map[int32]int{80: 2, 81: 2},
 	}
-	cfg := config.Pruning{ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 3, SuffixesPerItem: 2, StatWeightIterations: 20}
+	cfg := config.Pruning{WeaponsPerGroup: 24, EffectItemsPerSlot: 8, EffectItemsPerRingOrTrinketSlot: 16, EffectConfirmIterations: 10, EffectScreenErrorPct: 0.5, ItemsPerSlot: 1, ItemsPerRingOrTrinketSlot: 3, SuffixesPerItem: 2, StatWeightIterations: 20}
 	got := candidates(full, full.PossibleSetItems(), adapter.GearWeights{Stats: []float64{1}}, DPS, cfg)
 	for sl, want := range map[adapter.ItemSlot][]int32{
 		head: {1, 2, 4, 5, 6, 7, 8, 9, 10, 11}, chest: {14},
@@ -143,6 +143,7 @@ func TestPinnedPoolsKeepRequiredCandidates(t *testing.T) {
 				assertCoverage(t, full, sets, weights.TMI, TMI, catalog.Pruning)
 			} else {
 				pruned := assertCoverage(t, full, sets, weights.DPS, DPS, catalog.Pruning)
+				assertPinnedRelevance(t, scenario, full, sets, weights.DPS, catalog.Pruning)
 				if scenario.Spec == "feral_cat_druid" {
 					if !slices.ContainsFunc(pruned.BySlot[adapter.Ranged], func(item *pool.Item) bool {
 						return item.Key().ID == markOfUrsEndris

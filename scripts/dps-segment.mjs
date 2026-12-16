@@ -304,13 +304,15 @@ function totals(rows, field) {
   return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
 }
 
-export function journalMeasurements(path, targetID) {
+export function journalMeasurements(path, targetID, snapshotFor) {
+  const snapshots = new Map();
   const stages = new Map();
   let active, started;
   if (existsSync(path)) {
     for (const line of readFileSync(path, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
       const target = targetID || [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
+      if (snapshotFor && !snapshots.has(target)) snapshots.set(target, snapshotFor(e.target));
       const id = target + " / " + e.stage;
       if (e.at && active) active.wall_seconds += (e.at - started) / 1000;
       if (!e.stage) { active = undefined; continue; }
@@ -324,13 +326,25 @@ export function journalMeasurements(path, targetID) {
   }
   // One target occupies this runner at a time.
   for (const row of stages.values()) row.runner_seconds = row.wall_seconds;
-  return {targets: totals(stages.values(), "target"), stages: [...stages.values()]};
+  const targets = totals(stages.values(), "target");
+  for (const row of targets) {
+    const snapshot = snapshots.get(row.target);
+    if (snapshot && existsSync(snapshot)) row.pruning = json(snapshot).pruning;
+  }
+  return {targets, stages: [...stages.values()]};
 }
 
 export function measure() {
   mkdirSync(reports, { recursive: true });
   const status = env.JOB_STATUS === "success" ? (existsSync(join(state,"complete")) ? "complete" : "incomplete") : env.JOB_STATUS;
-  const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID) };
+  const snapshotFor = task => {
+    if (task.Kind === "build" || task.Kind === "race") {
+      return join(state, ["dps", task.Kind, task.Spec, task.Build].join("-"), "snapshot.json");
+    }
+  };
+  const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  const snapshot = join(reports, "output", "snapshot.json");
+  if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) report.pruning = json(snapshot).pruning;
   save(join(reports, "run.json"), report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
@@ -400,6 +414,15 @@ export function finish(github = gh) {
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
   const targets = totals(rows, "target");
+  const pruning = new Map();
+  for (const segment of segments) {
+    // Parallel segments have one target, including restorations with no new journal.
+    if (segment.pruning) pruning.set(segment.target_id, segment.pruning);
+    for (const row of segment.targets ?? []) {
+      if (row.pruning) pruning.set(row.target, row.pruning);
+    }
+  }
+  for (const row of targets) row.pruning = pruning.get(row.target);
   const slowest = totals(rows, "target_stage");
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {

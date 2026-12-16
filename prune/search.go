@@ -2,6 +2,7 @@ package prune
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -18,29 +19,45 @@ type Search func(current *adapter.Settings, candidates pool.Pool) (*adapter.Sett
 // Run prunes and searches at the build's preset gear, then reweighs the full
 // pool at the first winner. It searches again only if a candidate was added or
 // removed. A tank runs this stage per objective, with the corresponding metric.
-func Run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search Search) (*adapter.Settings, error) {
-	return run(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights)
+func Run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search Search, screens Screens) (*adapter.Settings, error) {
+	return run(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights, screens)
 }
 
 type measureWeights func(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error)
 
-func run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search Search, measure measureWeights) (*adapter.Settings, error) {
+func run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search Search, measure measureWeights, screens Screens) (*adapter.Settings, error) {
 	if search == nil {
 		return nil, fmt.Errorf("pruning requires a search")
 	}
 	return weightedRun(scenario, build, full, cfg, metric, func(s *adapter.Settings, p pool.Pool, _ adapter.GearWeights) (*adapter.Settings, error) {
 		return search(s, p)
-	}, measure)
+	}, measure, screens)
 }
 
 type WeightedSearch func(*adapter.Settings, pool.Pool, adapter.GearWeights) (*adapter.Settings, error)
 
-// RunWeighted shares the pruning measurement with the finalist gear optimizer.
-func RunWeighted(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch) (*adapter.Settings, error) {
-	return weightedRun(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights)
+type Screens struct {
+	Rank   Screen
+	Record func(Round, adapter.GearWeights)
 }
 
-func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, measure measureWeights) (*adapter.Settings, error) {
+// RunWeighted shares the pruning measurement with the finalist gear optimizer.
+func RunWeighted(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, screens Screens) (*adapter.Settings, error) {
+	return weightedRun(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights, screens)
+}
+
+// Exhaustive selects the pre-filter pool at the supplied weights.
+func Exhaustive(spec string, full pool.Pool, sets map[int32]bool, weights adapter.GearWeights, metric Metric, cfg config.Pruning) pool.Pool {
+	required := maps.Clone(sets)
+	for _, f := range cfg.ForceKeep {
+		if f.Spec == "*" || f.Spec == spec {
+			required[f.ItemID] = true
+		}
+	}
+	return candidates(full, required, weights, metric, cfg)
+}
+
+func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, measure measureWeights, screens Screens) (*adapter.Settings, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
@@ -71,7 +88,27 @@ func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.P
 		case TMI:
 			selected = weights.TMI
 		}
-		next := candidates(full, sets, selected, metric, cfg)
+		var next pool.Pool
+		if scenario.Policy == nil {
+			next = Exhaustive(scenario.Spec, full, sets, selected, metric, cfg)
+			if screens.Record != nil {
+				counts := Counts{}
+				for sl, items := range full.BySlot {
+					n := len(next.BySlot[sl])
+					counts[sl] = map[string]StepCount{"exhaustive": {Kept: n, Dropped: len(items) - n}}
+				}
+				screens.Record(Round{Counts: counts}, selected)
+			}
+		} else {
+			var report Round
+			next, report, err = Select(scenario.Spec, current, full, sets, selected, metric, cfg, screens.Rank)
+			if err != nil {
+				return nil, err
+			}
+			if screens.Record != nil {
+				screens.Record(report, selected)
+			}
+		}
 		if round > 1 && sameCandidates(previous, next) {
 			break
 		}
@@ -110,7 +147,7 @@ func WeightsAt(id string, settings *adapter.Settings, iterations int32, full poo
 
 func sameCandidates(a, b pool.Pool) bool {
 	for slot, items := range a.BySlot {
-		if !slices.EqualFunc(items, b.BySlot[slot], func(a, b *pool.Item) bool { return a.Key() == b.Key() }) {
+		if !maps.Equal(a.EffectPass[slot], b.EffectPass[slot]) || !slices.EqualFunc(items, b.BySlot[slot], func(a, b *pool.Item) bool { return a.Key() == b.Key() }) {
 			return false
 		}
 	}
