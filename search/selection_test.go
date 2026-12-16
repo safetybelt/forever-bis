@@ -119,7 +119,7 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 	const slot = adapter.MainHand
 	const weaponID = 15278
 	var items []*pool.Item
-	group := selectionGroup{size: 1}
+	group := selectionGroup{size: 1, candidates: 3}
 	for _, suffix := range []int32{12907, 12918, 12919} {
 		item := &pool.Item{Gear: &adapter.GearItem{Id: weaponID}, SuffixID: suffix}
 		items = append(items, item)
@@ -147,7 +147,7 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 			}
 			defer closeSession()
 		}
-		rows, err := e.screenGroup(slot, &group)
+		rows, err := e.screenGroup(slot, &group, 1000)
 		if err != nil || len(rows) != 2 {
 			t.Fatalf("rows %v, error %v", rows, err)
 		}
@@ -173,4 +173,66 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 			t.Fatalf("got %d bulk requests, want %d", len(ranker.batches), wantBatches)
 		}
 	}
+}
+
+// Six raid helms, five alternatives tied with the winner, two initial finalists.
+func TestGroupScreenPublishesEveryBiSTie(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	var items []*pool.Item
+	for _, id := range []int32{11729, 11735, 12427, 12587, 12640, 13404} {
+		items = append(items, &pool.Item{Gear: &adapter.GearItem{Id: id}, Sources: []adapter.ItemSource{{Category: adapter.SourceRaid}}})
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+	e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return 99 }}}
+	e.sims = sim
+	for _, item := range items {
+		var g loadout
+		g[slot] = piece{ItemKey: item.Key()}
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 100}}}
+	}
+	var winner loadout
+	winner[slot] = piece{ItemKey: items[0].Key()}
+	e.measured[loadout{}] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: 50}}}
+	swaps, err := e.alternatives(winner, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := e.report("fixture", winner, nil, swaps, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := report.Alternatives[slot.String()]
+	if len(rows) != 5 {
+		t.Fatalf("published %d ties, want all five", len(rows))
+	}
+	for i, row := range rows {
+		if !row.Change.Tie || row.Item.ID != items[i+1].Key().ID {
+			t.Errorf("tie %d = %+v", i, row)
+		}
+	}
+	// Every group's cutoff is exactly one screen error below BiS.
+	if !slices.Equal(sim.finalists, []int32{2, 4, 5, 2, 4, 5, 2, 4, 5, 2, 4, 5}) {
+		t.Fatalf("group screen sizes = %v, want 2, 4, 5 per group", sim.finalists)
+	}
+	// The same widening must work when all five finalists cannot fit in
+	// one bulk call. The initial two finalists still fit normally.
+	session := adapter.SimulationSession{Directory: t.TempDir(), MaxCall: 5 * time.Second, BulkPerIteration: time.Millisecond}
+	closeSession, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeSession()
+	sim.batches, sim.finalists = nil, nil
+	swaps, err = e.alternatives(winner, nil)
+	if err != nil || len(swaps) != 5 {
+		t.Fatalf("budgeted screen measured %d ties, %v", len(swaps), err)
+	}
+	for i, batch := range sim.batches {
+		if adapter.BulkNeedsChunks(len(batch), int(sim.finalists[i]), 1) {
+			t.Errorf("over-budget screen of %d candidates for %d finalists", len(batch), sim.finalists[i])
+		}
+	}
+
 }

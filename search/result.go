@@ -195,8 +195,15 @@ type RestrictedOption struct {
 	Best        *Alternative     `json:"best_without"`
 }
 
-func usableWithout(item Item, r pool.Restriction) bool {
-	for _, other := range item.Restrictions {
+func (a Alternative) restrictions() []pool.Restriction {
+	if a.PairedWith != nil {
+		return slices.Concat(a.Item.Restrictions, a.PairedWith.Restrictions)
+	}
+	return a.Item.Restrictions
+}
+
+func usableWithout(restrictions []pool.Restriction, r pool.Restriction) bool {
+	for _, other := range restrictions {
 		switch r.Kind {
 		case pool.FactionRestriction, pool.FactionSourceRestriction:
 			if other.Faction != "" && r.Faction == other.Faction {
