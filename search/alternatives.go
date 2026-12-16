@@ -125,10 +125,12 @@ func variantCutoff(gear []loadout, slot adapter.ItemSlot, n int) int {
 	return count
 }
 
+type screenRanking func([]loadout, int32) ([]contender, error)
+
 // When the group exceeds the call budget, split by enchant first. In each
 // partition every row is a distinct candidate, so the bulk ranker only needs
 // N survivors. Rank their union together for the group's final comparison.
-func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int) ([]loadout, error) {
+func narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int, rank screenRanking) ([]loadout, error) {
 	partitions := map[int32][]loadout{}
 	for _, g := range gear {
 		id := g[slot].enchant
@@ -141,7 +143,7 @@ func (e *engine) narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, 
 			survivors = append(survivors, batch...)
 			continue
 		}
-		rows, err := e.rankScreen(batch, n)
+		rows, err := rank(batch, int32(n))
 		if err != nil {
 			return nil, err
 		}
@@ -158,7 +160,7 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 	}
 	cutoff := bis * (1 - e.policy.Search.ScreenErrorPct/100)
 	for n := group.size + e.selection.ScreenMargin; ; n *= 2 {
-		rows, err := e.rankDistinct(slot, group.variants, min(n, group.candidates))
+		rows, err := e.rankDistinct(slot, group.variants, min(n, group.candidates), e.rankAlternativeScreen)
 		if err != nil || n >= group.candidates || len(rows) == 0 || rows[len(rows)-1].score < cutoff {
 			return rows, err
 		}
@@ -168,10 +170,11 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 // The bulk ranker chunks large inputs, but its final comparison must fit all
 // requested finalists in one call. When even the finalists exceed that
 // budget, score all variants in batches and merge their screened scores.
-func (e *engine) rankScreen(gear []loadout, count int) ([]contender, error) {
+func (e *engine) rankAlternativeScreen(gear []loadout, finalists int32) ([]contender, error) {
+	count := int(finalists)
 	pct := e.policy.Search.ScreenErrorPct
 	if !adapter.BulkNeedsChunks(min(len(gear), count+1), count, pct) || count <= 1 {
-		return e.rankWith(gear, int32(count))
+		return e.rankWith(gear, finalists)
 	}
 	batchSize := count
 	for batchSize > 1 && adapter.BulkNeedsChunks(batchSize, batchSize, pct) {
@@ -189,7 +192,7 @@ func (e *engine) rankScreen(gear []loadout, count int) ([]contender, error) {
 	return rows[:min(len(rows), count)], nil
 }
 
-func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int) ([]contender, error) {
+func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int, rank screenRanking) ([]contender, error) {
 	n := min(limit, len(gear))
 	if n == 0 {
 		return nil, nil
@@ -197,13 +200,13 @@ func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int) 
 	count := variantCutoff(gear, slot, n)
 	if count > n && adapter.BulkNeedsChunks(len(gear), count, e.policy.Search.ScreenErrorPct) {
 		var err error
-		gear, err = e.narrowEnchantPartitions(gear, slot, n)
+		gear, err = narrowEnchantPartitions(gear, slot, n, rank)
 		if err != nil {
 			return nil, err
 		}
 		count = variantCutoff(gear, slot, n)
 	}
-	rows, err := e.rankScreen(gear, count)
+	rows, err := rank(gear, int32(count))
 	if err != nil {
 		return nil, err
 	}
