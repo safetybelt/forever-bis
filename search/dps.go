@@ -20,11 +20,38 @@ type buildRun struct {
 	breaking       map[string]contender
 }
 
-func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, refresh bool) (*buildRun, error) {
+type buildSearchMode int
+
+const (
+	fullGearSearch buildSearchMode = iota
+	screenedGearSearch
+	refreshGearSearch
+)
+
+func talentSearchMode(screened bool) buildSearchMode {
+	if screened {
+		return screenedGearSearch
+	}
+	return fullGearSearch
+}
+
+func (e *engine) searchRound(start loadout, previous pool.Pool, round int, mode buildSearchMode, daggers *daggerPair) ([]contender, error) {
+	if e.policy != nil && (round == 1 && mode != fullGearSearch || round > 1 && round <= e.policy.Local.PruningRetries+1) {
+		adapter.SimulationStage(fmt.Sprintf("local search round %d", round))
+		if round != 1 || mode != screenedGearSearch {
+			daggers = nil
+		}
+		return e.localSearch(start, addedCandidates(previous, e.selected), daggers)
+	}
+	return e.search(start, daggers)
+}
+
+func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, mode buildSearchMode) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
+	daggers := full.mutilateDaggers(s.Spec, b)
 	round := 0
 	var finalists []contender
 	_, err := prune.RunWeighted(s, b, full.Pool, pc, prune.DPS, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
@@ -33,14 +60,7 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 		previous := run.selected
 		run.selected, run.weights = p, w
 		start := fromProto(current.Player.Equipment)
-		var rows []contender
-		var err error
-		if s.Policy != nil && (round == 1 && refresh || round > 1 && round <= s.Policy.Local.PruningRetries+1) {
-			adapter.SimulationStage(fmt.Sprintf("local search round %d", round))
-			rows, err = run.localSearch(start, addedCandidates(previous, p))
-		} else {
-			rows, err = run.search(start)
-		}
+		rows, err := run.searchRound(start, previous, round, mode, daggers)
 		if err != nil {
 			return nil, err
 		}
@@ -89,7 +109,7 @@ func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incu
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Equipment = incumbent
 	all := indexPool(full)
-	result, err := searchBuild(s, b, race, &all, pc, rc, liveSimulations{}, true)
+	result, err := searchBuild(s, b, race, &all, pc, rc, liveSimulations{}, refreshGearSearch)
 	if err != nil {
 		return BuildSearch{}, err
 	}
@@ -117,7 +137,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		return nil, err
 	}
 	searches, bestIndex, err := searchTalentBuilds(s.Builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
-		return searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, local)
+		return searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, talentSearchMode(local))
 	})
 	if err != nil {
 		return nil, err
@@ -202,7 +222,7 @@ func searchScreenedBuild(b config.TalentBuild, gear *adapter.EquipmentSpec, base
 func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {
 	build.Settings = pb.CloneOf(build.Settings)
 	build.Settings.Player.Equipment = gear.equipment()
-	return searchBuild(s, build, race, all, pc, rc, sims, s.Policy != nil)
+	return searchBuild(s, build, race, all, pc, rc, sims, refreshGearSearch)
 }
 
 func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, loadout, error) {

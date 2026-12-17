@@ -1,0 +1,204 @@
+package search
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+type daggerCase struct {
+	name                                        string
+	weak, present, unavailable, illegal, pruned bool
+	pairScore                                   float64
+}
+
+type daggerFixture struct {
+	e                   *engine
+	build               config.TalentBuild
+	start, preset, weak loadout
+	otherHead           piece
+}
+
+func newDaggerFixture(t *testing.T, tc daggerCase) daggerFixture {
+	t.Helper()
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	sword, mace := fixtureWeapon(t, 871, "OneHand", "Sword"), fixtureWeapon(t, 5194, "OneHand", "Mace")
+	upstream, err := adapter.PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	gear, _, err := upstream.Read("ui/specs/rogue/dps/gear_sets/muti.gear.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := gear.Player.Equipment
+	main := fixtureWeapon(t, pinned.Items[mh].Id, "OneHand", "Dagger")
+	off := fixtureWeapon(t, pinned.Items[oh].Id, "OneHand", "Dagger")
+	// The weaker pair has the same item IDs in the same hands, with different suffixes.
+	weakMain, weakOff := *main, *off
+	main.SuffixID, off.SuffixID = 12907, 12918
+	if tc.illegal {
+		main.Gear.LimitCategory, off.Gear.LimitCategory = 7, 7
+	}
+	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
+	hood := &pool.Item{Gear: &adapter.GearItem{Id: 22267}}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{
+		0: {head, hood}, mh: {sword, &weakMain, main}, oh: {mace, &weakOff, off},
+	}}
+	if tc.unavailable {
+		full.BySlot[oh] = full.BySlot[oh][:2]
+	}
+	e := fixtureEngine(t, full, nil)
+	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassRogue","race":"RaceHuman","rogue":{"options":{"classOptions":{}}}},"encounter":{"duration":20,"targets":[{"level":63}]}}`), e.base); err != nil {
+		t.Fatal(err)
+	}
+	e.cfg.Finalists = 2
+	e.policy = &config.SearchPolicy{Search: config.Search{WeaponsPerHand: 1, WeaponBeamWidth: 2, ScreenErrorPct: 1}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}}
+	if tc.pruned {
+		e.selected.BySlot = map[adapter.ItemSlot][]*pool.Item{0: {head, hood}, mh: {sword}, oh: {mace}}
+	}
+	for _, h := range []*pool.Item{head, hood} {
+		e.all.enchants[0][h.Gear.Id] = []*adapter.Enchant{{EffectId: 1508}}
+	}
+	// The ordinary stat enchant differs from the enchants in the gear preset.
+	e.all.enchants[mh][main.Gear.Id] = []*adapter.Enchant{{EffectId: 2564}}
+	var start loadout
+	start[0], start[mh], start[oh] = piece{head.Key(), 1508}, piece{ItemKey: sword.Key()}, piece{ItemKey: mace.Key()}
+	preset, weak := start, start
+	preset[mh], preset[oh] = piece{main.Key(), 2564}, piece{ItemKey: off.Key()}
+	weak[mh], weak[oh] = piece{weakMain.Key(), 2564}, piece{ItemKey: weakOff.Key()}
+	// Give the test build suffixed versions of the pinned weapons.
+	pinned.Items[mh].RandomSuffix, pinned.Items[oh].RandomSuffix = main.SuffixID, off.SuffixID
+	build := config.TalentBuild{ID: "fixture-mutilate", Settings: e.base, PresetGear: pinned}
+	build.Talents.Picks = []config.TalentPick{{Tree: "Assassination", Name: "Mutilate", Rank: 1}}
+	build.Settings.Player.Equipment = start.equipment()
+	score := func(g loadout) float64 {
+		switch {
+		case g[mh] == preset[mh] && g[oh] == preset[oh]:
+			return tc.pairScore
+		case g[mh] == start[mh] && g[oh] == start[oh]:
+			return 100
+		case tc.weak && g[mh] == weak[mh] && g[oh] == weak[oh]:
+			return 110
+		case tc.weak && (g[mh] == weak[mh] || g[oh] == weak[oh]):
+			return 105
+		case tc.present && (g[mh] == preset[mh] || g[oh] == preset[oh]):
+			return 105
+		}
+		return 80
+	}
+	sim := &alternativeSim{}
+	sim.score = func(g loadout) float64 {
+		dps := score(g)
+		if g[0] != start[0] {
+			dps--
+		}
+		return dps
+	}
+	e.sims = sim
+	return daggerFixture{e, build, start, preset, weak, piece{hood.Key(), 1508}}
+}
+
+// Capture the comparison containing the ordinary main-hand-only candidate.
+// Neither individual hand screen on this dual-wield start includes it.
+func (f daggerFixture) search(t *testing.T, b config.TalentBuild, local bool) (*buildRun, []loadout) {
+	t.Helper()
+	e := f.e
+	sim := e.sims.(*alternativeSim)
+	sim.batches = nil
+	start := fromProto(b.Settings.Player.Equipment)
+	rows, err := e.searchRound(start, pool.Pool{}, 1, talentSearchMode(local), e.all.mutilateDaggers("rogue", b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(e.hands[adapter.MainHand]) != 1 || len(e.hands[adapter.OffHand]) != 1 {
+		t.Fatalf("ordinary hand cap changed: %v", e.hands)
+	}
+	solo := f.start
+	solo[adapter.OffHand] = piece{}
+	for _, batch := range sim.batches {
+		if slices.Contains(batch, solo) {
+			run := &buildRun{best: rows[0].gear}
+			run.report.Best.Metrics = e.measured[run.best].metrics
+			return run, batch
+		}
+	}
+	t.Fatal("missing weapon or seed ranking")
+	return nil, nil
+}
+
+func TestMutilateDaggerShortlist(t *testing.T) {
+	for _, tc := range []daggerCase{
+		{name: "no dagger pair", pairScore: 120},
+		{name: "weaker dagger pair", weak: true, pairScore: 120},
+		{name: "already present", present: true, pairScore: 120},
+		{name: "unavailable suffix", unavailable: true, pairScore: 120},
+		{name: "illegal pair", illegal: true, pairScore: 120},
+		{name: "losing pair", pairScore: 90},
+		{name: "available outside pruning", pruned: true, pairScore: 120},
+	} {
+		for _, path := range []string{"full", "screened"} {
+			t.Run(tc.name+"/"+path, func(t *testing.T) {
+				f := newDaggerFixture(t, tc)
+				local := path == "screened"
+				combat := f.build
+				combat.ID, combat.Talents = "combat-sinister", config.Talents{}
+				control, ordinary := f.search(t, combat, local)
+				if slices.Contains(ordinary, f.weak) != tc.weak || slices.Contains(ordinary, f.preset) != tc.present {
+					t.Fatal("unexpected ordinary shortlist for preset or weaker pair")
+				}
+				if !tc.weak && !tc.present {
+					for _, g := range ordinary {
+						if g[adapter.MainHand].ID == f.preset[adapter.MainHand].ID && g[adapter.OffHand].ID == f.preset[adapter.OffHand].ID {
+							t.Fatal("ordinary comparison already contains two daggers")
+						}
+					}
+				}
+				want := slices.Clone(ordinary)
+				wantWinner := control.best
+				if !tc.illegal && !tc.unavailable {
+					if !tc.present {
+						want = append(want, f.preset)
+						if !local {
+							second := f.preset
+							second[0] = f.otherHead
+							want = append(want, second)
+						}
+					}
+					if tc.pairScore > 100 {
+						wantWinner = f.preset
+					}
+				}
+				run, batch := f.search(t, f.build, local)
+				if len(batch) != len(want) {
+					t.Errorf("ranked %d candidates, want %d (ordinary %d)", len(batch), len(want), len(ordinary))
+				}
+				for _, g := range want {
+					if !slices.Contains(batch, g) {
+						t.Errorf("missing ranked MH %v OH %v on head %v", g[adapter.MainHand], g[adapter.OffHand], g[0])
+					}
+				}
+				if run.best != wantWinner {
+					t.Errorf("winner %.0f DPS, want %.0f", run.report.Best.Metrics.DPS.Mean, f.e.sims.(*alternativeSim).score(wantWinner))
+				}
+			})
+		}
+	}
+}
+
+func TestMutilateScreenedPromotion(t *testing.T) {
+	f := newDaggerFixture(t, daggerCase{weak: true, pairScore: 120})
+	var calls []bool
+	run, err := searchScreenedBuild(f.build, f.start.equipment(), Metrics{DPS: adapter.Estimate{Mean: 115, Error95: .5}}, func(b config.TalentBuild, local bool) (*buildRun, error) {
+		calls = append(calls, local)
+		result, _ := f.search(t, b, local)
+		return result, nil
+	})
+	if err != nil || !slices.Equal(calls, []bool{true, false}) || run.report.Screened || run.best != f.preset {
+		t.Fatalf("promotion search calls %v, error %v", calls, err)
+	}
+}

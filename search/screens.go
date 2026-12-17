@@ -54,6 +54,9 @@ func (e *engine) swaps(g loadout, slot adapter.ItemSlot, item *pool.Item) []load
 	ids := e.variants[slot][item.Gear.Id]
 	if id, ok := e.handEnchants[slot][item.Key()]; ok {
 		ids = []int32{id}
+	} else if ids == nil {
+		// A preset dagger can be available without having survived pruning.
+		ids = e.enchantVariants(slot, item, remaining(e.all.enchants[slot][item.Gear.Id]))
 	}
 	for _, id := range ids {
 		g[slot].enchant = id
@@ -100,6 +103,17 @@ func (e *engine) bestStatEnchant(slot adapter.ItemSlot, item *pool.Item, options
 		}
 	}
 	return best
+}
+
+func (e *engine) enchantVariants(slot adapter.ItemSlot, item *pool.Item, options []*adapter.Enchant) []int32 {
+	best := e.bestStatEnchant(slot, item, options)
+	var allowed []int32
+	for _, en := range options {
+		if slices.Contains(e.effects[slot], en.EffectId) && !slices.Contains(allowed, en.EffectId) {
+			allowed = append(allowed, en.EffectId)
+		}
+	}
+	return append([]int32{best}, allowed...)
 }
 
 // Partners are ordered by pruning score, with kept-pool order breaking ties.
@@ -215,14 +229,7 @@ func (e *engine) prepareScreens(start loadout) error {
 			if _, ok := e.variants[slot][id]; ok {
 				continue
 			}
-			best := e.bestStatEnchant(slot, item, options[id])
-			var allowed []int32
-			for _, en := range options[id] {
-				if slices.Contains(effects, en.EffectId) && !slices.Contains(allowed, en.EffectId) {
-					allowed = append(allowed, en.EffectId)
-				}
-			}
-			e.variants[slot][id] = append([]int32{best}, allowed...)
+			e.variants[slot][id] = e.enchantVariants(slot, item, options[id])
 		}
 	}
 	adapter.SimulationStage("weapon screen")

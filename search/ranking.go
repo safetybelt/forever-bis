@@ -247,7 +247,7 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 
 // Grow complete loadouts one slot at a time, carrying the configured number
 // of finalists so multi-slot combinations can survive intermediate rankings.
-func (e *engine) search(start loadout) ([]contender, error) {
+func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error) {
 	seed := e.all.seed(start, e.limit)
 	if e.policy != nil {
 		if err := e.prepareScreens(seed); err != nil {
@@ -271,7 +271,8 @@ func (e *engine) search(start loadout) ([]contender, error) {
 				parents = parents[:width]
 			}
 			for _, parent := range parents {
-				choices = append(choices, e.weaponPairs(parent.gear, e.hands[adapter.MainHand], e.hands[adapter.OffHand])...)
+				ordinary := e.weaponPairs(parent.gear, e.hands[adapter.MainHand], e.hands[adapter.OffHand])
+				choices = append(choices, daggers.include(e, parent.gear, ordinary)...)
 			}
 			rows, err = e.rank(choices)
 		} else if pairedHands && slot == adapter.MainHand {

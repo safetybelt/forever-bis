@@ -848,9 +848,9 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	var rows []contender
 	if constrained.policy != nil {
 		start := constrained.breakBonus(winner)
-		rows, err = constrained.localSearch(start, constrained.selected)
+		rows, err = constrained.localSearch(start, constrained.selected, nil)
 	} else {
-		rows, err = constrained.search(winner)
+		rows, err = constrained.search(winner, nil)
 	}
 	if err != nil {
 		return WithoutBonus{}, err
