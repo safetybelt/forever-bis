@@ -1,6 +1,7 @@
 package search
 
 import (
+	"maps"
 	"slices"
 	"testing"
 
@@ -14,6 +15,7 @@ type daggerCase struct {
 	name                                        string
 	weak, present, unavailable, illegal, pruned bool
 	pairScore                                   float64
+	ranged                                      *pool.Item
 }
 
 type daggerFixture struct {
@@ -49,6 +51,9 @@ func newDaggerFixture(t *testing.T, tc daggerCase) daggerFixture {
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{
 		0: {head, hood}, mh: {sword, &weakMain, main}, oh: {mace, &weakOff, off},
 	}}
+	if tc.ranged != nil {
+		full.BySlot[adapter.Ranged] = []*pool.Item{tc.ranged}
+	}
 	if tc.unavailable {
 		full.BySlot[oh] = full.BySlot[oh][:2]
 	}
@@ -239,6 +244,73 @@ func TestMutilateFullSearchWithEmptyHandLists(t *testing.T) {
 				}
 			}
 			t.Error("preset pair absent from weapon ranking")
+		})
+	}
+}
+
+func TestMutilateLosingPairPreservesOrdinaryBeam(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		hands []adapter.ItemSlot
+	}{
+		{"both empty", nil},
+		{"only main hand", []adapter.ItemSlot{adapter.MainHand}},
+		{"only off hand", []adapter.ItemSlot{adapter.OffHand}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ranged := &pool.Item{Gear: &adapter.GearItem{Id: 18323}}
+			f := newDaggerFixture(t, daggerCase{pairScore: 80, ranged: ranged})
+			e := f.e
+			e.policy.Search.WeaponBeamWidth = 1
+			e.selected.BySlot = maps.Clone(e.selected.BySlot)
+			parent := f.start
+			parent[0] = f.otherHead
+			delete(e.selected.BySlot, adapter.MainHand)
+			delete(e.selected.BySlot, adapter.OffHand)
+			for _, hand := range tc.hands {
+				e.selected.BySlot[hand] = []*pool.Item{e.all.items[hand][f.weak[hand].ItemKey]}
+				parent[hand] = f.weak[hand]
+			}
+			winner := parent
+			winner[adapter.Ranged] = piece{ItemKey: ranged.Key()}
+			sim := e.sims.(*alternativeSim)
+			score := sim.score
+			sim.score = func(g loadout) float64 {
+				switch g {
+				case parent:
+					return 99.5 // Ordinary finalist behind the 100-DPS leader.
+				case winner:
+					return 130
+				}
+				return score(g)
+			}
+
+			daggers := e.all.mutilateDaggers("rogue", f.build)
+			if daggers == nil {
+				t.Fatal("missing fixture daggers")
+			}
+			for _, pair := range []*daggerPair{nil, daggers} {
+				sim.batches = nil
+				rows, err := e.search(f.start, pair)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if rows[0].gear != winner {
+					t.Errorf("preset enabled=%t: winner %.1f DPS, want ordinary ranged winner at 130", pair != nil, rows[0].score)
+				}
+				otherPreset := f.preset
+				otherPreset[0] = f.otherHead
+				scoredPreset := false
+				for _, batch := range sim.batches {
+					scoredPreset = scoredPreset || slices.Contains(batch, f.preset)
+					if slices.Contains(batch, otherPreset) {
+						t.Fatal("preset pair scored outside weapon beam width")
+					}
+				}
+				if scoredPreset != (pair != nil) {
+					t.Fatalf("preset enabled=%t: scored on leader=%t", pair != nil, scoredPreset)
+				}
+			}
 		})
 	}
 }

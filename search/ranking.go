@@ -272,8 +272,8 @@ func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error)
 		}
 	}
 	beam := []contender{{gear: seed}}
-	compareHands := (e.policy != nil && daggers != nil) ||
-		(len(e.selected.BySlot[adapter.MainHand]) > 0 && len(e.selected.BySlot[adapter.OffHand]) > 0)
+	pairedHands := len(e.selected.BySlot[adapter.MainHand]) > 0 && len(e.selected.BySlot[adapter.OffHand]) > 0
+	compareHands := pairedHands || (e.policy != nil && daggers != nil)
 	for i := range seed {
 		slot := adapter.ItemSlot(i)
 		items := e.selected.BySlot[slot]
@@ -285,13 +285,19 @@ func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error)
 		var err error
 		if e.policy != nil && weaponStep {
 			var choices []loadout
-			parents := beam
-			if width := e.policy.Search.WeaponBeamWidth; width > 0 && len(parents) > width {
-				parents = parents[:width]
-			}
-			for _, parent := range parents {
+			width := e.policy.Search.WeaponBeamWidth
+			for i, parent := range beam {
+				retained := width <= 0 || i < width
+				if pairedHands && !retained {
+					break
+				}
+				// With an empty hand list, the ordinary search keeps every
+				// parent's incumbent and any remaining single-hand swaps.
 				ordinary := e.fullWeaponChoices(parent.gear)
-				choices = append(choices, daggers.include(e, parent.gear, ordinary)...)
+				if retained {
+					ordinary = daggers.include(e, parent.gear, ordinary)
+				}
+				choices = append(choices, ordinary...)
 			}
 			rows, err = e.rank(choices)
 		} else if weaponStep {
