@@ -111,11 +111,11 @@ func TestWeaponSetups(t *testing.T) {
 						}
 					}
 				}
-				beam, err := e.search(start)
+				beam, err := e.search(start, nil)
 				if err != nil || beam[0].gear != want {
 					t.Fatalf("gear search from %v: %v, %v", start, beam, err)
 				}
-				local, err := e.localSearch(start, pool.Pool{})
+				local, err := e.localSearch(start, pool.Pool{}, nil)
 				if err != nil || local[0].gear != want {
 					t.Fatalf("descent from %v: %v, %v", start, local, err)
 				}
@@ -617,7 +617,7 @@ func TestGearSearchWinsWithEmptyOffHand(t *testing.T) {
 	for _, g := range []loadout{start, solo} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 	}
-	rows, err := e.search(start)
+	rows, err := e.search(start, nil)
 	if err != nil || len(rows) == 0 || rows[0].gear != solo {
 		t.Fatalf("gear search winner = %v, %v, want main hand alone", rows, err)
 	}

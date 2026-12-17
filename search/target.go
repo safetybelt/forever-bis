@@ -186,7 +186,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		return saveTarget(dir, "screen.json", map[string]any{"leader": s.Builds[screen.order[0]].ID, "full": full, "local": local})
 	}
 	if task.Kind == "build" && !task.Local {
-		run, err = searchBuild(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, false)
+		run, err = searchBuild(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {
@@ -205,7 +205,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		switch task.Kind {
 		case "build":
 			run, err = searchScreenedBuild(b, snap.Gear, snap.Metrics, func(build config.TalentBuild, local bool) (*buildRun, error) {
-				return searchBuild(s, build, s.DefaultRace, all, c.Pruning, c.Ranking, sims, local)
+				return searchBuild(s, build, s.DefaultRace, all, c.Pruning, c.Ranking, sims, talentSearchMode(local))
 			})
 			if err != nil {
 				return err

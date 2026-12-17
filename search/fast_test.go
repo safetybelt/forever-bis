@@ -241,7 +241,7 @@ func TestLocalSearchSetAndIncumbent(t *testing.T) {
 				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 			}
 		}
-		rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}})
+		rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}}, nil)
 		if err != nil || len(rows) == 0 || rows[0].gear != want {
 			t.Fatalf("local search: %v, %v", rows, err)
 		}
@@ -279,7 +279,7 @@ func TestLocalSearchFindsKnockOnSwap(t *testing.T) {
 			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 		}
 	}
-	rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}})
+	rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}}, nil)
 	if err != nil || len(rows) == 0 || rows[0].gear != want {
 		t.Fatalf("knock-on swap missed: %v, %v", rows, err)
 	}

@@ -244,12 +244,13 @@ func (e *engine) firstConfirmedSwap(start loadout, rows []contender) (loadout, e
 	return start, nil
 }
 
-func (e *engine) localSearch(start loadout, focus pool.Pool) ([]contender, error) {
+func (e *engine) localSearch(start loadout, focus pool.Pool, daggers *daggerPair) ([]contender, error) {
 	start = e.all.seed(start, e.limit)
 	if err := e.prepareScreens(start); err != nil {
 		return nil, err
 	}
-	seeds, err := e.rankWith(e.moves(start, focus, true), int32(e.policy.Local.Seeds))
+	ordinary := e.moves(start, focus, true)
+	seeds, err := e.rankWith(daggers.include(e, start, ordinary), int32(e.policy.Local.Seeds))
 	if err != nil {
 		return nil, err
 	}

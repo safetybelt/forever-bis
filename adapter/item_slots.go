@@ -219,6 +219,8 @@ func MovesToEmptyMainHand(item *GearItem) bool {
 	return item.GetHandType() == proto.HandType_HandTypeOneHand && item.GetWeaponType() != proto.WeaponType_WeaponTypeShield && item.GetWeaponType() != proto.WeaponType_WeaponTypeOffHand
 }
 
+func IsDagger(item *GearItem) bool { return item.GetWeaponType() == proto.WeaponType_WeaponTypeDagger }
+
 func IsTwoHanded(item *GearItem) bool { return item.GetHandType() == proto.HandType_HandTypeTwoHand }
 
 func IsWeapon(item *GearItem) bool {

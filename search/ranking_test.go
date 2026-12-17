@@ -116,12 +116,12 @@ func TestSearchScoresWeaponPairsBeforeNarrowing(t *testing.T) {
 	for _, g := range []loadout{seed, pair} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 	}
-	rows, err := e.search(seed)
+	rows, err := e.search(seed, nil)
 	if err != nil || len(rows) == 0 || rows[0].gear != pair {
 		t.Fatalf("one-finalist search from a two-hander: %v, %v", rows, err)
 	}
 	e.policy = &config.SearchPolicy{Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}, Search: config.Search{WeaponsPerHand: 2, ScreenErrorPct: 1}}
-	rows, err = e.localSearch(seed, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {main}}})
+	rows, err = e.localSearch(seed, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {main}}}, nil)
 	if err != nil || len(rows) == 0 || rows[0].gear != pair {
 		t.Fatalf("local search missed weapon pair: %v,%v", rows, err)
 	}
