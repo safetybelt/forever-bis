@@ -867,7 +867,7 @@ test("Stat differences use the displayed item and exclude any group containing i
   const other = r.other_race_bis.best.gear[0];
   Object.assign(other, { id: 999, stats: { StatStamina: 20 }, restrictions: [] });
   const { document, pick, panel, visible } = browser(r);
-  assert.equal(document.querySelector(".reference"), null);
+  assert.equal(document.querySelectorAll(".reference").length, 0);
   const row = () =>
     [...panel("Head").querySelectorAll("[data-sources]")].find((el) =>
       el.textContent.includes(alternative.item.name),
@@ -917,7 +917,7 @@ test("Talents and Rotation switch below an unchanged action row and restore focu
   let focus;
   for (const button of [talents, rotation])
     button.focus = () => {
-      focus = button;
+      focus = button.getAttribute("aria-controls");
     };
   talents.click();
   assert.deepEqual(open(), [talents.getAttribute("aria-controls")]);
@@ -929,11 +929,11 @@ test("Talents and Rotation switch below an unchanged action row and restore focu
   assert.equal(markup(), closed);
   document.dispatchEvent(Object.assign(new window.Event("keydown"), { key: "Escape" }));
   assert.deepEqual(open(), []);
-  assert.equal(focus, rotation);
+  assert.equal(focus, "rotation-panel");
   talents.click();
   talents.click();
   assert.deepEqual(open(), []);
-  assert.equal(focus, talents);
+  assert.equal(focus, "talents-panel");
 });
 
 test("Copy writes the talent string or selects it when the clipboard is unavailable", async () => {
