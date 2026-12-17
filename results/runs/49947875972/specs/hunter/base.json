@@ -1,0 +1,34 @@
+{
+  "schema_version": 6,
+  "source": "siml",
+  "upstream_files": [
+    "ui/specs/hunter/dps/defaults.siml",
+    "ui/specs/hunter/dps/gear_sets/prebis_weave.gear.siml",
+    "ui/specs/hunter/dps/apls/default.apl.siml",
+    "ui/specs/hunter/dps/apls/weave_common.apl.siml",
+    "ui/specs/hunter/dps/apls/walk_in.apl.siml",
+    "ui/specs/hunter/dps/apls/common.apl.siml",
+    "ui/specs/hunter/dps/apls/pull.apl.siml",
+    "ui/specs/hunter/dps/apls/track.apl.siml"
+  ],
+  "build_upstream_files": {
+    "beast-mastery": [
+      "ui/specs/hunter/dps/builds/bm.siml",
+      "ui/specs/hunter/dps/gear_sets/prebis_turret.gear.siml",
+      "ui/specs/hunter/dps/apls/turret_hawk.apl.siml",
+      "ui/specs/hunter/dps/apls/turret.apl.siml",
+      "ui/specs/hunter/dps/apls/walk_in.apl.siml",
+      "ui/specs/hunter/dps/apls/common.apl.siml",
+      "ui/specs/hunter/dps/apls/track.apl.siml"
+    ],
+    "marksman": [
+      "ui/specs/hunter/dps/builds/mm.siml",
+      "ui/specs/hunter/dps/gear_sets/prebis_turret.gear.siml",
+      "ui/specs/hunter/dps/apls/turret.apl.siml",
+      "ui/specs/hunter/dps/apls/walk_in.apl.siml",
+      "ui/specs/hunter/dps/apls/common.apl.siml",
+      "ui/specs/hunter/dps/apls/track.apl.siml"
+    ],
+    "survival-weave": []
+  }
+}

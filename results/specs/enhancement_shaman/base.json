@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
-  "source": "build",
+  "schema_version": 6,
+  "source": "siml",
   "upstream_files": [
-    "ui/specs/shaman/enhancement/builds/default.build.json"
+    "ui/specs/shaman/enhancement/defaults.siml"
   ],
   "build_upstream_files": {
     "ancestral-knowledge": [],

@@ -1,9 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 6,
   "source": "siml",
   "upstream_files": [
     "ui/specs/paladin/protection/defaults.siml",
-    "ui/specs/paladin/protection/gear_sets/default.gear.siml",
+    "ui/specs/paladin/protection/gear_sets/balanced_bis.gear.siml",
     "ui/specs/paladin/protection/apls/default.apl.siml"
   ],
   "build_upstream_files": {
