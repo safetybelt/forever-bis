@@ -109,8 +109,8 @@ function setup() {
 
 const jsonContext = () => JSON.parse(env.RUN_CONTEXT);
 const reportName = "run-measurements";
-// A fresh run may recover an interrupted target only with identical code and
-// build selection. The reusable simulation cache remains fingerprint-scoped.
+// Artifact lookup uses the spec, revision, build and mode. restoreState checks
+// the logical run and its relevance filters before reusing private answers.
 const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
   .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : [])])).digest("hex").slice(0, 24);
 
@@ -214,7 +214,7 @@ function resolveRun() {
 
 function* checkpointRuns(name, github) {
   if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-    yield* dispatchArtifactRuns(name, github);
+    yield* dispatchArtifactRuns(name, github, undefined, env.LOGICAL);
   } else {
     const id = env.GITHUB_RUN_ID;
     const page = JSON.parse(github("api", "--method", "GET", "repos/{owner}/{repo}/actions/runs/" + id + "/artifacts", "-f", "name=" + name));
@@ -228,23 +228,20 @@ export function restoreState(github = gh) {
   output("artifact", name);
   // Checkpoint uploads can be newer than the last published report.
   const dir = join(root, "recovered");
+  const relevanceFilters = env.RELEVANCE_FILTERS !== "false";
   for (const id of checkpointRuns(name, github)) {
     github("run", "download", id, "--name", name, "--dir", dir);
     const meta = json(join(dir, "context.json"));
     const sameTarget = meta.revision === env.REVISION && meta.build === env.BUILD;
-    const fresh = !env.PREVIOUS && env.LOGICAL === env.GITHUB_RUN_ID && id !== env.GITHUB_RUN_ID;
-    const unfinished = existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"));
-    if (sameTarget && (meta.logical === env.LOGICAL || (fresh && unfinished))) {
+    if (sameTarget && meta.logical === env.LOGICAL && meta.relevance_filters === relevanceFilters) {
       renameSync(dir, state);
       break;
     }
-    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint belongs to a different run, revision or target");
+    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint run, revision, target or relevance filters do not match");
     rmSync(dir, { recursive: true });
-    // Without a handoff, only adopt the most recent target if interrupted.
-    if (fresh) break;
   }
   mkdirSync(state, { recursive: true });
-  save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD });
+  save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD, relevance_filters: relevanceFilters });
   output("done", String(existsSync(join(state, "complete"))));
 }
 

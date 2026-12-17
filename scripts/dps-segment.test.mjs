@@ -132,6 +132,51 @@ test("parallel incomplete target requires an uncached call in this segment", asy
   assert.equal(existsSync(join(dir, ".build/acceptance/state/complete")), false);
 });
 
+for (const [name, logical, checkpointFilters, filters] of [
+  ["fresh single-build dispatch rejects another logical run's checkpoint and answers", "100", true, true],
+  ["continuation rejects a checkpoint made with different relevance filters", "101", true, false],
+]) {
+  test(name, async t => {
+    const cwd = process.cwd(), originalEnv = process.env;
+    const dir = mkdtempSync(join(tmpdir(), "bis-private-state-"));
+    t.after(() => {
+      process.env = originalEnv;
+      process.chdir(cwd);
+      rmSync(dir, { recursive: true, force: true });
+    });
+    mkdirSync(join(dir, "config"));
+    cpSync("config/settings.json", join(dir, "config/settings.json"));
+    process.chdir(dir);
+    const fresh = logical === "100";
+    process.env = { ...originalEnv, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_RUN_ID: fresh ? "101" : "103",
+      GITHUB_REF_NAME: "branch", GITHUB_REPOSITORY_ID: "1", GITHUB_OUTPUT: join(dir, "outputs"),
+      LOGICAL: "101", PREVIOUS: fresh ? "" : "101", SPEC: "mage", BUILD: "frost", REVISION: "frozen",
+      RELEVANCE_FILTERS: String(filters) };
+    const run = fresh ? 100 : 102;
+    const { restoreState } = await import("./dps-segment.mjs?private-" + run);
+    const answer = "a".repeat(64) + ".sim";
+    restoreState((...args) => {
+      if (args.includes("repos/{owner}/{repo}/actions/artifacts")) {
+        return JSON.stringify([{ artifacts: [{ id: run, workflow_run: {
+          id: run, head_branch: "branch", head_repository_id: 1
+        } }] }]);
+      }
+      if (args[0] === "api") return JSON.stringify({ event: "workflow_dispatch", path: ".github/workflows/dps-acceptance.yml" });
+      const dest = args.at(-1);
+      mkdirSync(join(dest, "active-answers"), { recursive: true });
+      writeFileSync(join(dest, "context.json"), JSON.stringify({ logical, revision: "frozen", build: "frost", relevance_filters: checkpointFilters }));
+      writeFileSync(join(dest, "active.json"), JSON.stringify({ id: "target", offset: 0 }));
+      writeFileSync(join(dest, "active-answers", answer), "saved answer");
+    });
+    const state = join(dir, ".build/acceptance/state");
+    assert.equal(existsSync(join(state, "active.json")), false);
+    assert.equal(existsSync(join(state, "active-answers", answer)), false);
+    assert.deepEqual(JSON.parse(readFileSync(join(state, "context.json"))), {
+      revision: "frozen", logical: "101", build: "frost", relevance_filters: filters
+    });
+  });
+}
+
 test("recovery replays moved answers from a cancelled continuation newer than its handoff", async t => {
   const dir = mkdtempSync(join(tmpdir(), "bis-checkpoint-"));
   const cwd = process.cwd();
@@ -144,7 +189,7 @@ test("recovery replays moved answers from a cancelled continuation newer than it
   mkdirSync(join(dir, "config"));
   cpSync("config/settings.json", join(dir, "config/settings.json"));
   process.chdir(dir);
-  const context = { logical: "100", revision: "frozen", build: "frost" };
+  const context = { logical: "100", revision: "frozen", build: "frost", relevance_filters: true };
   const handoff = { ...context, run_id: "100", workflow_run: "100", spec: "mage", pending: ["mage"], continuation: 0 };
   const resumed = resumeContext({ logical: "104" }, handoff);
   process.env = { ...originalEnv, GITHUB_RUN_ID: "104", GITHUB_REPOSITORY_ID: "1",
