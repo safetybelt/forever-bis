@@ -18,6 +18,7 @@ import { parseHTML } from "linkedom";
 import { build } from "./build.js";
 import { copyIcons, fixtureIcons } from "./icons.js";
 import { itemLink } from "./items.js";
+import { PAGE_LIMIT_BYTES } from "./page-limit.js";
 
 const site = import.meta.dirname;
 const read = (path) => readFileSync(path, "utf8");
@@ -100,7 +101,7 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
       assert.match(chip.querySelector("small").textContent, /^[\d,]+\.\d ± [\d,]+\.\d$/);
   }
 });
-test("Published and fixture spec pages stay below 300,000 bytes", async (t) => {
+test("Published and fixture spec pages stay below the page size limit", async (t) => {
   const output = scratch(t);
   for (const results of [
     join(site, "../results"),
@@ -113,11 +114,11 @@ test("Published and fixture spec pages stay below 300,000 bytes", async (t) => {
       (p) => p.startsWith("specs") && p.endsWith("index.html"),
     )) {
       const bytes = statSync(join(output, path)).size;
-      assert.ok(bytes < 300000, `${results}/${path}: ${bytes} bytes`);
+      assert.ok(bytes < PAGE_LIMIT_BYTES, `${results}/${path}: ${bytes} bytes`);
     }
   }
 });
-test("Full-size spec pages with identical groups and all available icons stay below 300,000 bytes", async (t) => {
+test("Full-size spec pages with identical groups and all available icons stay below the page size limit", async (t) => {
   // Saved run 49692453810 with #236's measured alternatives, including Moonkin back and legs.
   // The fixture retains the full DPS lists and the warnings rendered on these three pages.
   const docs = JSON.parse(gunzipSync(readFileSync(join(site, "fixtures/identical-size.json.gz"))));
@@ -152,7 +153,7 @@ test("Full-size spec pages with identical groups and all available icons stay be
       assert.equal(item.firstElementChild.getAttribute("data-i"), icon ?? null, item.href);
     }
     const bytes = Buffer.byteLength(html);
-    assert.ok(bytes < 300000, `${spec}: ${bytes} bytes`);
+    assert.ok(bytes < PAGE_LIMIT_BYTES, `${spec}: ${bytes} bytes`);
   }
 });
 test("Full-size build pages retain identical groups, icons and compact race data", async (t) => {
@@ -186,7 +187,8 @@ test("Full-size build pages retain identical groups, icons and compact race data
     const html = read(join(output, path, "index.html"));
     const { document } = parseHTML(html);
     assert.ok(document.querySelector(".identical li [data-i]"));
-    assert.ok(Buffer.byteLength(html) < 300000, `${path}: ${Buffer.byteLength(html)} bytes`);
+    const bytes = Buffer.byteLength(html);
+    assert.ok(bytes < PAGE_LIMIT_BYTES, `${path}: ${bytes} bytes`);
     assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
   }
 });
