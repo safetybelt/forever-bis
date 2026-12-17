@@ -4,7 +4,6 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import { renderList } from "./gear.js";
-import { warnings } from "./pages.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const fixture = (spec = "mage") => JSON.parse(read(`fixtures/dps-only/specs/${spec}/dps.json`));
@@ -15,18 +14,13 @@ function render(result, published = result) {
       pin,
       published,
       profile: "raid",
-      warnings: warnings(
-        result.spec,
-        JSON.parse(read("fixtures/dps-only/warnings.json")),
-        "dps",
-        result.best,
-      ),
+      issues: JSON.parse(read("fixtures/dps-only/warnings.json")).known_issues[result.spec],
     }),
   );
 }
 // LinkeDOM supplies DOM events and selectors. Model browser URL navigation
 // separately so the actual deployed script can also handle history and deep links.
-function browser(result, hash = "", published = result) {
+function browser(result, hash = "", published = result, navigator = {}) {
   const { window, document } = render(result, published);
   const location = new URL(`https://example.com/specs/mage/${hash}`);
   const history = {
@@ -40,11 +34,18 @@ function browser(result, hash = "", published = result) {
     document,
     location,
     history,
+    navigator,
+    URL,
     URLSearchParams,
     atob,
     btoa,
   });
   const pick = (id, value) => {
+    if (id === "source") {
+      document.querySelector(value ? "[data-none]" : "[data-all]").click();
+      if (value) document.querySelector(`[data-source="${value}"]`).click();
+      return;
+    }
     const select = document.getElementById(id);
     Array.from(select.options).find((o) => o.value === value).selected = true;
     select.dispatchEvent(new window.Event("change"));
@@ -91,7 +92,7 @@ test("Best two-hander stays pinned outside the source and faction caps", () => {
     pick("faction", faction);
     for (const [source, count] of [
       ["", 6],
-      ["raid", 4],
+      ["raid", 6],
       ["vendor", 1],
     ]) {
       pick("source", source);
@@ -123,7 +124,7 @@ test("An empty off-hand slot shows its published alternatives and their added st
   const gearRow = off.closest("tr").previousElementSibling;
   assert.deepEqual(Array.from(gearRow.querySelectorAll("td"), displayedText), ["Empty", "", ""]);
   assert.equal(off.closest("tbody").nextElementSibling.querySelector("th").textContent, "Ranged");
-  assert.match(off.querySelector(".reference").textContent, /Empty slot/);
+  assert.equal(off.querySelector(".reference"), null);
   assert.match(visible("OffHand")[0].textContent, /Vault Tome.*\+12 Stamina/s);
 });
 
@@ -157,10 +158,7 @@ for (const [description, pair] of [
       "",
       "",
     ]);
-    assert.match(
-      displayedText(panel("OffHand").querySelector(".reference")),
-      /Horde staff.*Power/s,
-    );
+    assert.equal(panel("OffHand").querySelector(".reference"), null);
     pick("faction", "Any");
     assert.match(displayedText(gearRow("OffHand")), pair ? /Vault Tome/ : /Two-hander equipped/);
   });
@@ -179,9 +177,9 @@ test("Visible losses rescale with the filter and the segmented control keeps its
   assert.equal(panel("Head").style.getPropertyValue("--largest"), "1");
   const button = document.querySelector('[data-faction="Horde"]');
   button.dispatchEvent(new window.Event("click"));
-  assert.equal(location.hash, "#faction=horde");
+  assert.match(location.hash, /^#faction=horde&hide=/);
   assert.equal(button.getAttribute("aria-pressed"), "true");
-  assert.equal(panel("Head").querySelector(".reference .loss, .tied.loss"), null);
+  assert.equal(panel("Head").querySelector(".tied.loss"), null);
 });
 
 test("A faction replacement pair shows each item in its own hand", () => {
@@ -224,6 +222,41 @@ test("Off-hand pair details label each enchant and source in main-hand order", (
   assert.match(source.textContent, /Vault Sword.*Sword keeper.*Vault Tome.*Tome keeper/s);
 });
 
+test("Paired alternatives subtract both displayed weapons after a faction swap", () => {
+  const { result, sword, tome, staff, change } = weaponFixture();
+  staff.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  staff.stats = { StatStamina: 20 };
+  sword.stats = { StatStamina: 10 };
+  tome.stats = { StatStamina: 12 };
+  result.restricted_alternatives.push({
+    slot: staff.slot,
+    restriction: staff.restrictions[0],
+    best_without: { item: sword, paired_with: tome, change },
+  });
+  for (const [item, partner] of [
+    [sword, tome],
+    [tome, sword],
+  ]) {
+    result.alternatives[item.slot] = [
+      {
+        item: { ...item, id: item.id + 1, stats: { StatStamina: item.stats.StatStamina + 3 } },
+        paired_with: partner,
+        change,
+      },
+    ];
+  }
+  const { visible, pick } = browser(result);
+  for (const [side, expected] of [
+    ["Any", "+5 Stamina"],
+    ["Horde", "+3 Stamina"],
+  ]) {
+    pick("faction", side);
+    for (const hand of ["MainHand", "OffHand"]) {
+      assert.equal(visible(hand)[0].lastElementChild.textContent, expected);
+    }
+  }
+});
+
 test("Source and faction controls select the best eligible published rows in every panel", () => {
   const r = fixture();
   const head = r.alternatives.ItemSlotHead;
@@ -240,17 +273,25 @@ test("Source and faction controls select the best eligible published rows in eve
     head.slice(0, 5).map((a) => a.item.name),
   );
   pick("source", "vendor");
-  assert.deepEqual(names(), [vendor.item.name, "Silver helm", "Bronze helm"]);
+  assert.deepEqual(names(), [
+    vendor.item.name,
+    "Silver helm",
+    "Bronze helm",
+    "Copper helm",
+    "Iron helm",
+  ]);
   assert.equal(visible("OffHand").length, 0);
   assert.equal(
     panel("OffHand").querySelector("[data-empty]").textContent,
-    "No Vendor option in this slot",
+    "No option from the selected sources in this slot",
   );
-  assert.match(panel("OffHand").querySelector(".reference").textContent, /Vault Staff/);
-  assert.equal(panel("OffHand").querySelector(".reference").hidden, false);
+  assert.match(
+    displayedText(panel("MainHand").closest("tr").previousElementSibling),
+    /Vault Staff/,
+  );
   pick("faction", "Alliance");
-  assert.equal(location.hash, "#faction=alliance");
-  assert.deepEqual(names(), ["Silver helm", "Bronze helm", "Copper helm"]);
+  assert.match(location.hash, /^#faction=alliance&hide=/);
+  assert.deepEqual(names(), ["Silver helm", "Bronze helm", "Copper helm", "Iron helm"]);
   pick("faction", "Horde");
   const gearRow = panel("Head").closest("tr").previousElementSibling;
   const displayed = () =>
@@ -260,7 +301,13 @@ test("Source and faction controls select the best eligible published rows in eve
       .join(" ");
   assert.match(displayed(), /Warden's Cowl.*−1.50% ± 0.50%/);
   assert.doesNotMatch(displayed(), /Crown of the Owl/);
-  assert.deepEqual(names(), [vendor.item.name, "Silver helm", "Bronze helm"]);
+  assert.deepEqual(names(), [
+    vendor.item.name,
+    "Silver helm",
+    "Bronze helm",
+    "Copper helm",
+    "Iron helm",
+  ]);
   assert.equal(document.querySelector('[data-race="Alliance"]').hidden, true);
   pick("source", "raid");
   assert.equal(visible("OffHand").length, 1);
@@ -303,10 +350,12 @@ test("Faction deep links check both hands and slot links open the panel while re
   assert.ok(all.every((el) => !el.hasAttribute("open")));
   document.querySelector('a[href="#alt-ItemSlotHead"]').click();
   assert.ok(panel("Head").hasAttribute("open"));
-  assert.equal(location.hash, "#faction=horde&slot=alt-ItemSlotHead");
+  assert.match(location.hash, /^#faction=horde&hide=[\w,]+&slot=alt-ItemSlotHead$/);
   assert.ok(!panel("OffHand").hasAttribute("open"));
-  document.querySelector('a[href="#warnings"]').click();
-  assert.ok(document.querySelector("#warnings").hasAttribute("open"));
+  assert.equal(
+    document.querySelector("a.warn").getAttribute("href"),
+    "/methodology/#unsimulated-effects",
+  );
   location.hash = "#alt-ItemSlotOffHand";
   window.dispatchEvent(new window.Event("hashchange"));
   assert.ok(panel("OffHand").hasAttribute("open"));
@@ -348,7 +397,10 @@ test("Gear, header and build panels use published identities, ranks and pinned f
   assert.ok(href(document.querySelector(".actions .controls"), r.best.wowsims_link));
   assert.equal(href(document.querySelector(".subtitle"), "/methodology/").textContent, "raid");
   const callout = document.querySelector("#warnings");
-  assert.match(callout.querySelector("summary").textContent, /1 unsimulated-effect item in BiS/);
+  assert.match(
+    callout.querySelector("summary").textContent,
+    /Unsimulated effects · 1 item in this BiS/,
+  );
   assert.ok(document.querySelector(".hero .build-panels"));
   const [talents, rotation] = document.querySelectorAll(".build-panels details");
   assert.equal(talents.querySelector("input").getAttribute("value"), r.talents.string);
@@ -391,10 +443,6 @@ test("Gear, header and build panels use published identities, ranks and pinned f
     "Tied with BiS",
   ])
     assert.ok(row.textContent.includes(expected), expected);
-  assert.deepEqual(
-    Array.from(document.querySelectorAll("script[src]"), (s) => s.getAttribute("src")),
-    ["/filter.js"],
-  );
 });
 
 test("Challenger row lists only changed slots including enchant-only and removed gear", () => {
@@ -507,10 +555,7 @@ test("Identical members expand in place and follow source and faction selection"
   pick("faction", "Horde");
   assert.match(displayedText(gearRow), /Outrider Crown.*Identical/);
   assert.doesNotMatch(displayedText(gearRow), /%|Crown of the Owl/);
-  assert.match(
-    displayedText(panel("Head").querySelector(".reference")),
-    /Outrider Crown.*Identical/,
-  );
+  assert.equal(panel("Head").querySelector(".reference"), null);
 });
 test("The faction picks a usable alternative member and keeps a five-group panel", () => {
   const r = fixture("rogue");
@@ -681,8 +726,8 @@ test("Challenger set bonuses and professions follow the selected set", () => {
     (h) => h.textContent === "Best in slot",
   );
   const summary = () =>
-    heading.nextElementSibling.matches("p:not([hidden])")
-      ? heading.nextElementSibling.textContent
+    heading.nextElementSibling.nextElementSibling.matches("p:not([hidden])")
+      ? heading.nextElementSibling.nextElementSibling.textContent
       : "";
   pick("race", "troll");
   assert.equal(summary(), "");
@@ -712,4 +757,290 @@ test("Talent comparison build links preserve the current picker hash", () => {
   location.hash = "";
   window.dispatchEvent(new window.Event("hashchange"));
   check();
+});
+
+test("Source chips combine published group bounds and preserve the other hash keys", () => {
+  const r = fixture();
+  const base = r.alternatives.ItemSlotHead[0];
+  r.other_race_bis.best.gear[0].sources = [{ category: "raid" }];
+  r.restricted_alternatives[0].best_without.item.sources = [{ category: "raid" }];
+  const ids = [
+    "raid",
+    "raid",
+    "raid",
+    "raid",
+    "raid",
+    "crafted",
+    "crafted",
+    "crafted",
+    "vendor",
+    "vendor",
+    "vendor",
+  ];
+  r.alternatives.ItemSlotHead = ids.map((category, n) => ({
+    item: {
+      ...base.item,
+      id: 1000 + n,
+      restrictions: n < 5 ? [{ kind: "faction", faction: "Alliance" }] : [],
+      sources: [{ category }],
+    },
+    change: { ...base.change, dps_pct: -n },
+  }));
+  // The fourth Crafted row was also published in Vendor's top three.
+  r.alternatives.ItemSlotHead[8].item.sources.push({ category: "crafted" });
+  const { document, panel, visible, location, window, pick } = browser(r);
+  const chip = (id) => document.querySelector(`[data-source="${id}"]`);
+  const ranks = () => visible("Head").map((row) => Number(row.dataset.rank));
+  const ordered = [...document.querySelectorAll("[data-source]")].map((b) => b.dataset.source);
+  assert.deepEqual(ordered, ["raid", "crafted", "vendor"]);
+  assert.ok(ordered.every((id) => chip(id).getAttribute("aria-pressed") === "true"));
+  document.querySelector("[data-none]").click();
+  assert.deepEqual(ranks(), []);
+  assert.equal(
+    displayedText(panel("Head").querySelector("[data-empty]")),
+    "Pick at least one source",
+  );
+  chip("vendor").click();
+  assert.deepEqual(ranks(), [9, 10, 11]);
+  chip("crafted").click();
+  assert.deepEqual(ranks(), [6, 7, 8]); // Vendor's next row is below Crafted's third.
+  assert.equal(location.hash, "#hide=raid");
+  pick("race", "orc");
+  assert.deepEqual(ranks(), [6, 7, 8, 9, 10]); // Horde's fifth usable published row extends both bounds.
+  document.querySelector('a[href="#alt-ItemSlotHead"]').click();
+  assert.equal(location.hash, "#race=orc&faction=horde&hide=raid&slot=alt-ItemSlotHead");
+  location.hash = "#race=orc&faction=horde&hide=bogus,vendor,raid&slot=alt-ItemSlotHead";
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.deepEqual(ranks(), [6, 7, 8, 9]);
+  chip("crafted").click();
+  assert.equal(
+    location.hash,
+    "#race=orc&faction=horde&hide=raid,crafted,vendor&slot=alt-ItemSlotHead",
+  );
+  document.querySelector("[data-all]").click();
+  assert.equal(location.hash, "#race=orc&faction=horde&slot=alt-ItemSlotHead");
+});
+
+test("Two clicks exclude Raid and PvP, including pinned rows only while a source is on", () => {
+  const { document, location } = browser(fixture());
+  for (const id of ["raid", "pvp"]) document.querySelector(`[data-source="${id}"]`).click();
+  assert.equal(location.hash, "#hide=raid,pvp");
+  const { result, staff, change } = weaponFixture({ pair: true });
+  result.alternatives.ItemSlotMainHand = [{ item: staff, change, replaces_off_hand: true }];
+  const view = browser(result);
+  assert.ok(view.visible("MainHand")[0].hasAttribute("data-pinned"));
+  view.document.querySelector("[data-none]").click();
+  assert.deepEqual(view.visible("MainHand"), []);
+});
+
+test("Sources below the publication quota leave other selected categories unbounded", () => {
+  const r = fixture();
+  r.best.gear[0].sources = [{ category: "reputation" }];
+  const [base] = r.alternatives.ItemSlotHead;
+  for (const sparseCount of [0, 1, 2]) {
+    const categories = [
+      ...Array(5).fill("raid"),
+      ...Array(3).fill("dungeon"),
+      ...Array(sparseCount).fill("reputation"),
+    ];
+    r.alternatives.ItemSlotHead = categories.map((category, n) => ({
+      item: { ...base.item, id: 1000 + n, sources: [{ category }] },
+      change: { ...base.change, dps_pct: -n },
+    }));
+    const { pick, document, visible } = browser(r);
+    const ranks = () => visible("Head").map((row) => Number(row.dataset.rank));
+    pick("source", "dungeon");
+    assert.deepEqual(ranks(), [6, 7, 8]);
+    document.querySelector('[data-source="reputation"]').click();
+    assert.deepEqual(ranks(), [6, 7, 8]);
+    document.querySelector('[data-source="dungeon"]').click();
+    assert.deepEqual(ranks(), [9, 10].slice(0, sparseCount));
+  }
+});
+
+test("Source changes preserve the linked slot without reopening or scrolling to it", () => {
+  const { document, location, panel } = browser(fixture(), "#slot=alt-ItemSlotHead");
+  const target = panel("Head");
+  assert.ok(target.hasAttribute("open"));
+  target.removeAttribute("open");
+  let scrolls = 0;
+  target.scrollIntoView = () => scrolls++;
+  for (const selector of [
+    '[data-source="raid"]',
+    '[data-source="pvp"]',
+    "[data-none]",
+    "[data-all]",
+  ]) {
+    document.querySelector(selector).click();
+    assert.equal(new URLSearchParams(location.hash.slice(1)).get("slot"), target.id);
+    assert.equal(scrolls, 0);
+    assert.equal(target.hasAttribute("open"), false);
+  }
+  document.querySelector('a[href="#alt-ItemSlotHead"]').click();
+  assert.equal(scrolls, 1);
+  assert.ok(target.hasAttribute("open"));
+});
+
+test("Warnings follow displayed item and suffix, faction replacements and the challenger", () => {
+  const r = fixture();
+  const [head, staff] = r.best.gear;
+  head.unsimulated_effect = true;
+  staff.unsimulated_effect = false;
+  r.best.gear.push(
+    { ...head, slot: "ItemSlotFeet", restrictions: [] },
+    {
+      ...head,
+      slot: "ItemSlotChest",
+      random_suffix_id: 99,
+      name: "Crown of Fire",
+      restrictions: [],
+    },
+  );
+  const replacement = r.restricted_alternatives[0].best_without.item;
+  replacement.unsimulated_effect = true;
+  r.alternatives.ItemSlotHead[1].item.unsimulated_effect = true;
+  const other = r.other_race_bis.best.gear[0];
+  Object.assign(other, {
+    id: 999,
+    name: "Troll Crown",
+    unsimulated_effect: true,
+    restrictions: [],
+  });
+  const { document, pick } = browser(r);
+  const line = document.querySelector("#warnings");
+  assert.equal(line.previousElementSibling.textContent, "Best in slot");
+  const items = () =>
+    [...line.querySelectorAll("[data-warning]:not([hidden]) a")].map((a) => a.textContent);
+  assert.deepEqual(items(), [head.name, "Crown of Fire"]);
+  assert.match(
+    displayedText(line.querySelector("summary")),
+    /2 items in this BiS · 2 known issues/,
+  );
+  assert.doesNotMatch(line.textContent, /Runesilk Hood/);
+  pick("faction", "Horde");
+  assert.deepEqual(new Set(items()), new Set([head.name, replacement.name, "Crown of Fire"]));
+  pick("race", "troll");
+  assert.deepEqual(items(), ["Troll Crown"]);
+  assert.match(displayedText(line.querySelector("summary")), /1 item in this BiS/);
+  for (const badge of document.querySelectorAll(".warn"))
+    assert.equal(badge.getAttribute("href"), "/methodology/#unsimulated-effects");
+  assert.equal(line.querySelector("p a").getAttribute("href"), "/methodology/#unsimulated-effects");
+  const clean = fixture("rogue");
+  for (const i of clean.best.gear) i.unsimulated_effect = false;
+  clean.best.gear[0].unsimulated_effect = true;
+  const cleanView = browser(clean);
+  const cleanLine = cleanView.document.querySelector("#warnings");
+  assert.equal(cleanLine.hidden, false);
+  cleanView.pick("faction", "Horde");
+  assert.ok(cleanLine.hidden);
+  cleanView.pick("faction", "Any");
+  assert.equal(cleanLine.hidden, false);
+});
+
+test("Stat differences use the displayed item and exclude any group containing it", () => {
+  const r = fixture();
+  const [replacement, alternative] = r.alternatives.ItemSlotHead;
+  const equipped = r.best.gear[0];
+  equipped.stats = { StatStamina: 10 };
+  const factionItem = r.restricted_alternatives[0].best_without.item;
+  factionItem.stats = { StatStamina: 18 };
+  replacement.item.identical = [{ ...factionItem }];
+  Object.assign(replacement.item, { id: 888, name: "Twin helm" });
+  alternative.item.stats = { StatStamina: 25 };
+  const other = r.other_race_bis.best.gear[0];
+  Object.assign(other, { id: 999, stats: { StatStamina: 20 }, restrictions: [] });
+  const { document, pick, panel, visible } = browser(r);
+  assert.equal(document.querySelectorAll(".reference").length, 0);
+  const row = () =>
+    [...panel("Head").querySelectorAll("[data-sources]")].find((el) =>
+      el.textContent.includes(alternative.item.name),
+    );
+  assert.match(row().lastElementChild.textContent, /\+15 Stamina/);
+  const loss = row().children[2].textContent;
+  pick("faction", "Horde");
+  assert.match(row().lastElementChild.textContent, /\+7 Stamina/);
+  assert.ok(visible("Head").every((el) => !el.textContent.includes("Twin helm")));
+  pick("race", "troll");
+  assert.match(row().lastElementChild.textContent, /\+5 Stamina/);
+  assert.equal(row().children[2].textContent, loss);
+  pick("race", "human");
+  assert.match(row().lastElementChild.textContent, /\+15 Stamina/);
+});
+
+test("Talents and Rotation switch below an unchanged action row and restore focus", () => {
+  const result = fixture();
+  const raw = render(result).document;
+  const region = raw.querySelector(".actions").nextElementSibling;
+  assert.ok(region.matches(".hero > .build-panels"));
+  assert.deepEqual(
+    [...region.querySelectorAll("details:not([open]) > summary")].map((s) => s.textContent),
+    ["Talents", "Rotation"],
+  );
+  const sheet = raw.createElement("style");
+  sheet.textContent = read("style.css");
+  const wide = [...sheet.sheet.cssRules].find(
+    (rule) => rule.conditionText === "(min-width: 900px)",
+  );
+  assert.ok(
+    [...wide.cssRules].some(
+      (rule) => rule.selectorText === ".talent-trees" && rule.style.display === "grid",
+    ),
+  );
+  assert.equal(region.querySelector(".talent-trees").children.length, result.talents.trees.length);
+  const { document, window } = browser(result);
+  const actions = document.querySelector(".actions");
+  const [talents, rotation] = actions.querySelectorAll("button[aria-controls]");
+  const markup = () =>
+    actions.outerHTML.replaceAll('aria-expanded="true"', 'aria-expanded="false"');
+  const closed = markup();
+  const open = () =>
+    [...actions.nextElementSibling.querySelectorAll("details[open]:not([hidden])")].map(
+      (d) => d.id,
+    );
+  let focus;
+  for (const button of [talents, rotation])
+    button.focus = () => {
+      focus = button.getAttribute("aria-controls");
+    };
+  talents.click();
+  assert.deepEqual(open(), [talents.getAttribute("aria-controls")]);
+  assert.equal(talents.getAttribute("aria-expanded"), "true");
+  assert.equal(markup(), closed);
+  rotation.click();
+  assert.deepEqual(open(), [rotation.getAttribute("aria-controls")]);
+  assert.equal(talents.getAttribute("aria-expanded"), "false");
+  assert.equal(markup(), closed);
+  document.dispatchEvent(Object.assign(new window.Event("keydown"), { key: "Escape" }));
+  assert.deepEqual(open(), []);
+  assert.equal(focus, "rotation-panel");
+  talents.click();
+  talents.click();
+  assert.deepEqual(open(), []);
+  assert.equal(focus, "talents-panel");
+});
+
+test("Copy writes the talent string or selects it when the clipboard is unavailable", async () => {
+  const r = fixture();
+  let copied;
+  for (const navigator of [
+    {
+      clipboard: {
+        writeText(text) {
+          copied = text;
+        },
+      },
+    },
+    {},
+  ]) {
+    const { document } = browser(r, "", r, navigator);
+    const input = document.querySelector("#talents-panel input");
+    let selected = false;
+    input.select = () => {
+      selected = true;
+    };
+    document.querySelector("#copy-talents").click();
+    await Promise.resolve();
+    assert.equal(copied, r.talents.string);
+    assert.equal(selected, !navigator.clipboard);
+  }
 });

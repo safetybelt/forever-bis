@@ -1,8 +1,8 @@
 import { badge, escapeHtml, escapeText, link, rows, words } from "./html.js";
 
 export const categories = {
-  raid: "Raid",
   dungeon: "Dungeon",
+  raid: "Raid",
   crafted: "Crafted",
   quest: "Quest",
   vendor: "Vendor",
@@ -79,7 +79,7 @@ export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.i
   return `<a class="item q${quality}${i.new_item ? " new" : ""}" href="${escapeHtml(href)}"><i data-i="${escapeHtml(name)}"></i>${escapeText(i.name)}</a>`;
 }
 export function itemName(i) {
-  return `${itemLink(i)} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}${i.new_item ? badge("New item") : ""}${i.unsimulated_effect ? '<a class="badge warn" href="#warnings">Unsimulated effect</a>' : ""}`;
+  return `${itemLink(i)} ${rows(i.restrictions, (r) => badge(restriction(r, i.sources)))}${i.new_item ? badge("New item") : ""}${i.unsimulated_effect ? '<a class="badge warn" href="/methodology/#unsimulated-effects">Unsimulated effect</a>' : ""}`;
 }
 export const enchant = (i) =>
   i.enchant

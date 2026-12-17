@@ -1,3 +1,11 @@
+document.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+  const anchor = event.target.closest?.("a[href]");
+  if (anchor && new URL(anchor.getAttribute("href"), location.href).host !== location.host) {
+    anchor.target = "_blank";
+    anchor.rel = "noopener";
+  }
+});
 function loadIcons(root) {
   for (const icon of root.querySelectorAll(".item > i[data-i]:not(.loaded)")) {
     if (icon.closest("[hidden], details:not([open])")) continue;
@@ -37,13 +45,70 @@ function showMember(fields, member) {
   }
 }
 
+function updateWarnings(view) {
+  const line = document.querySelector("#warnings");
+  let count = 0;
+  for (const item of line.querySelectorAll("[data-warning]")) {
+    item.hidden = !item.dataset.warning.split(" ").includes(view);
+    if (!item.hidden) count++;
+  }
+  const issues = line.querySelector(".issue-count").textContent;
+  line.hidden = !count && !issues;
+  line.querySelector(".warning-separator").hidden = !count || !issues;
+  line.querySelector(".effect-count").hidden = !count;
+  line.querySelector(".effect-count span").textContent =
+    `${count} item${count === 1 ? "" : "s"} in this BiS`;
+}
+
+function setupHeaderPanels() {
+  const toggles = document.querySelectorAll(".actions [aria-controls]");
+  let active;
+  function toggle(next) {
+    const closing = active;
+    active = next === closing ? null : next;
+    for (const button of toggles) {
+      const panel = document.getElementById(button.getAttribute("aria-controls"));
+      button.setAttribute("aria-expanded", String(active === button));
+      panel.hidden = active !== button;
+      panel.toggleAttribute("open", active === button);
+    }
+    if (!active) closing?.focus();
+  }
+  for (const button of toggles) {
+    button.hidden = false;
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    panel.querySelector("summary").hidden = true;
+    panel.hidden = true;
+    button.addEventListener("click", () => toggle(button));
+  }
+  document.addEventListener("keydown", (event) => {
+    if (active && event.key === "Escape") toggle(active);
+  });
+  const copy = document.querySelector("#copy-talents");
+  if (copy) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      const input = document.querySelector("#talents-panel input");
+      try {
+        await navigator.clipboard.writeText(input.value);
+      } catch {
+        input.focus();
+        input.select();
+      }
+    });
+  }
+}
+
 function setupGear() {
+  setupHeaderPanels();
   const faction = document.querySelector("#faction");
-  const source = document.querySelector("#source");
+  const chips = Array.from(document.querySelectorAll("[data-source]"));
+  let hiddenSources = new Set();
   const gear = document.querySelector(".gear");
   const panels = gear.querySelectorAll(".slot-panel");
+  const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
   const groups = Array.from(gear.querySelectorAll(".identical"), (chip) => {
-    // Gear and reference rows can publish separate views for each faction.
+    // Gear rows can publish separate views for each faction.
     const view = chip.closest("[data-view]")?.dataset.view;
     const fields = Array.from(chip.closest("tr").querySelectorAll("[data-choice]")).filter(
       (field) => field.closest("[data-view]")?.dataset.view === view,
@@ -68,7 +133,9 @@ function setupGear() {
       Array.from(faction.options).find((o) => o.value === button.dataset.faction).selected = true;
       changeFaction();
     });
-  function filter() {
+  function filter(challenger) {
+    const view = challenger ? "Challenger" : faction.value;
+    updateWarnings(view);
     for (const button of segments.children)
       button.setAttribute("aria-pressed", String(button.dataset.faction === faction.value));
     const side = faction.value;
@@ -78,10 +145,16 @@ function setupGear() {
       race.hidden = side !== "Any" && side !== race.dataset.race;
     for (const set of document.querySelectorAll("[data-set]"))
       set.hidden = side !== "Any" && !set.dataset.set.split(" ").includes(side);
+    const sourcesOn = chips.filter((button) => !hiddenSources.has(button.dataset.source));
+    const includesSource = (category) => !hiddenSources.has(category);
+    for (const button of chips)
+      button.setAttribute("aria-pressed", String(includesSource(button.dataset.source)));
     for (const group of groups) {
       const { chip, fields, members } = group;
       const eligible = members.filter((m) => side === "Any" || !m.sides || m.sides.includes(side));
-      const matching = eligible.find((c) => !source.value || c.categories.includes(source.value));
+      const matching = eligible.find(
+        (c) => !chip.closest(".slot-panel") || c.categories.some(includesSource),
+      );
       chip.dataset.matches = String(Boolean(matching));
       const selected = matching ?? eligible[0];
       if (selected !== group.selected) {
@@ -101,17 +174,29 @@ function setupGear() {
     for (const panel of panels) {
       let count = 0;
       let ranked = 0;
-      const category = source.value;
-      const limit = Number(category ? gear.dataset.perSource : gear.dataset.top);
+      const cutoffs = bounds.get(panel)[side];
+      const bound = Math.min(
+        ...chips.flatMap((button, i) =>
+          includesSource(button.dataset.source) ? [cutoffs[i]] : [],
+        ),
+      );
+      const limit = Number(gear.dataset.top);
       for (const row of panel.querySelectorAll("[data-sources]")) {
         const pinned = row.hasAttribute("data-pinned");
         const group = row.querySelector(".identical");
         const matches = group
           ? group.dataset.matches === "true"
-          : !category || row.dataset.sources.split(" ").includes(category);
+          : row.dataset.sources.split(" ").some(includesSource);
+        const stat = row.lastElementChild.firstElementChild;
+        if (stat.attributes.length) {
+          if (!stat.hasAttribute("data-original")) stat.dataset.original = stat.textContent;
+          stat.textContent = stat.dataset[view.toLowerCase()] ?? stat.dataset.original;
+        }
         row.hidden =
+          sourcesOn.length === 0 ||
+          row.dataset.equips?.split(" ").includes(view) ||
           (row.dataset.usable && !row.dataset.usable.split(" ").includes(side)) ||
-          (!pinned && (ranked >= limit || !matches));
+          (!pinned && (ranked >= limit || !matches || Number(row.dataset.rank) > bound));
         if (!row.hidden) {
           count++;
           if (!pinned) ranked++;
@@ -126,9 +211,9 @@ function setupGear() {
       panel.querySelector("summary span").textContent = count;
       const empty = panel.querySelector("[data-empty]");
       empty.hidden = count > 0;
-      empty.textContent = category
-        ? `No ${Array.from(source.options).find((o) => o.selected).textContent} option in this slot`
-        : "No alternatives in this slot";
+      empty.textContent = sourcesOn.length
+        ? "No option from the selected sources in this slot"
+        : "Pick at least one source";
     }
     loadIcons(document);
   }
@@ -237,19 +322,27 @@ function setupGear() {
       ? new URLSearchParams([["slot", hash]])
       : new URLSearchParams(hash);
   }
-  function writeHash(key, side, slot) {
+  let currentSlot;
+  function writeHash(key, side, slot, followSlot = false) {
     const parts = new URLSearchParams();
     if (key !== searched) parts.set("race", key);
     if (side !== "Any") parts.set("faction", side.toLowerCase());
+    const hidden = chips.map((b) => b.dataset.source).filter((id) => hiddenSources.has(id));
+    if (hidden.length) parts.set("hide", hidden.join(","));
     if (slot) parts.set("slot", slot);
-    const hash = parts.toString();
+    const hash = parts.toString().replace(/(hide=[^&]*)/, (part) => part.replaceAll("%2C", ","));
     history.pushState(null, "", location.pathname + location.search + (hash ? "#" + hash : ""));
-    navigate();
+    navigate(followSlot);
   }
-  function navigate() {
+  function navigate(followSlot = false) {
     while (undo.length) undo.pop()();
     for (const [anchor, path] of buildLinks) anchor.setAttribute("href", path + location.hash);
     const state = params();
+    hiddenSources = new Set(
+      (state.get("hide") ?? "")
+        .split(",")
+        .filter((id) => chips.some((b) => b.dataset.source === id)),
+    );
     const option =
       Array.from(race.options).find((o) => o.value === state.get("race")) ??
       Array.from(race.options).find((o) => o.value === searched);
@@ -260,13 +353,17 @@ function setupGear() {
         : state.get("faction");
     const selected = Array.from(faction.options).find((o) => o.value.toLowerCase() === side);
     (selected ?? faction.options[0]).selected = true;
-    filter();
+    filter(differences[option?.value]?.challenger);
     showRace(option?.value ?? searched);
-    const target = document.getElementById(state.get("slot"));
-    if (target?.matches(".slot-panel, #warnings")) {
-      target.setAttribute("open", "");
-      target.scrollIntoView();
+    const slot = state.get("slot");
+    if (followSlot || slot !== currentSlot) {
+      const target = document.getElementById(slot);
+      if (target?.matches(".slot-panel, #warnings")) {
+        target.setAttribute("open", "");
+        target.scrollIntoView();
+      }
     }
+    currentSlot = slot;
   }
   function chooseRace(key) {
     const option = Array.from(race.options).find((o) => o.value === key);
@@ -284,7 +381,15 @@ function setupGear() {
     if (!faction.disabled) writeHash(searched, faction.value, params().get("slot"));
   }
   faction.addEventListener("change", changeFaction);
-  source.addEventListener("change", filter);
+  document.querySelector(".sources").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.hasAttribute("data-all")) hiddenSources.clear();
+    else if (button.hasAttribute("data-none"))
+      hiddenSources = new Set(chips.map((b) => b.dataset.source));
+    else if (!hiddenSources.delete(button.dataset.source)) hiddenSources.add(button.dataset.source);
+    writeHash(race.value ?? searched, faction.value, params().get("slot"));
+  });
   for (const [id, open] of [
     ["expand", true],
     ["collapse", false],
@@ -294,12 +399,20 @@ function setupGear() {
     });
   document.addEventListener("click", (event) => {
     const anchor = event.target.closest('a[href^="#alt-"], a[href="#warnings"]');
-    if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (
+      !anchor ||
+      event.button > 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     event.preventDefault();
     const id = anchor.getAttribute("href").slice(1);
-    writeHash(race.value ?? searched, faction.value, id);
+    writeHash(race.value ?? searched, faction.value, id, true);
   });
-  window.addEventListener("hashchange", navigate);
+  window.addEventListener("hashchange", () => navigate());
   navigate();
 }
 
