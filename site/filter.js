@@ -322,7 +322,8 @@ function setupGear() {
       ? new URLSearchParams([["slot", hash]])
       : new URLSearchParams(hash);
   }
-  function writeHash(key, side, slot) {
+  let currentSlot;
+  function writeHash(key, side, slot, followSlot = false) {
     const parts = new URLSearchParams();
     if (key !== searched) parts.set("race", key);
     if (side !== "Any") parts.set("faction", side.toLowerCase());
@@ -331,9 +332,9 @@ function setupGear() {
     if (slot) parts.set("slot", slot);
     const hash = parts.toString().replace(/(hide=[^&]*)/, (part) => part.replaceAll("%2C", ","));
     history.pushState(null, "", location.pathname + location.search + (hash ? "#" + hash : ""));
-    navigate();
+    navigate(followSlot);
   }
-  function navigate() {
+  function navigate(followSlot = false) {
     while (undo.length) undo.pop()();
     for (const [anchor, path] of buildLinks) anchor.setAttribute("href", path + location.hash);
     const state = params();
@@ -354,11 +355,15 @@ function setupGear() {
     (selected ?? faction.options[0]).selected = true;
     filter(differences[option?.value]?.challenger);
     showRace(option?.value ?? searched);
-    const target = document.getElementById(state.get("slot"));
-    if (target?.matches(".slot-panel, #warnings")) {
-      target.setAttribute("open", "");
-      target.scrollIntoView();
+    const slot = state.get("slot");
+    if (followSlot || slot !== currentSlot) {
+      const target = document.getElementById(slot);
+      if (target?.matches(".slot-panel, #warnings")) {
+        target.setAttribute("open", "");
+        target.scrollIntoView();
+      }
     }
+    currentSlot = slot;
   }
   function chooseRace(key) {
     const option = Array.from(race.options).find((o) => o.value === key);
@@ -405,9 +410,9 @@ function setupGear() {
       return;
     event.preventDefault();
     const id = anchor.getAttribute("href").slice(1);
-    writeHash(race.value ?? searched, faction.value, id);
+    writeHash(race.value ?? searched, faction.value, id, true);
   });
-  window.addEventListener("hashchange", navigate);
+  window.addEventListener("hashchange", () => navigate());
   navigate();
 }
 

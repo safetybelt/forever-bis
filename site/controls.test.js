@@ -222,6 +222,41 @@ test("Off-hand pair details label each enchant and source in main-hand order", (
   assert.match(source.textContent, /Vault Sword.*Sword keeper.*Vault Tome.*Tome keeper/s);
 });
 
+test("Paired alternatives subtract both displayed weapons after a faction swap", () => {
+  const { result, sword, tome, staff, change } = weaponFixture();
+  staff.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  staff.stats = { StatStamina: 20 };
+  sword.stats = { StatStamina: 10 };
+  tome.stats = { StatStamina: 12 };
+  result.restricted_alternatives.push({
+    slot: staff.slot,
+    restriction: staff.restrictions[0],
+    best_without: { item: sword, paired_with: tome, change },
+  });
+  for (const [item, partner] of [
+    [sword, tome],
+    [tome, sword],
+  ]) {
+    result.alternatives[item.slot] = [
+      {
+        item: { ...item, id: item.id + 1, stats: { StatStamina: item.stats.StatStamina + 3 } },
+        paired_with: partner,
+        change,
+      },
+    ];
+  }
+  const { visible, pick } = browser(result);
+  for (const [side, expected] of [
+    ["Any", "+5 Stamina"],
+    ["Horde", "+3 Stamina"],
+  ]) {
+    pick("faction", side);
+    for (const hand of ["MainHand", "OffHand"]) {
+      assert.equal(visible(hand)[0].lastElementChild.textContent, expected);
+    }
+  }
+});
+
 test("Source and faction controls select the best eligible published rows in every panel", () => {
   const r = fixture();
   const head = r.alternatives.ItemSlotHead;
@@ -796,6 +831,54 @@ test("Two clicks exclude Raid and PvP, including pinned rows only while a source
   assert.ok(view.visible("MainHand")[0].hasAttribute("data-pinned"));
   view.document.querySelector("[data-none]").click();
   assert.deepEqual(view.visible("MainHand"), []);
+});
+
+test("Sources below the publication quota leave other selected categories unbounded", () => {
+  const r = fixture();
+  r.best.gear[0].sources = [{ category: "reputation" }];
+  const [base] = r.alternatives.ItemSlotHead;
+  for (const sparseCount of [0, 1, 2]) {
+    const categories = [
+      ...Array(5).fill("raid"),
+      ...Array(3).fill("dungeon"),
+      ...Array(sparseCount).fill("reputation"),
+    ];
+    r.alternatives.ItemSlotHead = categories.map((category, n) => ({
+      item: { ...base.item, id: 1000 + n, sources: [{ category }] },
+      change: { ...base.change, dps_pct: -n },
+    }));
+    const { pick, document, visible } = browser(r);
+    const ranks = () => visible("Head").map((row) => Number(row.dataset.rank));
+    pick("source", "dungeon");
+    assert.deepEqual(ranks(), [6, 7, 8]);
+    document.querySelector('[data-source="reputation"]').click();
+    assert.deepEqual(ranks(), [6, 7, 8]);
+    document.querySelector('[data-source="dungeon"]').click();
+    assert.deepEqual(ranks(), [9, 10].slice(0, sparseCount));
+  }
+});
+
+test("Source changes preserve the linked slot without reopening or scrolling to it", () => {
+  const { document, location, panel } = browser(fixture(), "#slot=alt-ItemSlotHead");
+  const target = panel("Head");
+  assert.ok(target.hasAttribute("open"));
+  target.removeAttribute("open");
+  let scrolls = 0;
+  target.scrollIntoView = () => scrolls++;
+  for (const selector of [
+    '[data-source="raid"]',
+    '[data-source="pvp"]',
+    "[data-none]",
+    "[data-all]",
+  ]) {
+    document.querySelector(selector).click();
+    assert.equal(new URLSearchParams(location.hash.slice(1)).get("slot"), target.id);
+    assert.equal(scrolls, 0);
+    assert.equal(target.hasAttribute("open"), false);
+  }
+  document.querySelector('a[href="#alt-ItemSlotHead"]').click();
+  assert.equal(scrolls, 1);
+  assert.ok(target.hasAttribute("open"));
 });
 
 test("Warnings follow displayed item and suffix, faction replacements and the challenger", () => {

@@ -118,7 +118,10 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
     c = row.change;
   const items = handOrder(row);
   const stats = (view) =>
-    statChanges(items, [view.reference, row.replaces_off_hand && view.off].filter(Boolean));
+    statChanges(
+      items,
+      row.paired_with || row.replaces_off_hand ? view.hands : [view.reference].filter(Boolean),
+    );
   const baseStats = stats(references.Any);
   let variants = "";
   const duplicates = [];
@@ -169,7 +172,8 @@ function reachable(group, pinTwoHander, sourceIds, objective, references) {
   const ends = new Map();
   const metric = (row) => row.change[objective + "_pct"];
   for (const row of group) ends.set(metric(row), position.get(row));
-  const cutoff = (rows, size) => (rows[size - 1] ? ends.get(metric(rows[size - 1])) : 0);
+  // An undersized group was published in full, so every rank is certain for that group.
+  const cutoff = (rows, size) => (rows[size - 1] ? ends.get(metric(rows[size - 1])) : group.length);
   const overall = cutoff(group, top);
   const bySource = sourceIds.map((cat) =>
     cutoff(
@@ -180,9 +184,7 @@ function reachable(group, pinTwoHander, sourceIds, objective, references) {
   for (const side of ["Any", ...factions]) {
     const eligible = group.filter((a) => matching(a, side).length);
     const usableCutoff = side === "Any" ? 0 : cutoff(eligible, top);
-    bounds[side] = bySource.map(
-      (category) => Math.max(overall, category, usableCutoff) || group.length,
-    );
+    bounds[side] = bySource.map((category) => Math.max(overall, category, usableCutoff));
     const pin = pinTwoHander && eligible.find((row) => row.replaces_off_hand);
     if (pin) pins.set(pin, [...(pins.get(pin) ?? []), side]);
     const candidates = eligible.filter((row) => row !== pin);
@@ -286,7 +288,11 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     const equipped = set.get(slot);
     const main = set.get(mainHand);
     const staff = slot === offHand && main?.hand_type === "HandTypeTwoHand" ? main : undefined;
-    references[view] = { item: equipped, reference: equipped ?? staff, off: set.get(offHand) };
+    references[view] = {
+      item: equipped,
+      reference: equipped ?? staff,
+      hands: [main, set.get(offHand)].filter(Boolean),
+    };
   }
   const replacements = new Map();
   for (const [side, changes] of factionGear) {
