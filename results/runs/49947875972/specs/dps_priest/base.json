@@ -1,0 +1,11 @@
+{
+  "schema_version": 6,
+  "source": "siml",
+  "upstream_files": [
+    "ui/specs/priest/dps/defaults.siml"
+  ],
+  "build_upstream_files": {
+    "mental-strength": [],
+    "shadow": []
+  }
+}

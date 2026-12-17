@@ -1,0 +1,56 @@
+{
+  "schema_version": 6,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/rogue/dps/gear_sets/sinister.gear.json",
+    "ui/specs/rogue/dps/apls/default.apl.json"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 5,
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/features/settings/model/apply_defaults.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "profession2": {
+      "value": "ProfessionUnknown",
+      "path": "ui/features/settings/model/apply_defaults.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "race": {
+      "value": "RaceHuman",
+      "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/sim/player/player.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/sim/player/player.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "specOptions": {
+      "value": {
+        "classOptions": {}
+      },
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    },
+    "talentsString": {
+      "value": "00530320201-3200132202012321551",
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+    }
+  },
+  "build_upstream_files": {
+    "combat-sinister": [],
+    "combat-venom": []
+  }
+}

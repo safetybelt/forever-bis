@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 6,
   "source": "siml",
   "upstream_files": [
     "ui/specs/priest/dps/defaults.siml"
