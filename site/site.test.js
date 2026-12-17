@@ -20,6 +20,7 @@ import { renderList } from "./gear.js";
 import { specs, upstream } from "./html.js";
 import { source } from "./items.js";
 import { provenance, rankings } from "./pages.js";
+import { PAGE_LIMIT_BYTES } from "./page-limit.js";
 
 const site = import.meta.dirname;
 const config = join(site, "../config");
@@ -52,7 +53,7 @@ for (const name of ["dps-only", "with-tanks"])
     );
     for (const p of pages) {
       const html = read(join(output, p));
-      if (p.startsWith("specs")) assert.ok(Buffer.byteLength(html) < 300_000, p);
+      if (p.startsWith("specs")) assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES, p);
       for (const text of [
         `href="${upstream}"`,
         `href="${upstream}/commit/${run.upstream_commit}"`,
@@ -394,7 +395,7 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
   for (const results of [fixture("with-tanks"), fixture("dps-only"), archive]) {
     await build({ results, output, iconSource: fixtureIcons });
     const html = read(join(output, "index.html"));
-    assert.ok(Buffer.byteLength(html) < 300_000);
+    assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
     const { document } = parseHTML(html);
     const note = "Each row is a talent build on its best race; open a row to see the race.";
     assert.equal(html.includes(note), results !== archive);
