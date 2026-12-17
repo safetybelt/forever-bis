@@ -4,5 +4,11 @@
     "action": "exclude",
     "reason": "The pinned upstream database lists Disciple's Vest with random suffix IDs 12688–12691 but supplies none of their definitions.",
     "date": "2026-12-06"
+  },
+  {
+    "item_id": 10725,
+    "action": "exclude",
+    "reason": "Worn all fight in the sim but used pre-pull and swapped in game.",
+    "date": "2026-12-17"
   }
 ]

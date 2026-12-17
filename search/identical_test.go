@@ -299,7 +299,13 @@ func TestWarriorIdenticalBulkScores(t *testing.T) {
 		t.Fatal(err)
 	}
 	build := scenario.Builds[slices.IndexFunc(scenario.Builds, func(b config.TalentBuild) bool { return b.ID == result.Build })]
-	// Supply the historical gear to the same bulk entry point used by screenGroup.
+	// The historical winner wore the now-excluded Battle Chicken. Use its
+	// first published alternative, Heart of Wyrmthalak, for all eight weapons.
+	for slot, item := range start {
+		if item.ID == 10725 {
+			start[slot].ID = 22321
+		}
+	}
 	e := engine{all: &all, id: scenario.Spec + "/" + build.ID, base: build.Settings, policy: scenario.Policy,
 		cfg: config.Ranking{InitialIterations: 50, MaxIterations: 10000, Finalists: 1}, sims: liveSimulations{}}
 	ids := []int32{272452, 272592, 272597, 272600, 272693, 272839, 272844, 272847}
