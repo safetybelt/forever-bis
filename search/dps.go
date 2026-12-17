@@ -46,9 +46,18 @@ func (e *engine) searchRound(start loadout, previous pool.Pool, round int, mode 
 	return e.search(start, daggers)
 }
 
+func (c *catalog) pruningStart(settings *adapter.Settings, race adapter.Race) *adapter.Settings {
+	current := pb.CloneOf(settings)
+	current.Player.Race = race
+	start := fromProto(current.Player.Equipment)
+	if seeded := c.seed(start, bonusLimit{}); seeded != start || len(current.Player.Equipment.GetItems()) > len(start) {
+		current.Player.Equipment = seeded.equipment()
+	}
+	return current
+}
+
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, mode buildSearchMode) (*buildRun, error) {
-	b.Settings = pb.CloneOf(b.Settings)
-	b.Settings.Player.Race = race
+	b.Settings = full.pruningStart(b.Settings, race)
 	run := &buildRun{engine: engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
