@@ -70,6 +70,32 @@ func TestPinnedCatalog(t *testing.T) {
 	if len(catalog.Scenarios) != 14 {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
+	t.Run("battle chicken", func(t *testing.T) {
+		override := ItemOverride{ItemID: 10725, Action: "exclude", Reason: "Worn all fight in the sim but used pre-pull and swapped in game.", Date: "2026-12-17"}
+		if !slices.Contains(catalog.ItemOverrides, override) {
+			t.Errorf("missing override %+v", override)
+		}
+		note := PageNote{
+			Text:   "Gnomish Battle Chicken is left out of these lists. Engineers usually summon it before the pull and swap to another trinket; its Battle Squawk (+5% melee attack speed for 4 min) is a bonus on top of this gear.",
+			Reason: "Force-excluded in item_overrides.json (#272); the sim can only wear it all fight.",
+		}
+		var specsWithNote []string
+		for _, scenario := range catalog.Scenarios {
+			for i, got := range scenario.PageNotes {
+				if got == note {
+					specsWithNote = append(specsWithNote, scenario.Spec)
+					if scenario.Spec == "enhancement_shaman" && (i != 1 || !strings.Contains(scenario.PageNotes[0].Text, "dual wield")) {
+						t.Error("Enhancement's dual wield note must precede the Battle Chicken note")
+					}
+				}
+			}
+		}
+		slices.Sort(specsWithNote)
+		want := []string{"dps_warrior", "enhancement_shaman", "feral_cat_druid", "retribution_paladin", "rogue"}
+		if !slices.Equal(specsWithNote, want) {
+			t.Errorf("scenarios with the Battle Chicken note = %v, want %v", specsWithNote, want)
+		}
+	})
 	var settings projectSettings
 	if err := readJSON(os.DirFS("."), "settings.json", &settings); err != nil {
 		t.Fatal(err)
