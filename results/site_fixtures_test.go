@@ -105,6 +105,9 @@ func TestSiteFixtures(t *testing.T) {
 					}
 				}
 				applyFixtureBuilds(t, &r, scenario)
+				if list == DPS {
+					addDurationFixture(t, &r, scenario)
+				}
 				lists[listKey{scenario.Spec, list}] = r
 			}
 		}
@@ -138,6 +141,52 @@ func TestSiteFixtures(t *testing.T) {
 		}
 		input.Previous = input.Output
 		input.Metadata.Timestamp = input.Metadata.Timestamp.Add(24 * time.Hour)
+	}
+}
+
+func addDurationFixture(t *testing.T, r *search.Result, s config.Scenario) {
+	t.Helper()
+	encounter := s.Builds[0].Settings.Encounter
+	r.FixedTiers = nil
+	r.Fight = &search.FightView{ProfileVersion: s.FightProfileVersion, Duration: int(encounter.Duration), Variation: encounter.DurationVariation}
+	for _, duration := range s.FixedTierSeconds {
+		tier := search.FixedTier{FightView: *r.Fight}
+		tier.Duration = duration
+		for _, build := range r.Builds {
+			index := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == build.ID })
+			b := s.Builds[max(0, index)]
+			set := build.Best
+			race := r.Race
+			settings := pb.CloneOf(b.Settings)
+			settings.Encounter.Duration = float64(duration)
+			src := search.GearSource{Source: "searched"}
+			if r.Spec == "mage" && build.Screened && duration == 420 {
+				settings.Player.Equipment = b.PresetGear
+				src.Source, src.PresetPath, src.PresetPin = "pinned_preset", b.PresetPath, s.FightProfileProvenance.UpstreamCommit
+				set.Metrics.DPS.Mean += 20
+			} else {
+				if build.BuildComparison != nil && duration == 180 && len(build.Races) > 1 {
+					row := build.Races[1]
+					set, race = row.Gear, row.Race
+				}
+				settings.Player.Equipment = fixtureEquipment(t, set)
+				settings.Player.Profession1, settings.Player.Profession2 = 0, 0
+				if len(set.Professions) > 0 {
+					settings.Player.Profession1, _ = adapter.ParseProfession(set.Professions[0])
+				}
+				if len(set.Professions) > 1 {
+					settings.Player.Profession2, _ = adapter.ParseProfession(set.Professions[1])
+				}
+			}
+			settings.Player.Race, _ = adapter.ParseRace(race)
+			var err error
+			src.WowsimsLink, err = adapter.SimLink(s.UpstreamDirectory, settings)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tier.Rows = append(tier.Rows, search.FixedRow{GearSource: src, Build: build.ID, Race: race, DPS: set.Metrics.DPS})
+		}
+		r.FixedTiers = append(r.FixedTiers, tier)
 	}
 }
 
@@ -298,20 +347,7 @@ func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 		if len(set.Professions) > 1 {
 			player.Profession2, _ = adapter.ParseProfession(set.Professions[1])
 		}
-		player.Equipment = &adapter.EquipmentSpec{}
-		for _, item := range set.Gear {
-			var slot adapter.ItemSlot
-			for slot.String() != item.Slot && slot <= adapter.Ranged {
-				slot++
-			}
-			if slot > adapter.Ranged {
-				t.Fatalf("unknown slot %s", item.Slot)
-			}
-			for len(player.Equipment.Items) <= int(slot) {
-				player.Equipment.Items = append(player.Equipment.Items, &adapter.ItemSpec{})
-			}
-			player.Equipment.Items[slot] = &adapter.ItemSpec{Id: item.ID, RandomSuffix: item.SuffixID, Enchant: item.Enchant}
-		}
+		player.Equipment = fixtureEquipment(t, *set)
 		var err error
 		set.WowsimsLink, err = adapter.SimLink(s.UpstreamDirectory, settings)
 		if err != nil {
@@ -398,4 +434,23 @@ func TestPickerSchemaCompatibility(t *testing.T) {
 			}
 		}
 	}
+}
+
+func fixtureEquipment(t *testing.T, set search.Set) *adapter.EquipmentSpec {
+	t.Helper()
+	gear := &adapter.EquipmentSpec{}
+	for _, item := range set.Gear {
+		var slot adapter.ItemSlot
+		for slot.String() != item.Slot && slot <= adapter.Ranged {
+			slot++
+		}
+		if slot > adapter.Ranged {
+			t.Fatalf("unknown slot %s", item.Slot)
+		}
+		for len(gear.Items) <= int(slot) {
+			gear.Items = append(gear.Items, &adapter.ItemSpec{})
+		}
+		gear.Items[slot] = &adapter.ItemSpec{Id: item.ID, RandomSuffix: item.SuffixID, Enchant: item.Enchant}
+	}
+	return gear
 }

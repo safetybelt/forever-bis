@@ -23,7 +23,7 @@ import {
   specLink,
   specs,
 } from "./html.js";
-import { changes, methodology, provenance, rankings, warnings } from "./pages.js";
+import { changes, methodology, provenance, rankings, recordedProfile, warnings } from "./pages.js";
 
 const site = import.meta.dirname;
 const fixtures = join(site, "fixtures", "with-tanks");
@@ -49,13 +49,12 @@ export async function build({
   const root = sample ? fixtures : results;
   const run = sample || published ? json(join(root, "run.json")) : null;
   const historyPath = join(config, "profile_history.json");
-  const profilePage =
-    run &&
-    methodology(run, {
-      fight: json(join(config, "fight_profiles.json")),
-      buff: json(join(config, "buff_profiles.json")),
-      history: existsSync(historyPath) ? json(historyPath) : {},
-    });
+  const profiles = run && {
+    fight: json(join(config, "fight_profiles.json")),
+    buff: json(join(config, "buff_profiles.json")),
+    history: existsSync(historyPath) ? json(historyPath) : {},
+  };
+  const profilePage = run && methodology(run, profiles);
   let bytes = 0;
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
@@ -94,11 +93,17 @@ export async function build({
     page("", "No results published yet", "", pin);
   } else {
     copy(join(root, "run.json"), "results/run.json");
-    page(
-      "",
-      "Tier list",
-      rankings(read("tierlist.json"), run, json(join(config, "tierlist.json"))),
-    );
+    const tiers = read("tierlist.json");
+    const boundaries = json(join(config, "tierlist.json"));
+    const dpsFight = recordedProfile(run, profiles, "fight", "raid");
+    page("", "Tier list", rankings(tiers, run, boundaries, tiers.dps, dpsFight));
+    for (const view of tiers.fixed_dps ?? []) {
+      page(
+        "duration/" + view.duration_seconds,
+        "Tier list",
+        rankings(tiers, run, boundaries, view),
+      );
+    }
     page("changes", "Changes", changes(read("changes.json")));
     page("methodology", "Methodology", profilePage);
     const notices = read("warnings.json");
@@ -131,7 +136,17 @@ export async function build({
         const result = status === "pending" ? null : read(`${path}/${list}.json`);
         const title = tank ? `${name} · ${listNames[list]}` : name;
         const route = tank ? `${path}/${list}` : path;
-        const profile = result && json(join(config, "scenarios", `${id}.json`)).fight_profile;
+        let profile;
+        if (result) {
+          const current = json(join(config, "scenarios", `${id}.json`)).fight_profile;
+          const recorded = recordedProfile(
+            run,
+            profiles,
+            "fight",
+            Object.hasOwn(run.fight_profile_versions, current) ? current : "raid",
+          );
+          profile = `${recorded.duration_seconds} ± ${recorded.variation_seconds} seconds · ${recorded.version}`;
+        }
         function listPage(route, view, pageTitle) {
           const issues = notices.known_issues[id];
           const content = view

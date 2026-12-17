@@ -9,7 +9,7 @@
     "ItemSlotHead": []
   },
   "best": {
-    "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSnb7QbWbtlUUV/cgOJS9A9oXxTdB1lQNIK4giJ9c2lBRPtgEaX40JYWBCGFPsmdSWoTfzyI+uUhc7/73XPOl++GweMMTLAgB0VowBWYhxsANwHeBngPgLNgl5wFscoYMaMigjqLm3r+WPHnt0D2pm+D8Ubrx3dTP8GrLVuTcM5G7W8+EbZ9wdpNqmeuVcPq4MNn5D7plcuy7Ei3JD1PlqXjSOk5ruM6nlOSzvdE2yS3ongSM5g8iMQx9nS7NTebe+KRqUUgjOQZRlAvlWUbM8iCMb/Yt/IxjKJR8ia9NqYxJqJoFCnr1fNRNJCWTv/O6qwzYMtH2bu1PuseZTcGWqeN44fszisW9OdwZJvfKyZwzE4xysm0piRIz3gFoSOxLH5ciD9syoIwkJq96eBoKn8PxrvAQicWDDzxnDiBx+wxpnNjkRJG1AYSt33oblQBQwrlaVShjyg69VEFHVFs1LkuyDmNnxEeTvIHR0PBRB6RvQPK0PaFcNVVK/ZJSwUG/CFRQtNOMuB0EzTlHMHZBAuzT7bmZq/O5J5qXp+dWcjVry00F1rX5nhB3B8cMIYPJDFx/uJjhzKL2m/CX9bIinSVo1E02Nc1E5QXpPK5NkcR3plvXwd+Wrj4AC9g7K6uqDv7Flp2lgGPrwRp3AnSCNp7qkIR2dYLPC7CaxBlH9R4QqBgGCkabKln2eswPCKviYv4KK9i1k6zCI/tMNVnpdMvWsZUFxL9YYhpWIDjdoYZ3FghKkxcJqqRzvbq/TD26sMdh23SP7c5NPA/8uxmjgTO2Td6GPYWudShWoC0v0i1ZRqZutp8aeb6AYTdwYT8hzSmBNqNy/6Y+ta0SX9ieUnhq8rJywHWK26H5ir2l0T7n7Fb+/TEa+PP+4P1f4pT7w/1ubXmnR88/1t4WP2cp3742O9XZn4D5m//Ci/H683Wpf6/5CbAEkzozyRL3c8rH8HaqsIvlWcJkMZ3HagKBiYJ3xQSzoIPj8MUNOAKzMOL+m8DAF5K6R0=",
+    "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSlbu4G1W5oq6osGFJeif0D7oug+yIKiEcQVlKVvLlsQ0T5YRCk+tKUFQUihT3JnktrEHw+i++Uhc7/73XPOl++GweMMTLAgB0VowGWYh9cArgG8C/ABAGfBLjkL4g5jxIyKCOosbur5Y8Vf3gHZm74Bxlutn95P/Qyvt2xNwjkbtX/4RNj2BWs3qZ65Vg2rgw9fkPukVy7LsiPdkvQ8WZaOI6XnuI7reE5JOj8QbZNcj+JJzGDyIBLH2NPt1txs7olHppaAMJJnGEG9VJZtzCALxvxq38rHMIpGyZv02pjGmIiiUaSsV89H0UBaOv0Hq7POgC0fZW/X+qx7lN0YaJ02jh+yO69a0J/DkW1+r5jAMTvFKCfTmpIgPeMVhI7EsvhxIf60KQvCQGr2poOjqfw9GO8CC51YMPDEc+IEHrPHmM6NJUoYURtI3Pahu1EFDCmUp1GFPqLo1EcVdESxUee6IOc0fkZ4OMkfHA0FE3lE9h4oQ9sXwlVXrdhnLRUY8IdECU07yYDTTdCUcwRnEyzMPtmam70yk3uquTA7s5irX11sLrauzvGCuD84YAwfSGLi/MXHDmUWtd+Gv62RFekqR6NosG9qJigvSOXzbY4ivDPfvQn8tHDxAV7A2G1dUTf3LbTsLAMeXw3SuBmkEbT3VIUisq0XeVyE1yDKPqrxhEDBMFI02HLPstdheEReExfxUV7FrJ1mER7bYarPaqdftIypLiT6wxDTsADH7QwzuLFKVJi4QlQjne3V+2Hs1Yc7Dtukf21zaOB/5dnNHAmcs2/1MOwtcqlDtQBpf4lqKzQydaX58szCAYTdwYT8xzSmBNqtBX9MfWvapD+xsqzwdeXkcwHWK26H5ir2LaLdZezWPj/xxvgL/mD9v+LUh0N9rq955wfP/xUeVj/nqR8/9fuVmd+A+Ru/wSvxerN1qf8vuQawDBP6M8lS98vKJ7B2R+HXyrMESOP7DlQFA5OEbwoJZ8GHx2EKGnAZ5uEl/fcBAOWe6Wk=",
     "gear": [
       {
         "quality": "epic",
@@ -64,6 +64,49 @@
     "set_bonuses": null
   },
   "build": "enhancement",
+  "fight": {
+    "profile_version": "raid-v3",
+    "duration_seconds": 300,
+    "variation_seconds": 15
+  },
+  "fixed_tiers": [
+    {
+      "profile_version": "raid-v3",
+      "duration_seconds": 180,
+      "variation_seconds": 15,
+      "rows": [
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSnb7QbWbtlUUV/cgOJS9A9oXxTdB1lQNIK4giJ9c2lBRPtgEaX40JYWBCGFPsmdSWoTfzyI+uUhc7/73XPOl++GweMMTLAgB0VowBWYhxsANwHeBngPgLNgl5wFscoYMaMigjqLm3r+WPHnt0D2pm+D8Ubrx3dTP8GrLVuTcM5G7W8+EbZ9wdpNqmeuVcPq4MNn5D7plcuy7Ei3JD1PlqXjSOk5ruM6nlOSzvdE2yS3ongSM5g8iMQx9nS7NTebe+KRqUUgjOQZRlAvlWUbM8iCMb/Yt/IxjKJR8ia9NqYxJqJoFCnr1fNRNJCWTv/O6qwzYMtH2bu1PuseZTcGWqeN44fszisW9OdwZJvfKyZwzE4xysm0piRIz3gFoSOxLH5ciD9syoIwkJq96eBoKn8PxrvAQicWDDzxnDiBx+wxpnNjkRJG1AYSt33oblQBQwrlaVShjyg69VEFHVFs1LkuyDmNnxEeTvIHR0PBRB6RvQPK0PaFcNVVK/ZJSwUG/CFRQtNOMuB0EzTlHMHZBAuzT7bmZq/O5J5qXp+dWcjVry00F1rX5nhB3B8cMIYPJDFx/uJjhzKL2m/CX9bIinSVo1E02Nc1E5QXpPK5NkcR3plvXwd+Wrj4AC9g7K6uqDv7Flp2lgGPrwRp3AnSCNp7qkIR2dYLPC7CaxBlH9R4QqBgGCkabKln2eswPCKviYv4KK9i1k6zCI/tMNVnpdMvWsZUFxL9YYhpWIDjdoYZ3FghKkxcJqqRzvbq/TD26sMdh23SP7c5NPA/8uxmjgTO2Td6GPYWudShWoC0v0i1ZRqZutp8aeb6AYTdwYT8hzSmBNqNy/6Y+ta0SX9ieUnhq8rJywHWK26H5ir2l0T7n7Fb+/TEa+PP+4P1f4pT7w/1ubXmnR88/1t4WP2cp3742O9XZn4D5m//Ci/H683Wpf6/5CbAEkzozyRL3c8rH8HaqsIvlWcJkMZ3HagKBiYJ3xQSzoIPj8MUNOAKzMOL+m8DAF5K6R0=",
+          "build": "enhancement",
+          "race": "RaceDwarf",
+          "dps": {
+            "Mean": 90,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        }
+      ]
+    },
+    {
+      "profile_version": "raid-v3",
+      "duration_seconds": 420,
+      "variation_seconds": 15,
+      "rows": [
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSlbu4G1WzZVdF80oLgU/QPaF0X3QRYUjSCuoEjfXFoQ0T5YRCk+tKUFQUihT3JnktrEHw+i++Uhc7/73XPOl++GweMMTLAgB0VowGWYh1cBbgC8A/A+AGfBLjkLYpUxYkZFBHUWN/X8seIvb4PsTd8C483WT++lfobXWrYm4ZyN2j98Imz7grWbVM9cq4bVwYfPyX3SK5dl2ZFuSXqeLEvHkdJzXMd1PKcknR+ItkluRvEkZjB5EIlj7Ol2a24298QjU4tAGMkzjKBeKss2ZpAFY365b+VjGEWj5E16bUxjTETRKFLWq+ejaCAtnf6D1VlnwJaPsndqfdY9ym4MtE4bxw/ZnVcs6M/hyDa/V0zgmJ1ilJNpTUmQnvEKQkdiWfy4EH/alAVhIDV708HRVP4ejHeBhU4sGHjiOXECj9ljTOfGIiWMqA0kbvvQ3agChhTK06hCH1F06qMKOqLYqHNdkHMaPyM8nOQPjoaCiTwiexeUoe0L4aqrVuzTlgoM+EOihKadZMDpJmjKOYKzCRZmn2zNzV6ZyT3VvDY7s5CrX11oLrSuzvGCuD84YAwfSGLi/MXHDmUWtd+Cv62RFekqR6NosG9qJigvSOXzbY4ivDPfvQH8tHDxAV7A2B1dUbf3LbTsLAMeXwnSuB2kEbT3VIUisq0XeVyE1yDKPqzxhEDBMFI02FLPstdheEReExfxUV7FrJ1mER7bYarPSqdftIypLiT6wxDTsADH7QwzuLFCVJi4TFQjne3V+2Hs1Yc7Dtukf21zaOB/5dnNHAmcs2/1MOwtcqlDtQBpf5FqyzQydaX58sy1Awi7gwn5j2hMCTT/uj+mvjVt0p9YXlL4unLyuQDrFbdDcxX7K6LdZezWPjvx+vgL/mD9v+LUB0N9bq555wfP/xUeVj/nqR8/8fuVmd+A+Vu/wfV4vdm61P+X3ABYggn9mWSp+0XlY1hbVfi18iwB0vi+A1XBwCThm0LCWfDhcZiCBlyGeXhJ/30AD9bo8Q==",
+          "build": "enhancement",
+          "race": "RaceDwarf",
+          "dps": {
+            "Mean": 90,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        }
+      ]
+    }
+  ],
   "page_notes": [
     {
       "text": "Enhancement compares two-handers with a one-hander and either a shield or a held off-hand item. This version of wowsims does not simulate dual wield for Enhancement.",
@@ -79,7 +122,7 @@
     {
       "race": "RaceDwarf",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSnb7QbWbtlUUV/cgOJS9A9oXxTdB1lQNIK4giJ9c2lBRPtgEaX40JYWBCGFPsmdSWoTfzyI+uUhc7/73XPOl++GweMMTLAgB0VowBWYhxsANwHeBngPgLNgl5wFscoYMaMigjqLm3r+WPHnt0D2pm+D8Ubrx3dTP8GrLVuTcM5G7W8+EbZ9wdpNqmeuVcPq4MNn5D7plcuy7Ei3JD1PlqXjSOk5ruM6nlOSzvdE2yS3ongSM5g8iMQx9nS7NTebe+KRqUUgjOQZRlAvlWUbM8iCMb/Yt/IxjKJR8ia9NqYxJqJoFCnr1fNRNJCWTv/O6qwzYMtH2bu1PuseZTcGWqeN44fszisW9OdwZJvfKyZwzE4xysm0piRIz3gFoSOxLH5ciD9syoIwkJq96eBoKn8PxrvAQicWDDzxnDiBx+wxpnNjkRJG1AYSt33oblQBQwrlaVShjyg69VEFHVFs1LkuyDmNnxEeTvIHR0PBRB6RvQPK0PaFcNVVK/ZJSwUG/CFRQtNOMuB0EzTlHMHZBAuzT7bmZq/O5J5qXp+dWcjVry00F1rX5nhB3B8cMIYPJDFx/uJjhzKL2m/CX9bIinSVo1E02Nc1E5QXpPK5NkcR3plvXwd+Wrj4AC9g7K6uqDv7Flp2lgGPrwRp3AnSCNp7qkIR2dYLPC7CaxBlH9R4QqBgGCkabKln2eswPCKviYv4KK9i1k6zCI/tMNVnpdMvWsZUFxL9YYhpWIDjdoYZ3FghKkxcJqqRzvbq/TD26sMdh23SP7c5NPA/8uxmjgTO2Td6GPYWudShWoC0v0i1ZRqZutp8aeb6AYTdwYT8hzSmBNqNy/6Y+ta0SX9ieUnhq8rJywHWK26H5ir2l0T7n7Fb+/TEa+PP+4P1f4pT7w/1ubXmnR88/1t4WP2cp3742O9XZn4D5m//Ci/H683Wpf6/5CbAEkzozyRL3c8rH8HaqsIvlWcJkMZ3HagKBiYJ3xQSzoIPj8MUNOAKzMOL+m8DAF5K6R0=",
+        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSlbu4G1W5oq6osGFJeif0D7oug+yIKiEcQVlKVvLlsQ0T5YRCk+tKUFQUihT3JnktrEHw+i++Uhc7/73XPOl++GweMMTLAgB0VowGWYh9cArgG8C/ABAGfBLjkL4g5jxIyKCOosbur5Y8Vf3gHZm74Bxlutn95P/Qyvt2xNwjkbtX/4RNj2BWs3qZ65Vg2rgw9fkPukVy7LsiPdkvQ8WZaOI6XnuI7reE5JOj8QbZNcj+JJzGDyIBLH2NPt1txs7olHppaAMJJnGEG9VJZtzCALxvxq38rHMIpGyZv02pjGmIiiUaSsV89H0UBaOv0Hq7POgC0fZW/X+qx7lN0YaJ02jh+yO69a0J/DkW1+r5jAMTvFKCfTmpIgPeMVhI7EsvhxIf60KQvCQGr2poOjqfw9GO8CC51YMPDEc+IEHrPHmM6NJUoYURtI3Pahu1EFDCmUp1GFPqLo1EcVdESxUee6IOc0fkZ4OMkfHA0FE3lE9h4oQ9sXwlVXrdhnLRUY8IdECU07yYDTTdCUcwRnEyzMPtmam70yk3uquTA7s5irX11sLrauzvGCuD84YAwfSGLi/MXHDmUWtd+Gv62RFekqR6NosG9qJigvSOXzbY4ivDPfvQn8tHDxAV7A2G1dUTf3LbTsLAMeXw3SuBmkEbT3VIUisq0XeVyE1yDKPqrxhEDBMFI02HLPstdheEReExfxUV7FrJ1mER7bYarPaqdftIypLiT6wxDTsADH7QwzuLFKVJi4QlQjne3V+2Hs1Yc7Dtukf21zaOB/5dnNHAmcs2/1MOwtcqlDtQBpf4lqKzQydaX58szCAYTdwYT8xzSmBNqtBX9MfWvapD+xsqzwdeXkcwHWK26H5ir2LaLdZezWPj/xxvgL/mD9v+LUh0N9rq955wfP/xUeVj/nqR8/9fuVmd+A+Ru/wSvxerN1qf8vuQawDBP6M8lS98vKJ7B2R+HXyrMESOP7DlQFA5OEbwoJZ8GHx2EKGnAZ5uEl/fcBAOWe6Wk=",
         "gear": [
           {
             "quality": "epic",
@@ -205,7 +248,7 @@
   "rotation": {
     "upstream_file": "ui/specs/shaman/enhancement/defaults.siml"
   },
-  "schema_version": 6,
+  "schema_version": 7,
   "spec": "enhancement_shaman",
   "talent_comparison": [
     {
@@ -375,7 +418,7 @@
       "name": "Enhancement",
       "purpose": "Use the upstream melee and spell damage allocation.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSnb7QbWbtlUUV/cgOJS9A9oXxTdB1lQNIK4giJ9c2lBRPtgEaX40JYWBCGFPsmdSWoTfzyI+uUhc7/73XPOl++GweMMTLAgB0VowBWYhxsANwHeBngPgLNgl5wFscoYMaMigjqLm3r+WPHnt0D2pm+D8Ubrx3dTP8GrLVuTcM5G7W8+EbZ9wdpNqmeuVcPq4MNn5D7plcuy7Ei3JD1PlqXjSOk5ruM6nlOSzvdE2yS3ongSM5g8iMQx9nS7NTebe+KRqUUgjOQZRlAvlWUbM8iCMb/Yt/IxjKJR8ia9NqYxJqJoFCnr1fNRNJCWTv/O6qwzYMtH2bu1PuseZTcGWqeN44fszisW9OdwZJvfKyZwzE4xysm0piRIz3gFoSOxLH5ciD9syoIwkJq96eBoKn8PxrvAQicWDDzxnDiBx+wxpnNjkRJG1AYSt33oblQBQwrlaVShjyg69VEFHVFs1LkuyDmNnxEeTvIHR0PBRB6RvQPK0PaFcNVVK/ZJSwUG/CFRQtNOMuB0EzTlHMHZBAuzT7bmZq/O5J5qXp+dWcjVry00F1rX5nhB3B8cMIYPJDFx/uJjhzKL2m/CX9bIinSVo1E02Nc1E5QXpPK5NkcR3plvXwd+Wrj4AC9g7K6uqDv7Flp2lgGPrwRp3AnSCNp7qkIR2dYLPC7CaxBlH9R4QqBgGCkabKln2eswPCKviYv4KK9i1k6zCI/tMNVnpdMvWsZUFxL9YYhpWIDjdoYZ3FghKkxcJqqRzvbq/TD26sMdh23SP7c5NPA/8uxmjgTO2Td6GPYWudShWoC0v0i1ZRqZutp8aeb6AYTdwYT8hzSmBNqNy/6Y+ta0SX9ieUnhq8rJywHWK26H5ir2l0T7n7Fb+/TEa+PP+4P1f4pT7w/1ubXmnR88/1t4WP2cp3742O9XZn4D5m//Ci/H683Wpf6/5CbAEkzozyRL3c8rH8HaqsIvlWcJkMZ3HagKBiYJ3xQSzoIPj8MUNOAKzMOL+m8DAF5K6R0=",
+        "wowsims_link": "https://wowsims.com/forever/shaman/enhancement/#eJy8Vd9rI1UUnnPvTHJzEpPp3SSdXpc1G8kaBlPvTHbYdV8yGxXcB9km/njwKSlbu4G1W5oq6osGFJeif0D7oug+yIKiEcQVlKVvLlsQ0T5YRCk+tKUFQUihT3JnktrEHw+i++Uhc7/73XPOl++GweMMTLAgB0VowGWYh9cArgG8C/ABAGfBLjkL4g5jxIyKCOosbur5Y8Vf3gHZm74Bxlutn95P/Qyvt2xNwjkbtX/4RNj2BWs3qZ65Vg2rgw9fkPukVy7LsiPdkvQ8WZaOI6XnuI7reE5JOj8QbZNcj+JJzGDyIBLH2NPt1txs7olHppaAMJJnGEG9VJZtzCALxvxq38rHMIpGyZv02pjGmIiiUaSsV89H0UBaOv0Hq7POgC0fZW/X+qx7lN0YaJ02jh+yO69a0J/DkW1+r5jAMTvFKCfTmpIgPeMVhI7EsvhxIf60KQvCQGr2poOjqfw9GO8CC51YMPDEc+IEHrPHmM6NJUoYURtI3Pahu1EFDCmUp1GFPqLo1EcVdESxUee6IOc0fkZ4OMkfHA0FE3lE9h4oQ9sXwlVXrdhnLRUY8IdECU07yYDTTdCUcwRnEyzMPtmam70yk3uquTA7s5irX11sLrauzvGCuD84YAwfSGLi/MXHDmUWtd+Gv62RFekqR6NosG9qJigvSOXzbY4ivDPfvQn8tHDxAV7A2G1dUTf3LbTsLAMeXw3SuBmkEbT3VIUisq0XeVyE1yDKPqrxhEDBMFI02HLPstdheEReExfxUV7FrJ1mER7bYarPaqdftIypLiT6wxDTsADH7QwzuLFKVJi4QlQjne3V+2Hs1Yc7Dtukf21zaOB/5dnNHAmcs2/1MOwtcqlDtQBpf4lqKzQydaX58szCAYTdwYT8xzSmBNqtBX9MfWvapD+xsqzwdeXkcwHWK26H5ir2LaLdZezWPj/xxvgL/mD9v+LUh0N9rq955wfP/xUeVj/nqR8/9fuVmd+A+Ru/wSvxerN1qf8vuQawDBP6M8lS98vKJ7B2R+HXyrMESOP7DlQFA5OEbwoJZ8GHx2EKGnAZ5uEl/fcBAOWe6Wk=",
         "gear": [
           {
             "quality": "epic",

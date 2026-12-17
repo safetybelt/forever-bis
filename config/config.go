@@ -101,6 +101,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	FixedTierSeconds       []int
 	PageNotes              []PageNote
 	UpstreamDirectory      string
 	Alternatives           Alternatives
@@ -127,6 +128,7 @@ type TalentBuild struct {
 	Name          string
 	Purpose       string
 	Settings      *adapter.Settings
+	PresetPath    string
 	PresetGear    *adapter.EquipmentSpec
 	UpstreamFiles []string
 }
@@ -284,6 +286,11 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	if err != nil {
 		return Scenario{}, err
 	}
+	for i := range builds {
+		if builds[i].PresetPath == "" {
+			builds[i].PresetPath = gearFile(provenance.UpstreamFiles)
+		}
+	}
 	for _, note := range cfg.PageNotes {
 		if strings.TrimSpace(note.Text) == "" || strings.TrimSpace(note.Reason) == "" {
 			return Scenario{}, fmt.Errorf("page note requires text and reason")
@@ -292,7 +299,7 @@ func loadScenario(upstream adapter.Presets, def specDefinition, cfg scenarioConf
 	return Scenario{
 		PageNotes:         append([]PageNote{}, cfg.PageNotes...),
 		UpstreamDirectory: def.directory, Spec: cfg.Spec, Role: cfg.Role, DefaultRace: base.Player.Race, EligibleRaces: races, RaceFactions: factions,
-		FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
+		FixedTierSeconds: fight.fixedTierSeconds, FightProfile: cfg.FightProfile, FightProfileVersion: fight.version, FightProfileProvenance: fight.provenance,
 		BuffProfile: cfg.BuffProfile, BuffProfileVersion: buff.version,
 		Base: provenance, Builds: builds,
 		SupersededBridge: provenance.Source == SIML && len(cfg.Base.Bridge) != 0 && string(cfg.Base.Bridge) != "null",
@@ -367,10 +374,19 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 	return builds, nil
 }
 
+func gearFile(files []string) string {
+	for _, file := range files {
+		if strings.Contains(file, "/gear_sets/") {
+			return file
+		}
+	}
+	return files[0]
+}
+
 func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig, base *adapter.Settings) (TalentBuild, error) {
 	settings := pb.CloneOf(base)
 	files := []string{}
-	var rotationPath string
+	var rotationPath, presetPath string
 	preset := base.Player.Equipment
 	if cfg.BuildFile != "" {
 		if cfg.Talents != "" {
@@ -385,6 +401,7 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		if gear := build.GetPlayer().GetEquipment(); len(gear.GetItems()) > 0 {
 			preset = gear
+			presetPath = gearFile(buildFiles)
 		}
 		files = uniqueFiles(files, buildFiles)
 		if cfg.Rotation == "" {
@@ -412,13 +429,14 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		if err != nil {
 			return TalentBuild{}, err
 		}
+		presetPath = gearFiles[0]
 		preset = gear.GetPlayer().GetEquipment()
 		if len(preset.GetItems()) == 0 {
 			return TalentBuild{}, fmt.Errorf("%s: empty preset gear", cfg.PresetGear)
 		}
 		files = uniqueFiles(files, gearFiles)
 	}
-	return TalentBuild{BuildDetails: BuildDetails{Rotation: Rotation{UpstreamFile: rotationPath}}, PresetGear: preset, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
+	return TalentBuild{BuildDetails: BuildDetails{Rotation: Rotation{UpstreamFile: rotationPath}}, PresetGear: preset, PresetPath: presetPath, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
 }
 
 func validateOverrides(overrides []ItemOverride) error {

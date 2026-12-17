@@ -1032,7 +1032,7 @@
   "rotation": {
     "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
   },
-  "schema_version": 6,
+  "schema_version": 7,
   "spec": "protection_warrior",
   "talent_comparison": [
     {

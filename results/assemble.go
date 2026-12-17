@@ -72,6 +72,22 @@ func Assemble(input Assembly) error {
 			return err
 		}
 	}
+	for _, s := range input.Catalog.Scenarios {
+		list, ok := lists[listKey{s.Spec, DPS}]
+		if !ok || len(s.FixedTierSeconds) == 0 {
+			continue
+		}
+		encounter := s.Builds[0].Settings.Encounter
+		expected := search.FightView{ProfileVersion: s.FightProfileVersion, Duration: int(encounter.Duration), Variation: encounter.DurationVariation}
+		if list.Fight == nil || *list.Fight != expected || len(list.FixedTiers) != len(s.FixedTierSeconds) {
+			return fmt.Errorf("%s: incomplete DPS duration views", s.Spec)
+		}
+		for _, duration := range s.FixedTierSeconds {
+			if !slices.ContainsFunc(list.FixedTiers, func(t search.FixedTier) bool { return t.Duration == duration }) {
+				return fmt.Errorf("%s: missing %d-second tier inputs", s.Spec, duration)
+			}
+		}
+	}
 	if len(lists) == 0 {
 		return fmt.Errorf("no per-spec result files to assemble")
 	}
@@ -233,8 +249,34 @@ func objective(list List, result search.Result) *adapter.Estimate {
 
 func buildTierList(results map[listKey]search.Result, boundaries []config.TierBoundary) (TierList, error) {
 	var dps, tank []tierlist.Score
+	var fight *search.FightView
+	fixed := map[int][]tierlist.Score{}
+	views := map[int]search.FightView{}
 	for _, key := range sortedLists(results) {
 		result := results[key]
+		if key.List == DPS && result.Fight != nil {
+			if fight != nil && *fight != *result.Fight {
+				return TierList{}, fmt.Errorf("inconsistent canonical fights")
+			}
+			fight = result.Fight
+			for _, tier := range result.FixedTiers {
+				expected := *fight
+				expected.Duration = tier.Duration
+				if tier.FightView != expected || len(tier.Rows) != len(result.Builds) || tier.Duration == fight.Duration {
+					return TierList{}, fmt.Errorf("%s: mismatched fixed tier", result.Spec)
+				}
+				views[tier.Duration] = tier.FightView
+				for i, row := range tier.Rows {
+					b := result.Builds[i]
+					if b.ID != row.Build {
+						return TierList{}, fmt.Errorf("%s: missing fixed tier row for %s", result.Spec, b.ID)
+					}
+					score := buildScore(result, b, DPS)
+					score.Race, score.Estimate, score.GearSource, score.Duration, score.SampleCount = row.Race, row.DPS, &row.GearSource, tier.Duration, row.DPS.Samples
+					fixed[tier.Duration] = append(fixed[tier.Duration], score)
+				}
+			}
+		}
 		for _, build := range result.Builds {
 			switch key.List {
 			case DPS:
@@ -252,7 +294,22 @@ func buildTierList(results map[listKey]search.Result, boundaries []config.TierBo
 	if err != nil {
 		return TierList{}, err
 	}
-	return TierList{schemaVersion, dpsRanking, tankRanking}, nil
+	dpsRanking.FightView = fight
+	output := TierList{SchemaVersion: schemaVersion, DPS: dpsRanking, Tank: tankRanking}
+	for _, duration := range slices.Sorted(maps.Keys(fixed)) {
+		scores := fixed[duration]
+		if len(scores) != len(dps) {
+			return TierList{}, fmt.Errorf("incomplete %d-second scores", duration)
+		}
+		r, err := tierlist.Build("dps", scores, boundaries)
+		if err != nil {
+			return TierList{}, err
+		}
+		view := views[duration]
+		r.FightView = &view
+		output.Fixed = append(output.Fixed, r)
+	}
+	return output, nil
 }
 
 func buildScore(result search.Result, build search.BuildResult, list List) tierlist.Score {
@@ -269,10 +326,18 @@ func buildScore(result search.Result, build search.BuildResult, list List) tierl
 		},
 		Estimate: estimate(build.Best),
 	}
+	selectSet := func(race string, set search.Set) {
+		score.Race, score.Estimate = race, estimate(set)
+		if list == DPS && result.Fight != nil {
+			score.GearSource = &search.GearSource{Source: "searched", WowsimsLink: set.WowsimsLink}
+			score.SampleCount, score.Duration = score.Samples, result.Fight.Duration
+		}
+	}
+	selectSet(result.Race, build.Best)
 	if score.PublishedBuild {
-		score.Estimate = estimate(result.Best)
+		selectSet(result.Race, result.Best)
 		if other := result.OtherRace; other != nil {
-			score.Race, score.Estimate = other.Race, estimate(other.Best)
+			selectSet(other.Race, other.Best)
 		}
 		return score
 	}
@@ -290,7 +355,7 @@ func buildScore(result search.Result, build search.BuildResult, list List) tierl
 		}
 		candidate := estimate(row.Gear)
 		if gain > row.Change.ErrorPct && candidate.Mean > highest {
-			score.Race, score.Estimate = row.Race, candidate
+			selectSet(row.Race, row.Gear)
 			highest = candidate.Mean
 		}
 	}

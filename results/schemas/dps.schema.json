@@ -2,5 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bis.safetybelt.dev/schemas/dps.schema.json",
   "$ref": "list.schema.json",
+  "if":{"properties":{"schema_version":{"minimum":7}}},
+  "then":{"required":["fight","fixed_tiers"],"properties":{"fixed_tiers":{"minItems":2}}},
   "properties": {"best": {"properties": {"constraints": false}}}
 }

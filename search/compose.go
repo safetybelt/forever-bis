@@ -110,6 +110,27 @@ func (f targetFiles) build(id string) (BuildSearch, targetSnapshot, error) {
 // Compose reads finished winner artifacts unpacked into directories named by
 // target ID. Screen order breaks exact DPS ties, as in searchTalentBuilds.
 func Compose(s config.Scenario, dir string) (*Result, error) {
+	result, err := composeCanonical(s, dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, duration := range s.FixedTierSeconds {
+		var tier FixedTier
+		id := fmt.Sprintf("%s-fixed-%d", s.Spec, duration)
+		if err := readTarget(filepath.Join(dir, id), "tier.json", &tier); err != nil {
+			return nil, err
+		}
+		expected := *result.Fight
+		expected.Duration = duration
+		if tier.FightView != expected || len(tier.Rows) != len(s.Builds) {
+			return nil, fmt.Errorf("%s: incomplete or mismatched tier", id)
+		}
+		result.FixedTiers = append(result.FixedTiers, tier)
+	}
+	return result, nil
+}
+
+func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 	f := targetFiles{dir, map[string]bool{}}
 	id := s.Spec + "-screen"
 	if err := f.require(id); err != nil {
@@ -135,6 +156,9 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
+		if fight := canonicalFight(s); fight != nil && (snap.Fight == nil || *snap.Fight != *fight) {
+			return nil, fmt.Errorf("%s/%s: canonical checkpoint fight mismatch", s.Spec, build)
+		}
 		if snap.Spec != s.Spec || snap.Build != build || report.Build != build || snap.Race != s.DefaultRace {
 			return nil, fmt.Errorf("%s/%s: mismatched build output", s.Spec, build)
 		}
@@ -152,7 +176,7 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 			winner = snap
 		}
 	}
-	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec, BuildSearch: reports[winner.Build], Races: winner.Races}
+	result := &Result{Fight: canonicalFight(s), PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec, BuildSearch: reports[winner.Build], Races: winner.Races}
 	for _, b := range s.Builds {
 		report := reports[b.ID]
 		result.addBuild(b, report)

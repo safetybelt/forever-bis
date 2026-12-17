@@ -271,6 +271,7 @@ function finishFixture(t, measurements, prepareMeasurements, overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), "bis-partial-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, "config"));
+  cpSync("config/fight_profiles.json",join(dir,"config/fight_profiles.json"));
   writeFileSync(join(dir, "config/settings.json"), readFileSync("config/settings.json"));
   writeFileSync(join(dir, "go.mod"), readFileSync("go.mod"));
   const context = { logical: "100", revision: "frozen", continuation: 0, minutes: "", spec: "", build: "", pending: ["mage", "warlock"], ...overrides };

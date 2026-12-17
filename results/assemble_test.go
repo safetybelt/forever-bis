@@ -506,7 +506,11 @@ func fixtureResult(t *testing.T, spec string, list List, suffix int32) search.Re
 		floor := 150.0
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TPSMin: &floor, TPSRule: "melee_110"}
 	}
-	applyFixtureBuilds(t, &result, fixtureScenario(t, spec))
+	scenario := fixtureScenario(t, spec)
+	applyFixtureBuilds(t, &result, scenario)
+	if list == DPS {
+		addDurationFixture(t, &result, scenario)
+	}
 	return result
 }
 

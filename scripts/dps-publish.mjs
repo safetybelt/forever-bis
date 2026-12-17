@@ -100,6 +100,7 @@ function assemble() {
   const metadata = join(root,"metadata.json");
   save(metadata,{run_id:report.run_id,timestamp:report.as_of,commit:report.revision,upstream_commit:report.pin,
     status:report.status,wall_seconds:report.wall_seconds,runner_seconds:report.runner_seconds,
+    continuations:report.continuation,duration_runner_seconds:report.duration_runner_seconds,
     targets:measurements(report),source_runs:sourceRuns});
   bis("-assemble",metadata,"-output",output,...(published?["-previous",output]:[]),composed,
     ...Object.keys(sourceRuns).map(spec=>join(output,"specs",spec)));
@@ -135,7 +136,7 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   for (const [spec,s] of Object.entries(run.specs)) {
     if (s.status==="pending") { body.push(`| ${spec} | Coming soon | | | | | Pending |`); continue; }
     const list = lists[spec];
-    const tier = tiers.find(r=>r.spec===spec);
+    const tier = tiers.find(r=>r.spec===spec && (r.build===list.build || !r.build));
     body.push("| "+[spec,list.build,list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
   body.push("","## Checks","");
@@ -151,6 +152,14 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
     body.push(`- ${name} passed ${rows.filter(c=>c.passed).length} of ${rows.length} comparisons.`);
   }
   body.push("",`Wall hours ${(run.wall_seconds/3600).toFixed(2)} · Runner hours ${(run.runner_seconds/3600).toFixed(2)} · Continuations ${report.continuation}`,"");
+  if (run.duration_runner_seconds) {
+    body.push("| DPS work | Runner seconds |","|---|---:|");
+    for (const [duration,seconds] of Object.entries(run.duration_runner_seconds)) {
+      const kind = Number(duration) === lists[Object.keys(lists)[0]].fight.duration_seconds ? "canonical search" : "fixed gear";
+      body.push(`| ${Number(duration)/60} min ${kind} | ${seconds.toFixed(2)} |`);
+    }
+    body.push("");
+  }
   const runs = new Set([report.run_id,...report.segments.map(s=>s.workflow_run),report.workflow_run]);
   for (const id of runs) body.push(`[Workflow run ${id}](${runURL}${id})`);
   body.push("","Merging publishes to bis.safetybelt.dev through Vercel.");

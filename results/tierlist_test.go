@@ -42,6 +42,16 @@ func TestTierListFromBuilds(t *testing.T) {
 	rogue := load("rogue/dps")
 	rogue.Best.Metrics.DPS.Mean = 103.6
 	rogue.Build, rogue.Builds[0].ID = "fire", "fire" // IDs are local to a spec.
+	for i := range rogue.FixedTiers {
+		rogue.FixedTiers[i].Rows[0].Build = "fire"
+	}
+	// Three overlapping 180-second intervals span the configured boundary.
+	for i := range mage.FixedTiers[0].Rows {
+		r := &mage.FixedTiers[0].Rows[i]
+		r.DPS.Mean = map[string]float64{"fire": 100, "arcane": 99.6, "frost": 97}[r.Build]
+		r.DPS.Error95 = .35
+	}
+	rogue.FixedTiers[0].Rows[0].DPS = adapter.Estimate{Mean: 99.2, Error95: .35, Samples: 200}
 	results := map[listKey]search.Result{{"mage", DPS}: mage, {"rogue", DPS}: rogue}
 	calls := 0
 	session := adapter.SimulationSession{Directory: t.TempDir(), Identity: &adapter.SimIdentity{}, Deadline: time.Unix(1, 0), OnBoundary: func(string, time.Duration) { calls++ }}
@@ -65,6 +75,31 @@ func TestTierListFromBuilds(t *testing.T) {
 		{BuildInfo: tierlist.BuildInfo{Spec: "mage", Build: "frost", BuildName: "Frost", Race: "RaceGnome", SearchedRace: "RaceHuman", Screened: true}, Value: 103.7, Error95: .8, Rank: 1, Tier: "S", Tie: true},
 		{BuildInfo: tierlist.BuildInfo{Spec: "rogue", Build: "fire", BuildName: "Combat Sinister Strike", Race: "RaceHuman", SearchedRace: "RaceHuman", PublishedBuild: true}, Value: 103.6, Error95: .5, Rank: 1, Tier: "S", Tie: true},
 		{BuildInfo: tierlist.BuildInfo{Spec: "mage", Build: "fire", BuildName: "Fire", Race: "RaceHuman", SearchedRace: "RaceHuman"}, Value: 97, Error95: .5, Rank: 4, Tier: "A"},
+	}
+	links := []string{mage.OtherRace.Best.WowsimsLink, "", rogue.Best.WowsimsLink, ""}
+	for _, b := range mage.Builds {
+		if b.ID == "fire" {
+			links[3] = b.Best.WowsimsLink
+		}
+		if b.ID == "frost" {
+			for _, r := range b.Races {
+				if r.Race == "RaceGnome" {
+					links[1] = r.Gear.WowsimsLink
+				}
+			}
+		}
+	}
+	for i := range want {
+		want[i].GearSource = &search.GearSource{Source: "searched", WowsimsLink: links[i]}
+		want[i].SampleCount, want[i].Duration = 200, 300
+	}
+	if len(got.Fixed) != 2 || got.Fixed[1].Entries[0].Source != "pinned_preset" || got.Fixed[1].Entries[0].Build != "frost" {
+		t.Fatalf("unexpected 7 min winner")
+	}
+	for i, entry := range got.Fixed[0].Entries {
+		if i < 3 && (entry.Rank != 1 || entry.Tier != "S" || !entry.Tie) || i == 3 && (entry.Rank != 4 || entry.Tier != "A" || entry.Tie) {
+			t.Fatalf("incorrect connected 180-second ranks: %+v", entry)
+		}
 	}
 	if !reflect.DeepEqual(got.DPS.Entries, want) {
 		t.Fatalf("DPS rows:\n%+v\nwant:\n%+v", got.DPS.Entries, want)

@@ -3,7 +3,12 @@
   "$id": "https://bis.safetybelt.dev/schemas/list-fields.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3, 4, 5, 6]},
+    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7]},
+    "fight":{"$ref":"#/$defs/fight"},
+    "fixed_tiers":{"type":"array","items":{"$ref":"#/$defs/fight","required":["rows"],"properties":{
+      "rows":{"type":"array","items":{"type":"object","required":["build","race","dps","gear_source","wowsims_link"],
+        "properties":{"dps":{"$ref":"common.schema.json#/$defs/estimate"},"gear_source":{"enum":["searched","pinned_preset"]}}}}
+    }}},
     "page_notes": {"type": "array", "items": {
       "type": "object", "additionalProperties": false, "required": ["text", "reason"],
       "properties": {"text": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}
@@ -53,6 +58,9 @@
   },
   "else": {"properties": {"alternative_slots": false, "other_race_bis": {"required": ["alternatives"]}}},
   "$defs": {
+    "fight":{"type":"object","required":["duration_seconds","variation_seconds","profile_version"],"properties":{
+      "duration_seconds":{"type":"integer","minimum":1},"variation_seconds":{"type":"number","minimum":0},"profile_version":{"type":"string","minLength":1}
+    }},
     "setDetails": {"$dynamicAnchor": "setDetails"},
     "itemDetails": {"$dynamicAnchor": "itemDetails"},
     "buildDetails": {"$dynamicAnchor": "buildDetails"},

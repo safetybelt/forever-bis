@@ -217,6 +217,10 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 	return result, err
 }
 
+// UseFixedEstimate avoids a calibration sim on targets that only measure fixed gear.
+// Use the configured ranking cost per iteration to budget their calls.
+func (s *SimulationSession) UseFixedEstimate() { s.perIteration = s.BulkPerIteration }
+
 func (s *SimulationSession) Calibrate(id string, settings *Settings) error {
 	const iterations = 100
 	r := RaidSim(id, SoloRaidRequest(settings, iterations))

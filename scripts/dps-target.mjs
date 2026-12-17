@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
@@ -20,6 +20,7 @@ const outputName = id => "winner-"+env.LOGICAL+"-"+id;
 const digest = s => createHash("sha256").update(s).digest("hex").slice(0,16);
 
 export function taskID(task) {
+  if (task.kind === "fixed") return [task.spec, "fixed", task.duration].join("-");
   if (task.kind === "bonus") return task.input+"-without-"+digest(task.bonus);
   if (task.kind === "race") return [task.spec,task.build,"race",task.referenceRace].join("-");
   return [task.spec, task.build, task.kind].filter(Boolean).join("-");
@@ -47,6 +48,14 @@ export function run(simulate = spawnSync) {
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
   const expected=audit?.targets.find(row=>row.id===id);
   if (!existsSync(join(reports,"output","done"))) {
+    if (t.kind === "fixed") {
+      const input = join(reports,"input");
+      mkdirSync(input,{recursive:true});
+      for (const name of readdirSync(winners)) {
+        const prefix = outputName("");
+        if (name.startsWith(prefix)) renameSync(join(winners,name),join(input,name.slice(prefix.length)));
+      }
+    }
     const scenario = json("config/scenarios/"+t.spec+".json");
     const job = {...t, build:t.build || scenario.builds[0].id};
     let reference = "";
@@ -136,6 +145,11 @@ function select() {
   if (!rows.length || rows.some(r=>!r)) return;
   rows.sort((a,b)=>b.snap.metrics.dps.Mean-a.snap.metrics.dps.Mean);
   const best = rows[0];
+  if (env.PUBLISH === "true") {
+    const scenario=json("config/scenarios/"+spec+".json");
+    const profile=json("config/fight_profiles.json")[scenario.fight_profile];
+    out("fixed",profile.fixed_tier_seconds.map(duration=>({spec,kind:"fixed",duration})));
+  }
   out("best",taskID(best.task));
   out("complete",true);
   const lead = rows.find(r=>r.task.leader);

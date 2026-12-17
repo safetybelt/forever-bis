@@ -8,15 +8,19 @@ function normalizeManifest(data, differentCache) {
   const text = data.toString("utf8");
   JSON.parse(text);
   const scalar = /"(?:\\.|[^"\\])*"|[-\d.eE+]+|[{}[\]:,]|true|false|null/g;
+  let durationTotals = false;
   let depth = 0, key, afterColon = false;
   return Buffer.from(text.replace(scalar, token => {
-    if (token === "{" || token === "[") depth++;
-    else if (token === "}" || token === "]") depth--;
+    if (token === "{" || token === "[") {
+      if (depth===1 && key==='"duration_runner_seconds"') durationTotals=true;
+      depth++;
+    }
+    else if (token === "}" || token === "]") { depth--; if (depth===1) durationTotals=false; }
     else if (token === ":") { afterColon = true; return token; }
     else if (afterColon) {
       afterColon = false;
       if (depth === 1 && (key === '"run_id"' || key === '"timestamp"')) return '""';
-      if ((key === '"wall_seconds"' || key === '"runner_seconds"') && /^-?\d/.test(token)) return "0";
+      if ((durationTotals || key === '"wall_seconds"' || key === '"runner_seconds"') && /^-?\d/.test(token)) return "0";
       if (differentCache && ['"sims_run"','"iterations"','"cache_hits"'].includes(key) && /^-?\d/.test(token)) return "0";
     }
     afterColon = false;

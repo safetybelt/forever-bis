@@ -3,16 +3,27 @@
   "$id": "https://bis.safetybelt.dev/schemas/tierlist.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3, 4, 5, 6]},
+    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7]},
     "dps": {"$ref": "#/$defs/ranking", "properties": {"metric": {"const": "dps"}}},
+    "fixed_dps": {"type":"array","items":{"$ref":"#/$defs/ranking"}},
     "tank": {"$ref": "#/$defs/ranking", "properties": {"metric": {"const": "tps"}}}
   },
+  "if":{"properties":{"schema_version":{"minimum":7},"dps":{"properties":{"status":{"const":"complete"}}}}},
+  "then":{"required":["fixed_dps"],"properties":{
+    "dps":{"$ref":"#/$defs/durationRanking"},"fixed_dps":{"minItems":2,"items":{"$ref":"#/$defs/durationRanking"}}
+  }},
   "required": ["schema_version", "dps", "tank"],
   "additionalProperties": false,
   "$defs": {
+    "durationRanking":{"required":["profile_version","duration_seconds","variation_seconds"],"properties":{
+      "metric":{"const":"dps"},"entries":{"items":{"required":["build","gear_source","samples","wowsims_link","duration_seconds"]}}
+    }},
     "ranking": {
       "type": "object",
       "properties": {
+        "duration_seconds": {"type":"integer","minimum":1},
+        "variation_seconds":{"type":"number","minimum":0},
+        "profile_version":{"type":"string","minLength":1},
         "metric": {"type": "string"},
         "status": {"enum": ["complete", "pending"]},
         "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}}
@@ -33,6 +44,12 @@
         "searched_race": {"type": "string", "minLength": 1},
         "screened": {"type": "boolean"},
         "published_build": {"type": "boolean"},
+        "gear_source": {"enum":["searched","pinned_preset"]},
+        "samples": {"type":"integer","minimum":1},
+        "wowsims_link":{"type":"string","pattern":"^https://wowsims\\.com/forever/"},
+        "preset_path":{"type":"string","minLength":1},
+        "preset_pin":{"type":"string","minLength":1},
+        "duration_seconds":{"type":"integer","minimum":1},
         "value": {"type": "number", "exclusiveMinimum": 0},
         "error_95": {"type": "number", "minimum": 0},
         "rank": {"type": "integer", "minimum": 1},
@@ -40,7 +57,10 @@
         "tie": {"type": "boolean"}
       },
       "required": ["spec", "value", "error_95", "rank", "tier", "tie"],
+      "if":{"required":["gear_source"],"properties":{"gear_source":{"const":"pinned_preset"}}},
+      "then":{"required":["preset_path","preset_pin"]},
       "dependentRequired": {
+        "gear_source":["samples","wowsims_link","duration_seconds"],
         "build": ["build_name", "race", "searched_race", "screened", "published_build"],
         "build_name": ["build"],
         "race": ["build"],

@@ -146,6 +146,7 @@ jobs:
     if: always() && needs.best-full.outputs.best && !failure() && !cancelled()
     runs-on: ubuntu-latest
     outputs:
+      fixed: ${{ steps.pick.outputs.fixed }}
       races: ${{ steps.pick.outputs.races }}
       ready: ${{ steps.pick.outputs.complete }}
     steps:
@@ -167,8 +168,16 @@ jobs:
       matrix: {task: "${{ fromJSON(needs.winner.outputs.races) }}"}
     uses: ./.github/workflows/dps-race.yml
     with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
-  finished:
+  fixed-tiers:
     needs: [winner,final-race,full-0-children,full-1-children,full-2-children,full-3-children,local-0-children,local-1-children,local-2-children]
+    if: always() && !failure() && !cancelled() && needs.winner.outputs.fixed
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.winner.outputs.fixed) }}"}
+    uses: ./.github/workflows/dps-target.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ inputs.context }}"}
+  finished:
+    needs: [fixed-tiers,winner,final-race,full-0-children,full-1-children,full-2-children,full-3-children,local-0-children,local-1-children,local-2-children]
     if: always() && !failure() && !cancelled() && needs.winner.outputs.ready == 'true' && (needs.final-race.result == 'skipped' || needs.final-race.result == 'success')
     runs-on: ubuntu-latest
     steps:

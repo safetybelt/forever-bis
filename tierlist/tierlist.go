@@ -9,9 +9,13 @@ import (
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/search"
 )
 
 type BuildInfo struct {
+	*search.GearSource
+	SampleCount    int32  `json:"samples,omitempty"`
+	Duration       int    `json:"duration_seconds,omitempty"`
 	Spec           string `json:"spec"`
 	Build          string `json:"build"`
 	BuildName      string `json:"build_name"`
@@ -36,6 +40,7 @@ type Entry struct {
 }
 
 type Ranking struct {
+	*search.FightView
 	Metric  string  `json:"metric"`
 	Status  string  `json:"status"`
 	Entries []Entry `json:"entries"`

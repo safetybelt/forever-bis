@@ -57,7 +57,12 @@ func TestDPSAcceptance(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i, b := range s.Builds {
-				check, err := presetCheck(s, b, s.DefaultRace, r.Builds[i].Best.Metrics, c.Ranking, liveSimulations{})
+				all := indexPool(pools[s.Spec])
+				_, pair, ok := all.eligiblePreset(b)
+				if !ok {
+					continue
+				}
+				check, err := presetCheck(s, b, pair, s.DefaultRace, r.Builds[i].Best.Metrics, c.Ranking, liveSimulations{})
 				if err != nil {
 					t.Fatal(err)
 				}

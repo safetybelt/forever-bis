@@ -9,7 +9,7 @@ import (
 	"github.com/safetybelt/forever-bis/tierlist"
 )
 
-const schemaVersion = 6
+const schemaVersion = 7
 
 type List string
 
@@ -68,16 +68,18 @@ type WeeklyAudit struct {
 
 // Metadata is provided by the caller so assembly never reads the clock or Git.
 type Metadata struct {
-	RunID          string            `json:"run_id"`
-	Timestamp      time.Time         `json:"timestamp"`
-	UpstreamCommit string            `json:"upstream_commit"`
-	Commit         string            `json:"commit"`
-	Status         Status            `json:"status"`
-	WallSeconds    float64           `json:"wall_seconds"`
-	RunnerSeconds  float64           `json:"runner_seconds"`
-	Targets        map[string]Target `json:"targets"`
-	SourceRuns     map[string]string `json:"source_runs,omitempty"`
-	ChangeReason   ChangeReason      `json:"change_reason,omitempty"`
+	DurationRunnerSeconds map[int]float64   `json:"duration_runner_seconds,omitempty"`
+	Continuations         int               `json:"continuations"`
+	RunID                 string            `json:"run_id"`
+	Timestamp             time.Time         `json:"timestamp"`
+	UpstreamCommit        string            `json:"upstream_commit"`
+	Commit                string            `json:"commit"`
+	Status                Status            `json:"status"`
+	WallSeconds           float64           `json:"wall_seconds"`
+	RunnerSeconds         float64           `json:"runner_seconds"`
+	Targets               map[string]Target `json:"targets"`
+	SourceRuns            map[string]string `json:"source_runs,omitempty"`
+	ChangeReason          ChangeReason      `json:"change_reason,omitempty"`
 }
 
 type Spec struct {
@@ -94,7 +96,8 @@ type Run struct {
 }
 
 type TierList struct {
-	SchemaVersion int              `json:"schema_version"`
-	DPS           tierlist.Ranking `json:"dps"`
-	Tank          tierlist.Ranking `json:"tank"`
+	Fixed         []tierlist.Ranking `json:"fixed_dps,omitempty"`
+	SchemaVersion int                `json:"schema_version"`
+	DPS           tierlist.Ranking   `json:"dps"`
+	Tank          tierlist.Ranking   `json:"tank"`
 }

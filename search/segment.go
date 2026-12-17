@@ -14,7 +14,7 @@ import (
 
 type segmentBoundary string
 
-func withSegment(c *config.Catalog, tree adapter.Presets, b config.TalentBuild, dir string, task Target, execute func() error) (err error) {
+func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenario, b config.TalentBuild, dir string, task Target, execute func() error) (err error) {
 
 	identity, err := adapter.FingerprintSim(tree, adapter.LoadItemDatabase(), b.Settings.Player.Class.String(), c.ClassDirectories)
 	if err != nil {
@@ -23,6 +23,7 @@ func withSegment(c *config.Catalog, tree adapter.Presets, b config.TalentBuild, 
 	if expected := os.Getenv("SIM_FINGERPRINT"); expected != "" && expected != identity.Fingerprint {
 		return fmt.Errorf("restored fingerprint %q, loaded %q", expected, identity.Fingerprint)
 	}
+	identity.Fingerprint += "/" + scenario.FightProfileVersion
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
@@ -85,6 +86,10 @@ func withSegment(c *config.Catalog, tree adapter.Presets, b config.TalentBuild, 
 		return err
 	}
 	defer closeSession()
+	if task.Kind == "fixed" {
+		session.UseFixedEstimate()
+		return execute()
+	}
 	if err := session.Calibrate(task.Spec+"/"+task.Build, b.Settings); err != nil {
 		return err
 	}

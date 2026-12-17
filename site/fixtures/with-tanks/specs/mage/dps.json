@@ -461,7 +461,7 @@
     ]
   },
   "best": {
-    "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9Qg8KuYv8IhDUrcUAaT/9dJF/CNLFvVsIVwfnMs1fBtS3ntTENGbgm8h8uFO5iMuZNk8cDmZZnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOFgXAky5oEN2uyzBIwjSlWQboYW05JY8q/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q8seVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/C4Knu4czgWTMk60hKiwJZCNLFfM6yQMY0SmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXOsqD2eSLNuG9Aredq6GbywctnhkGmsHOigPUK0p6b9wgIxscY7ZuSNkvNZLV4g3lRrkCh1UMwaLuLjeJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sZvIs95RrhWx28nz92yZf0dRh5hA+BE33JQ20udUuX9N2+lUT026eJGs7yviTTI+ykPJyHOm/WN8Pvq07sqW886K/1fR+GBdn7vz9r4V+0+h1T1n47snTklZOGkMzXzFpcCx7kxv6Hj3uTOnh8eBSVTrJ/6PZp8lH2P+pYt88iQDSy+Mok0KBJn3zCi0wEE7UkijH0O4qP8YALsVr74=",
+    "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5hB4Uchf5RSCoW4sB0n766SL/CKSL+7cRrg7OZZq/9KtvPanxKUzDN575cLdyEVcybZ44HMywOmWruLLj8URMxRKxmJ2IRW1bKaUSUaUSc0x/xfgSW+Jkk1/6iAcL/eFIljUJbtZkmSVgGpOsgnQxupySxqR/xawgnVg0RntISDeWK3T8lpcrdKzytpV4o8upsJVlmwRfSyhVmVtlPVVFKoVush5N+slHPKYalhAgY/+FgVPdw5mBc2ZI1pGUFgWyEKSL+ZxlgYwplMT2auZmuXFd1l1UfOw0wzK0pjC+wTuBuN5VHs4kWbYN6RW87VwN31w4bPHIFNYOdFAeoFpT0n/hABnZ4hwzc0fIeK2XrhBvKjXIFTqoZhQWcXGjS7qbVpQ3bW1tMA/Jdtoht3tSq3zP9QZ33XKTX2h9YreQZ70jXCtit5Pn79ky/46iDjGB8GNuuCltdsipcv+attOpnpxw8SJZf6aIN8n4CA8lI7NM+8f4fPRZ3dUt550V/6+i8eG6Pvfm7X0r9p9Cq3vOxndPnZKycNIYnP6KS4Fj3Zne0PHuobOnh8eACVTrJ/6PZp8nn2D+pYt88iQDSy+MoE0KBJn3zCi0wEE7UkijD4O4qP8YAEJ4sAo=",
     "gear": [
       {
         "quality": "epic",
@@ -574,11 +574,100 @@
     ]
   },
   "build": "arcane",
+  "fight": {
+    "profile_version": "raid-v3",
+    "duration_seconds": 300,
+    "variation_seconds": 15
+  },
+  "fixed_tiers": [
+    {
+      "profile_version": "raid-v3",
+      "duration_seconds": 180,
+      "variation_seconds": 15,
+      "rows": [
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9Qg8KuYv8IhDUrcUAaT/9dJF/CNLFvVsIVwfnMs1fBtS3ntTENGbgm8h8uFO5iMuZNk8cDmZZnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOFgXAky5oEN2uyzBIwjSlWQboYW05JY8q/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q8seVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/C4Knu4czgWTMk60hKiwJZCNLFfM6yQMY0SmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXOsqD2eSLNuG9Aredq6GbywctnhkGmsHOigPUK0p6b9wgIxscY7ZuSNkvNZLV4g3lRrkCh1UMwaLuLjeJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sZvIs95RrhWx28nz92yZf0dRh5hA+BE33JQ20udUuX9N2+lUT026eJGs7yviTTI+ykPJyHOm/WN8Pvq07sqW886K/1fR+GBdn7vz9r4V+0+h1T1n47snTklZOGkMzXzFpcCx7kxv6Hj3uTOnh8eBSVTrJ/6PZp8lH2P+pYt88iQDSy+Mok0KBJn3zCi0wEE7UkijH0O4qP8YALsVr74=",
+          "build": "arcane",
+          "race": "RaceHuman",
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        },
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NJFnUOrEMGvnMgfNoR/n3F8nx1c3oQXGavPbrfR38GpztNMBAeyyQsktl0q+67mu65aLRdcv+yr1vJJXLnsl3ztg+ueMt9mRQQ9TQhrEM2dzdiVkDyEXTsgeQBC5kGURBK4zgzju1yS2/srWEyo7mZYm6cSKXqyCJ9P/RmWsq7Jfs2+HbARBDIVsAPllKt1emaQEGe6w6y+S3ZXZSNt9IbuKXOBxNGojHdPF/bJAGacHdcEmtc6rP9CGe4gebzzXyE/Mz88til6ZplQISDq+tWtZcFsTN6SM+kzB26CpMQTlNhjE79TGRF7epGvOFTQFttQbbtc6lBEVcKchBmU/XXdyCKJnD1LEcWtSsIxhgSIQ+Crgdk24cpj6hU1Z5yqCSO6B2VlC1Qk8wp/h3AD86atHRUHeF7F1kdyN2O/9Md7dr/vXiKSM/bW4M3LhVJKoXMCPzh4T98rrr4BFHF9/RvY6aTQjjxJkEK9UBpw3oXOsstBysmiK1N65R90F4zv6pX0JKd5dsXKi75+982PvrskrRMdmIjrGgr9f9Vnte/YGnLKpZa5FeDA45d+w3/jvsKkMIYZgf8CTqqQtzQS9KmracJBbX1P4tFqYifBltbTM81XnE6bdZfzwxM7N1/peDOLf/ysG378w550j/06c/1eoKDsHv/4w6CpjUIeF1i/wcurJRnMqP9F4/tnpF1YA1iCnP9VTDD+ubsPRocJp9WkGrP7FMoxKhAzrfClduAUBPALjUIdZWICX9D8HANNTwyw=",
+          "build": "frost",
+          "race": "RaceGnome",
+          "dps": {
+            "Mean": 98.5,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        },
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS9V/ZR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDIJsc4",
+          "build": "fire",
+          "race": "RaceGnome",
+          "dps": {
+            "Mean": 97,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        }
+      ]
+    },
+    {
+      "profile_version": "raid-v3",
+      "duration_seconds": 420,
+      "variation_seconds": 15,
+      "rows": [
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFGEYnuf7Zt1v3qVcp7/xU2Td8qeNrW93m9AuOwmRleEW0aGDrGblgqSERXhKKTACL0Whp7CIEIraLq0QdDRIiMA6VSIdOhTsEoR0itlZXT1Ul+qZw7x/z/P+HD6qFQjCQgjNSKMPg7gMjAF3gAeAKYpZ1gJ5zSf0oJC7yC8CQd1aCJD2y08X+UcgXdy/jXB1cDbT/LVffe9JjU9hGr7xzMe7lQu4kmnzxOFghtUpW8WVHY8nYiqWiMXsRCxq20oplYgqlZhl+mvGF9kiJ5v80kc8WOgPR7KsSXCzJsssAdOYZBWki9GllDQm/ctmBenEojHaQ0K6sVyh44+8XKFjhbetxBtdSoWtLNsk+GpCqcrcKuupKlIpdJP1aNJPPuIx1bCIABn7Lw6c6h7KDJwzQ7KOpLQokIUgXczlLAtkTKEktlczN8uNa7LuouJTpxmWoVWF8Q3eCcT1rvJwJsmybUiv4F3nSvjm/GGLR6aweqCD8gDVmpLWhQNkZItzzMweIeONXrpCvKnUIFfooJpRWMTFjS7pblpR3rS1tcE8JNtph9zuSa3wPdcb3HXLTX6j9ZndQp71jnCtiN1Onn9gS/wHijrEBMKPueGmNGfYqXL/mrbTqZ6ccPEyWX+miLfJ+AgPJSMvmPaf8eXos7qrWy44y/4/RePDNX3uzdn7lu2/hVb3nI3vnzolZeGkMTj9DcOBY92Z3tDx7vNnTw+NAROo1k+sj2afJ59g7pWLfPIkA0vPj6BNCgSZ98wotMBBO1JIow+DuKT/HABsoa+S",
+          "build": "arcane",
+          "race": "RaceHuman",
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        },
+        {
+          "gear_source": "pinned_preset",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VF1oHGUXnued2ZmzZ7/NTt60yezbfnWzJjEMJMzuOqZpL3YaLAgqG6V44YVkQ6MNxDZYRemV8Qd6VQWx2Ihgm15I/GtWkBoQJVKIaCA3KhT8ISBYWDVpUYsXIu/sjqUivfHnuTln3/Oc55zzLAzvJLjwUMAgJnAIs3gSOA68CrwGSIqrYjfUBw5ZLqnH2aFfmllvs4sdevptePMRW3S1mWWLXl532abVw94bY+zQVjPrbe1lhy43s96CwxZ9+xzYoZ+S7ivNrGZadHLdZYs+egts0bvrLpv0/MNs0znH+2EvG2zR2RdRzLur04PfzwQ/T46fOINFpE5Mf72Q+wbPTI+1lkSEZdFbDirlchiUgiAIKkNDQVgJdVoqlUuVSqkcllaFtS4yG2Itxbezo1JsulszxdGGuI1M6TfELQSZb4hugqR5kWKTLtQULf6RzTs6uzSlbLZYDJUSFbo09XdU9rdVLtSKexpihCAHG6KfzBuptHtVmh1OBcNBeJSLbZnTuWJPQ2wjU9LFeNTpXEKXN6tedv0OsqSYNFqvYf8G/sd8d/1wvXDgyJGZo7JT5TjTALFFryx7HvYYcqdScZ8tzQ0YegyjsoEUm/tq+2VB7eLtfhfZkhb1Gy3VWpQRHeh8XQ6oPt7h5wmyYwUZNmlhUgo35UETGKEOtFSTgRrmPlnkbn8bQaZXYLeW0HVGiekyrhlAP35xp+xVN8VsS6aXY/brv42392v/NTKtEn890x+57lRWpF2g97bukv9XO56Cxya98IDq9HNkxx45nGJzdLTffwmtY7WFnt9NtsysXPOovWByR58q3oCU7K5Zednz196FiXfbVRfzRduJj/Hw56s+qX0nTmJTHJwzjRi3RpvmV+Kq+SvOaENYEIrnzLQuGdGxqFNHwxiO8vOnND6u9j4Y4/Nqec4sVP0PhfEfo3nP+V3P9jwWJb//VQy8ed2cs2vhviT/pzCq7Rz48p2orUzRBGYXr+BY5t769MHCgfojD009ehw4hbx1X8dQ4/3qEtY+1dis3i8gJj6bw5giuKL1cQ6wGxHuwDgmcAizeML6fQA/feWV",
+          "preset_path": "ui/specs/mage/dps/gear_sets/preraidFrost.gear.json",
+          "preset_pin": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
+          "build": "frost",
+          "race": "RaceHuman",
+          "dps": {
+            "Mean": 118.5,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        },
+        {
+          "gear_source": "searched",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0iVom3xVEsDHoKHRBL0FEyIQci/9eIuCMGTgQghYIRAsiI55JDAroGQ5BS+2Vk1ED0l+c3he2/ee7/fe+9jBuso+MGAADRDEoZhDP4FmAY4A3ABgFEnStqBr3ip5qf8UyyjPr9mbPtQOfTRaP4SoEbPn4ZgrX891fxoRDwZ7JtZgCXwzKRyZyu34f9UV5EcbMiSkLBEVFhRISJCRMKWZQkhRCQaE5FYTMQiYSFi60S7SdQdctyDISzjHlT9hZGgkSbvUZXp88SLGn12ArgXNSThCH6ElLvvDs9iDTyE75pVVGWkX+H6ruom7IAP9S//Gv15YDw1+gezeAxbWBPWmNUUmL4GMq2QMWQbCDGsCPpQ34UD7PJkOncapVsJ9jefwBH2O3byduSmQVVWsQaIGr28DIz4icxDsEqx7KtiH3PziNo2LA8i0l2QirmELKK5BAvyANaZnAKrXIPy/SIDXNpOhX3Du/Fz9hm28hb03fFS1OhqxjDAVdOzzmSrGYO7K5zd7Dk48+xmD3dPVsOr0ZcGybEhOaQKvZ9gIV6PhllDvYwuOS1uJTidJ9JaLDa7mNhbWC5hqOYCHLyCr/lXWMd4UTbtNJRd/xb1W5o0M4XeaJN745lCL37wHxio0pM/8SqzknoZGVR4GXpQ7ehocMZt5S1Fqr36orsAJXdf5AiuB+QU5MnQlKo4aLPz6j3yVH0ODg8SCsErqi5Dij1pV8lTUT6xa+fnJK7H6391cDsenVIDcfMaUd4yHn638uGx9yfskv9G0XjxJZ1zG9YXJft1oUOus/Husu0yUzsJY0uPYdL3/UBqKPDDwJ+//TI+DTAHtdqP74TTq/GrsHFDIh/vJ0CSm1PQxSnID0T+FQW0gw3d0AdJGIYx+Ed7MQB+uscN",
+          "build": "fire",
+          "race": "RaceHuman",
+          "dps": {
+            "Mean": 97,
+            "Error95": 0.5,
+            "Samples": 200
+          }
+        }
+      ]
+    }
+  ],
   "other_race_bis": {
     "build": "arcane",
     "race": "RaceTroll",
     "best": {
-      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1cxckJSwiE4qBULgpQj0FNYhhKC2SysEHQ0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGEU48AUcB94BJiiWGXtkCu6EGEhdWKiNloXXsy2fRtWP/rT03OYR8V09uOD6k+4me30GXCxwBqVoxLKSSSStrKTtu0k7bjjKKVUMq5UcpHpbxhfZaucHKqSFcTDheFoLMdaBTfrc8wSMI1ZVkm6mFxPS2O2aiOsJJ1Y3KZDJKT3li90/5GXL3Rv8vYGvMn1dNTKsV2ClxOCLnOPbKKaWLXQTdavySqqIG6r5lWEyDh6beRC31h25LIZkY0kpUWhHATpYilvWSBjDoHYYc2slTu3VL1FxeceMyojZY2JHf4JxO3ekjmTZCk2pN/wvmfz+e7ySYvH5lBu6Lg8Rg2mpG3REBm5oo+FxVNkvNWDKyRagwH5QjfVT8IiLu70Sm/TytKmHR3N5gnZRfvlPl9qk++nvnEvLQ35jdYXdg9rbGCCa0UcdNf4ClvnP1HUISYQfcINr6SND7o13lfTDrh1szMeXqWaBot4l0pM8Egq9pJp/xlfTz9vvLX7qruR/1O0PN4y5+GSc2Qj/lvo8M7Z8uGZGygLN4PR+e+4ETrTlx2InO27cuni2BQwgzr93PZ47kXqKZZee1hLnWdgmeUJdEqBMPP/HQrtcNGFNDIYwiiu678GABEtq08=",
+      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1axckBSxiE4pBULgpQj0FNYhhKC2SysEHg0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGIEN4FJ4AHwGDBFscraIVd0IcJC6sREbbQuvJht+zakfvSnp2Yxh4qp7MeH1Z9wK9vpM+BinjUqRyWUk0gkbWUnbdtJ2nHHUUqpZFyp5CLT3zC+ylY5OVQlK4iHC0PRWI61Cm7W55glYBozrJJ0MbGelsZM1UZYSTqxuE2HSEjvLV/o/iMvX+je5O0NeBPr6aiVY7sELycEXeYe2UQ1sWqhm6xfk1VUQdxWzasIkXH02vCFvrHs8BUzIhtJSotCOQjSxVLeskDGLAKxw5pZK3duqXqLis89ZlRGyhoTO/wTiDu9JXMmyVJsSL/hfc/m873lkxaPzaLc0HF5jBpMSduiITJyRR/zi6fIeKsHV0i0BgPyhW6qn4BFXNztld6mlaVNOzqazROyi/bLfb7UJt9PfeNeWhryG60v7D7W2MA414o46K7xFbbOf6KoQ0wg+pQbXklbGHVrvK+mHXDrZqY9vEo1XSriXSoxziOp2ALT/jO+nn7ReHv3VXcj/6doebJlzqMl58hG/LfQ4Z2z5cNzN1AWbgYjc99xI3SmLzsQOds3evni2CQwjTr93PZ47mXqGZZee1hLnWdgmeVxdEqBMPP/HQrtcNGFNDIYxAiu678GAJiBq5s=",
       "gear": [
         {
           "quality": "epic",
@@ -639,7 +728,7 @@
     {
       "race": "RaceHuman",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9Qg8KuYv8IhDUrcUAaT/9dJF/CNLFvVsIVwfnMs1fBtS3ntTENGbgm8h8uFO5iMuZNk8cDmZZnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOFgXAky5oEN2uyzBIwjSlWQboYW05JY8q/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q8seVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/C4Knu4czgWTMk60hKiwJZCNLFfM6yQMY0SmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXOsqD2eSLNuG9Aredq6GbywctnhkGmsHOigPUK0p6b9wgIxscY7ZuSNkvNZLV4g3lRrkCh1UMwaLuLjeJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sZvIs95RrhWx28nz92yZf0dRh5hA+BE33JQ20udUuX9N2+lUT026eJGs7yviTTI+ykPJyHOm/WN8Pvq07sqW886K/1fR+GBdn7vz9r4V+0+h1T1n47snTklZOGkMzXzFpcCx7kxv6Hj3uTOnh8eBSVTrJ/6PZp8lH2P+pYt88iQDSy+Mok0KBJn3zCi0wEE7UkijH0O4qP8YALsVr74=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5hB4Uchf5RSCoW4sB0n766SL/CKSL+7cRrg7OZZq/9KtvPanxKUzDN575cLdyEVcybZ44HMywOmWruLLj8URMxRKxmJ2IRW1bKaUSUaUSc0x/xfgSW+Jkk1/6iAcL/eFIljUJbtZkmSVgGpOsgnQxupySxqR/xawgnVg0RntISDeWK3T8lpcrdKzytpV4o8upsJVlmwRfSyhVmVtlPVVFKoVush5N+slHPKYalhAgY/+FgVPdw5mBc2ZI1pGUFgWyEKSL+ZxlgYwplMT2auZmuXFd1l1UfOw0wzK0pjC+wTuBuN5VHs4kWbYN6RW87VwN31w4bPHIFNYOdFAeoFpT0n/hABnZ4hwzc0fIeK2XrhBvKjXIFTqoZhQWcXGjS7qbVpQ3bW1tMA/Jdtoht3tSq3zP9QZ33XKTX2h9YreQZ70jXCtit5Pn79ky/46iDjGB8GNuuCltdsipcv+attOpnpxw8SJZf6aIN8n4CA8lI7NM+8f4fPRZ3dUt550V/6+i8eG6Pvfm7X0r9p9Cq3vOxndPnZKycNIYnP6KS4Fj3Zne0PHuobOnh8eACVTrJ/6PZp8nn2D+pYt88iQDSy+MoE0KBJn3zCi0wEE7UkijD4O4qP8YAEJ4sAo=",
         "gear": [
           {
             "quality": "epic",
@@ -763,7 +852,7 @@
     {
       "race": "RaceTroll",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9QgSF3EV+EQjq1mKAtJ9+usg/BOni3i2Eq4NzmeYvA+pbT2piGjPwTWQ+3KlcxOVMmycOB7OsTtkqrux4PBFTsUQsZidiUdtWSqlEVKnEHNNfMb7EljjZ5Jc+4sHCQDiSZU2CmzVZZgmYxhSrIF2MLaekMeVfMStIJxaN0R4S0o3lCh2/5eUKHau8bSXe2HIqbGXZJsHXEkpV5lZZT1WRSqGbrEeTfvIRj6mGJQTI2H9h8FT3cGbwrBmSdSSlRYEsBOliPmdZIGMaJbG9mrlZblyXdRcVHzvNsAytKYxv8E4grnWVhzNJlm1DegVvO1fDNxYOWzwyjbUDHZQHqNaU9F84QEa2OMfs3BEyXuulK8SbSg1yhQ6qGYNFXFzvku6mFeVNW1sbzEOynXbI7Z7UKt9zvcFdt9zkF1qf2E3kWe8o14rY7eT5e7bMv6OoQ0wg/Igbbkob6XOq3L+m7XSqpyZdvEjW9xXxJhkf5aFk5DnT/jE+H31ad2XLeWfF/6tofLCuz915e9+K/afQ6p6z8d0Tp6QsnDSGZr7iUuBYd6Y3dLz73JnTw+PAJKr1E/9Hs8+SjzH/0kU+eZKBpRdG0SYFgsx7ZhRa4KAdKaTRjyFc1H8MAMx5r8I=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5hAgKuYv8IhDUrcUAaT/9dJF/BNLF/dsIVwfnMs1f+tW3ntT4FKbhG898uFu5iCuZNk8cDmZYnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOF/nAky5oEN2uyzBIwjUlWQboYXU5JY9K/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q80eVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/CwKnu4czAOTMk60hKiwJZCNLFfM6yQMYUSmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXO8qD2eSLNuG9Aredq6Gby4ctnhkCmsHOigPUK0p6b9wgIxscY6ZuSNkvNZLV4g3lRrkCh1UMwqLuLjRJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sVvIs94RrhWx28nz92yZf0dRh5hA+DE33JQ2O+RUuX9N2+lUT064eJGsP1PEm2R8hIeSkVmm/WN8Pvqs7uqW886K/1fR+HBdn3vz9r4V+0+h1T1n47unTklZOGkMTn/FpcCx7kxv6Hj30NnTw2PABKr1E/9Hs8+TTzD/0kU+eZKBpRdG0CYFgsx7ZhRa4KAdKaTRh0Fc1H8MAFPcsA4=",
         "gear": [
           {
             "quality": "epic",
@@ -921,7 +1010,7 @@
     {
       "race": "RaceGnome",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9ggeF3EV+EQjq1mKAtJ9+usg/BOni3i2Eq4NzmeYvA+pbT2piGjPwTWQ+3KlcxOVMmycOB7OsTtkqrux4PBFTsUQsZidiUdtWSqlEVKnEHNNfMb7EljjZ5Jc+4sHCQDiSZU2CmzVZZgmYxhSrIF2MLaekMeVfMStIJxaN0R4S0o3lCh2/5eUKHau8bSXe2HIqbGXZJsHXEkpV5lZZT1WRSqGbrEeTfvIRj6mGJQTI2H9h8FT3cGbwrBmSdSSlRYEsBOliPmdZIGMaJbG9mrlZblyXdRcVHzvNsAytKYxv8E4grnWVhzNJlm1DegVvO1fDNxYOWzwyjbUDHZQHqNaU9F84QEa2OMfs3BEyXuulK8SbSg1yhQ6qGYNFXFzvku6mFeVNW1sbzEOynXbI7Z7UKt9zvcFdt9zkF1qf2E3kWe8o14rY7eT5e7bMv6OoQ0wg/Igbbkob6XOq3L+m7XSqpyZdvEjW9xXxJhkf5aFk5DnT/jE+H31ad2XLeWfF/6tofLCuz915e9+K/afQ6p6z8d0Tp6QsnDSGZr7iUuBYd6Y3dLz73JnTw+PAJKr1E/9Hs8+SjzH/0kU+eZKBpRdG0SYFgsx7ZhRa4KAdKaTRjyFc1H8MALa8r70=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5BA8KuYv8IhDUrcUAaT/9dJF/BNLF/dsIVwfnMs1f+tW3ntT4FKbhG898uFu5iCuZNk8cDmZYnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOF/nAky5oEN2uyzBIwjUlWQboYXU5JY9K/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q80eVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/CwKnu4czAOTMk60hKiwJZCNLFfM6yQMYUSmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXO8qD2eSLNuG9Aredq6Gby4ctnhkCmsHOigPUK0p6b9wgIxscY6ZuSNkvNZLV4g3lRrkCh1UMwqLuLjRJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sVvIs94RrhWx28nz92yZf0dRh5hA+DE33JQ2O+RUuX9N2+lUT064eJGsP1PEm2R8hIeSkVmm/WN8Pvqs7uqW886K/1fR+HBdn3vz9r4V+0+h1T1n47unTklZOGkMTn/FpcCx7kxv6Hj30NnTw2PABKr1E/9Hs8+TTzD/0kU+eZKBpRdG0CYFgsx7ZhRa4KAdKaTRh0Fc1H8MAD4fsAk=",
         "gear": [
           {
             "quality": "epic",
@@ -1045,7 +1134,7 @@
     {
       "race": "RaceHighOrderSkyborne",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9goJC7iK/CAR1azFA2k8/XeQfgnRx7xbC1cG5TPOXAfWtJzUxjRn4JjIf7lQu4nKmzROHg1lWp2wVV3Y8noipWCIWsxOxqG0rpVQiqlRijumvGF9iS5xs8ksf8WBhIBzJsibBzZosswRMY4pVkC7GllPSmPKvmBWkE4vGaA8J6cZyhY7f8nKFjlXethJvbDkVtrJsk+BrCaUqc6usp6pIpdBN1qNJP/mIx1TDEgJk7L8weKp7ODN41gzJOpLSokAWgnQxn7MskDGNkthezdwsN67LuouKj51mWIbWFMY3eCcQ17rKw5kky7YhvYK3navhGwuHLR6ZxtqBDsoDVGtK+i8cICNbnGN27ggZr/XSFeJNpQa5QgfVjMEiLq53SXfTivKmra0N5iHZTjvkdk9qle+53uCuW27yC61P7CbyrHeUa0XsdvL8PVvm31HUISYQfsQNN6WN9DlV7l/TdjrVU5MuXiTr+4p4k4yP8lAy8pxp/xifjz6tu7LlvLPi/1U0PljX5+68vW/F/lNodc/Z+O6JU1IWThpDM19xKXCsO9MbOt597szp4XFgEtX6if+j2WfJx5h/6SKfPMnA0gujaJMCQeY9MwotcNCOFNLoxxAu6j8GANUrr8Q=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5BAWF3EV+EQjq1mKAtJ9+usg/Auni/m2Eq4NzmeYv/epbT2p8CtPwjWc+3K1cxJVMmycOBzOsTtkqrux4PBFTsUQsZidiUdtWSqlEVKnEHNNfMb7EljjZ5Jc+4sFCfziSZU2CmzVZZgmYxiSrIF2MLqekMelfMStIJxaN0R4S0o3lCh2/5eUKHau8bSXe6HIqbGXZJsHXEkpV5lZZT1WRSqGbrEeTfvIRj6mGJQTI2H9h4FT3cGbgnBmSdSSlRYEsBOliPmdZIGMKJbG9mrlZblyXdRcVHzvNsAytKYxv8E4grneVhzNJlm1DegVvO1fDNxcOWzwyhbUDHZQHqNaU9F84QEa2OMfM3BEyXuulK8SbSg1yhQ6qGYVFXNzoku6mFeVNW1sbzEOynXbI7Z7UKt9zvcFdt9zkF1qf2C3kWe8I14rY7eT5e7bMv6OoQ0wg/JgbbkqbHXKq3L+m7XSqJydcvEjWnyniTTI+wkPJyCzT/jE+H31Wd3XLeWfF/6tofLiuz715e9+K/afQ6p6z8d1Tp6QsnDQGp7/iUuBYd6Y3dLx76Ozp4TFgAtX6if+j2efJJ5h/6SKfPMnA0gsjaJMCQeY9MwotcNCOFNLowyAu6j8GAFyOsBA=",
         "gear": [
           {
             "quality": "epic",
@@ -1169,7 +1258,7 @@
     {
       "race": "RaceOrc",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnued2d13fsv/7zr2Mb6KrFt+tLHx7mwT2mUnIbIy3CI6dJDVzFyQlLCITioFQuGlKPQUFhFCUdulFYKOGyREYJ0qkQ4dCnYJQjrF7KyuHqpL9cxhfl/P8/s4vFTPEYKJMFqRxiBGMAZMAreB+4DBS1nWBnHNx/0hLiwK8GBIM5eCpPz003jhISjA792Cma+J1IbymdYvQ/JbX2pqFnPwTWU+3KlawuVMh6cPB/OsQdrSkrZlJeIynojH7UQ8ZttSSpmISZnIM+0VU5fZsko2BYSP1FBxKBLNshauGnVZZnIY+gzzk8YnVlJCnwmsmn7SiMXitIe4cGO5Ytdvebli1xpve5k3sZKKmFm2mavrCeUqY5topOpoFdcM1qeIAPlIjcumZQRJ339h+FTvaGb4rBEWDSSEScEsOGl8IWeaIH0WZbG9irFFbNqQdRflH7uNiAivK7RqvBPwqz2V4QwSFVsXXsHb7rXwjcXDphqdxfqBDooDVG8I+i8SJD1bmmM+f4T011r5ClZLuUGu2EV1EzBJ5dd7hLupv7Jpe3uTcUh00k6xw5Na43uuN7jrVpr8QusTu4kC6x9XlRJ2OwX1PVtRv6OkQ4wj8kjV3ZQyNuBUu39F2eXUzky7eJFsHCjhTdIaV8PJ6HOm/GN8Pvq04crW886q/1fR/GBDn7sL9r5V+0+h3T1n87snTlmZO2mMzH3FpeCx3kx/+HjvuTOnRyeBadRqJ/6PZZ8lH2PhpYtC8iQDSy+Oo0NwhJj30ki0wUEnUkhjECO4qP0YAPuKsLw=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnued2d13fsv/7zr2Mb6KrFt+tLHx7mwT2mUnIbIy3CI6dJDVrFyQFLGITikFQuGlKPQUFhFCUdulFQKPGyREYJ0qkQ4dCnYJQjrF7KyuHqpL9cxhfl/P8/s4vFTPEYKJMFqRxgCGcRmYAO4ADwCDl7KsDeK6j/tDXFgU4MGQZi4FSfnpp/HCI1CA378NM18TqQ3lM61fBuW3vtTkDGbhm8x8uFu1hCuZDk8fDuZYg7SlJW3LSsRlPBGP24l4zLallDIRkzKRZ9orpi6zZZVsCggfqaHiYCSaZS1cNeqyzOQw9GnmJ42Pr6SEPh1YNf2kEYvFaQ9x4cZyxa7f8nLFrjXe9jJvfCUVMbNsM1fXE8pVxjbRSNXRKq4ZrE8RAfKRGpdNywiSvv/C0Kne0czQOSMsGkgIk4JZcNL4Qs40QfoMymJ7FWOL2LQh6y7KP3YbERFeV2jVeCfg13oqwxkkKrYuvIK33Wvhm4uHTTU6g/UDHRQHqN4Q9F8kSHq2NMdc/gjpr7XyFayWcoNcsYvqxmGSym/0CHdTf2XT9vYm45DopJ1ihye1xvdcb3DXrTT5hdYndgsF1j+mKiXsdgrqe7aifkdJhxhH5LGquyllfsSpdv+KssupnZ5y8SLZeKaEN0lrTA0no/NM+cf4fPRZw9Wt551V/6+i+eGGPvcW7H2r9p9Cu3vO5ndPnbIyd9IYnv2KS8FjvZn+8PHekbOnRyeAKdRqJ/6PZZ8nn2DhpYtC8iQDSy+OoUNwhJj30ki0wUEnUkhjAMO4qP0YAILtsQg=",
         "gear": [
           {
             "quality": "epic",
@@ -1328,7 +1417,7 @@
     {
       "race": "RaceUndead",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9wggKuYv8IhDUrcUAaT/9dJF/CNLFvVsIVwfnMs1fBtS3ntTENGbgm8h8uFO5iMuZNk8cDmZZnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOFgXAky5oEN2uyzBIwjSlWQboYW05JY8q/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q8seVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/C4Knu4czgWTMk60hKiwJZCNLFfM6yQMY0SmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXOsqD2eSLNuG9Aredq6GbywctnhkGmsHOigPUK0p6b9wgIxscY7ZuSNkvNZLV4g3lRrkCh1UMwaLuLjeJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sZvIs95RrhWx28nz92yZf0dRh5hA+BE33JQ20udUuX9N2+lUT026eJGs7yviTTI+ykPJyHOm/WN8Pvq07sqW886K/1fR+GBdn7vz9r4V+0+h1T1n47snTklZOGkMzXzFpcCx7kxv6Hj3uTOnh8eBSVTrJ/6PZp8lH2P+pYt88iQDSy+Mok0KBJn3zCi0wEE7UkijH0O4qP8YANDSr8M=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5hBEUchf5RSCoW4sB0n766SL/CKSL+7cRrg7OZZq/9KtvPanxKUzDN575cLdyEVcybZ44HMywOmWruLLj8URMxRKxmJ2IRW1bKaUSUaUSc0x/xfgSW+Jkk1/6iAcL/eFIljUJbtZkmSVgGpOsgnQxupySxqR/xawgnVg0RntISDeWK3T8lpcrdKzytpV4o8upsJVlmwRfSyhVmVtlPVVFKoVush5N+slHPKYalhAgY/+FgVPdw5mBc2ZI1pGUFgWyEKSL+ZxlgYwplMT2auZmuXFd1l1UfOw0wzK0pjC+wTuBuN5VHs4kWbYN6RW87VwN31w4bPHIFNYOdFAeoFpT0n/hABnZ4hwzc0fIeK2XrhBvKjXIFTqoZhQWcXGjS7qbVpQ3bW1tMA/Jdtoht3tSq3zP9QZ33XKTX2h9YreQZ70jXCtit5Pn79ky/46iDjGB8GNuuCltdsipcv+attOpnpxw8SJZf6aIN8n4CA8lI7NM+8f4fPRZ3dUt550V/6+i8eG6Pvfm7X0r9p9Cq3vOxndPnZKycNIYnP6KS4Fj3Zne0PHuobOnh8eACVTrJ/6PZp8nn2D+pYt88iQDSy+MoE0KBJn3zCi0wEE7UkijD4O4qP8YAFg1sA8=",
         "gear": [
           {
             "quality": "epic",
@@ -1553,7 +1642,7 @@
   "rotation": {
     "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
   },
-  "schema_version": 6,
+  "schema_version": 7,
   "spec": "mage",
   "talent_comparison": [
     {
@@ -1709,7 +1798,7 @@
       "name": "Arcane",
       "purpose": "Use the standard Arcane build and its mana management rotation.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1MxckJSyik0qBEXgpCj2FRYRQ1HZphaCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GMII8A4cBu4D5iimGUtkFd9Qg8KuYv8IhDUrcUAaT/9dJF/CNLFvVsIVwfnMs1fBtS3ntTENGbgm8h8uFO5iMuZNk8cDmZZnbJVXNnxeCKmYolYzE7EoratlFKJqFKJOaa/YnyJLXGyyS99xIOFgXAky5oEN2uyzBIwjSlWQboYW05JY8q/YlaQTiwaoz0kpBvLFTp+y8sVOlZ520q8seVU2MqyTYKvJZSqzK2ynqoilUI3WY8m/eQjHlMNSwiQsf/C4Knu4czgWTMk60hKiwJZCNLFfM6yQMY0SmJ7NXOz3Lgu6y4qPnaaYRlaUxjf4J1AXOsqD2eSLNuG9Aredq6GbywctnhkGmsHOigPUK0p6b9wgIxscY7ZuSNkvNZLV4g3lRrkCh1UMwaLuLjeJd1NK8qbtrY2mIdkO+2Q2z2pVb7neoO7brnJL7Q+sZvIs95RrhWx28nz92yZf0dRh5hA+BE33JQ20udUuX9N2+lUT026eJGs7yviTTI+ykPJyHOm/WN8Pvq07sqW886K/1fR+GBdn7vz9r4V+0+h1T1n47snTklZOGkMzXzFpcCx7kxv6Hj3uTOnh8eBSVTrJ/6PZp8lH2P+pYt88iQDSy+Mok0KBJn3zCi0wEE7UkijH0O4qP8YALsVr74=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1IFG8cnud9Z913fsv/7zp9ja8i65YfbWy9u9uEdtlJiKwMt4gOHWQ1KxckRSyiU0qBEXgpCj2FRYRQ1HZphcCjQUIE1qkS6dChYJcgpFPMzurqobpUzxzm9/U8v4/DS7UCQVgIoRlp9GEQl4Ex4A7wADBFMctaIK/5hB4Uchf5RSCoW4sB0n766SL/CKSL+7cRrg7OZZq/9KtvPanxKUzDN575cLdyEVcybZ44HMywOmWruLLj8URMxRKxmJ2IRW1bKaUSUaUSc0x/xfgSW+Jkk1/6iAcL/eFIljUJbtZkmSVgGpOsgnQxupySxqR/xawgnVg0RntISDeWK3T8lpcrdKzytpV4o8upsJVlmwRfSyhVmVtlPVVFKoVush5N+slHPKYalhAgY/+FgVPdw5mBc2ZI1pGUFgWyEKSL+ZxlgYwplMT2auZmuXFd1l1UfOw0wzK0pjC+wTuBuN5VHs4kWbYN6RW87VwN31w4bPHIFNYOdFAeoFpT0n/hABnZ4hwzc0fIeK2XrhBvKjXIFTqoZhQWcXGjS7qbVpQ3bW1tMA/Jdtoht3tSq3zP9QZ33XKTX2h9YreQZ70jXCtit5Pn79ky/46iDjGB8GNuuCltdsipcv+attOpnpxw8SJZf6aIN8n4CA8lI7NM+8f4fPRZ3dUt550V/6+i8eG6Pvfm7X0r9p9Cq3vOxndPnZKycNIYnP6KS4Fj3Zne0PHuobOnh8eACVTrJ/6PZp8nn2D+pYt88iQDSy+MoE0KBJn3zCi0wEE7UkijD4O4qP8YAEJ4sAo=",
         "gear": [
           {
             "quality": "epic",
@@ -2359,7 +2448,7 @@
       ],
       "ties": [
         {
-          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NFHPoNSJYdbOZQ6aQz/Oub9Ojq9uQguM1ea3W+nv4NXmaKcDAthlhZJbLpV813Nd1y0Xi65f9lXqeSWvXPZKvnfA9M8Zb7Mjgx6mhDSIZ87m7ErIHkIunJA9gCByIcsiCFxnBnHcr0ls/ZWtJ1R2Mi1N0okVvVgFT6b/jcpYV2W/Zt8O2QiCGArZAPLLVLq9MkkJMtxh118kuyuzkbb7QnYVucDjaNRGOqaL+2WBMk4P6oJNap1Xf6AN9xA93niukZ+Yn59bFL0yTakQkHR8a9ey4LYmbkgZ9ZmCt0FTYwjKbTCI36mNiby8SdecK2gKbKk33K51KCMq4E5DDMp+uu7kEETPHqSI49akYBnDAkUg8FXA7Zpw5TD1C5uyzlUEkdwDs7OEqhN4hD/DuQH401ePioK8L2LrIrkbsd/7Y7y7X/evEUkZ+2txZ+TCqSRRuYAfnT0m7pXXXwGLOL7+jOx10mhGHiXIIF6pDDhvQudYZaHlZNEUqb1zj7oLxnf0S/sSUry7YuVE3z9758feXZNXiI7NRHSMBX+/6rPa9+wNOGVTy1yL8GBwyr9hv/HfYVMZQgzB/oAnVUlbmgl6VdS04SC3vqbwabUwE+HLammZ56vOJ0y7y/jhiZ2br/W9GMS//1cMvn9hzjtH/p04/69QUXYOfv1h0FXGoA4LrV/g5dSTjeZUfqLx/LPTL6wArEFOf6qnGH5c3YajQ4XT6tMMWP2LZRiVCBnW+VK6cAsCeATGoQ6zsAAv6X8OANhvwy0=",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0EQ9g1Inhlk7lzloDv046/46Ob6yAS0wVprfbqa/g9eao50OCGCHFUpuuVTyXc91XbdcLLp+2Vep55W8ctkr+d4B0z9nvM2ODHqYEtIgnjmbtSshewi5cEL2AILIhSyLIHCNGcRxvyax9Ve2llDZybQ0SSdW9GIVPJn+NypjXZX9mn07ZCMIYihkA8gvU+n2yiQlyHCHXX+R7K7MetruC9lV5AKPo1Hr6Zgu7pcFyjg9qAs2qXVe/YE23EP0eOP5Rn5ibm52UfTKNKVCQNLx7R3LgtuauCFl1GcK3gZNjSEot8Egfqc2JvLyJl1zrqApsKXecKvWoYyogNsNMSj76bqTQxA9e5AijpuTgmUMCxSBwFcBt2rClcPUL2zKOlcRRHIPzM4Sqk7gEf4M5wbgT189Kgryvoiti+ROxH7/j/Huft2/RiRl7K/FnZELp5JE5QJ+fPaYuFdefxUs4vjGM7LXSaMZeZQgg3ilMuC8BZ1jlYWWk0VTpPbOPeouGN/RL+1LSPHuipUTff/snR97d01eITo2E9ExFvz9qs9q37M34ZRNLXEtwoPBKf+G/cZ/hw1lCDEE+0OeVCVtdyHoVVHThoPc2qrCp9XCsxG+rJaWeL7q7DLtLuOHJ7Zvvt73YhD//l8x+MGFOe8e+Xfi/L9CRdk5+PVHQVcZgzrMt36Bl1NPNppT+YnGwnPTLywDrEJOf6qnGH5S3YKjQ4XT6tMMWP2LJRiVCBnW+VK6cAsCeATGoQ4zMA8v6X8OAF/Sw3k=",
           "gear": [
             {
               "quality": "epic",
@@ -2425,7 +2514,7 @@
           },
           "race": "RaceHuman",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NFHPoNSJYdbOZQ6aQz/Oub9Ojq9uQguM1ea3W+nv4NXmaKcDAthlhZJbLpV813Nd1y0Xi65f9lXqeSWvXPZKvnfA9M8Zb7Mjgx6mhDSIZ87m7ErIHkIunJA9gCByIcsiCFxnBnHcr0ls/ZWtJ1R2Mi1N0okVvVgFT6b/jcpYV2W/Zt8O2QiCGArZAPLLVLq9MkkJMtxh118kuyuzkbb7QnYVucDjaNRGOqaL+2WBMk4P6oJNap1Xf6AN9xA93niukZ+Yn59bFL0yTakQkHR8a9ey4LYmbkgZ9ZmCt0FTYwjKbTCI36mNiby8SdecK2gKbKk33K51KCMq4E5DDMp+uu7kEETPHqSI49akYBnDAkUg8FXA7Zpw5TD1C5uyzlUEkdwDs7OEqhN4hD/DuQH401ePioK8L2LrIrkbsd/7Y7y7X/evEUkZ+2txZ+TCqSRRuYAfnT0m7pXXXwGLOL7+jOx10mhGHiXIIF6pDDhvQudYZaHlZNEUqb1zj7oLxnf0S/sSUry7YuVE3z9758feXZNXiI7NRHSMBX+/6rPa9+wNOGVTy1yL8GBwyr9hv/HfYVMZQgzB/oAnVUlbmgl6VdS04SC3vqbwabUwE+HLammZ56vOJ0y7y/jhiZ2br/W9GMS//1cMvn9hzjtH/p04/69QUXYOfv1h0FXGoA4LrV/g5dSTjeZUfqLx/LPTL6wArEFOf6qnGH5c3YajQ4XT6tMMWP2LZRiVCBnW+VK6cAsCeATGoQ6zsAAv6X8OANhvwy0=",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0EQ9g1Inhlk7lzloDv046/46Ob6yAS0wVprfbqa/g9eao50OCGCHFUpuuVTyXc91XbdcLLp+2Vep55W8ctkr+d4B0z9nvM2ODHqYEtIgnjmbtSshewi5cEL2AILIhSyLIHCNGcRxvyax9Ve2llDZybQ0SSdW9GIVPJn+NypjXZX9mn07ZCMIYihkA8gvU+n2yiQlyHCHXX+R7K7MetruC9lV5AKPo1Hr6Zgu7pcFyjg9qAs2qXVe/YE23EP0eOP5Rn5ibm52UfTKNKVCQNLx7R3LgtuauCFl1GcK3gZNjSEot8Egfqc2JvLyJl1zrqApsKXecKvWoYyogNsNMSj76bqTQxA9e5AijpuTgmUMCxSBwFcBt2rClcPUL2zKOlcRRHIPzM4Sqk7gEf4M5wbgT189Kgryvoiti+ROxH7/j/Huft2/RiRl7K/FnZELp5JE5QJ+fPaYuFdefxUs4vjGM7LXSaMZeZQgg3ilMuC8BZ1jlYWWk0VTpPbOPeouGN/RL+1LSPHuipUTff/snR97d01eITo2E9ExFvz9qs9q37M34ZRNLXEtwoPBKf+G/cZ/hw1lCDEE+0OeVCVtdyHoVVHThoPc2qrCp9XCsxG+rJaWeL7q7DLtLuOHJ7Zvvt73YhD//l8x+MGFOe8e+Xfi/L9CRdk5+PVHQVcZgzrMt36Bl1NPNppT+YnGwnPTLywDrEJOf6qnGH5S3YKjQ4XT6tMMWP2LJRiVCBnW+VK6cAsCeATGoQ4zMA8v6X8OAF/Sw3k=",
             "gear": [
               {
                 "quality": "epic",
@@ -2498,7 +2587,7 @@
           },
           "race": "RaceGnome",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NJFnUOrEMGvnMgfNoR/n3F8nx1c3oQXGavPbrfR38GpztNMBAeyyQsktl0q+67mu65aLRdcv+yr1vJJXLnsl3ztg+ueMt9mRQQ9TQhrEM2dzdiVkDyEXTsgeQBC5kGURBK4zgzju1yS2/srWEyo7mZYm6cSKXqyCJ9P/RmWsq7Jfs2+HbARBDIVsAPllKt1emaQEGe6w6y+S3ZXZSNt9IbuKXOBxNGojHdPF/bJAGacHdcEmtc6rP9CGe4gebzzXyE/Mz88til6ZplQISDq+tWtZcFsTN6SM+kzB26CpMQTlNhjE79TGRF7epGvOFTQFttQbbtc6lBEVcKchBmU/XXdyCKJnD1LEcWtSsIxhgSIQ+Crgdk24cpj6hU1Z5yqCSO6B2VlC1Qk8wp/h3AD86atHRUHeF7F1kdyN2O/9Md7dr/vXiKSM/bW4M3LhVJKoXMCPzh4T98rrr4BFHF9/RvY6aTQjjxJkEK9UBpw3oXOsstBysmiK1N65R90F4zv6pX0JKd5dsXKi75+982PvrskrRMdmIjrGgr9f9Vnte/YGnLKpZa5FeDA45d+w3/jvsKkMIYZgf8CTqqQtzQS9KmracJBbX1P4tFqYifBltbTM81XnE6bdZfzwxM7N1/peDOLf/ysG378w550j/06c/1eoKDsHv/4w6CpjUIeF1i/wcurJRnMqP9F4/tnpF1YA1iCnP9VTDD+ubsPRocJp9WkGrP7FMoxKhAzrfClduAUBPALjUIdZWICX9D8HANNTwyw=",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0ESeQakTw6ydyxw0h36cdX+dHF/ZgBYYK81vN9PfwWvN0U4HBLDDCiW3XCr5rue6rlsuFl2/7KvU80peueyVfO+A6Z8z3mZHBj1MCWkQz5zN2pWQPYRcOCF7AEHkQpZFELjGDOK4X5PY+itbS6jsZFqapBMrerEKnkz/G5Wxrsp+zb4dshEEMRSyAeSXqXR7ZZISZLjDrr9IdldmPW33hewqcoHH0aj1dEwX98sCZZwe1AWb1Dqv/kAb7iF6vPF8Iz8xNze7KHplmlIhIOn49o5lwW1N3JAy6jMFb4OmxhCU22AQv1MbE3l5k645V9AU2FJvuFXrUEZUwO2GGJT9dN3JIYiePUgRx81JwTKGBYpA4KuAWzXhymHqFzZlnasIIrkHZmcJVSfwCH+GcwPwp68eFQV5X8TWRXInYr//x3h3v+5fI5Iy9tfizsiFU0micgE/PntM3CuvvwoWcXzjGdnrpNGMPEqQQbxSGXDegs6xykLLyaIpUnvnHnUXjO/ol/YlpHh3xcqJvn/2zo+9uyavEB2biegYC/5+1We179mbcMqmlrgW4cHglH/DfuO/w4YyhBiC/SFPqpK2uxD0qqhpw0FubVXh02rh2QhfVktLPF91dpl2l/HDE9s3X+97MYh//68Y/ODCnHeP/Dtx/l+houwc/PqjoKuMQR3mW7/Ay6knG82p/ERj4bnpF5YBViGnP9VTDD+pbsHRocJp9WkGrP7FEoxKhAzrfClduAUBPALjUIcZmIeX9D8HAFq2w3g=",
             "gear": [
               {
                 "quality": "epic",
@@ -2571,7 +2660,7 @@
           },
           "race": "RaceHighOrderSkyborne",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NJEyKHVimLVzmYPm0I9z7q+T46ub0AJjtfntVvo7eLU52umAAHZZoeSWSyXf9VzXdcvFouuXfZV6Xskrl72S7x0w/XPG2+zIoIcpIQ3imbM5uxKyh5ALJ2QPIIhcyLIIAteZQRz3axJbf2XrCZWdTEuTdGJFL1bBk+l/ozLWVdmv2bdDNoIghkI2gPwylW6vTFKCDHfY9RfJ7spspO2+kF1FLvA4GrWRjuniflmgjNODumCTWufVH2jDPUSPN55r5Cfm5+cWRa9MUyoEJB3f2rUsuK2JG1JGfabgbdDUGIJyGwzid2pjIi9v0jXnCpoCW+oNt2sdyogKuNMQg7Kfrjs5BNGzByniuDUpWMawQBEIfBVwuyZcOUz9wqascxVBJPfA7Cyh6gQe4c9wbgD+9NWjoiDvi9i6SO5G7Pf+GO/u1/1rRFLG/lrcGblwKklULuBHZ4+Je+X1V8Aijq8/I3udNJqRRwkyiFcqA86b0DlWWWg5WTRFau/co+6C8R390r6EFO+uWDnR98/e+bF31+QVomMzER1jwd+v+qz2PXsDTtnUMtciPBic8m/Yb/x32FSGEEOwP+BJVdKWZoJeFTVtOMitryl8Wi3MRPiyWlrm+arzCdPuMn54Yufma30vBvHv/xWD71+Y886RfyfO/ytUlJ2DX38YdJUxqMNC6xd4OfVkozmVn2g8/+z0CysAa5DTn+ophh9Xt+HoUOG0+jQDVv9iGUYlQoZ1vpQu3IIAHoFxqMMsLMBL+p8DAPcXwzM=",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0ETKoNSJYdbOZQ6aQz/Our9Ojq9sQAuMlea3m+nv4LXmaKcDAthhhZJbLpV813Nd1y0Xi65f9lXqeSWvXPZKvnfA9M8Zb7Mjgx6mhDSIZ85m7UrIHkIunJA9gCByIcsiCFxjBnHcr0ls/ZWtJVR2Mi1N0okVvVgFT6b/jcpYV2W/Zt8O2QiCGArZAPLLVLq9MkkJMtxh118kuyuznrb7QnYVucDjaNR6OqaL+2WBMk4P6oJNap1Xf6AN9xA93ni+kZ+Ym5tdFL0yTakQkHR8e8ey4LYmbkgZ9ZmCt0FTYwjKbTCI36mNiby8SdecK2gKbKk33Kp1KCMq4HZDDMp+uu7kEETPHqSI4+akYBnDAkUg8FXArZpw5TD1C5uyzlUEkdwDs7OEqhN4hD/DuQH401ePioK8L2LrIrkTsd//Y7y7X/evEUkZ+2txZ+TCqSRRuYAfnz0m7pXXXwWLOL7xjOx10mhGHiXIIF6pDDhvQedYZaHlZNEUqb1zj7oLxnf0S/sSUry7YuVE3z9758feXZNXiI7NRHSMBX+/6rPa9+xNOGVTS1yL8GBwyr9hv/HfYUMZQgzB/pAnVUnbXQh6VdS04SC3tqrwabXwbIQvq6Ulnq86u0y7y/jhie2br/e9GMS//1cMfnBhzrtH/p04/69QUXYOfv1R0FXGoA7zrV/g5dSTjeZUfqKx8Nz0C8sAq5DTn+ophp9Ut+DoUOG0+jQDVv9iCUYlQoZ1vpQu3IIAHoFxqMMMzMNL+p8DAH56w38=",
             "gear": [
               {
                 "quality": "epic",
@@ -2644,7 +2733,7 @@
           },
           "race": "RaceOrc",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VF9INFUUn3PvzuzZs+Gu1+9bZ+/3ZbuTmgyszOw26fqyoyQEFWshPfQQu6LmgqRkQfSkUeCTL0GkEKT2EBtBTi8mBCEIRkm9VCD0h31KKNKCiB4i7uxOYoQv1fd7OWfv+Z3fOee3MHQbIQ0m5GAIarAAy7AKsA7wJsDbAALDKhsF+ZmBRhplnHTMmMc9VjZ93Bj6cdH5dWZqYweaoG80vt1NfQcvNybaTeDDAcsXnVKx6Dmu4zhOqVBwvJKnUtctuqWSW/TcYxb7nPEWO9HpQYpLnXj6YtEqB+wB5MIO2H0IIhuwDILALaYTx6OqxOZf2VZcZWdz0qAYsYIbqeDZ3L9RmeyoHFWtsYCNIIihgA0gv06l0ysTFCfdGXa8FbI6MtspqzdgN5ALPA1HbaciurhX5iltd2FMsBmt/eoNtOAuokfrz9Rz00tLiyuiW6YoGQBSDN84ME0Y08RtKcM+Q/AWaGoMQakFOvHx6qTIyT66afegIbCp3nCv2qaMqID7dTEo++mWnUUQXYeQJI67M4KldRMUgcBTAfeqwpHD1C8sytg3EETiEIz2EqpO4BL+DJcG4E9fPSzy8p6QHROJg5D9zh9Tnf06f41IyMhfk9sjV04licoF/ODiEXG3vPUSmMTx1adkt51CI/QoTjrxcnnAfh3axyoLTTuDhkgeXnrUWTC6o19a15Ci3RUrK3r/2Tsv8u6m7CE6NeLhMSb8/apPqt+z1+Ccza5xLcT9/jn/hv3Gf4cdZQgxBOs9nlAlbXXe71ZR04b97NamwseV/HyILyvFNZ6r2B8x7Q7jh8f2+17pfd6Pfv+vGHz3ypy3TrzxKP+vUFZ2Dn79vt9RRr8Gy81f4MXk4/XGbG66/uzTc8+tA2xCNvZEVyH4sLIHJ58qnFeeZMBqX6zBhERIs/bH0oFR8OEhmIIaLMAyvBD7cwD2MMQr",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VF9INFUUn3PvzuzZs+Gu1+9bZ+/3ZbuTmgyszOw26fqyoyQEFWshPfQQu6LlgqRoQfSUUeCTL0GkEKT2EBtBTi8mBCIIRkm9VCD0h31KKNKCiB4i7uxOYoQv1fd7OWfv+Z3fOee3MHQbIQ0m5GAIajAPS/ASwBrAWwDvAAgMq2wU5GcGGmmUcdIxYx73WNn0cWPoxwXn15mp9W1ogr7e+HYn9R280phoN4EP+yxfdErFoue4juM4pULB8UqeSl236JZKbtFzj1nsc8Zb7ESnBykudeLpiwWrHLAHkAs7YPchiGzAMggCN5lOHI+qEpt/ZZtxlZ3NSYNixApupIJnc/9GZbKjclS1xgI2giCGAjaA/DqVTq9MUJx0Z9jxVsjqyGylrN6A3UAu8DQctZWK6OJemae03YUxwWa09qs30IK7iB6tP1vPTS8uLqyIbpmiZABIMXxz3zRhTBO3pQz7DMFboKkxBKUW6MTHq5MiJ/vopt2DhsCmesPdapsyogLu1cWg7KdbdhZBdB1CkjjuzAiW1k1QBAJPBdytCkcOU7+wKGPfQBCJQzDaS6g6gUv4M1wagD999bDIy3tCdkwk9kP2u39Mdfbr/DUiISN/TW6PXDmVJCoX8MOLR8Td8tbLYBLH156S3XYKjdCjOOnEy+UB+w1oH6ssNO0MGiJ5eOlRZ8Hojn5pXUOKdlesrOj9Z++8yLubsofo1IiHx5jw96s+qX7PXodzNrvKtRD3++f8G/Yb/x22lSHEEKz3eUKVtINlv1tFTRv2s5sbCh9X8k+H+LJSXOW5in3AtDuMHx7b63u193k/+v2/YvC9K3PePvHGo/y/QlnZOfj1B35HGf0aLDV/gReTj9cbs7np+vIzc8+tAWxANvZEVyH4qLILJ58qnFeeZMBqX6zChERIs/bH0oFR8OEhmIIazMMSvBD7cwB9k8R3",
             "gear": [
               {
                 "quality": "epic",
@@ -2718,7 +2807,7 @@
           },
           "race": "RaceUndead",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NDGZQakTw6ydyxw0h36cc3+dHF/dhBYYq81vt9LfwavN0U4HBLDLCiW3XCr5rue6rlsuFl2/7KvU80peueyVfO+A6Z8z3mZHBj1MCWkQz5zN2ZWQPYRcOCF7AEHkQpZFELjODOK4X5PY+itbT6jsZFqapBMrerEKnkz/G5Wxrsp+zb4dshEEMRSyAeSXqXR7ZZISZLjDrr9IdldmI233hewqcoHH0aiNdEwX98sCZZwe1AWb1Dqv/kAb7iF6vPFcIz8xPz+3KHplmlIhIOn41q5lwW1N3JAy6jMFb4OmxhCU22AQv1MbE3l5k645V9AU2FJvuF3rUEZUwJ2GGJT9dN3JIYiePUgRx61JwTKGBYpA4KuA2zXhymHqFzZlnasIIrkHZmcJVSfwCH+GcwPwp68eFQV5X8TWRXI3Yr/3x3h3v+5fI5Iy9tfizsiFU0micgE/OntM3CuvvwIWcXz9GdnrpNGMPEqQQbxSGXDehM6xykLLyaIpUnvnHnUXjO/ol/YlpHh3xcqJvn/2zo+9uyavEB2biegYC/5+1We179kbcMqmlrkW4cHglH/DfuO/w6YyhBiC/QFPqpK2NBP0qqhpw0FufU3h02phJsKX1dIyz1edT5h2l/HDEzs3X+t7MYh//68YfP/CnHeO/Dtx/l+houwc/PrDoKuMQR0WWr/Ay6knG82p/ETj+WenX1gBWIOc/lRPMfy4ug1Hhwqn1acZsPoXyzAqETKs86V04RYE8AiMQx1mYQFe0v8cAPH7wzI=",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0MRkBqVODLN2LnPQHPpx1v11cnxlA1pgrDS/3Ux/B681RzsdEMAOK5Tccqnku57rum65WHT9sq9Szyt55bJX8r0Dpn/OeJsdGfQwJaRBPHM2a1dC9hBy4YTsAQSRC1kWQeAaM4jjfk1i669sLaGyk2lpkk6s6MUqeDL9b1TGuir7Nft2yEYQxFDIBpBfptLtlUlKkOEOu/4i2V2Z9bTdF7KryAUeR6PW0zFd3C8LlHF6UBdsUuu8+gNtuIfo8cbzjfzE3NzsouiVaUqFgKTj2zuWBbc1cUPKqM8UvA2aGkNQboNB/E5tTOTlTbrmXEFTYEu94VatQxlRAbcbYlD203UnhyB69iBFHDcnBcsYFigCga8CbtWEK4epX9iUda4iiOQemJ0lVJ3AI/wZzg3An756VBTkfRFbF8mdiP3+H+Pd/bp/jUjK2F+LOyMXTiWJygX8+Owxca+8/ipYxPGNZ2Svk0Yz8ihBBvFKZcB5CzrHKgstJ4umSO2de9RdML6jX9qXkOLdFSsn+v7ZOz/27pq8QnRsJqJjLPj7VZ/VvmdvwimbWuJahAeDU/4N+43/DhvKEGII9oc8qUra7kLQq6KmDQe5tVWFT6uFZyN8WS0t8XzV2WXaXcYPT2zffL3vxSD+/b9i8IMLc9498u/E+X+FirJz8OuPgq4yBnWYb/0CL6eebDSn8hONheemX1gGWIWc/lRPMfykugVHhwqn1acZsPoXSzAqETKs86V04RYE8AiMQx1mYB5e0v8cAHlew34=",
             "gear": [
               {
                 "quality": "epic",
@@ -2791,7 +2880,7 @@
           },
           "race": "RaceTroll",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NBEzKHVimLVzmYPm0I9z7q+T46ub0AJjtfntVvo7eLU52umAAHZZoeSWSyXf9VzXdcvFouuXfZV6Xskrl72S7x0w/XPG2+zIoIcpIQ3imbM5uxKyh5ALJ2QPIIhcyLIIAteZQRz3axJbf2XrCZWdTEuTdGJFL1bBk+l/ozLWVdmv2bdDNoIghkI2gPwylW6vTFKCDHfY9RfJ7spspO2+kF1FLvA4GrWRjuniflmgjNODumCTWufVH2jDPUSPN55r5Cfm5+cWRa9MUyoEJB3f2rUsuK2JG1JGfabgbdDUGIJyGwzid2pjIi9v0jXnCpoCW+oNt2sdyogKuNMQg7Kfrjs5BNGzByniuDUpWMawQBEIfBVwuyZcOUz9wqascxVBJPfA7Cyh6gQe4c9wbgD+9NWjoiDvi9i6SO5G7Pf+GO/u1/1rRFLG/lrcGblwKklULuBHZ4+Je+X1V8Aijq8/I3udNJqRRwkyiFcqA86b0DlWWWg5WTRFau/co+6C8R390r6EFO+uWDnR98/e+bF31+QVomMzER1jwd+v+qz2PXsDTtnUMtciPBic8m/Yb/x32FSGEEOwP+BJVdKWZoJeFTVtOMitryl8Wi3MRPiyWlrm+arzCdPuMn54Yufma30vBvHv/xWD71+Y886RfyfO/ytUlJ2DX38YdJUxqMNC6xd4OfVkozmVn2g8/+z0CysAa5DTn+ophh9Xt+HoUOG0+jQDVv9iGUYlQoZ1vpQu3IIAHoFxqMMsLMBL+p8DAOzfwzE=",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0ETMoNSJYdbOZQ6aQz/Our9Ojq9sQAuMlea3m+nv4LXmaKcDAthhhZJbLpV813Nd1y0Xi65f9lXqeSWvXPZKvnfA9M8Zb7Mjgx6mhDSIZ85m7UrIHkIunJA9gCByIcsiCFxjBnHcr0ls/ZWtJVR2Mi1N0okVvVgFT6b/jcpYV2W/Zt8O2QiCGArZAPLLVLq9MkkJMtxh118kuyuznrb7QnYVucDjaNR6OqaL+2WBMk4P6oJNap1Xf6AN9xA93ni+kZ+Ym5tdFL0yTakQkHR8e8ey4LYmbkgZ9ZmCt0FTYwjKbTCI36mNiby8SdecK2gKbKk33Kp1KCMq4HZDDMp+uu7kEETPHqSI4+akYBnDAkUg8FXArZpw5TD1C5uyzlUEkdwDs7OEqhN4hD/DuQH401ePioK8L2LrIrkTsd//Y7y7X/evEUkZ+2txZ+TCqSRRuYAfnz0m7pXXXwWLOL7xjOx10mhGHiXIIF6pDDhvQedYZaHlZNEUqb1zj7oLxnf0S/sSUry7YuVE3z9758feXZNXiI7NRHSMBX+/6rPa9+xNOGVTS1yL8GBwyr9hv/HfYUMZQgzB/pAnVUnbXQh6VdS04SC3tqrwabXwbIQvq6Ulnq86u0y7y/jhie2br/e9GMS//1cMfnBhzrtH/p04/69QUXYOfv1R0FXGoA7zrV/g5dSTjeZUfqKx8Nz0C8sAq5DTn+ophp9Ut+DoUOG0+jQDVv9iCUYlQoZ1vpQu3IIAHoFxqMMMzMNL+p8DAHRCw30=",
             "gear": [
               {
                 "quality": "epic",
@@ -3022,7 +3111,7 @@
       "name": "Frost",
       "purpose": "Conserve mana",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFLa2kCxxSqIq1YUuupGEFsQbOtCIoIdN7UgSKFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMICLAGsALwN8C6AwKjKboE8NFHPoNSJYdbOZQ6aQz/Oub9Ojq9uQguM1ea3W+nv4NXmaKcDAthlhZJbLpV813Nd1y0Xi65f9lXqeSWvXPZKvnfA9M8Zb7Mjgx6mhDSIZ87m7ErIHkIunJA9gCByIcsiCFxnBnHcr0ls/ZWtJ1R2Mi1N0okVvVgFT6b/jcpYV2W/Zt8O2QiCGArZAPLLVLq9MkkJMtxh118kuyuzkbb7QnYVucDjaNRGOqaL+2WBMk4P6oJNap1Xf6AN9xA93niukZ+Yn59bFL0yTakQkHR8a9ey4LYmbkgZ9ZmCt0FTYwjKbTCI36mNiby8SdecK2gKbKk33K51KCMq4E5DDMp+uu7kEETPHqSI49akYBnDAkUg8FXA7Zpw5TD1C5uyzlUEkdwDs7OEqhN4hD/DuQH401ePioK8L2LrIrkbsd/7Y7y7X/evEUkZ+2txZ+TCqSRRuYAfnT0m7pXXXwGLOL7+jOx10mhGHiXIIF6pDDhvQudYZaHlZNEUqb1zj7oLxnf0S/sSUry7YuVE3z9758feXZNXiI7NRHSMBX+/6rPa9+wNOGVTy1yL8GBwyr9hv/HfYVMZQgzB/oAnVUlbmgl6VdS04SC3vqbwabUwE+HLammZ56vOJ0y7y/jhiZ2br/W9GMS//1cMvn9hzjtH/p04/69QUXYOfv1h0FXGoA4LrV/g5dSTjeZUfqLx/LPTL6wArEFOf6qnGH5c3YajQ4XT6tMMWP2LZRiVCBnW+VK6cAsCeATGoQ6zsAAv6X8OANhvwy0=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE1oK1UUnnPvzOTkRJr0vvfSyX3PZzK2tQykzCSOfXmbzCsWBJVUKS5cSFJabaDY0iqIKysKXXUjiC0ItnUhEcGOm1oQSqFQsQU3KhT8ISsLiq2CiAuRO8lYKtKN+r7NObnnO9855wsM3UDIgAV5GII6zMA8vAKwDPAOwHsAAqMquwXy0EQ9g1Inhlk7lzloDv046/46Ob6yAS0wVprfbqa/g9eao50OCGCHFUpuuVTyXc91XbdcLLp+2Vep55W8ctkr+d4B0z9nvM2ODHqYEtIgnjmbtSshewi5cEL2AILIhSyLIHCNGcRxvyax9Ve2llDZybQ0SSdW9GIVPJn+NypjXZX9mn07ZCMIYihkA8gvU+n2yiQlyHCHXX+R7K7MetruC9lV5AKPo1Hr6Zgu7pcFyjg9qAs2qXVe/YE23EP0eOP5Rn5ibm52UfTKNKVCQNLx7R3LgtuauCFl1GcK3gZNjSEot8Egfqc2JvLyJl1zrqApsKXecKvWoYyogNsNMSj76bqTQxA9e5AijpuTgmUMCxSBwFcBt2rClcPUL2zKOlcRRHIPzM4Sqk7gEf4M5wbgT189Kgryvoiti+ROxH7/j/Huft2/RiRl7K/FnZELp5JE5QJ+fPaYuFdefxUs4vjGM7LXSaMZeZQgg3ilMuC8BZ1jlYWWk0VTpPbOPeouGN/RL+1LSPHuipUTff/snR97d01eITo2E9ExFvz9qs9q37M34ZRNLXEtwoPBKf+G/cZ/hw1lCDEE+0OeVCVtdyHoVVHThoPc2qrCp9XCsxG+rJaWeL7q7DLtLuOHJ7Zvvt73YhD//l8x+MGFOe8e+Xfi/L9CRdk5+PVHQVcZgzrMt36Bl1NPNppT+YnGwnPTLywDrEJOf6qnGH5S3YKjQ4XT6tMMWP2LJRiVCBnW+VK6cAsCeATGoQ4zMA8v6X8OAF/Sw3k=",
         "gear": [
           {
             "quality": "epic",
@@ -3614,7 +3703,7 @@
       ],
       "ties": [
         {
-          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS/V/JR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDNLsc5",
+          "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7xU81P+MZZRn18zdnyoHPloNH8JUKPnT0Ow1r+Ran44Ih4P9s0swBJ4ZlK5s5U78G+qq0gONmRJSFgiKqyoEBEhImHLsoQQIhKNiUgsJmKRsBCxDaLdIOou+d+DISzjHlT9hZGgkSbvUJXp88SLGn16ArgXNSThCH6AlLvvjs5iDTyEb5tVVGWkX+H6nuom7IIP9c9/H/1xYCI1+huzeAxbWBPWmNUUmL4OMq2QMWQbCDGsCPpQ34ND7PJkOncapdsJ9gefxBH2K3byduSmQVVWsQ6IGr28DIz4icxDsEqx7MtiH3LzmNo2LA8i0j2QirmELKK5BAvyANaZnAKrXIfygyIDXNpOhX3Fu/FT9gm28hb03fZS1OhqxjDAVdOzzmSrGYO7K5zd6jk88+xWD3dPVsOr0ZcGybEpOaQKvZdgIV6PhllDvYwuOS1uJzidJ9JaLDa7mNhfWC5hqOYCHL6CL/kXWMd4UTbtNJTd+Br1m5o0M4XeaJN745lCL773Dxio0pM/8CqzknoZGVR4GXpQ7ehocMZt5S1Fqv36orsAJfdA5Biu++QU5MnQlKo4aLPz6l3yRH0GDg8SCsErqi5Dytq4XSVPRfnIrp2fk7gWr//Zwa14dEoNxM01orxhPPhm5f3/3p20S/5rRePFF3TObVqflexXhQ65zsY7y7bLTO0kjC09gr983w6khgLfDYz/8tPENMAc1GrfvxVOr8avwuZ1iXy8nwBJbk1BF6cgPxD5VxTQDjZ0Qx8kYRjG4E/t+QBUkceF",
           "gear": [
             {
               "quality": "epic",
@@ -3738,7 +3827,7 @@
           },
           "race": "RaceHuman",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS/V/JR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDNLsc5",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7xU81P+MZZRn18zdnyoHPloNH8JUKPnT0Ow1r+Ran44Ih4P9s0swBJ4ZlK5s5U78G+qq0gONmRJSFgiKqyoEBEhImHLsoQQIhKNiUgsJmKRsBCxDaLdIOou+d+DISzjHlT9hZGgkSbvUJXp88SLGn16ArgXNSThCH6AlLvvjs5iDTyEb5tVVGWkX+H6nuom7IIP9c9/H/1xYCI1+huzeAxbWBPWmNUUmL4OMq2QMWQbCDGsCPpQ34ND7PJkOncapdsJ9gefxBH2K3byduSmQVVWsQ6IGr28DIz4icxDsEqx7MtiH3LzmNo2LA8i0j2QirmELKK5BAvyANaZnAKrXIfygyIDXNpOhX3Fu/FT9gm28hb03fZS1OhqxjDAVdOzzmSrGYO7K5zd6jk88+xWD3dPVsOr0ZcGybEpOaQKvZdgIV6PhllDvYwuOS1uJzidJ9JaLDa7mNhfWC5hqOYCHL6CL/kXWMd4UTbtNJTd+Br1m5o0M4XeaJN745lCL773Dxio0pM/8CqzknoZGVR4GXpQ7ehocMZt5S1Fqv36orsAJfdA5Biu++QU5MnQlKo4aLPz6l3yRH0GDg8SCsErqi5Dytq4XSVPRfnIrp2fk7gWr//Zwa14dEoNxM01orxhPPhm5f3/3p20S/5rRePFF3TObVqflexXhQ65zsY7y7bLTO0kjC09gr983w6khgLfDYz/8tPENMAc1GrfvxVOr8avwuZ1iXy8nwBJbk1BF6cgPxD5VxTQDjZ0Qx8kYRjG4E/t+QBUkceF",
             "gear": [
               {
                 "quality": "epic",
@@ -3869,7 +3958,7 @@
           },
           "race": "RaceGnome",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS9V/ZR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDIJsc4",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7xU9VP+MZZRn18zdnyoHPloNH8JUKPnT0Ow1r+Ran44Ih4P9s0swBJ4ZlK5s5U78G+qq0gONmRJSFgiKqyoEBEhImHLsoQQIhKNiUgsJmKRsBCxDaLdIOou+d+DISzjHlT9hZGgkSbvUJXp88SLGn16ArgXNSThCH6AlLvvjs5iDTyEb5tVVGWkX+H6nuom7IIP9c9/H/1xYCI1+huzeAxbWBPWmNUUmL4OMq2QMWQbCDGsCPpQ34ND7PJkOncapdsJ9gefxBH2K3byduSmQVVWsQ6IGr28DIz4icxDsEqx7MtiH3LzmNo2LA8i0j2QirmELKK5BAvyANaZnAKrXIfygyIDXNpOhX3Fu/FT9gm28hb03fZS1OhqxjDAVdOzzmSrGYO7K5zd6jk88+xWD3dPVsOr0ZcGybEpOaQKvZdgIV6PhllDvYwuOS1uJzidJ9JaLDa7mNhfWC5hqOYCHL6CL/kXWMd4UTbtNJTd+Br1m5o0M4XeaJN745lCL773Dxio0pM/8CqzknoZGVR4GXpQ7ehocMZt5S1Fqv36orsAJfdA5Biu++QU5MnQlKo4aLPz6l3yRH0GDg8SCsErqi5Dytq4XSVPRfnIrp2fk7gWr//Zwa14dEoNxM01orxhPPhm5f3/3p20S/5rRePFF3TObVqflexXhQ65zsY7y7bLTO0kjC09gr983w6khgLfDYz/8tPENMAc1GrfvxVOr8avwuZ1iXy8nwBJbk1BF6cgPxD5VxTQDjZ0Qx8kYRjG4E/t+QBPiceE",
             "gear": [
               {
                 "quality": "epic",
@@ -4000,7 +4089,7 @@
           },
           "race": "RaceHighOrderSkyborne",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS9FP+UfYxn1+TVjx4fKkY9G8xcBNXruFARr/Rup5oej4vFg3+wiLINnNpU7U7kD/6S6iuRgQ5aEhCWiwooKEREiErYsSwghItGYiMRiIhYJCxHbINoNou6S/zwYwjLuQdVfGA0aafIOVZm+QLyo0af/A/eihiQcwQ+Qcvfd0VmsgYfwbbOKqoz0K1zfU92EXfCh/vnvYz8OTKTGfmUWj2ELa8Ias5oC09dBphUyhmwDIYYVQR/qe3CIXZ5M506jdDvB/uCTOMp+wU7ejtw0qMoq1gFRo5dWgBE/kXkIVimWfVnsQ24eU9uG5UFEugdSMZeQRTSXYEEewDqTU2CV61B+UGSAS9upsK94N37KPsFW3oK+216KGl3LGAa4anrWmWwtY3B3hXNbPYdnntvq4e7Jang1+tIgOTYlh1Sh9xIsxOvRMGuol9Flp8XtBKcLRFpLxWaXEvsLyyUM1VyEw1fwJf8C6xgvyqadhrIbX6N+U5NmptAbbXJvPFPoxff+BgNVeuIHXmVWUi8jgwovQw+qHR0NzritvKVItV9fdBeh5B6IHMN1n5yEPBmaVhUHbXZevUueqM/A4UFCIXhZ1WVImRq2q+SpKB/ZtQvzEtfi9cMObsWj02ogbl4lyhvGg29W3//33Um75L9WNF54QefspvVZyX5V6JDrbLyzYrvM1E7C+PIj+Mv37UBqKPDdwG8//zQxAzAPtdr3b4XTa/ErsHldIh/vJ0CSW9PQxSnID0T+FQW0gw3d0AdJGIFx+FN7PgDrXsc/",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7wU/ZR/jGXU59eMHR8qRz4azV8C1Oj50xCs9W+kmh+OiMeDfTMLsASemVTubOUO/JvqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vdgCMu4B1V/YSRopMk7VGX6PPGiRp+eAO5FDUk4gh8g5e67o7NYAw/h22YVVRnpV7i+p7oJu+BD/fPfR38cmEiN/sYsHsMW1oQ1ZjUFpq+DTCtkDNkGQgwrgj7U9+AQuzyZzp1G6XaC/cEncYT9ip28HblpUJVVrAOiRi8vAyN+IvMQrFIs+7LYh9w8prYNy4OIdA+kYi4hi2guwYI8gHUmp8Aq16H8oMgAl7ZTYV/xbvyUfYKtvAV9t70UNbqaMQxw1fSsM9lqxuDuCme3eg7PPLvVw92T1fBq9KVBcmxKDqlC7yVYiNejYdZQL6NLTovbCU7nibQWi80uJvYXlksYqrkAh6/gS/4F1jFelE07DWU3vkb9pibNTKE32uTeeKbQi+/9Awaq9OQPvMqspF5GBhVehh5UOzoanHFbeUuRar++6C5AyT0QOYbrPjkFeTI0pSoO2uy8epc8UZ+Bw4OEQvCKqsuQsjZuV8lTUT6ya+fnJK7F6392cCsenVIDcXONKG8YD75Zef+/dyftkv9a0XjxBZ1zm9ZnJftVoUOus/HOsu0yUzsJY0uP4C/ftwOpocB3A+O//DQxDTAHtdr3b4XTq/GrsHldIh/vJ0CSW1PQxSnID0T+FQW0gw3d0AdJGIYx+FN7PgBywceL",
             "gear": [
               {
                 "quality": "epic",
@@ -4131,7 +4220,7 @@
           },
           "race": "RaceOrc",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7O43b7Wun9aOX6Wsu/Xf2C3f7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDKy16KrbUIrRJ1kt2gxA8bSBCCBghkKxIDjkksGsgJDmFb3ZWDURPSX5z+N6b997v9977mMEmCgEwIAjtkIIJmIY5gAWAPwH+BWDUiZJu4Be81BugPIY+6g9oxp4flRMfjRb/B/TRf/4AI18Xagzk0+13J8X90aHFVVgHz2K68FfNHvyU7ivzgw05EhaWiAkrJkRUiGjEsiwhhIjG4iIaj4t4NCJEPE+0K0TdJ794MIw+7kE1UJoMGRnyMlWZvkK8qNGHvwL3ooYkEsXXkXL33clZrIWHsc6spSojwwrXD1Q3YR/8qL/77dTnIzPpqa+ZxePYwdqwwaynwPQtkGmlrCHbQIhjdciP+gEcY5cn07nTKN1Nsu/4LE6yr7CXdyM3Daqy6i1A1OiZDWAkQGQeglWJ5Z4We4Obp9R2YVUIkR6AVCwkZREtJFmIB7HJ5BRYzRZUHRUZ4NL2KuwD3o9vs7ewk3eg/7qXokY3s4YBrpqecybbzBrcXeHSzsDxmZd2Brh7sgZej/4MSI5tySFV6K0kC/NmNMwG6mV03WlxN8npCpHWWrnZteThwgpJQzVX4fgVvM/fwybGy7IZp6Fc/kPUr2rSzJYGY23ujWdLg/jqj2CgSn/7jNeaNdTLyKjCfehBtaenxRm3k3eUqQ7ry+4qVNwjkVO4bpPfoUjG5lXFQZddVG+SB+ojcHiQUAidVXUZUubG7Vp5KsqbduPKssSlRPO4g2uJ2LwaTJgXifKCceej86/9/MqsXfGfK1r/e0Ln723rnYr9rNAj19l6Y8N2mamdgun1e/CD/+OR9Fjwk5FvvvxiZgFgGRq1T1+KZDYT52D7skQxMUyApHbmoY9TkB+I/DEK6AYb+mEIUjAB0/C99ngAu+TINw==",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7O43b7Wun9aOX6Wsu/Xf2C3f7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHVlr0VGypRWj+rJfsBkE8bSBCCBghkKxIDjkksGsgJDmFb3ZWDURPSX5z+N6b997v9977mMEmCgEwIAjtkIJxmIIfAeYB/gL4D4BRJ0q6gV/0Um+A8hj6qD+gGXt+VE58NFo8A+ij//4JRr4u1BjIp9vvToj7o0MLK7AGnoV04e+aPfg53VfmBxtyJCwsERNWTIioENGIZVlCCBGNxUU0HhfxaESIeJ5oV4i6T371YBh93INqoDQRMjLkZaoyfZl4UaMPfwPuRQ1JJIqvI+Xuu5OzWAsPY51ZS1VGhhWuH6huwj74UX/328nPR2bSk98wi8exg7Vhg1lPgelbINNKWUO2gRDH6pAf9QM4xi5PpnOnUbqbZN/xWZxgX2Mv70ZuGlRl1VuAqNGz68BIgMg8BKsSyz0t9gY3T6ntwqoQIj0AqVhIyiJaSLIQD2KTySmwmi2oOioywKXtVdgHvB/fZm9hJ+9A/3UvRY1uZA0DXDU950y2kTW4u8LFnYHjMy/uDHD3ZA28Hv0ZkBzbkkOq0FtJFubNaJgN1MvomtPibpLTZSKt1XKzq8nDhRWShmquwPEreJ+/h02Ml2UzTkO5/IeoX9WkmS0NxtrcG8+WBvHVn8BAlf7+Ga81a6iXkVGF+9CDak9PizNuJ+8oUx3Wl90VqLhHIqdw3SZ/QJGMzamKgy67qN4kD9RH4PAgoRA6p+oypGxO27XyVJQ37cblJYlLieYvHVxLxObUYMLcJMoLxp2PLrz2yyuzdsV/rmj9/wmdf7atdyr2s0KPXGfrjXXbZaZ2CqbW7sEP/o9H0mPBT0amv/piZh5gCRq1T1+KZDYS52H7skQxMUyApHbmoI9TkB+I/DEK6AYb+mEIUjAOU/C99ngAQ0fIgw==",
             "gear": [
               {
                 "quality": "epic",
@@ -4297,7 +4386,7 @@
           },
           "race": "RaceUndead",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS/V/ZR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDmVsc+",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7xU91P+MZZRn18zdnyoHPloNH8JUKPnT0Ow1r+Ran44Ih4P9s0swBJ4ZlK5s5U78G+qq0gONmRJSFgiKqyoEBEhImHLsoQQIhKNiUgsJmKRsBCxDaLdIOou+d+DISzjHlT9hZGgkSbvUJXp88SLGn16ArgXNSThCH6AlLvvjs5iDTyEb5tVVGWkX+H6nuom7IIP9c9/H/1xYCI1+huzeAxbWBPWmNUUmL4OMq2QMWQbCDGsCPpQ34ND7PJkOncapdsJ9gefxBH2K3byduSmQVVWsQ6IGr28DIz4icxDsEqx7MtiH3LzmNo2LA8i0j2QirmELKK5BAvyANaZnAKrXIfygyIDXNpOhX3Fu/FT9gm28hb03fZS1OhqxjDAVdOzzmSrGYO7K5zd6jk88+xWD3dPVsOr0ZcGybEpOaQKvZdgIV6PhllDvYwuOS1uJzidJ9JaLDa7mNhfWC5hqOYCHL6CL/kXWMd4UTbtNJTd+Br1m5o0M4XeaJN745lCL773Dxio0pM/8CqzknoZGVR4GXpQ7ehocMZt5S1Fqv36orsAJfdA5Biu++QU5MnQlKo4aLPz6l3yRH0GDg8SCsErqi5Dytq4XSVPRfnIrp2fk7gWr//Zwa14dEoNxM01orxhPPhm5f3/3p20S/5rRePFF3TObVqflexXhQ65zsY7y7bLTO0kjC09gr983w6khgLfDYz/8tPENMAc1GrfvxVOr8avwuZ1iXy8nwBJbk1BF6cgPxD5VxTQDjZ0Qx8kYRjG4E/t+QBtuceK",
             "gear": [
               {
                 "quality": "epic",
@@ -4462,7 +4551,7 @@
           },
           "race": "RaceTroll",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS+lfso/xjLq82vGjg+VIx+N5i8CavTcKQjW+jdSzQ9HxePBvtlFWAbPbCp3pnIH/kl1FcnBhiwJCUtEhRUVIiJEJGxZlhBCRKIxEYnFRCwSFiK2QbQbRN0l/3kwhGXcg6q/MBo00uQdqjJ9gXhRo0//B+5FDUk4gh8g5e67o7NYAw/h22YVVRnpV7i+p7oJu+BD/fPfx34cmEiN/cosHsMW1oQ1ZjUFpq+DTCtkDNkGQgwrgj7U9+AQuzyZzp1G6XaC/cEncZT9gp28HblpUJVVrAOiRi+tACN+IvMQrFIs+7LYh9w8prYNy4OIdA+kYi4hi2guwYI8gHUmp8Aq16H8oMgAl7ZTYV/xbvyUfYKtvAV9t70UNbqWMQxw1fSsM9laxuDuCue2eg7PPLfVw92T1fBq9KVBcmxKDqlC7yVYiNejYdZQL6PLTovbCU4XiLSWis0uJfYXlksYqrkIh6/gS/4F1jFelE07DWU3vkb9pibNTKE32uTeeKbQi+/9DQaq9MQPvMqspF5GBhVehh5UOzoanHFbeUuRar++6C5CyT0QOYbrPjkJeTI0rSoO2uy8epc8UZ+Bw4OEQvCyqsuQMjVsV8lTUT6yaxfmJa7F64cd3IpHp9VA3LxKlDeMB9+svv/vu5N2yX+taLzwgs7ZTeuzkv2q0CHX2XhnxXaZqZ2E8eVH8Jfv24HUUOC7gd9+/mliBmAearXv3wqn1+JXYPO6RD7eT4Akt6ahi1OQH4j8KwpoBxu6oQ+SMALj8Kf2fADhTsc9",
+            "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7yU+in/GMuoz68ZOz5Ujnw0mr8EqNHzpyFY699INT8cEY8H+2YWYAk8M6nc2cod+DfVVSQHG7IkJCwRFVZUiIgQkbBlWUIIEYnGRCQWE7FIWIjYBtFuEHWX/O/BEJZxD6r+wkjQSJN3qMr0eeJFjT49AdyLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/44MJEa/Y1ZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4gj7FTt5O3LToCqrWAdEjV5eBkb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQ1YxjgqulZZ7LVjMHdFc5u9RyeeXarh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnBa3E5zOE2ktFptdTOwvLJcwVHMBDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7BwxU6ckfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2AknsgcgzXfXIK8mRoSlUctNl59S55oj4DhwcJheAVVZchZW3crpKnonxk187PSVyL1//s4FY8OqUG4uYaUd4wHnyz8v5/707aJf+1ovHiCzrnNq3PSvarQodcZ+OdZdtlpnYSxpYewV++bwdSQ4HvBsZ/+WliGmAOarXv3wqnV+NXYfO6RD7eT4Akt6agi1OQH4j8KwpoBxu6oQ+SMAxj8Kf2fABosceJ",
             "gear": [
               {
                 "quality": "epic",
@@ -4770,7 +4859,7 @@
       "name": "Fire",
       "purpose": "Compare sustained Fire damage with the matching APL.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmutW6RK0bb0pKUFD8VDIwl6CibEIOTfenEXhODJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCSMwDlMAMwCnAc4DMOpESTvwVS/V/JR/jGXU59eMHR8qRz4azV8E1Oi5UxCs9W+kmh+OiseDfbOLsAye2VTuTOUO/JPqKpKDDVkSEpaICisqRESISNiyLCGEiERjIhKLiVgkLERsg2g3iLpL/vNgCMu4B1V/YTRopMk7VGX6AvGiRp/+D9yLGpJwBD9Ayt13R2exBh7Ct80qqjLSr3B9T3UTdsGH+ue/j/04MJEa+5VZPIYtrAlrzGoKTF8HmVbIGLINhBhWBH2o78EhdnkynTuN0u0E+4NP4ij7BTt5O3LToCqrWAdEjV5aAUb8ROYhWKVY9mWxD7l5TG0blgcR6R5IxVxCFtFcggV5AOtMToFVrkP5QZEBLm2nwr7i3fgp+wRbeQv6bnspanQtYxjgqulZZ7K1jMHdFc5t9RyeeW6rh7snq+HV6EuD5NiUHFKF3kuwEK9Hw6yhXkaXnRa3E5wuEGktFZtdSuwvLJcwVHMRDl/Bl/wLrGO8KJt2GspufI36TU2amUJvtMm98UyhF9/7GwxU6YkfeJVZSb2MDCq8DD2odnQ0OOO28pYi1X590V2EknsgcgzXfXIS8mRoWlUctNl59S55oj4DhwcJheBlVZchZWrYrpKnonxk1y7MS1yL1w87uBWPTquBuHmVKG8YD75Zff/fdyftkv9a0XjhBZ2zm9ZnJftVoUOus/HOiu0yUzsJ48uP4C/ftwOpocB3A7/9/NPEDMA81GrfvxVOr8WvwOZ1iXy8nwBJbk1DF6cgPxD5VxTQDjZ0Qx8kYQTG4U/t+QDNLsc5",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IHGcUn/fN7PrNW63rV2vHr1LW3fpv7Lbf7jqgUrpTodRWy9pSevBQVmtbt0gV0bb0VEsLHoqHRBL0FEyIQci/9eIuCOLJQIQQMEIgWZEcckhg10BIcgrf7KwaiJ6S/ObwvTfvvd/vvfcxg3UU/GBAAJohCcMwBn8DTAOcAbgAwKgTJe3AV7xU81P+MZZRn18zdnyoHPloNH8JUKPnT0Ow1r+Ran44Ih4P9s0swBJ4ZlK5s5U78G+qq0gONmRJSFgiKqyoEBEhImHLsoQQIhKNiUgsJmKRsBCxDaLdIOou+d+DISzjHlT9hZGgkSbvUJXp88SLGn16ArgXNSThCH6AlLvvjs5iDTyEb5tVVGWkX+H6nuom7IIP9c9/H/1xYCI1+huzeAxbWBPWmNUUmL4OMq2QMWQbCDGsCPpQ34ND7PJkOncapdsJ9gefxBH2K3byduSmQVVWsQ6IGr28DIz4icxDsEqx7MtiH3LzmNo2LA8i0j2QirmELKK5BAvyANaZnAKrXIfygyIDXNpOhX3Fu/FT9gm28hb03fZS1OhqxjDAVdOzzmSrGYO7K5zd6jk88+xWD3dPVsOr0ZcGybEpOaQKvZdgIV6PhllDvYwuOS1uJzidJ9JaLDa7mNhfWC5hqOYCHL6CL/kXWMd4UTbtNJTd+Br1m5o0M4XeaJN745lCL773Dxio0pM/8CqzknoZGVR4GXpQ7ehocMZt5S1Fqv36orsAJfdA5Biu++QU5MnQlKo4aLPz6l3yRH0GDg8SCsErqi5Dytq4XSVPRfnIrp2fk7gWr//Zwa14dEoNxM01orxhPPhm5f3/3p20S/5rRePFF3TObVqflexXhQ65zsY7y7bLTO0kjC09gr983w6khgLfDYz/8tPENMAc1GrfvxVOr8avwuZ1iXy8nwBJbk1BF6cgPxD5VxTQDjZ0Qx8kYRjG4E/t+QBUkceF",
         "gear": [
           {
             "quality": "epic",
@@ -5038,7 +5127,7 @@
   },
   "ties": [
     {
-      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1cxckJSwiE4qBULgpQj0FNYhhKC2SysEHQ0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGEU48AUcB94BJiiWGXtkCu60MNC6sREbbQuvJht+zasfvSnp+cwj4rp7McH1Z9wM9vpM+BigTUqRyWUk0gkbWUnbdtJ2nHHUUqpZFyp5CLT3zC+ylY5OVQlK4iHC8PRWI61Cm7W55glYBqzrJJ0MbmelsZs1UZYSTqxuE2HSEjvLV/o/iMvX+je5O0NeJPr6aiVY7sELycEXeYe2UQ1sWqhm6xfk1VUQdxWzasIkXH02siFvrHsyGUzIhtJSotCOQjSxVLeskDGHAKxw5pZK3duqXqLis89ZlRGyhoTO/wTiNu9JXMmyVJsSL/hfc/m893lkxaPzaHc0HF5jBpMSduiITJyRR8Li6fIeKsHV0i0BgPyhW6qn4RFXNzpld6mlaVNOzqazROyi/bLfb7UJt9PfeNeWhryG60v7B7W2MAE14o46K7xFbbOf6KoQ0wg+oQbXkkbH3RrvK+mHXDrZmc8vEo1DRbxLpWY4JFU7CXT/jO+nn7eeGv3VXcj/6doebxlzsMl58hG/LfQ4Z2z5cMzN1AWbgaj899xI3SmLzsQOdt35dLFsSlgBnX6ue3x3IvUUyy99rCWOs/AMssT6JQCYeb/OxTa4aILaWQwhFFc138NAAB1q0s=",
+      "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1axckBSxiE4pBULgpQj0FNYhhKC2SysEHg0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGIEN4FJ4AHwGDBFscraIVd0oYeF1ImJ2mhdeDHb9m1I/ehPT81iDhVT2Y8Pqz/hVrbTZ8DFPGtUjkooJ5FI2spO2raTtOOOo5RSybhSyUWmv2F8la1ycqhKVhAPF4aisRxrFdyszzFLwDRmWCXpYmI9LY2Zqo2wknRicZsOkZDeW77Q/UdevtC9ydsb8CbW01Erx3YJXk4Iusw9solqYtVCN1m/JquogritmlcRIuPoteELfWPZ4StmRDaSlBaFchCki6W8ZYGMWQRihzWzVu7cUvUWFZ97zKiMlDUmdvgnEHd6S+ZMkqXYkH7D+57N53vLJy0em0W5oePyGDWYkrZFQ2Tkij7mF0+R8VYPrpBoDQbkC91UPwGLuLjbK71NK0ubdnQ0mydkF+2X+3ypTb6f+sa9tDTkN1pf2H2ssYFxrhVx0F3jK2yd/0RRh5hA9Ck3vJK2MOrWeF9NO+DWzUx7eJVqulTEu1RinEdSsQWm/Wd8Pf2i8fbuq+5G/k/R8mTLnEdLzpGN+G+hwztny4fnbqAs3AxG5r7jRuhMX3YgcrZv9PLFsUlgGnX6ue3x3MvUMyy99rCWOs/AMsvj6JQCYeb/OxTa4aILaWQwiBFc138NAIfJq5c=",
       "gear": [
         {
           "quality": "epic",
@@ -5097,7 +5186,7 @@
     {
       "bonus": "Vault Regalia (2pc)",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1cxckJSwiE4qBULgpQj0FNYhhKC2SysEHQ0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGEU48AUcB94BJiiWGXtkCu60MNC6sREbbQuvJht+zasfvSnp+cwj4rp7McH1Z9wM9vpM+BigTUqRyWUk0gkbWUnbdtJ2nHHUUqpZFyp5CLT3zC+ylY5OVQlK4iHC8PRWI61Cm7W55glYBqzrJJ0MbmelsZs1UZYSTqxuE2HSEjvLV/o/iMvX+je5O0NeJPr6aiVY7sELycEXeYe2UQ1sWqhm6xfk1VUQdxWzasIkXH02siFvrHsyGUzIhtJSotCOQjSxVLeskDGHAKxw5pZK3duqXqLis89ZlRGyhoTO/wTiNu9JXMmyVJsSL/hfc/m893lkxaPzaHc0HF5jBpMSduiITJyRR8Li6fIeKsHV0i0BgPyhW6qn4RFXNzpld6mlaVNOzqazROyi/bLfb7UJt9PfeNeWhryG60v7B7W2MAE14o46K7xFbbOf6KoQ0wg+oQbXkkbH3RrvK+mHXDrZmc8vEo1DRbxLpWY4JFU7CXT/jO+nn7eeGv3VXcj/6doebxlzsMl58hG/LfQ4Z2z5cMzN1AWbgaj899xI3SmLzsQOdt35dLFsSlgBnX6ue3x3IvUUyy99rCWOs/AMssT6JQCYeb/OxTa4aILaWQwhFFc138NAAB1q0s=",
+        "wowsims_link": "https://wowsims.com/forever/mage/dps/#eJy8VE9IFGEUn9/3jfrNW8p1Khs/RdYt/7Sx8c1uE9plJyGyMtwiOnSQ1axckBSxiE4pBULgpQj0FNYhhKC2SysEHg0SIrBOWUiHDgUuQUinmJ3RXS91qX6Xee977/d7v/cOQw0CYViIoA0ZDGIEN4FJ4AHwGDBFscraIVd0oYeF1ImJ2mhdeDHb9m1I/ehPT81iDhVT2Y8Pqz/hVrbTZ8DFPGtUjkooJ5FI2spO2raTtOOOo5RSybhSyUWmv2F8la1ycqhKVhAPF4aisRxrFdyszzFLwDRmWCXpYmI9LY2Zqo2wknRicZsOkZDeW77Q/UdevtC9ydsb8CbW01Erx3YJXk4Iusw9solqYtVCN1m/JquogritmlcRIuPoteELfWPZ4StmRDaSlBaFchCki6W8ZYGMWQRihzWzVu7cUvUWFZ97zKiMlDUmdvgnEHd6S+ZMkqXYkH7D+57N53vLJy0em0W5oePyGDWYkrZFQ2Tkij7mF0+R8VYPrpBoDQbkC91UPwGLuLjbK71NK0ubdnQ0mydkF+2X+3ypTb6f+sa9tDTkN1pf2H2ssYFxrhVx0F3jK2yd/0RRh5hA9Ck3vJK2MOrWeF9NO+DWzUx7eJVqulTEu1RinEdSsQWm/Wd8Pf2i8fbuq+5G/k/R8mTLnEdLzpGN+G+hwztny4fnbqAs3AxG5r7jRuhMX3YgcrZv9PLFsUlgGnX6ue3x3MvUMyy99rCWOs/AMsvj6JQCYeb/OxTa4aILaWQwiBFc138NAIfJq5c=",
         "gear": [
           {
             "quality": "epic",

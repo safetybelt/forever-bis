@@ -8,7 +8,6 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
-	pb "google.golang.org/protobuf/proto"
 )
 
 // Check records the inputs to a quality gate, including on failure.
@@ -19,10 +18,9 @@ type Check struct {
 	Numbers map[string]float64 `json:"numbers"`
 }
 
-func presetCheck(s config.Scenario, b config.TalentBuild, race adapter.Race, best Metrics, cfg config.Ranking, sims simulations) (Check, error) {
-	settings := pb.CloneOf(b.Settings)
+func presetCheck(s config.Scenario, b config.TalentBuild, pair professions, race adapter.Race, best Metrics, cfg config.Ranking, sims simulations) (Check, error) {
+	settings := withGear(b.Settings, fromProto(b.PresetGear), pair)
 	settings.Player.Race = race
-	settings.Player.Equipment = b.PresetGear
 	id := s.Spec + "/" + b.ID
 	preset, err := sims.loadout(id, settings, cfg)
 	if err != nil {

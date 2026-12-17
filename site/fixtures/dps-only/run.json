@@ -1,5 +1,6 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
+  "continuations": 0,
   "run_id": "sample-dps-only",
   "timestamp": "2026-12-12T08:00:00Z",
   "upstream_commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
@@ -27,10 +28,21 @@
   },
   "current_phase": 1,
   "fight_profile_versions": {
-    "raid": "raid-v2"
+    "raid": "raid-v3",
+    "tank-raid": "raid-v2"
   },
   "fight_profile_provenance": {
     "raid": {
+      "upstream_commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
+      "upstream_files": [
+        "ui/specs/paladin/retribution/defaults.siml",
+        "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
+        "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+        "ui/specs/paladin/retribution/buffs.siml",
+        "assets/database/db.bin"
+      ]
+    },
+    "tank-raid": {
       "upstream_commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
       "upstream_files": [
         "ui/specs/paladin/retribution/defaults.siml",

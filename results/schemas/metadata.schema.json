@@ -2,6 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "duration_runner_seconds":{"type":"object","additionalProperties":{"type":"number","minimum":0}},
+    "continuations":{"type":"integer","minimum":0},
     "run_id": {
       "$ref": "run.schema.json#/properties/run_id"
     },

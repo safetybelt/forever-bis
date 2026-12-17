@@ -77,6 +77,11 @@ jobs:
           name: winner-${{ env.LOGICAL }}-${{ fromJSON(inputs.task).input }}
           path: .build/acceptance/reports/input
       - uses: actions/download-artifact@v4
+        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).kind == 'fixed'
+        with:
+          pattern: winner-${{ env.LOGICAL }}-${{ env.SPEC }}-*
+          path: .build/acceptance/winners
+      - uses: actions/download-artifact@v4
         if: fromJSON(inputs.context).reference
         with:
           name: comparison-input

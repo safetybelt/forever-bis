@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -41,6 +42,20 @@ func TestPinnedCatalog(t *testing.T) {
 		var fights map[string]fightConfig
 		if err := readJSON(os.DirFS("."), "fight_profiles.json", &fights); err != nil {
 			t.Fatal(err)
+		}
+		var history struct {
+			Fight map[string]map[string]fightConfig
+		}
+		data, err := os.ReadFile("profile_history.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = json.Unmarshal(data, &history); err != nil {
+			t.Fatal(err)
+		}
+		archive := history.Fight["raid"]["raid-v2"]
+		if archive.Version != "raid-v2" || archive.Duration != 180 || archive.Variation != 15 || !reflect.DeepEqual(archive, fights["tank-raid"]) || !slices.Equal(fights["raid"].FixedTierSeconds, []int{180, 420}) {
+			t.Fatal("archived, tank or fixed profile mismatch")
 		}
 		cfg := fights["raid"]
 		cfg.Duration, cfg.Variation, cfg.Targets = 90, 0, 2
@@ -146,7 +161,7 @@ func TestPinnedCatalog(t *testing.T) {
 	if err := readJSON(os.DirFS(dir), "run.json", &run); err != nil {
 		t.Fatal(err)
 	}
-	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v2" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v2" {
+	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v3" || run.FightProfileVersions["tank-raid"] != "raid-v2" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v2" {
 		t.Fatalf("unexpected run metadata: %+v", run)
 	}
 	for profile, provenance := range run.FightProfileProvenance {
@@ -202,7 +217,11 @@ func TestPinnedCatalog(t *testing.T) {
 					}
 					checkPublishedBuild(t, upstream, build)
 					settings := build.Settings
-					if settings.Encounter.Duration != 180 || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
+					duration := 300.0
+					if scenario.Role == Tank {
+						duration = 180
+					}
+					if settings.Encounter.Duration != duration || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
 						settings.Player.Race != scenario.DefaultRace || settings.Player.Rotation.GetType().String() != "TypeAPL" {
 						t.Fatal("resolved build does not have the shared encounter, base race and an APL")
 					}

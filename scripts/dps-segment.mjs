@@ -313,6 +313,17 @@ function totals(rows, field) {
   return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
 }
 
+export function durationTimes(targets, profile) {
+  const totals = Object.fromEntries([profile.duration_seconds,...profile.fixed_tier_seconds].map(d=>[d,0]));
+  for (const target of targets) {
+    const match = target.target.match(/-fixed-(\d+)$/);
+    const duration = match ? Number(match[1]) : profile.duration_seconds;
+    if (!(duration in totals)) throw Error("Unexpected duration for "+target.target);
+    totals[duration] += target.runner_seconds;
+  }
+  return totals;
+}
+
 export function journalMeasurements(path, targetID, snapshotFor) {
   const snapshots = new Map();
   const stages = new Map();
@@ -418,7 +429,9 @@ export function finish(github = gh) {
   const finished = context.parallel ? spec => existsSync(join(dir,"finished-"+spec,"complete")) : undefined;
   const { pending, failed } = specOutcomes(specs, current, previous?.failed, finished);
   if (context.publish && env.FAST_RESULT === "failure" && !failed.length) failed.push(...specs);
-  const segments = [...(previous?.segments ?? []), ...current];
+  const segments = [...new Map([...(previous?.segments ?? []), ...current].map(s=>[
+    JSON.stringify([s.workflow_run,s.attempt,s.segment,s.spec,s.target_id]),s
+  ])).values()];
   const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
@@ -441,6 +454,7 @@ export function finish(github = gh) {
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
+    ...(context.publish && {duration_runner_seconds:durationTimes(targets,json("config/fight_profiles.json").raid)}),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
   });
   if (context.publish && failed.length) {
