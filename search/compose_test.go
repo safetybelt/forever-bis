@@ -135,6 +135,45 @@ func TestComposeParallelDPS(t *testing.T) {
 		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID, Local: true}, "warrior-"+b.ID+"-build", leader)
 	}
 	build(Target{Spec: s.Spec, Kind: "race", Build: "promoted", ReferenceRace: troll}, fmt.Sprintf("warrior-promoted-race-%d", troll), "warrior-promoted-build")
+	// Only finished targets upload artifacts. A continuation can supply a
+	// missing race or bonus, whereas an incomplete downloaded artifact is an error.
+	raceID := fmt.Sprintf("warrior-promoted-race-%d", troll)
+	for _, dependency := range []string{raceID, lastBonus} {
+		t.Run("await "+dependency, func(t *testing.T) {
+			work := t.TempDir()
+			input := filepath.Join(work, "input")
+			if err := os.CopyFS(input, os.DirFS(root)); err != nil {
+				t.Fatal(err)
+			}
+			artifact := filepath.Join(input, dependency)
+			deferred := filepath.Join(work, "deferred")
+			if err := os.Rename(artifact, deferred); err != nil {
+				t.Fatal(err)
+			}
+			fixed := func() error {
+				return executeTarget(&cfg, s, s.Builds[0], Target{Spec: s.Spec, Kind: "fixed", Duration: 420}, work, &all, nil, s.Policy, nil)
+			}
+			if err := fixed(); err != nil {
+				t.Fatal(err)
+			}
+			marker := filepath.Join(work, "incomplete")
+			if reason, err := os.ReadFile(marker); err != nil || string(reason) != "waiting for canonical winners" {
+				t.Fatalf("dependency wait: %q, %v", reason, err)
+			}
+			if err := os.Remove(marker); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Rename(deferred, artifact); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Remove(filepath.Join(artifact, "winner.json")); err != nil {
+				t.Fatal(err)
+			}
+			if err := fixed(); err == nil || !strings.Contains(err.Error(), dependency) {
+				t.Fatalf("incomplete winner artifact: %v", err)
+			}
+		})
+	}
 	sim.fixedCalls = map[int]int{}
 	bulkCalls := len(sim.batches)
 	for _, duration := range s.FixedTierSeconds {

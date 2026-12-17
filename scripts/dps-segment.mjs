@@ -245,13 +245,16 @@ export function restoreState(github = gh) {
   output("done", String(existsSync(join(state, "complete"))));
 }
 
-export function incompleteSegment(directory) {
+export function incompleteSegment(directory, kind) {
   const marker = join(directory, "incomplete");
   if (!existsSync(marker)) return false;
+  const reason = readFileSync(marker, "utf8");
+  // Fixed targets cannot start measuring until the canonical jobs upload their winners.
+  if (kind === "fixed" && reason === "waiting for canonical winners") return true;
   const path = join(directory, "calls.jsonl");
   const events = existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : [];
   if (!events.some(line => JSON.parse(line).hit === false)) {
-    throw Error("No completed call: " + readFileSync(marker, "utf8"));
+    throw Error("No completed call: " + reason);
   }
   return true;
 }

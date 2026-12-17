@@ -172,8 +172,8 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if task.Kind == "fixed" {
 		adapter.SimulationStage(fmt.Sprintf("fixed %d seconds", task.Duration))
 		result, err := composeCanonical(s, filepath.Join(dir, "input"))
-		if errors.Is(err, os.ErrNotExist) {
-			return os.WriteFile(filepath.Join(dir, "incomplete"), []byte("waiting for canonical winners"), 0644)
+		if errors.Is(err, errAwaitingWinners) {
+			return os.WriteFile(filepath.Join(dir, "incomplete"), []byte(errAwaitingWinners.Error()), 0644)
 		}
 		if err != nil {
 			return err

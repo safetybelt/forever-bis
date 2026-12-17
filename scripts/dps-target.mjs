@@ -77,7 +77,7 @@ export function run(simulate = spawnSync) {
         SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
-    if (incompleteSegment(reports)) return;
+    if (incompleteSegment(reports,t.kind)) return;
     writeFileSync(join(reports,"output","done"),id);
   }
   writeFileSync(join(state,"complete"),id);

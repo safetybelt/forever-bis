@@ -3,6 +3,7 @@ package search
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,6 +23,8 @@ func readTarget(dir, file string, value any) error {
 	}
 	return nil
 }
+
+var errAwaitingWinners = errors.New("waiting for canonical winners")
 
 type targetFiles struct {
 	root string
@@ -44,6 +47,13 @@ func (f targetFiles) require(id string) error {
 	}
 	dir := filepath.Join(f.root, id)
 	if err := readTarget(dir, "winner.json", &manifest); err != nil {
+		// An unfinished target has no winner artifact. Once downloaded, its
+		// manifest and result files must all be present and readable.
+		if errors.Is(err, os.ErrNotExist) {
+			if _, statErr := os.Stat(dir); errors.Is(statErr, os.ErrNotExist) {
+				return fmt.Errorf("%w: %w", errAwaitingWinners, err)
+			}
+		}
 		return err
 	}
 	if manifest.ID != id {

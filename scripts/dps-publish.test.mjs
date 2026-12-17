@@ -97,6 +97,18 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
   assert.throws(()=>plan(["mage"]),/Dispatch the subset from main/);
 });
 
+test("results PR attributes canonical build DPS to the ranked race", () => {
+  const fixture = "site/fixtures/with-tanks";
+  const mage = JSON.parse(readFileSync(join(fixture,"specs/mage/dps.json")));
+  const tiers = JSON.parse(readFileSync(join(fixture,"tierlist.json"))).dps.entries;
+  const summary = rows => resultsPullRequest({specs:{mage:{}},wall_seconds:0,runner_seconds:0},
+    {segments:[],continuation:0},{mage},rows,[],{},"owner/repo").body;
+  assert.equal(mage.race,"RaceHuman");
+  assert.match(summary(tiers),/\| mage \| arcane \| RaceTroll \| 104\.00 ± 0\.50 \| A \| 4 \| Fresh \|/);
+  const legacy = [{spec:"mage",value:100,error_95:0.5,tier:"A",rank:4}];
+  assert.match(summary(legacy),/\| mage \| arcane \| RaceHuman \| 100\.00 ± 0\.50/);
+});
+
 test("results PRs list bounded failures first, mark drafts, and identify carried lists", () => {
   const run = {run_id:"7",specs:{mage:{},hunter:{}},wall_seconds:0,runner_seconds:0};
   run.duration_runner_seconds={"180":25,"300":82,"420":30};

@@ -99,7 +99,7 @@ test("cache cleanup confirms the save, retries twice, and continues past failed 
   assert.equal(attempts.length,8);
 });
 
-test("parallel incomplete target requires an uncached call in this segment", async t => {
+test("parallel targets require progress at a sim limit and resume after a canonical dependency wait", async t => {
   const dir = mkdtempSync(join(tmpdir(), "bis-parallel-progress-"));
   const cwd = process.cwd(), originalEnv = process.env;
   t.after(() => {
@@ -111,6 +111,8 @@ test("parallel incomplete target requires an uncached call in this segment", asy
   mkdirSync(reports, { recursive: true });
   mkdirSync(join(dir, "config/scenarios"), { recursive: true });
   cpSync("config/scenarios/mage.json", join(dir, "config/scenarios/mage.json"));
+  cpSync("config/settings.json",join(dir,"config/settings.json"));
+  cpSync("go.mod",join(dir,"go.mod"));
   const retired = join(dir,".build/baseline-pr83/results/dps-build-mage-fire");
   mkdirSync(retired,{recursive:true});
   writeFileSync(join(retired,"snapshot.json"),"{}");
@@ -129,7 +131,40 @@ test("parallel incomplete target requires an uncached call in this segment", asy
     assert.throws(() => run(simulate(events)), {message: "No completed call: " + blocking});
   }
   run(simulate([{hit:true}, {hit:false}]));
-  assert.equal(existsSync(join(dir, ".build/acceptance/state/complete")), false);
+  const state = join(dir, ".build/acceptance/state");
+  const complete = join(state,"complete");
+  assert.equal(existsSync(complete), false);
+
+  process.env.TASK = JSON.stringify({kind:"fixed", spec:"mage", duration:420});
+  process.env.GITHUB_OUTPUT = join(dir,"outputs");
+  mkdirSync(join(dir,".build/acceptance/winners"));
+  mkdirSync(state);
+  Object.assign(process.env,{SPEC:"mage",TARGET_ID:"mage-fixed-420",JOB_STATUS:"success",SEGMENT:"1",
+    GITHUB_STEP_SUMMARY:join(dir,"summary")});
+  const {measure} = await import("./dps-segment.mjs?fixed-wait");
+  const outcomes = () => {
+    measure();
+    const report = JSON.parse(readFileSync(join(reports,"run.json")));
+    return specOutcomes(["mage"],[report],[],()=>true);
+  };
+  run(() => {
+    writeFileSync(join(reports,"incomplete"),"waiting for canonical winners");
+    writeFileSync(join(reports,"calls.jsonl"),[ {stage:"fixed 420 seconds",at:1}, {stage:"",at:2} ].map(e=>JSON.stringify(e)).join("\n"));
+    return {status:0};
+  });
+  assert.equal(existsSync(complete),false);
+  assert.equal(existsSync(join(reports,"output/done")),false);
+  assert.deepEqual(outcomes(),{pending:["mage"],failed:[]});
+  assert.throws(() => run(simulate([{hit:true}])), {message:"No completed call: "+blocking});
+
+  run(() => {
+    rmSync(join(reports,"incomplete"));
+    mkdirSync(join(reports,"output"));
+    return {status:0};
+  });
+  assert.equal(readFileSync(complete,"utf8"),"mage-fixed-420");
+  assert.equal(readFileSync(join(reports,"output/done"),"utf8"),"mage-fixed-420");
+  assert.deepEqual(outcomes(),{pending:[],failed:[]});
 });
 
 for (const [name, logical, checkpointFilters, filters] of [
