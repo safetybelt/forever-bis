@@ -250,13 +250,22 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 	return e.rank(shortlist)
 }
 
+func (e *engine) singleSlotItems(slot adapter.ItemSlot) []*pool.Item {
+	if kept, ok := e.hands[slot]; ok {
+		return kept
+	}
+	// The start can rule out every screened weapon even when another
+	// parent can equip one. Rank the pruned items on the current gear.
+	return e.selected.BySlot[slot]
+}
+
 func (e *engine) fullWeaponChoices(parent loadout) []loadout {
 	// When pruning empties a hand, the ordinary search tries only swaps in
 	// the remaining hand. With both lists empty, only the parent remains.
 	for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
 		if len(e.selected.BySlot[hand]) == 0 {
 			other := otherHand(hand)
-			return e.appendSlotChoices(nil, parent, other, e.hands[other])
+			return e.appendSlotChoices(nil, parent, other, e.singleSlotItems(other))
 		}
 	}
 	return e.weaponPairs(parent, e.hands[adapter.MainHand], e.hands[adapter.OffHand])
@@ -276,9 +285,8 @@ func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error)
 	compareHands := pairedHands || (e.policy != nil && daggers != nil)
 	for i := range seed {
 		slot := adapter.ItemSlot(i)
-		items := e.selected.BySlot[slot]
 		weaponStep := compareHands && slot == adapter.MainHand
-		if (len(items) == 0 && !weaponStep) || (compareHands && slot == adapter.OffHand) {
+		if (len(e.selected.BySlot[slot]) == 0 && !weaponStep) || (compareHands && slot == adapter.OffHand) {
 			continue
 		}
 		var rows []contender
@@ -303,10 +311,7 @@ func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error)
 		} else if weaponStep {
 			rows, err = e.rankWeapons(beam)
 		} else {
-			if kept, ok := e.hands[slot]; ok {
-				items = kept
-			}
-			rows, err = e.rankSlot(beam, slot, items)
+			rows, err = e.rankSlot(beam, slot, e.singleSlotItems(slot))
 		}
 		if err != nil {
 			return nil, err

@@ -315,6 +315,48 @@ func TestMutilateLosingPairPreservesOrdinaryBeam(t *testing.T) {
 	}
 }
 
+func TestMutilateSingleHandConflictOnStart(t *testing.T) {
+	for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+		t.Run(hand.String(), func(t *testing.T) {
+			f := newDaggerFixture(t, daggerCase{pruned: true, pairScore: 80})
+			e := f.e
+			e.policy.Search.WeaponBeamWidth = 1
+			item := e.all.items[hand][f.weak[hand].ItemKey]
+			item.Gear.LimitCategory = 7
+			e.all.items[0][f.start[0].ItemKey].Gear.LimitCategory = 7
+			delete(e.selected.BySlot, otherHand(hand))
+			e.selected.BySlot[hand] = []*pool.Item{item}
+
+			winner := f.start
+			winner[0], winner[hand] = f.otherHead, f.weak[hand]
+			sim := e.sims.(*alternativeSim)
+			score := sim.score
+			sim.score = func(g loadout) float64 {
+				if g == winner {
+					return 130
+				}
+				return score(g)
+			}
+			daggers := e.all.mutilateDaggers("rogue", f.build)
+			if daggers == nil {
+				t.Fatal("missing fixture daggers")
+			}
+			for _, pair := range []*daggerPair{nil, daggers} {
+				rows, err := e.search(f.start, pair)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, kept := e.hands[hand]; kept {
+					t.Fatal("expected no hand shortlist after the starting helm conflict")
+				}
+				if rows[0].gear != winner {
+					t.Errorf("preset enabled=%t: winner %.0f DPS, want 130 with the other helm", pair != nil, rows[0].score)
+				}
+			}
+		})
+	}
+}
+
 func TestMutilateScreenedPromotion(t *testing.T) {
 	f := newDaggerFixture(t, daggerCase{weak: true, pairScore: 120})
 	var calls []bool
