@@ -190,6 +190,59 @@ func TestMutilateDaggerShortlist(t *testing.T) {
 	}
 }
 
+func TestMutilateFullSearchWithEmptyHandLists(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	for _, tc := range []struct {
+		name  string
+		empty []adapter.ItemSlot
+	}{
+		{"empty off hand", []adapter.ItemSlot{oh}},
+		{"empty main hand", []adapter.ItemSlot{mh}},
+		{"both empty", []adapter.ItemSlot{mh, oh}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newDaggerFixture(t, daggerCase{pruned: true, pairScore: 120})
+			want := []loadout{f.start, f.preset}
+			for _, slot := range []adapter.ItemSlot{mh, oh} {
+				if slices.Contains(tc.empty, slot) {
+					delete(f.e.selected.BySlot, slot)
+					continue
+				}
+				// The nonempty list still offers its ordinary single-hand swap.
+				f.e.selected.BySlot[slot] = []*pool.Item{f.e.all.items[slot][f.weak[slot].ItemKey]}
+				swap := f.start
+				swap[slot] = f.weak[slot]
+				want = append(want, swap)
+			}
+			for _, g := range want {
+				g[0] = f.otherHead
+				want = append(want, g)
+			}
+			rows, err := f.e.searchRound(f.start, pool.Pool{}, 1, fullGearSearch, f.e.all.mutilateDaggers("rogue", f.build))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rows[0].gear != f.preset {
+				t.Errorf("winner %.0f DPS, want preset pair at 120", rows[0].score)
+			}
+			for _, batch := range f.e.sims.(*alternativeSim).batches {
+				if slices.Contains(batch, f.preset) {
+					if len(batch) != len(want) {
+						t.Fatalf("ranked %d weapon candidates, want %d", len(batch), len(want))
+					}
+					for _, g := range want {
+						if !slices.Contains(batch, g) {
+							t.Errorf("missing ranked MH %v OH %v on head %v", g[mh], g[oh], g[0])
+						}
+					}
+					return
+				}
+			}
+			t.Error("preset pair absent from weapon ranking")
+		})
+	}
+}
+
 func TestMutilateScreenedPromotion(t *testing.T) {
 	f := newDaggerFixture(t, daggerCase{weak: true, pairScore: 120})
 	var calls []bool
