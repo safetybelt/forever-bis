@@ -12,23 +12,25 @@ import (
 )
 
 type fightConfig struct {
-	Version      string          `json:"version"`
-	Duration     float64         `json:"duration_seconds"`
-	Variation    float64         `json:"variation_seconds"`
-	Targets      int             `json:"targets"`
-	Source       string          `json:"encounter_and_healing_source"`
-	BossPreset   string          `json:"boss_and_healing_preset,omitempty"`
-	BossDamage   *float64        `json:"boss_min_base_damage,omitempty"`
-	DamageSpread *float64        `json:"boss_damage_spread,omitempty"`
-	SwingSeconds *float64        `json:"boss_swing_seconds,omitempty"`
-	HealingModel json.RawMessage `json:"tank_healing_model,omitempty"`
+	FixedTierSeconds []int           `json:"fixed_tier_seconds,omitempty"`
+	Version          string          `json:"version"`
+	Duration         float64         `json:"duration_seconds"`
+	Variation        float64         `json:"variation_seconds"`
+	Targets          int             `json:"targets"`
+	Source           string          `json:"encounter_and_healing_source"`
+	BossPreset       string          `json:"boss_and_healing_preset,omitempty"`
+	BossDamage       *float64        `json:"boss_min_base_damage,omitempty"`
+	DamageSpread     *float64        `json:"boss_damage_spread,omitempty"`
+	SwingSeconds     *float64        `json:"boss_swing_seconds,omitempty"`
+	HealingModel     json.RawMessage `json:"tank_healing_model,omitempty"`
 }
 
 type fightProfile struct {
-	version    string
-	provenance FightProfileProvenance
-	encounter  *adapter.Encounter
-	healing    *adapter.HealingModel
+	fixedTierSeconds []int
+	version          string
+	provenance       FightProfileProvenance
+	encounter        *adapter.Encounter
+	healing          *adapter.HealingModel
 }
 
 type buffConfig struct {
@@ -100,6 +102,13 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 	if strings.TrimSpace(cfg.Version) == "" || cfg.Duration <= 0 || cfg.Variation < 0 || cfg.Variation >= cfg.Duration || cfg.Targets < 1 {
 		return fightProfile{}, fmt.Errorf("version, positive duration and target count, and variation smaller than duration are required")
 	}
+	seen := map[int]bool{}
+	for _, duration := range cfg.FixedTierSeconds {
+		if seen[duration] || float64(duration) <= cfg.Variation || float64(duration) == cfg.Duration || cfg.Duration != float64(int(cfg.Duration)) {
+			return fightProfile{}, fmt.Errorf("invalid fixed tier duration %d for canonical duration %g", duration, cfg.Duration)
+		}
+		seen[duration] = true
+	}
 	template, files, err := upstream.Read(cfg.Source)
 	if err != nil {
 		return fightProfile{}, err
@@ -148,7 +157,7 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 		encounter.Targets[i] = pb.CloneOf(target)
 	}
 	return fightProfile{
-		version:    cfg.Version,
+		fixedTierSeconds: cfg.FixedTierSeconds, version: cfg.Version,
 		provenance: FightProfileProvenance{UpstreamCommit: upstream.Commit, UpstreamFiles: uniqueFiles(nil, files)},
 		encounter:  encounter,
 		healing:    healing,

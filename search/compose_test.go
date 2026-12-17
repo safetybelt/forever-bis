@@ -21,9 +21,13 @@ import (
 type composeSim struct {
 	weaponRanking
 	challenger adapter.Race
+	fixedCalls map[int]int
 }
 
 func (sim *composeSim) loadout(id string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+	if sim.fixedCalls != nil {
+		sim.fixedCalls[int(settings.Encounter.Duration)]++
+	}
 	g := fromProto(settings.Player.Equipment)
 	score := sim.score(g)
 	if strings.HasSuffix(id, "/screened") {
@@ -50,11 +54,13 @@ func TestComposeParallelDPS(t *testing.T) {
 		full.BySlot[slot] = []*pool.Item{{Gear: item, DisplayName: item.Name}}
 	}
 	base := fixtureEngine(t, full, nil).base
+	base.Encounter.Duration, base.Encounter.DurationVariation = 300, 15
 	preset := loadout{}.equipment()
 	base.Player.Equipment = preset
 	troll, _ := adapter.ParseRace("RaceTroll")
 	s := config.Scenario{UpstreamDirectory: "ui/specs/warrior/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
 		Policy: &config.SearchPolicy{Search: config.Search{BuildScreenPct: 3, ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
+	s.FightProfileVersion, s.FixedTierSeconds = "raid-v3", []int{180, 420}
 	for _, id := range []string{"screened", "promoted", "leader"} {
 		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
 	}
@@ -81,6 +87,11 @@ func TestComposeParallelDPS(t *testing.T) {
 	run := func(task Target, id, input string) {
 		t.Helper()
 		work := t.TempDir()
+		if task.Kind == "fixed" {
+			if err := os.CopyFS(filepath.Join(work, "input"), os.DirFS(root)); err != nil {
+				t.Fatal(err)
+			}
+		}
 		if input != "" {
 			data, err := os.ReadFile(filepath.Join(root, input, "snapshot.json"))
 			if err != nil {
@@ -124,16 +135,58 @@ func TestComposeParallelDPS(t *testing.T) {
 		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID, Local: true}, "warrior-"+b.ID+"-build", leader)
 	}
 	build(Target{Spec: s.Spec, Kind: "race", Build: "promoted", ReferenceRace: troll}, fmt.Sprintf("warrior-promoted-race-%d", troll), "warrior-promoted-build")
+	// Only finished targets upload artifacts. A continuation can supply a
+	// missing race or bonus, whereas an incomplete downloaded artifact is an error.
+	raceID := fmt.Sprintf("warrior-promoted-race-%d", troll)
+	for _, dependency := range []string{raceID, lastBonus} {
+		t.Run("await "+dependency, func(t *testing.T) {
+			work := t.TempDir()
+			input := filepath.Join(work, "input")
+			if err := os.CopyFS(input, os.DirFS(root)); err != nil {
+				t.Fatal(err)
+			}
+			artifact := filepath.Join(input, dependency)
+			deferred := filepath.Join(work, "deferred")
+			if err := os.Rename(artifact, deferred); err != nil {
+				t.Fatal(err)
+			}
+			fixed := func() error {
+				return executeTarget(&cfg, s, s.Builds[0], Target{Spec: s.Spec, Kind: "fixed", Duration: 420}, work, &all, nil, s.Policy, nil)
+			}
+			if err := fixed(); err != nil {
+				t.Fatal(err)
+			}
+			marker := filepath.Join(work, "incomplete")
+			if reason, err := os.ReadFile(marker); err != nil || string(reason) != "waiting for canonical winners" {
+				t.Fatalf("dependency wait: %q, %v", reason, err)
+			}
+			if err := os.Remove(marker); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Rename(deferred, artifact); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Remove(filepath.Join(artifact, "winner.json")); err != nil {
+				t.Fatal(err)
+			}
+			if err := fixed(); err == nil || !strings.Contains(err.Error(), dependency) {
+				t.Fatalf("incomplete winner artifact: %v", err)
+			}
+		})
+	}
+	sim.fixedCalls = map[int]int{}
+	bulkCalls := len(sim.batches)
+	for _, duration := range s.FixedTierSeconds {
+		run(Target{Spec: s.Spec, Build: "leader", Kind: "fixed", Duration: duration}, fmt.Sprintf("warrior-fixed-%d", duration), "")
+	}
 	got, err := Compose(s, root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkPublishedLinks(t, got, s)
-	// The serial search computes race comparisons only on its winner. Compare
-	// the shared output here; the per-target publication is checked separately.
-	for i := range got.Builds {
-		got.Builds[i].BuildComparison = nil
+	if sim.fixedCalls[300] != 0 || sim.fixedCalls[180] != 6 || sim.fixedCalls[420] != 6 || len(sim.batches) != bulkCalls {
+		t.Fatalf("fixed-only targets added calls %v or bulk searches", sim.fixedCalls)
 	}
+	checkPublishedLinks(t, got, s)
 	expected, err := json.Marshal(want)
 	if err != nil {
 		t.Fatal(err)

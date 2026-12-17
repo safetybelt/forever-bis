@@ -23,21 +23,7 @@ func checkPublishedLinks(t *testing.T, result *Result, scenario config.Scenario)
 		if !ok {
 			t.Fatalf("wrong simulator for %s/%s", scenario.Spec, build)
 		}
-		reader, err := zlib.NewReader(base64.NewDecoder(base64.StdEncoding, strings.NewReader(hash)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		data, err := io.ReadAll(reader)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := reader.Close(); err != nil {
-			t.Fatal(err)
-		}
-		var got adapter.Settings
-		if err := pb.Unmarshal(data, &got); err != nil {
-			t.Fatal(err)
-		}
+		got := decodeSimLink(t, hash)
 		idx := slices.IndexFunc(scenario.Builds, func(b config.TalentBuild) bool { return b.ID == build })
 		want := scenario.Builds[idx].Settings
 		gear, err := loadoutFromSet(set)
@@ -74,4 +60,24 @@ func checkPublishedLinks(t *testing.T, result *Result, scenario config.Scenario)
 			check(w.Best, r.Build, r.Race)
 		}
 	}
+}
+
+func decodeSimLink(t *testing.T, hash string) *adapter.Settings {
+	t.Helper()
+	reader, err := zlib.NewReader(base64.NewDecoder(base64.StdEncoding, strings.NewReader(hash)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := io.ReadAll(reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := reader.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var got adapter.Settings
+	if err := pb.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	return &got
 }

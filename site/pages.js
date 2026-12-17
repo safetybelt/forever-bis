@@ -32,7 +32,11 @@ function tierChip(entry, list, showBuild) {
   const screened = entry.screened
     ? '<span class="badge" title="Gear found by a shorter search; may be slightly low">Screened</span>'
     : "";
-  return `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank} ${entry.tie ? badge("Tie") : ""}</span><span><span class="spec">${name}</span>${label}</span>${screened}<small>${decimal(entry.value)} ± ${decimal(entry.error_95)}</small></a>`;
+  const preset = entry.gear_source === "pinned_preset" ? badge("Upstream preset") : "";
+  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank} ${entry.tie ? badge("Tie") : ""}</span><span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)} ± ${decimal(entry.error_95)}</small></a>`;
+  return entry.wowsims_link
+    ? `<div class="tier-entry">${chip}${externalLink(entry.wowsims_link, "Wowsims")}</div>`
+    : chip;
 }
 
 function tierLanes(ranking, boundaries, list) {
@@ -52,19 +56,42 @@ function tierLanes(ranking, boundaries, list) {
     })
   );
 }
-export function rankings(tiers, run, boundaries = defaultBoundaries) {
+export function rankings(
+  tiers,
+  run,
+  boundaries = defaultBoundaries,
+  selected = tiers.dps,
+  legacyFight,
+) {
+  const fixed = tiers.fixed_dps ?? [];
+  const views = [tiers.dps, ...fixed].sort((a, b) => a.duration_seconds - b.duration_seconds);
+  const picker = fixed.length
+    ? `<nav class="duration-picker" aria-label="DPS fight length">${rows(
+        views,
+        (v) =>
+          `<a href="${v === tiers.dps ? "/" : "/duration/" + v.duration_seconds + "/"}" ${v === selected ? 'aria-current="page"' : ""}>${v.duration_seconds / 60} min</a>`,
+      )}</nav>`
+    : "";
+  const fight = selected.duration_seconds ? selected : legacyFight;
+  const description = fight
+    ? `<p>${fight.duration_seconds} ± ${fight.variation_seconds} seconds · ${escapeHtml(fight.profile_version ?? fight.version)}</p>`
+    : "";
+  const explanation =
+    selected !== tiers.dps
+      ? "<p>Each build compares its five-minute BiS gear with its eligible upstream preset at this fight length. Rows without the Upstream preset label use five-minute BiS gear.</p>"
+      : "";
   const note = [tiers.dps, tiers.tank].some((ranking) => ranking.entries.some((e) => e.build))
     ? '<p class="note">Each row is a talent build on its best race; open a row to see the race.</p>'
     : "";
   return (
     note +
     rows(["dps", "tank"], (role) => {
-      const ranking = tiers[role];
+      const ranking = role === "dps" ? selected : tiers.tank;
       const ranked = new Set(ranking.entries.map((e) => e.spec));
       const unranked = Object.entries(run.specs).filter(
         ([id, s]) => s.role === role && !ranked.has(id),
       );
-      return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${
+      return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${role === "dps" ? picker + description + explanation : ""}${
         ranking.status === "pending"
           ? soon
           : tierLanes(ranking, boundaries, role === "dps" ? "dps" : "tank-threat")
@@ -150,6 +177,16 @@ function settings(value) {
     return escapeHtml(value === true ? "Enabled" : value);
   return `<dl>${rows(Object.entries(value), ([key, v]) => `<div><dt>${specs[key] ? `<span class="spec ${specs[key][1]}">${escapeHtml(specs[key][0])}</span>` : escapeHtml(words(key))}</dt><dd>${settings(v)}</dd></div>`)}</dl>`;
 }
+export function recordedProfile(run, config, kind, id) {
+  const version = run[`${kind}_profile_versions`][id];
+  const current = config[kind][id];
+  const profile = current?.version === version ? current : config.history?.[kind]?.[id]?.[version];
+  if (!profile || profile.version !== version)
+    throw new Error(
+      `${kind} profile version mismatch for ${id}: run ${version}, config ${profile?.version ?? "missing"}`,
+    );
+  return profile;
+}
 export function methodology(run, config) {
   const groups = [
     ["fight", "Fight profiles"],
@@ -162,13 +199,7 @@ export function methodology(run, config) {
       `<section><h2>${label}</h2>${rows(
         Object.entries(run[`${kind}_profile_versions`]),
         ([id, version]) => {
-          const current = config[kind][id];
-          const profile =
-            current?.version === version ? current : config.history?.[kind]?.[id]?.[version];
-          if (!profile || profile.version !== version)
-            throw new Error(
-              `${kind} profile version mismatch for ${id}: run ${version}, config ${profile?.version ?? "missing"}`,
-            );
+          const profile = recordedProfile(run, config, kind, id);
           const details = { ...profile };
           delete details.version;
           let summary = "";

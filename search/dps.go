@@ -75,18 +75,13 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	if err != nil {
 		return nil, err
 	}
-	if s.Policy != nil && b.PresetGear != nil {
-		preset := fromProto(b.PresetGear)
-		if run.all.seed(preset, run.limit) == preset {
-			if _, ok := run.pair(preset); ok {
-				m, err := run.measure(preset)
-				if err != nil {
-					return nil, err
-				}
-				if run.beats(preset, finalists[0].gear) {
-					finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
-				}
-			}
+	if preset, _, ok := full.eligiblePreset(b); s.Policy != nil && ok {
+		m, err := run.measure(preset)
+		if err != nil {
+			return nil, err
+		}
+		if run.beats(preset, finalists[0].gear) {
+			finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
 		}
 	}
 	adapter.SimulationStage("alternatives")
@@ -161,6 +156,31 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 			return nil, err
 		}
 		result.OtherRace = another.report.challenger()
+	}
+	result.Fight = canonicalFight(s)
+	if result.Fight != nil {
+		for i := range s.Builds {
+			if i == bestIndex {
+				continue
+			}
+			run := searches[i]
+			races, _, _, err := run.compareRaces(s, pc)
+			if err != nil {
+				return nil, err
+			}
+			for j := range races {
+				change := difference(races[j].Gear.Metrics, result.Best.Metrics)
+				races[j].ChangeFromBiS = &change
+			}
+			result.Builds[i].BuildComparison = &BuildComparison{Alternatives: run.report.Alternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
+		}
+		for _, duration := range s.FixedTierSeconds {
+			tier, err := measureFixed(s, result, duration, &all, rc, sims.loadout)
+			if err != nil {
+				return nil, err
+			}
+			result.FixedTiers = append(result.FixedTiers, tier)
+		}
 	}
 	return result, nil
 }

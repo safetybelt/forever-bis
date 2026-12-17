@@ -8,7 +8,7 @@ import { replaySpec } from "./dps-replay.mjs";
 test("one-spec replay compares independently assembled trees and checks every warm target for misses", t => {
   const dir = mkdtempSync(join(tmpdir(),"bis-replay-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const scenario = {spec:"mage",builds:[{id:"fire"},{id:"frost"}]};
+  const scenario = {spec:"mage",fight_profile:"raid",builds:[{id:"fire"},{id:"frost"}]};
   const save = (path,value)=>writeFileSync(path,JSON.stringify(value));
   function replay(fault) {
     const root = join(dir,fault);
@@ -19,6 +19,7 @@ test("one-spec replay compares independently assembled trees and checks every wa
         const task = JSON.parse(args[0]), work = arg("-dir"), output = join(work,"output");
         jobs.push(task.kind);
         assert.equal(arg("-as-of"),"frozen");
+        if(task.kind==="fixed") assert.ok(existsSync(join(work,"input/mage-frost-race-9/snapshot.json")));
         if (task.input) assert.ok(existsSync(join(work,"input/snapshot.json")));
         mkdirSync(output,{recursive:true});
         const hit = !work.startsWith(join(root,"initial")) && fault !== "miss";
@@ -39,7 +40,7 @@ test("one-spec replay compares independently assembled trees and checks every wa
       }
     }
     replaySpec(root,scenario,"frozen","commit",bis);
-    assert.deepEqual(jobs,Array(3).fill(["screen","build","build","bonus","race"]).flat());
+    assert.deepEqual(jobs,Array(3).fill(["screen","build","build","bonus","race","fixed","fixed"]).flat());
   }
   replay("success");
   assert.throws(()=>replay("miss"),/Expected a measured cache replay for mage-screen/);

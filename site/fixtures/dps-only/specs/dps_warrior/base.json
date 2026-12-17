@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "source": "presets",
   "upstream_files": [
     "ui/specs/warrior/dps/gear_sets/bis_fury.gear.json",

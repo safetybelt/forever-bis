@@ -50,7 +50,7 @@ for (const name of ["dps-only", "with-tanks"])
     const tankIDs = Object.keys(run.specs).filter((id) => run.specs[id].role === "tank");
     assert.equal(
       pages.filter((p) => !p.split(/[\\\\/]/).includes("builds")).length,
-      3 + Object.keys(run.specs).length + 2 * tankIDs.length,
+      5 + Object.keys(run.specs).length + 2 * tankIDs.length,
     );
     for (const p of pages) {
       const html = read(join(output, p));
@@ -180,6 +180,7 @@ for (const name of ["dps-only", "with-tanks"])
     }
     const method = page("methodology");
     for (const text of [
+      "300 ± 15 seconds · 1 target",
       "180 ± 15 seconds · 1 target",
       "Arcane Intellect",
       "standard-raid-v2",
@@ -339,7 +340,7 @@ test("Methodology retains the inputs used by the previous published pin", async 
   cpSync(fixture("dps-only"), results, { recursive: true });
   const path = join(results, "run.json");
   const run = json(path);
-  run.fight_profile_versions.raid = "raid-v1";
+  run.fight_profile_versions = { raid: "raid-v1" };
   run.buff_profile_versions["standard-raid"] = "standard-raid-v1";
   writeFileSync(path, JSON.stringify(run));
   const output = join(root, "dist");
@@ -587,4 +588,70 @@ test("Build pages, comparison links and the no-script picker follow available re
       assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
     }
   }
+});
+
+test("Archived tier pages expose only the recorded duration and row destinations", async (t) => {
+  for (const id of ["49049353616", "49947875972"]) {
+    const output = join(scratch(t), "legacy");
+    await build({ results: join(site, "../results/runs", id), output, iconSource: fixtureIcons });
+    const html = read(join(output, "index.html"));
+    contains(html, "180 ± 15 seconds");
+    assert.equal(existsSync(join(output, "duration")), false);
+    const { document } = parseHTML(html);
+    assert.equal(document.querySelector(".duration-picker, .tier-entry"), null);
+    assert.ok(document.querySelector(".chip[href]"));
+  }
+});
+
+test("Tier duration links open independent rankings, including the preset winner", async (t) => {
+  const output = join(scratch(t), "duration-site");
+  await build({ iconSource: fixtureIcons, results: fixture("with-tanks"), output });
+  const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
+  const open = (href) => {
+    const html = read(join(output, href, "index.html"));
+    assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
+    return parseHTML(html).document;
+  };
+  const home = open("/");
+  for (const view of [tiers.dps, ...tiers.fixed_dps]) {
+    const label = view.duration_seconds / 60 + " min";
+    const target = [...home.querySelectorAll(".duration-picker a")].find(
+      (a) => a.textContent === label,
+    );
+    const page = open(target.getAttribute("href"));
+    assert.equal(page.querySelector(".duration-picker [aria-current]").textContent, label);
+    const rows = [...page.querySelectorAll(".tier-entry")];
+    assert.equal(rows.length, view.entries.length);
+    assert.equal(
+      (
+        page.querySelector("main").textContent.match(/Rows without the Upstream preset label/g) ??
+        []
+      ).length,
+      view === tiers.dps ? 0 : 1,
+    );
+    for (const [i, e] of view.entries.entries()) {
+      assert.equal(rows[i].querySelector(".rank").textContent.trim().split(" ")[0], String(e.rank));
+      assert.equal(rows[i].querySelector("a:last-child").getAttribute("href"), e.wowsims_link);
+      assert.equal(
+        rows[i].textContent.includes("Upstream preset"),
+        e.gear_source === "pinned_preset",
+      );
+      const path = e.published_build ? `/specs/${e.spec}/` : `/specs/${e.spec}/builds/${e.build}/`;
+      assert.equal(
+        rows[i].querySelector(".chip").getAttribute("href"),
+        path + (e.race === e.searched_race ? "" : "#race=" + e.race.slice(4).toLowerCase()),
+      );
+    }
+  }
+  assert.ok(
+    tiers.fixed_dps
+      .find((v) => v.duration_seconds === 420)
+      .entries.some((e) => e.gear_source === "pinned_preset"),
+  );
+  assert.equal(
+    tiers.fixed_dps
+      .find((v) => v.duration_seconds === 180)
+      .entries.filter((e) => e.gear_source === "pinned_preset").length,
+    0,
+  );
 });

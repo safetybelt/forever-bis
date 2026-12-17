@@ -1,7 +1,7 @@
 {
   "spec": "protection_warrior",
   "role": "tank",
-  "fight_profile": "raid",
+  "fight_profile": "tank-raid",
   "buff_profile": "standard-raid",
   "builds": [
     {

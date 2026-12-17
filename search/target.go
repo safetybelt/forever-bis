@@ -2,6 +2,7 @@ package search
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
+	Duration      int
 	Kind          string
 	Spec          string
 	Build         string
@@ -29,6 +31,7 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	Fight             *FightView                          `json:"fight,omitempty"`
 	EffectWeights     *adapter.GearWeights                `json:"effect_screen_weights,omitempty"`
 	Pruning           []prune.Counts                      `json:"pruning,omitempty"`
 	EffectGear        *adapter.EquipmentSpec              `json:"effect_screen_gear,omitempty"`
@@ -52,7 +55,7 @@ type targetSnapshot struct {
 }
 
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
-	out := targetSnapshot{Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
+	out := targetSnapshot{Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
 	for _, round := range r.pruning {
 		out.Pruning = append(out.Pruning, round.Counts)
@@ -158,7 +161,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 		return err
 	}
 	all := indexPool(pools[s.Spec])
-	return withSegment(c, upstream, b, dir, task, func() error {
+	return withSegment(c, upstream, s, b, dir, task, func() error {
 		return executeTarget(c, s, b, task, dir, &all, liveSimulations{}, policy, gap)
 	})
 }
@@ -166,10 +169,26 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims simulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
+	if task.Kind == "fixed" {
+		adapter.SimulationStage(fmt.Sprintf("fixed %d seconds", task.Duration))
+		result, err := composeCanonical(s, filepath.Join(dir, "input"))
+		if errors.Is(err, errAwaitingWinners) {
+			return os.WriteFile(filepath.Join(dir, "incomplete"), []byte(errAwaitingWinners.Error()), 0644)
+		}
+		if err != nil {
+			return err
+		}
+		tier, err := measureFixed(s, result, task.Duration, all, c.Ranking, sims.loadout)
+		if err != nil {
+			return err
+		}
+		return saveTarget(dir, "tier.json", tier)
+	}
 	fingerprint, err := policy.Fingerprint(s.Alternatives, c.Pruning, c.Ranking, adapter.EncounterTags(b.Settings.GetEncounter()))
 	if err != nil {
 		return err
 	}
+	fingerprint = fmt.Sprintf("%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "screen" {
 		screen, err := screenBuilds(s, c.Ranking, sims)
 		if err != nil {
@@ -274,9 +293,9 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	checks = append(checks, coverageChecks(run)...)
 	snap := snapshotBuild(s, run)
 	snap.SearchFingerprint = fingerprint
-	if b.PresetGear != nil && (task.Kind == "build" || gap == nil) {
+	if _, pair, eligible := all.eligiblePreset(b); eligible && (task.Kind == "build" || gap == nil) {
 		adapter.SimulationStage("preset check")
-		check, err := presetCheck(s, b, snap.Race, run.report.Best.Metrics, c.Ranking, sims)
+		check, err := presetCheck(s, b, pair, snap.Race, run.report.Best.Metrics, c.Ranking, sims)
 		if err != nil {
 			return err
 		}

@@ -97,14 +97,31 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
   assert.throws(()=>plan(["mage"]),/Dispatch the subset from main/);
 });
 
+test("results PR attributes canonical build DPS to the ranked race", () => {
+  const fixture = "site/fixtures/with-tanks";
+  const mage = JSON.parse(readFileSync(join(fixture,"specs/mage/dps.json")));
+  const tiers = JSON.parse(readFileSync(join(fixture,"tierlist.json"))).dps.entries;
+  const summary = rows => resultsPullRequest({specs:{mage:{}},wall_seconds:0,runner_seconds:0},
+    {segments:[],continuation:0},{mage},rows,[],{},"owner/repo").body;
+  assert.equal(mage.race,"RaceHuman");
+  assert.match(summary(tiers),/\| mage \| arcane \| RaceTroll \| 104\.00 ± 0\.50 \| A \| 4 \| Fresh \|/);
+  const legacy = [{spec:"mage",value:100,error_95:0.5,tier:"A",rank:4}];
+  assert.match(summary(legacy),/\| mage \| arcane \| RaceHuman \| 100\.00 ± 0\.50/);
+});
+
 test("results PRs list bounded failures first, mark drafts, and identify carried lists", () => {
   const run = {run_id:"7",specs:{mage:{},hunter:{}},wall_seconds:0,runner_seconds:0};
+  run.duration_runner_seconds={"180":25,"300":82,"420":30};
   const report = {run_id:"7",workflow_run:"9",segments:[],continuation:1};
   const lists = {mage:{build:"frost",race:"gnome"},hunter:{build:"marksman",race:"orc"}};
   const tiers = Object.keys(lists).map(spec=>({spec,value:100,error_95:0.1,tier:"A",rank:1}));
   const check = {id:"mage-frost",name:"local optimum",subject:"ring",numbers:{change_pct:0.5},passed:true};
   const pr = checks => resultsPullRequest(run,report,lists,tiers,checks,{hunter:"5"},"owner/repo");
+  lists.mage.fight={duration_seconds:300};
   const passing = pr([check]);
+  assert.match(passing.body,/5 min canonical search \| 82.00/);
+  assert.match(passing.body,/3 min fixed gear \| 25.00/);
+  assert.match(passing.body,/7 min fixed gear \| 30.00/);
   const previous = {...check,name:"previous BiS",passed:false,numbers:{winner_dps:100,reference_dps:105}};
   const comparisons = {mage:[
     {source:"main",winner:100,check:previous,slots:["ItemSlotHead"]},
@@ -211,4 +228,11 @@ test("published target measurements retain each pruning round by slot", () => {
   const pruning = [{"0": {weapon: {kept: 24, dropped: 30}, effect: {kept: 26, dropped: 28, confirmed: 5, passed: 2}}}];
   const row = {target: "mage-arcane-build", wall_seconds: 1, runner_seconds: 1, sims_run: 1, iterations: 1, cache_hits: 0, pruning};
   assert.deepEqual(measurements({targets: [row], stages: []})[row.target].pruning, pruning);
+});
+
+test("runner seconds separate canonical and fixed targets across segments", async()=>{
+  const {durationTimes}=await import("./dps-segment.mjs");
+  const report={targets:[{target:"mage-frost-build",runner_seconds:70},{target:"mage-frost-race-9",runner_seconds:12},
+    {target:"mage-fixed-180",runner_seconds:15},{target:"rogue-fixed-180",runner_seconds:10},{target:"mage-fixed-420",runner_seconds:30}]};
+  assert.deepEqual(durationTimes(report.targets,{duration_seconds:300,fixed_tier_seconds:[180,420]}),{"180":25,"300":82,"420":30});
 });

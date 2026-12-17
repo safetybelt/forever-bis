@@ -39,7 +39,7 @@ func difference(m, base Metrics) Change {
 	ratio := m.DPS.Mean / base.DPS.Mean
 	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
 		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
-	if m.scenario != "" && m.scenario == base.scenario {
+	if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
 		change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
 	}
 	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
@@ -288,7 +288,9 @@ func (b BuildSearch) challenger() *Challenger {
 }
 
 type Result struct {
-	PageNotes []config.PageNote `json:"page_notes"`
+	Fight      *FightView        `json:"fight,omitempty"`
+	FixedTiers []FixedTier       `json:"fixed_tiers,omitempty"`
+	PageNotes  []config.PageNote `json:"page_notes"`
 	config.BuildDetails
 	Spec string `json:"spec"`
 	BuildSearch
