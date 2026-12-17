@@ -544,6 +544,20 @@ test("Build pages, comparison links and the no-script picker follow available re
     if (results === fixture("with-tanks"))
       for (const list of ["tank-threat", "tank-survival"])
         pathsExpected.push(`specs/protection_warrior/${list}/builds/offensive/index.html`);
+    if (results === fixture("dps-only")) {
+      const home = parseHTML(read(join(output, "index.html"))).document;
+      for (const [spec, id, name] of [
+        ["warlock", "affliction-wrack", "Affliction Wrack"],
+        ["rogue", "subtlety-death-mark", "Subtlety Death Mark"],
+        ["rogue", "assassination-mutilate", "Assassination Mutilate"],
+      ]) {
+        const path = `specs/${spec}/builds/${id}/`;
+        pathsExpected.push(path + "index.html");
+        const chip = home.querySelector(`a.chip[href="/${path}"]`);
+        assert.ok(chip, `Missing tier-list link for ${name}`);
+        contains(chip.textContent, name);
+      }
+    }
     assert.deepEqual(buildPages.sort(), pathsExpected.sort());
     for (const path of [...buildPages, "specs/mage/index.html"]) {
       const { document } = parseHTML(read(join(output, path)));

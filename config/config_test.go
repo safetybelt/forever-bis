@@ -70,6 +70,7 @@ func TestPinnedCatalog(t *testing.T) {
 	if len(catalog.Scenarios) != 14 {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
+	t.Run("raid DPS builds", func(t *testing.T) { checkRaidDPSBuilds(t, catalog, upstream) })
 	t.Run("battle chicken", func(t *testing.T) {
 		override := ItemOverride{ItemID: 10725, Action: "exclude", Reason: "Worn all fight in the sim but used pre-pull and swapped in game.", Date: "2026-12-17"}
 		if !slices.Contains(catalog.ItemOverrides, override) {
@@ -300,6 +301,103 @@ func TestItemOverrides(t *testing.T) {
 			t.Errorf("accepted invalid overrides %+v", overrides)
 		}
 	}
+}
+
+func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets) {
+	const (
+		rogue        = "ui/specs/rogue/dps/"
+		directAPL    = rogue + "apls/default.apl.json"
+		wrackBuild   = "ui/specs/warlock/dps/builds/aff_wrack.build.json"
+		wrack        = 1316697
+		deathMark    = 1325758
+		sliceAndDice = 6774
+		mutilate     = 1241584
+	)
+	builds := map[string]TalentBuild{}
+	var rogueStart *adapter.EquipmentSpec
+	var scenarios int
+	for _, s := range catalog.Scenarios {
+		if s.Spec == "rogue" {
+			rogueStart = s.Builds[0].PresetGear
+		}
+		if s.Role == DPS {
+			scenarios++
+			for _, b := range s.Builds {
+				builds[s.Spec+"/"+b.ID] = b
+			}
+		}
+	}
+	if scenarios != 11 || len(builds) != 29 {
+		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 29", scenarios, len(builds))
+	}
+	for _, tc := range []struct {
+		id, talents, rotation, gear string
+		spells                      []int32
+	}{
+		{
+			id: "warlock/affliction-wrack", talents: "25500020135201351-0050203001-05",
+			rotation: wrackBuild, gear: wrackBuild, spells: []int32{wrack},
+		},
+		{
+			id: "rogue/subtlety-death-mark", talents: "00530301-320003-025210231321101151",
+			rotation: directAPL, gear: rogue + "gear_sets/hemo.gear.json", spells: []int32{deathMark, sliceAndDice},
+		},
+		{
+			id: "rogue/assassination-mutilate", talents: "00530311231251031-32030302020103-001",
+			rotation: directAPL, gear: rogue + "gear_sets/muti.gear.json", spells: []int32{mutilate},
+		},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			b, ok := builds[tc.id]
+			if !ok {
+				t.Fatal("missing build")
+			}
+			if b.Talents.String != tc.talents || b.Rotation.UpstreamFile != tc.rotation {
+				t.Fatalf("got talents %s and rotation %s", b.Talents.String, b.Rotation.UpstreamFile)
+			}
+			preset, _, err := upstream.Read(tc.gear)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Contains(b.UpstreamFiles, tc.gear) || !pb.Equal(b.PresetGear, preset.GetPlayer().GetEquipment()) {
+				t.Fatalf("preset gear differs from %s", tc.gear)
+			}
+			settings := pb.CloneOf(b.Settings)
+			if tc.id == "rogue/assassination-mutilate" {
+				settings.Player.Equipment = pb.CloneOf(rogueStart)
+				if casts := spellCasts(t, tc.id, settings)[mutilate]; casts != 0 {
+					t.Fatalf("Mutilate cast %d times with the common starting weapons", casts)
+				}
+				// Keep every other slot fixed, as in the dagger-pair comparison.
+				for _, hand := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+					settings.Player.Equipment.Items[hand] = b.PresetGear.Items[hand]
+				}
+			} else {
+				settings.Player.Equipment = b.PresetGear
+			}
+			casts := spellCasts(t, tc.id, settings)
+			for _, spell := range tc.spells {
+				if casts[spell] == 0 {
+					t.Errorf("loaded APL did not cast spell %d", spell)
+				}
+			}
+		})
+	}
+}
+
+func spellCasts(t *testing.T, id string, settings *adapter.Settings) map[int32]int32 {
+	t.Helper()
+	result := adapter.RaidSim(id, adapter.SoloRaidRequest(settings, 1))
+	if err := result.GetError(); err != nil {
+		t.Fatal(err)
+	}
+	casts := map[int32]int32{}
+	for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+		for _, target := range action.Targets {
+			casts[action.Id.GetSpellId()] += target.Casts
+		}
+	}
+	return casts
 }
 
 func checkPublishedBuild(t *testing.T, up adapter.Presets, b TalentBuild) {

@@ -50,7 +50,13 @@
     }
   },
   "build_upstream_files": {
+    "assassination-mutilate": [
+      "ui/specs/rogue/dps/gear_sets/muti.gear.json"
+    ],
     "combat-sinister": [],
-    "combat-venom": []
+    "combat-venom": [],
+    "subtlety-death-mark": [
+      "ui/specs/rogue/dps/gear_sets/hemo.gear.json"
+    ]
   }
 }

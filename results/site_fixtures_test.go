@@ -87,6 +87,23 @@ func TestSiteFixtures(t *testing.T) {
 				if scenario.Spec == "mage" || scenario.Spec == "protection_warrior" {
 					addPickerFixture(&r, scenario)
 				}
+				if name == "dps-only" {
+					for _, b := range scenario.Builds {
+						switch b.ID {
+						case "affliction-wrack", "subtlety-death-mark", "assassination-mutilate":
+							race := r.Races[0]
+							race.ChangeFromBiS = &r.Builds[0].Change
+							r.Builds = append(r.Builds, search.BuildResult{
+								ID: b.ID, Name: b.Name, Purpose: b.Purpose, Screened: b.ID == "assassination-mutilate",
+								Best: r.Best, Change: r.Builds[0].Change,
+								BuildComparison: &search.BuildComparison{
+									Alternatives: r.Alternatives, AlternativeSlots: r.AlternativeSlots, Restricted: r.Restricted,
+									Ties: []search.Set{r.Best}, Races: []search.RaceResult{race},
+								},
+							})
+						}
+					}
+				}
 				applyFixtureBuilds(t, &r, scenario)
 				lists[listKey{scenario.Spec, list}] = r
 			}
