@@ -68,6 +68,8 @@ func readFirstSeen(files fs.FS) (map[int32]time.Time, error) {
 	}
 	var rows []struct {
 		ID        int32 `json:"id"`
+		Effect    int32 `json:"effect"`
+		Spell     int32 `json:"spell"`
 		FirstSeen int64 `json:"firstSeen"`
 	}
 	if err := json.Unmarshal(data, &rows); err != nil {
@@ -78,6 +80,10 @@ func readFirstSeen(files fs.FS) (map[int32]time.Time, error) {
 	}
 	stamps := make(map[int32]time.Time, len(rows))
 	for _, row := range rows {
+		// Enchant stamps share this file but do not describe item IDs.
+		if row.ID == 0 && row.Effect > 0 && row.Spell >= 0 && row.FirstSeen > 0 {
+			continue
+		}
 		if _, exists := stamps[row.ID]; exists || row.ID <= 0 || row.FirstSeen <= 0 {
 			return nil, fmt.Errorf("%s: invalid or duplicate stamp for item %d", firstSeenFile, row.ID)
 		}

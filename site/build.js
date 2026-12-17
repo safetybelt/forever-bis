@@ -48,11 +48,13 @@ export async function build({
   const sample = fixture || (!published && environment === "preview");
   const root = sample ? fixtures : results;
   const run = sample || published ? json(join(root, "run.json")) : null;
+  const historyPath = join(config, "profile_history.json");
   const profilePage =
     run &&
     methodology(run, {
       fight: json(join(config, "fight_profiles.json")),
       buff: json(join(config, "buff_profiles.json")),
+      history: existsSync(historyPath) ? json(historyPath) : {},
     });
   let bytes = 0;
   rmSync(output, { recursive: true, force: true });

@@ -24,8 +24,8 @@ func TestPresetMeasurementsRepeat(t *testing.T) {
 	// Each explicit variant and the gear carried by upstream build files must
 	// use the matching preset even when the search starts on shared base gear.
 	want := map[string]string{
-		"dps_warrior/arms":               "warrior/dps/gear_sets/prebis_arms.gear.json",
-		"dps_warrior/fury-two-handed":    "warrior/dps/gear_sets/prebis_fury_2h.gear.json",
+		"dps_warrior/arms":               "warrior/dps/gear_sets/bis_arms.gear.json",
+		"dps_warrior/fury-two-handed":    "warrior/dps/gear_sets/bis_fury_2h.gear.json",
 		"mage/fire":                      "mage/dps/gear_sets/preraidFire.gear.json",
 		"mage/frost":                     "mage/dps/gear_sets/preraidFrost.gear.json",
 		"feral_cat_druid/hybrid":         "druid/feralcat/gear_sets/hybrid.gear.siml",

@@ -24,6 +24,7 @@ func TestDPSAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.Pruning.DisableRelevanceFilters = os.Getenv("RELEVANCE_FILTERS") == "false"
 	if task := os.Getenv("DPS_ACCEPTANCE_TASK"); task != "" {
 		var target Target
 		if err := json.Unmarshal([]byte(task), &target); err != nil {

@@ -2,39 +2,39 @@
   "schema_version": 6,
   "source": "presets",
   "upstream_files": [
-    "ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json",
+    "ui/specs/warrior/dps/gear_sets/bis_fury.gear.json",
     "ui/specs/warrior/dps/apls/fury.apl.json"
   ],
   "bridge": {
     "distanceFromTarget": {
       "value": 25,
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "profession2": {
       "value": "Blacksmithing",
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "race": {
       "value": "RaceOrc",
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "specOptions": {
       "value": {
@@ -48,23 +48,23 @@
         }
       },
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     },
     "talentsString": {
-      "value": "30303213002-050530045122100231",
+      "value": "30303213102-050530035122100231",
       "path": "ui/specs/warrior/dps/presets.ts",
-      "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
     }
   },
   "build_upstream_files": {
     "arms": [
       "ui/specs/warrior/dps/apls/arms.apl.json",
-      "ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json"
+      "ui/specs/warrior/dps/gear_sets/bis_arms.gear.json"
     ],
     "fury": [],
     "fury-two-handed": [
       "ui/specs/warrior/dps/apls/fury_2h.apl.json",
-      "ui/specs/warrior/dps/gear_sets/prebis_fury_2h.gear.json"
+      "ui/specs/warrior/dps/gear_sets/bis_fury_2h.gear.json"
     ]
   }
 }

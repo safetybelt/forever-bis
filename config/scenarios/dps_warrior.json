@@ -11,15 +11,15 @@
     },
     {
       "id": "arms",
-      "preset_gear": "gear_sets/prebis_arms.gear.json",
+      "preset_gear": "gear_sets/bis_arms.gear.json",
       "name": "Arms",
       "purpose": "Compare a two-handed Arms build with stance switching.",
-      "talents": "30303213132215201-55050000002-2",
+      "talents": "30303213132215201-05050005012-1",
       "rotation": "apls/arms.apl.json"
     },
     {
       "id": "fury-two-handed",
-      "preset_gear": "gear_sets/prebis_fury_2h.gear.json",
+      "preset_gear": "gear_sets/bis_fury_2h.gear.json",
       "name": "Two-handed Fury",
       "purpose": "Compare a two-handed weapon with the Fury talent tree.",
       "talents": "30303213032-050500350122110231",
@@ -27,28 +27,28 @@
     }
   ],
   "base": {
-    "gear": "gear_sets/prebis_fury.gear.json",
+    "gear": "gear_sets/bis_fury.gear.json",
     "apl": "apls/fury.apl.json",
     "bridge": {
       "race": {
         "value": "RaceOrc",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "talentsString": {
-        "value": "30303213002-050530045122100231",
+        "value": "30303213102-050530035122100231",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "profession2": {
         "value": "Blacksmithing",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "specOptions": {
         "value": {
@@ -62,22 +62,22 @@
           }
         },
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "distanceFromTarget": {
         "value": 25,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       }
     }
   }

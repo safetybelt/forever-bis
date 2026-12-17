@@ -2,7 +2,7 @@
   "schema_version": 6,
   "run_id": "sample-with-tanks",
   "timestamp": "2026-12-13T08:00:00Z",
-  "upstream_commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a",
+  "upstream_commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "status": "complete",
   "wall_seconds": 5,
@@ -27,20 +27,22 @@
   },
   "current_phase": 1,
   "fight_profile_versions": {
-    "raid": "raid-v1"
+    "raid": "raid-v2"
   },
   "fight_profile_provenance": {
     "raid": {
-      "upstream_commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a",
+      "upstream_commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0",
       "upstream_files": [
-        "ui/specs/paladin/protection/defaults.siml",
-        "ui/specs/paladin/protection/gear_sets/default.gear.siml",
-        "ui/specs/paladin/protection/apls/default.apl.siml"
+        "ui/specs/paladin/retribution/defaults.siml",
+        "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
+        "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+        "ui/specs/paladin/retribution/buffs.siml",
+        "assets/database/db.bin"
       ]
     }
   },
   "buff_profile_versions": {
-    "standard-raid": "standard-raid-v1"
+    "standard-raid": "standard-raid-v2"
   },
   "specs": {
     "balance_druid": {

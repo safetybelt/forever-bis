@@ -1,6 +1,6 @@
 {
   "standard-raid": {
-    "version": "standard-raid-v1",
+    "version": "standard-raid-v2",
     "raid_buffs": {
       "arcaneIntellect": true,
       "prayerOfSpirit": true,
@@ -48,7 +48,7 @@
         "foodId": 13933,
         "resourcePotId": 13444,
         "conjuredId": 12662,
-        "mhImbueId": 20749,
+        "mhImbueId": 20750,
         "elixirIds": [
           13454,
           250335
@@ -91,7 +91,7 @@
           250335
         ],
         "resourcePotId": 13444,
-        "mhImbueId": 20749
+        "mhImbueId": 20750
       },
       "retribution_paladin": {
         "foodId": 20452,

@@ -401,7 +401,8 @@ func fixtureFiles() fstest.MapFS {
 			{"id":1,"firstSeen":1700000000},
 			{"id":2,"firstSeen":1699999999},
 			{"id":3,"firstSeen":1700604801},
-			{"id":4,"firstSeen":1700604800}
+			{"id":4,"firstSeen":1700604800},
+			{"effect":1,"spell":2831,"firstSeen":1700604800}
 		]`)},
 		"ui/sim/constants/missing_effects_auto_gen.ts": {Data: []byte(`export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[

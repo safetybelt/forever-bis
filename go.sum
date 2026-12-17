@@ -603,6 +603,10 @@ github.com/uudashr/gocognit v1.3.0 h1:Xdw5JwAoYmX3WAB+wsXY3nxEwdw7+MWAnM0wCAAv7A
 github.com/uudashr/gocognit v1.3.0/go.mod h1:acaubQc6xYlXFEMb9nWX2dYBzJ/bIjEkc1zzvyIZg5Q=
 github.com/uudashr/iface v1.5.3 h1:N61bzr11L7BHP6Rct+C6zQePHjSTMeyVBq+s03uB/Ds=
 github.com/uudashr/iface v1.5.3/go.mod h1:5UWoT6SvTdTww/KToRj6clO+n4Kg3/NrAQvgOB+5Ggw=
+github.com/wowsims/forever v1.0.30-0.20261206093541-9c28cd2e220f h1:vxEwzGuR+9Du/JkYHbcTMsG7L1xHEQG4aVCeoxBg1Ao=
+github.com/wowsims/forever v1.0.30-0.20261206093541-9c28cd2e220f/go.mod h1:jE2z8dfVmooBc/S2bE8pUjpCl0vp1YV8ZnzfEthZe0Q=
+github.com/wowsims/forever v1.0.79 h1:PVQo5ji/iY3uo9/63M7HgbAs8crK7wm/txqBkeKUeXc=
+github.com/wowsims/forever v1.0.79/go.mod h1:jE2z8dfVmooBc/S2bE8pUjpCl0vp1YV8ZnzfEthZe0Q=
 github.com/xen0n/gosmopolitan v1.3.0 h1:zAZI1zefvo7gcpbCOrPSHJZJYA9ZgLfJqtKzZ5pHqQM=
 github.com/xen0n/gosmopolitan v1.3.0/go.mod h1:rckfr5T6o4lBtM1ga7mLGKZmLxswUoH1zxHgNXOsEt4=
 github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
@@ -979,5 +983,3 @@ mvdan.cc/unparam v0.0.0-20260823230713-2fa3d841b0c8/go.mod h1:MrS/+zJ1M2xvGXhKkt
 rsc.io/binaryregexp v0.2.0/go.mod h1:qTv7/COck+e2FymRvadv62gMdZztPaShugOCi3I+8D8=
 rsc.io/quote/v3 v3.1.0/go.mod h1:yEA65RcK8LyAZtP9Kv3t0HmxON59tX3rD+tICJqUlj0=
 rsc.io/sampler v1.3.0/go.mod h1:T1hPZKmBbMNahiBKFy5HrXp6adAjACjK9JXDnKaTXpA=
-github.com/wowsims/forever v1.0.30-0.20261206093541-9c28cd2e220f h1:vxEwzGuR+9Du/JkYHbcTMsG7L1xHEQG4aVCeoxBg1Ao=
-github.com/wowsims/forever v1.0.30-0.20261206093541-9c28cd2e220f/go.mod h1:jE2z8dfVmooBc/S2bE8pUjpCl0vp1YV8ZnzfEthZe0Q=

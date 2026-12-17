@@ -154,7 +154,9 @@ export function methodology(run, config) {
       `<section><h2>${label}</h2>${rows(
         Object.entries(run[`${kind}_profile_versions`]),
         ([id, version]) => {
-          const profile = config[kind][id];
+          const current = config[kind][id];
+          const profile =
+            current?.version === version ? current : config.history?.[kind]?.[id]?.[version];
           if (!profile || profile.version !== version)
             throw new Error(
               `${kind} profile version mismatch for ${id}: run ${version}, config ${profile?.version ?? "missing"}`,

@@ -89,7 +89,7 @@ func weightedRun(scenario config.Scenario, build config.TalentBuild, full pool.P
 			selected = weights.TMI
 		}
 		var next pool.Pool
-		if scenario.Policy == nil {
+		if scenario.Policy == nil || cfg.DisableRelevanceFilters {
 			next = Exhaustive(scenario.Spec, full, sets, selected, metric, cfg)
 			if screens.Record != nil {
 				counts := Counts{}

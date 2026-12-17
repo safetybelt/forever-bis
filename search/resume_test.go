@@ -45,9 +45,9 @@ func TestDestructionWeightsReplay(t *testing.T) {
 				t.Errorf("pass %d: %s %s hit=%t", pass, e.Kind, e.Key, e.Hit)
 			}
 			calls = append(calls, e.Key)
-			// The main-database Warlock pool has no block rating to weigh.
-			if pass == 0 && e.Kind == "weights" && e.Iterations != 7700 {
-				t.Errorf("Destruction pruning ran %d iterations, want 7700", e.Iterations)
+			// The new raid gear adds haste rating and feral combat skill to the Warlock pool.
+			if pass == 0 && e.Kind == "weights" && e.Iterations != 8000 {
+				t.Errorf("Destruction pruning ran %d iterations, want 8000", e.Iterations)
 			}
 		}
 		_, err := prune.WeightsAt("warlock/destruction", pb.CloneOf(b.Settings), c.Pruning.StatWeightIterations, pools[s.Spec])

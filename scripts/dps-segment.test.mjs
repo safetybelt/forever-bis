@@ -502,3 +502,19 @@ test("completion requires screened builds and every scheduled race and bonus win
     assert.throws(() => verifyTargetCoverage(incomplete), new RegExp("completed winner for " + row.id));
   }
 });
+import { cacheNamespace, measurementInputs } from "./dps-segment.mjs";
+
+test("measurement settings isolate a logical run and reject unfiltered publication", () => {
+  assert.throws(() => measurementInputs("true","false",true,"fast"), /non-publishing fast/);
+  const cold = measurementInputs("false","false",false,"fast");
+  const prefix = logical => cacheNamespace({...cold,logical})+"-mage-fingerprint-";
+  const shared = cacheNamespace({prior_cache:true,logical:"101"})+"-mage-fingerprint-";
+  const saved = [shared+"1",prefix("10")+"1",prefix("101")+"2"];
+  assert.deepEqual(saved.filter(key=>key.startsWith(prefix("101"))),[prefix("101")+"2"]);
+  assert.ok(!saved[2].startsWith(shared));
+  for (const name of ["dps-acceptance-spec","dps-target"]) {
+    const workflow = readFileSync(new URL("../.github/workflows/"+name+".yml",import.meta.url),"utf8");
+    assert.match(workflow,/fromJSON\(inputs.context\).cache_namespace/);
+    assert.doesNotMatch(workflow,/sims-v1-/);
+  }
+});

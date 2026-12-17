@@ -53,8 +53,14 @@ func PinnedPresets() (Presets, error) {
 func checkoutCommit(path, version string) (string, error) {
 	// make setup names the checkout directory after the full pinned commit.
 	commit := filepath.Base(path)
-	if _, err := hex.DecodeString(commit); err != nil || len(commit) != 40 || !strings.HasSuffix(version, "-"+commit[:12]) {
+	if _, err := hex.DecodeString(commit); err != nil || len(commit) != 40 {
 		return "", fmt.Errorf("upstream checkout %q does not identify the full commit for %s: run make setup", path, version)
+	}
+	if !strings.HasSuffix(version, "-"+commit[:12]) {
+		tag, err := os.ReadFile(filepath.Join(path, ".forever-bis-tag"))
+		if err != nil || strings.TrimSpace(string(tag)) != version {
+			return "", fmt.Errorf("upstream checkout %q does not match %s: run make setup", path, version)
+		}
 	}
 	return commit, nil
 }
@@ -107,6 +113,16 @@ func (p Presets) Read(name string) (settings *Settings, files []string, err erro
 func ParseRace(name string) (Race, bool) {
 	value, ok := proto.Race_value[name]
 	return Race(value), ok && value != 0
+}
+
+// EncounterPreset reads the shared target and tank healing model from the shipped database.
+func EncounterPreset(path string) (*Target, *HealingModel, error) {
+	for _, preset := range LoadItemDatabase().GetEncounters() {
+		if preset.Path == path && len(preset.Targets) == 1 && preset.Targets[0].GetTarget() != nil && preset.HealingModel != nil {
+			return pb.CloneOf(preset.Targets[0].Target), pb.CloneOf(preset.HealingModel), nil
+		}
+	}
+	return nil, nil, fmt.Errorf("missing boss or healing model in encounter preset %q", path)
 }
 
 func HasSoloTank(settings *Settings) bool {

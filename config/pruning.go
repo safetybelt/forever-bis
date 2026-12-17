@@ -14,6 +14,7 @@ type ForcedItem struct {
 
 // Pruning configures candidate budgets and the sim precision used to score gear.
 type Pruning struct {
+	DisableRelevanceFilters         bool         `json:"disable_relevance_filters,omitempty"`
 	ItemsPerSlot                    int          `json:"items_per_slot"`
 	ItemsPerRingOrTrinketSlot       int          `json:"items_per_ring_or_trinket_slot"`
 	SuffixesPerItem                 int          `json:"suffixes_per_item"`

@@ -105,6 +105,15 @@ test("results PRs list bounded failures first, mark drafts, and identify carried
   const check = {id:"mage-frost",name:"local optimum",subject:"ring",numbers:{change_pct:0.5},passed:true};
   const pr = checks => resultsPullRequest(run,report,lists,tiers,checks,{hunter:"5"},"owner/repo");
   const passing = pr([check]);
+  const previous = {...check,name:"previous BiS",passed:false,numbers:{winner_dps:100,reference_dps:105}};
+  const comparisons = {mage:[
+    {source:"main",winner:100,check:previous,slots:["ItemSlotHead"]},
+    {source:"relevance",winner:100,skipped:"unavailable enchant 9",slots:[]},
+  ]};
+  const compared = resultsPullRequest(run,report,lists,tiers,[previous],{},"owner/repo",comparisons);
+  assert.equal(compared.draft,true);
+  assert.match(compared.body,/main \| 100\.00 \| 105\.00 \| ItemSlotHead/);
+  assert.match(compared.body,/relevance \| 100\.00 \| unavailable enchant 9 \| None/);
   assert.equal(passing.draft,false);
   assert.doesNotMatch(passing.title,/checks failed/);
   const failures = Array.from({length:400},(_,i)=>({...check,passed:false,subject:"Item "+i+" "+ "x".repeat(240),numbers:{change_pct:-i}}));

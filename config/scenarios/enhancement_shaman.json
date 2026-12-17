@@ -3,7 +3,7 @@
   "page_notes": [
     {
       "text": "Enhancement compares two-handers with a one-hander and either a shield or a held off-hand item. This version of wowsims does not simulate dual wield for Enhancement.",
-      "reason": "Enhancement is absent from SPEC_CAN_DUAL_WIELD at upstream pin 9c28cd2."
+      "reason": "Enhancement is absent from SPEC_CAN_DUAL_WIELD at upstream pin 2068e40."
     }
   ],
   "role": "dps",
@@ -21,8 +21,5 @@
       "purpose": "Move two points from healing cost reduction into a larger mana pool.",
       "talents": "053303102-055030310051012251"
     }
-  ],
-  "base": {
-    "build": "builds/default.build.json"
-  }
+  ]
 }
