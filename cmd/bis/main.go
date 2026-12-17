@@ -24,7 +24,7 @@ func main() {
 	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
-	previous := flag.String("previous", "", "previous published run directory for -assemble")
+	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
 	target := flag.String("target", "", "run a DPS target described by JSON")
 	dir := flag.String("dir", "", "target checkpoint directory")
 	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
@@ -41,7 +41,7 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	if (*assemble == "" && (flag.NArg() != 0 || *previous != "")) || (*assemble != "" && (*dps != "" || *fingerprint != "" || *asOf != "" || *outputDir == "")) {
+	if (*assemble == "" && (flag.NArg() != 0 || (*compose == "" && *previous != ""))) || (*assemble != "" && (*dps != "" || *fingerprint != "" || *asOf != "" || *outputDir == "")) {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -76,6 +76,19 @@ func main() {
 				}
 				if err := writeList(*outputDir, result); err != nil {
 					log.Fatal(err)
+				}
+				if *previous != "" {
+					comparisons, err := search.PreviousBiS(catalog, upstream, s, result, *previous, "search/testdata/relevance-49516683886.json")
+					if err != nil {
+						log.Fatal(err)
+					}
+					data, err := json.Marshal(comparisons)
+					if err != nil {
+						log.Fatal(err)
+					}
+					if err := os.WriteFile(filepath.Join(*outputDir, "specs", s.Spec, "previous.json"), data, 0644); err != nil {
+						log.Fatal(err)
+					}
 				}
 				return
 			}

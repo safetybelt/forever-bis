@@ -23,22 +23,22 @@
       "race": {
         "value": "RaceOrc",
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "talentsString": {
         "value": "05-05050005-150531120300001351",
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "profession2": {
         "value": "Blacksmithing",
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "specOptions": {
         "value": {
@@ -52,27 +52,27 @@
           }
         },
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "distanceFromTarget": {
         "value": 0,
         "path": "ui/specs/warrior/protection/presets.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/sim/player/player.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/sim/player/player.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "inFrontOfTarget": {
         "value": true,
         "path": "ui/sim/player/player.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       },
       "tanks": {
         "value": [
@@ -82,7 +82,7 @@
           }
         ],
         "path": "ui/features/settings/model/apply_defaults.ts",
-        "commit": "9c28cd2e220fda3dd04c6506d3bd5140dc36827a"
+        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
       }
     }
   }

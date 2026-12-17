@@ -109,8 +109,8 @@ function setup() {
 
 const jsonContext = () => JSON.parse(env.RUN_CONTEXT);
 const reportName = "run-measurements";
-// A fresh run may recover an interrupted target only with identical code and
-// build selection. The reusable simulation cache remains fingerprint-scoped.
+// Artifact lookup uses the spec, revision, build and mode. restoreState checks
+// the logical run and its relevance filters before reusing private answers.
 const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
   .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : [])])).digest("hex").slice(0, 24);
 
@@ -159,7 +159,8 @@ export function resumeContext(request, report, requestedRevision) {
     if (found > previous) return { ...request, pending: [] };
   }
   if (!request.previous && (request.spec || request.explicitSpecs || request.as_of)) return request;
-  if (!!request.publish !== !!report.publish ||
+  if ((request.prior_cache ?? true) !== (report.prior_cache ?? true) ||
+      (request.relevance_filters ?? true) !== (report.relevance_filters ?? true) || !!request.publish !== !!report.publish ||
       JSON.stringify(request.specs) !== JSON.stringify(report.specs) ||
       (request.previous && request.as_of && request.as_of !== report.as_of)) {
     if (request.previous) throw Error("Continuation selection differs from the original request");
@@ -176,12 +177,22 @@ export function resumeContext(request, report, requestedRevision) {
     pending: report.pending };
 }
 
+export function measurementInputs(prior, filters, publish, mode) {
+  if (filters === "false" && (publish || mode !== "fast")) throw Error("Disabled relevance filters require a non-publishing fast run");
+  return {prior_cache:prior !== "false",relevance_filters:filters !== "false"};
+}
+
+export function cacheNamespace(context) {
+  return context.prior_cache === false ? "sims-private-"+context.logical : "sims-v1";
+}
+
 function resolveRun() {
   if (env.REFERENCE_RUN && (env.SEARCH_MODE !== "exhaustive" || !/^[0-9]+$/.test(env.REFERENCE_RUN) || env.BUILD)) {
     throw Error("An exhaustive audit requires a numeric fast workflow run ID and a whole spec or all specs");
   }
   const request = { reference:env.REFERENCE_RUN || "",parallel: env.GITHUB_EVENT_NAME === "workflow_dispatch" && (env.SEARCH_MODE === "fast" || !!env.REFERENCE_RUN) && !env.BUILD, mode: env.SEARCH_MODE || "fast", logical: env.LOGICAL, revision: env.REVISION, previous: env.PREVIOUS || "",
     spec: env.SPEC || "", build: env.BUILD || "", minutes: env.MINUTES || "", continuation: Number(env.CONTINUATION || 0) };
+  Object.assign(request,measurementInputs(env.PRIOR_CACHE,env.RELEVANCE_FILTERS,env.PUBLISH === "true",request.mode));
   if (env.PUBLISH === "true") {
     if (request.mode !== "fast" || request.build || request.spec || request.reference) throw Error("Publish uses the fast plan and the specs input");
     const available = plan("specs", "").map(row => row.spec).sort();
@@ -190,19 +201,20 @@ function resolveRun() {
     if (env.AS_OF && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(env.AS_OF) || !Number.isFinite(Date.parse(env.AS_OF)))) throw Error("Invalid as_of timestamp");
     Object.assign(request,{publish:true,parallel:true,specs,explicitSpecs:!!env.SPECS,as_of:env.AS_OF || ""});
   } else if (env.SPECS || env.AS_OF) throw Error("specs and as_of require publish");
-  const explicit = request.explicitSpecs || request.spec || request.as_of;
+  const explicit = !request.prior_cache || !request.relevance_filters || request.explicitSpecs || request.spec || request.as_of;
   const lookup = env.GITHUB_EVENT_NAME === "workflow_dispatch" && (!explicit || request.previous);
   const report = selectReport(request, lookup ? dispatchReports(request.previous) : []);
   const context = resumeContext(request, report, env.REQUESTED_REVISION);
   if (context.publish && !context.as_of) {
     context.as_of = JSON.parse(gh("api","repos/{owner}/{repo}/actions/runs/"+context.logical)).created_at;
   }
+  context.cache_namespace = cacheNamespace(context);
   output("context", JSON.stringify(context));
 }
 
 function* checkpointRuns(name, github) {
   if (env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-    yield* dispatchArtifactRuns(name, github);
+    yield* dispatchArtifactRuns(name, github, undefined, env.LOGICAL);
   } else {
     const id = env.GITHUB_RUN_ID;
     const page = JSON.parse(github("api", "--method", "GET", "repos/{owner}/{repo}/actions/runs/" + id + "/artifacts", "-f", "name=" + name));
@@ -216,23 +228,20 @@ export function restoreState(github = gh) {
   output("artifact", name);
   // Checkpoint uploads can be newer than the last published report.
   const dir = join(root, "recovered");
+  const relevanceFilters = env.RELEVANCE_FILTERS !== "false";
   for (const id of checkpointRuns(name, github)) {
     github("run", "download", id, "--name", name, "--dir", dir);
     const meta = json(join(dir, "context.json"));
     const sameTarget = meta.revision === env.REVISION && meta.build === env.BUILD;
-    const fresh = !env.PREVIOUS && env.LOGICAL === env.GITHUB_RUN_ID && id !== env.GITHUB_RUN_ID;
-    const unfinished = existsSync(join(dir, "active.json")) && !existsSync(join(dir, "complete"));
-    if (sameTarget && (meta.logical === env.LOGICAL || (fresh && unfinished))) {
+    if (sameTarget && meta.logical === env.LOGICAL && meta.relevance_filters === relevanceFilters) {
       renameSync(dir, state);
       break;
     }
-    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint belongs to a different run, revision or target");
+    if (id === env.GITHUB_RUN_ID) throw Error("Checkpoint run, revision, target or relevance filters do not match");
     rmSync(dir, { recursive: true });
-    // Without a handoff, only adopt the most recent target if interrupted.
-    if (fresh) break;
   }
   mkdirSync(state, { recursive: true });
-  save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD });
+  save(join(state, "context.json"), { revision: env.REVISION, logical: env.LOGICAL, build: env.BUILD, relevance_filters: relevanceFilters });
   output("done", String(existsSync(join(state, "complete"))));
 }
 
@@ -427,6 +436,7 @@ export function finish(github = gh) {
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
+    prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
     publish:context.publish, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
@@ -510,7 +520,7 @@ export function dispatch(github = gh) {
     github("issue","create","--label","type:automated","--title","DPS acceptance "+report.run_id+" needs more segments","--body","Incomplete targets for "+report.revision+": "+report.pending.join(", ")+". The simulation caches are available to a manual run.");
     return;
   }
-  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.reference ? ["-f","reference_run="+report.reference] : []),...(report.publish ? ["-f","publish=true","-f","specs="+(report.explicitSpecs ? report.specs.join(",") : "" ),"-f","as_of="+report.as_of] : report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
+  github("workflow","run","dps-acceptance.yml","--ref",env.DISPATCH_REF,...(report.prior_cache === false ? ["-f","prior_cache=false"] : []),...(report.relevance_filters === false ? ["-f","relevance_filters=false"] : []),...(report.reference ? ["-f","reference_run="+report.reference] : []),...(report.publish ? ["-f","publish=true","-f","specs="+(report.explicitSpecs ? report.specs.join(",") : "" ),"-f","as_of="+report.as_of] : report.mode ? ["-f","mode="+report.mode] : []),"-f","spec="+report.spec,"-f","build="+report.build,"-f","minutes="+report.minutes,"-f","revision="+report.revision,"-f","logical="+report.run_id,"-f","previous="+report.workflow_run,"-f","continuation="+(report.continuation+1));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

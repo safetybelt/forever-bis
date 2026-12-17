@@ -1,6 +1,7 @@
 package adapter
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -9,6 +10,21 @@ import (
 func TestCheckoutCommit(t *testing.T) {
 	const commit = "123456789abc0123456789abcdef0123456789ab"
 	const version = "v1.0.0-20261206000000-123456789abc"
+	t.Run("verified release tag", func(t *testing.T) {
+		dir := filepath.Join(t.TempDir(), commit)
+		if err := os.Mkdir(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, ".forever-bis-tag"), []byte("v1.0.79\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := checkoutCommit(dir, "v1.0.79"); got != commit || err != nil {
+			t.Fatalf("verified tag = %q, %v", got, err)
+		}
+		if _, err := checkoutCommit(dir, "v1.0.78"); err == nil {
+			t.Fatal("accepted the wrong release tag")
+		}
+	})
 	for _, tc := range []struct {
 		name, dir string
 	}{

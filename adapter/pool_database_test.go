@@ -18,10 +18,17 @@ func TestPoolDatabaseRejectsInvalidSplit(t *testing.T) {
 	const mainFile = "assets/database/db.bin"
 	const leftoverFile = "assets/database/leftover_db.bin"
 	files := fstest.MapFS{}
-	for _, name := range []string{mainFile, leftoverFile} {
+	for name, counts := range map[string][2]int{mainFile: {7875, 248}, leftoverFile: {3724, 20}} {
 		data, err := fs.ReadFile(pin.FS, name)
 		if err != nil {
 			t.Fatal(err)
+		}
+		db := &ItemDatabase{}
+		if err := pb.Unmarshal(data, db); err != nil {
+			t.Fatal(err)
+		}
+		if got := [2]int{len(db.Items), len(db.Enchants)}; got != counts {
+			t.Fatalf("%s item and enchant counts = %v, want %v", name, got, counts)
 		}
 		files[name] = &fstest.MapFile{Data: data}
 	}

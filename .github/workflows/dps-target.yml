@@ -14,6 +14,8 @@ on:
       bonuses: {value: "${{ jobs.target.outputs.bonuses }}"}
 
 env:
+  CACHE_NAMESPACE: ${{ fromJSON(inputs.context).cache_namespace }}
+  RELEVANCE_FILTERS: ${{ fromJSON(inputs.context).relevance_filters }}
   TASK: ${{ inputs.task }}
   SPEC: ${{ fromJSON(inputs.task).spec }}
   LOGICAL: ${{ fromJSON(inputs.context).logical }}
@@ -67,8 +69,8 @@ jobs:
         if: steps.prepare.outcome == 'success'
         with:
           path: .build/simulations
-          key: sims-v1-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-restore-${{ github.run_id }}
-          restore-keys: sims-v1-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-
+          key: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-restore-${{ github.run_id }}
+          restore-keys: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-
       - uses: actions/download-artifact@v4
         if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).input
         with:
@@ -128,8 +130,8 @@ jobs:
       group: sim-cache-${{ github.ref }}-${{ fromJSON(inputs.task).spec }}
       queue: max
     env:
-      PREFIX: sims-v1-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-
-      KEY: sims-v1-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ fromJSON(needs.target.outputs.id) }}
+      PREFIX: ${{ fromJSON(inputs.context).cache_namespace }}-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-
+      KEY: ${{ fromJSON(inputs.context).cache_namespace }}-${{ fromJSON(inputs.task).spec }}-${{ needs.target.outputs.fingerprint }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ fromJSON(needs.target.outputs.id) }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ env.REVISION }}", persist-credentials: false}

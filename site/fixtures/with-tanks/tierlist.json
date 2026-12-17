@@ -194,8 +194,8 @@
     "entries": [
       {
         "spec": "feral_bear_druid",
-        "build": "hybrid",
-        "build_name": "Hybrid",
+        "build": "bear",
+        "build_name": "Bear",
         "race": "RaceTauren",
         "searched_race": "RaceTauren",
         "screened": false,

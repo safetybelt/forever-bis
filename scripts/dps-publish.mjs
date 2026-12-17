@@ -88,7 +88,15 @@ function assemble() {
   const {directory,checks} = winners(report);
   const composed = join(root,"lists");
   const bis = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
-  for (const spec of report.specs) bis("-compose",spec,"-targets",directory,"-output",composed);
+  const previous = {};
+  const changedPin = published && published.upstream_commit !== report.pin;
+  for (const spec of report.specs) {
+    bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin ? ["-previous",output] : []));
+    if (changedPin) {
+      previous[spec] = json(join(composed,"specs",spec,"previous.json"));
+      for (const row of previous[spec]) if (row.check) checks.push({...row.check,id:spec+" / "+row.source});
+    }
+  }
   const metadata = join(root,"metadata.json");
   save(metadata,{run_id:report.run_id,timestamp:report.as_of,commit:report.revision,upstream_commit:report.pin,
     status:report.status,wall_seconds:report.wall_seconds,runner_seconds:report.runner_seconds,
@@ -104,14 +112,14 @@ function assemble() {
     const lines = failed.map(failureLine);
     writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
   }
-  save(join(root,"pull-request.json"),resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY));
+  save(join(root,"pull-request.json"),resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous));
 }
 
 function failureLine(c) {
   return `- ${c.id} · ${c.name} · ${c.subject} · ${JSON.stringify(c.numbers)}`;
 }
 
-export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository) {
+export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository,previous = {}) {
   const failed = checks.filter(c=>!c.passed);
   const body = [];
   const runURL = "https://github.com/"+repository+"/actions/runs/";
@@ -131,6 +139,13 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
     body.push("| "+[spec,list.build,list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
   body.push("","## Checks","");
+  if (Object.keys(previous).length) {
+    body.push("| Spec | Reference | Our DPS | Reference DPS at new pin | Differing slots |","|---|---|---:|---|---|");
+    for (const [spec,rows] of Object.entries(previous)) for (const row of rows) {
+      body.push(`| ${spec} | ${row.source} | ${row.winner.toFixed(2)} | ${row.skipped || row.check.numbers.reference_dps.toFixed(2)} | ${row.slots.join(", ") || "None"} |`);
+    }
+    body.push("");
+  }
   for (const name of new Set(checks.map(c=>c.name))) {
     const rows = checks.filter(c=>c.name===name);
     body.push(`- ${name} passed ${rows.filter(c=>c.passed).length} of ${rows.length} comparisons.`);

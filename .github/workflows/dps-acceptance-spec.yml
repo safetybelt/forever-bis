@@ -14,6 +14,8 @@ on:
         type: string
 
 env:
+  CACHE_NAMESPACE: ${{ fromJSON(inputs.context).cache_namespace }}
+  RELEVANCE_FILTERS: ${{ fromJSON(inputs.context).relevance_filters }}
   SEARCH_MODE: ${{ fromJSON(inputs.context).mode || 'fast' }}
   SPEC: ${{ inputs.spec }}
   BUILD: ${{ fromJSON(inputs.context).build }}
@@ -56,7 +58,7 @@ jobs:
           export GOWORK="$PWD/.build/go.work"
           go test -c -tags=with_db,nightly -o .build/acceptance.test ./search
           fingerprint=$(go run -tags=with_db ./cmd/bis -sim-fingerprint "$SPEC")
-          prefix="sims-v1-$SPEC-$fingerprint-"
+          prefix="$CACHE_NAMESPACE-$SPEC-$fingerprint-"
           echo "SIM_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
           echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
           echo "key=$prefix$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$SEGMENT" >> "$GITHUB_OUTPUT"

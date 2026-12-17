@@ -59,7 +59,7 @@ for (const name of ["dps-only", "with-tanks"])
         run.upstream_commit.slice(0, 7),
         run.run_id,
         run.timestamp.slice(0, 10),
-        "raid-v1",
+        "raid-v2",
       ])
         contains(html, text);
       assert.doesNotMatch(html, /Sample data|undefined|\bNaN\b/);
@@ -180,7 +180,7 @@ for (const name of ["dps-only", "with-tanks"])
     for (const text of [
       "180 ± 15 seconds · 1 target",
       "Arcane Intellect",
-      "standard-raid-v1",
+      "standard-raid-v2",
       "95% confidence",
       "No world buffs",
     ])
@@ -257,6 +257,23 @@ test("Profile mismatch stops the build for either profile kind", async (t) => {
       new RegExp(`${kind} profile version mismatch`),
     );
   }
+});
+
+test("Methodology retains the inputs used by the previous published pin", async (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  cpSync(fixture("dps-only"), results, { recursive: true });
+  const path = join(results, "run.json");
+  const run = json(path);
+  run.fight_profile_versions.raid = "raid-v1";
+  run.buff_profile_versions["standard-raid"] = "standard-raid-v1";
+  writeFileSync(path, JSON.stringify(run));
+  const output = join(root, "dist");
+  await build({ iconSource: fixtureIcons, results, output });
+  const html = read(join(output, "methodology/index.html"));
+  contains(html, "ui/specs/paladin/protection/defaults.siml");
+  contains(html, "20749");
+  assert.doesNotMatch(html, /Default\/Raid Target/);
 });
 test("All configured specs have a name and class color", () => {
   const css = read(join(site, "style.css"));

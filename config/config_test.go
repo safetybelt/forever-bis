@@ -119,7 +119,7 @@ func TestPinnedCatalog(t *testing.T) {
 	if err := readJSON(os.DirFS(dir), "run.json", &run); err != nil {
 		t.Fatal(err)
 	}
-	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v1" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v1" {
+	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v2" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v2" {
 		t.Fatalf("unexpected run metadata: %+v", run)
 	}
 	for profile, provenance := range run.FightProfileProvenance {
@@ -128,7 +128,7 @@ func TestPinnedCatalog(t *testing.T) {
 		}
 	}
 	raid := run.FightProfileProvenance["raid"]
-	if !slices.Contains(raid.UpstreamFiles, "ui/specs/paladin/protection/defaults.siml") {
+	if !slices.Contains(raid.UpstreamFiles, "ui/specs/paladin/retribution/defaults.siml") || !slices.Contains(raid.UpstreamFiles, "assets/database/db.bin") {
 		t.Fatalf("incorrect raid fight provenance: %+v", raid)
 	}
 	var healing *adapter.HealingModel

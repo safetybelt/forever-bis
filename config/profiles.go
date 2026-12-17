@@ -17,6 +17,7 @@ type fightConfig struct {
 	Variation    float64         `json:"variation_seconds"`
 	Targets      int             `json:"targets"`
 	Source       string          `json:"encounter_and_healing_source"`
+	BossPreset   string          `json:"boss_and_healing_preset,omitempty"`
 	BossDamage   *float64        `json:"boss_min_base_damage,omitempty"`
 	DamageSpread *float64        `json:"boss_damage_spread,omitempty"`
 	SwingSeconds *float64        `json:"boss_swing_seconds,omitempty"`
@@ -104,6 +105,17 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 		return fightProfile{}, err
 	}
 	encounter, healing := template.GetEncounter(), template.GetPlayer().GetHealingModel()
+	if cfg.BossPreset != "" {
+		target, model, err := adapter.EncounterPreset(cfg.BossPreset)
+		if err != nil {
+			return fightProfile{}, err
+		}
+		if encounter == nil {
+			return fightProfile{}, fmt.Errorf("%s must supply encounter settings for %s", cfg.Source, cfg.BossPreset)
+		}
+		encounter.Targets, healing = []*adapter.Target{target}, model
+		files = append(files, "assets/database/db.bin")
+	}
 	if len(encounter.GetTargets()) == 0 || encounter.Targets[0].GetLevel() <= 0 {
 		return fightProfile{}, fmt.Errorf("%s must supply a boss target", cfg.Source)
 	}

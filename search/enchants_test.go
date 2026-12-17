@@ -199,7 +199,7 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
 	e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 1}}
 	for _, en := range adapter.LoadItemDatabase().Enchants {
-		if en.EffectId == 1900 || en.EffectId == 2563 || en.EffectId == 912 {
+		if en.EffectId == 1900 || en.EffectId == 2563 || en.EffectId == 1899 {
 			for _, item := range items[:2] {
 				e.all.enchants[slot][item.Gear.Id] = append(e.all.enchants[slot][item.Gear.Id], en)
 			}
@@ -226,7 +226,7 @@ func TestFastAlternativesMeasureOneVariantPerItemSuffix(t *testing.T) {
 	var slotScreens int
 	for i, batch := range sim.batches {
 		hasReplacement := slices.ContainsFunc(batch, func(g loadout) bool { return g[slot].ItemKey != winner[slot].ItemKey })
-		if !slices.Contains(batch, winner) && slices.ContainsFunc(batch, func(g loadout) bool { return g[slot].enchant == 912 }) {
+		if !slices.Contains(batch, winner) && slices.ContainsFunc(batch, func(g loadout) bool { return g[slot].enchant == 1899 }) {
 			t.Fatal("group screen included a dominated proc option")
 		}
 		if hasReplacement && slices.Contains(batch, winner) && sim.finalists[i] != 1 {

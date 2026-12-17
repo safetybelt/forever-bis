@@ -7,6 +7,14 @@ on:
         description: Assemble a fast full search and open a results PR
         type: boolean
         default: false
+      prior_cache:
+        description: Reuse simulation answers from earlier logical runs
+        type: boolean
+        default: true
+      relevance_filters:
+        description: Apply relevance filters during fast pruning
+        type: boolean
+        default: true
       specs:
         description: Comma-separated DPS spec IDs for publishing (empty runs all)
         type: string
@@ -55,6 +63,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  PRIOR_CACHE: ${{ inputs.prior_cache }}
+  RELEVANCE_FILTERS: ${{ inputs.relevance_filters }}
   PUBLISH: ${{ inputs.publish }}
   SPECS: ${{ inputs.specs }}
   AS_OF: ${{ inputs.as_of }}
