@@ -84,6 +84,7 @@ export async function build({
     bytes += Buffer.byteLength(html);
   }
   copy(join(site, "style.css"), "style.css");
+  copy(join(site, "filter.js"), "filter.js");
   if (!run) {
     const mod = readFileSync(join(site, "../go.mod"), "utf8");
     const pin = mod.match(
@@ -93,17 +94,12 @@ export async function build({
     page("", "No results published yet", "", pin);
   } else {
     copy(join(root, "run.json"), "results/run.json");
-    copy(join(site, "filter.js"), "filter.js");
     page(
       "",
       "Tier list",
       rankings(read("tierlist.json"), run, json(join(config, "tierlist.json"))),
     );
-    page(
-      "changes",
-      "Changes",
-      changes(read("changes.json")) + '<script defer src="/filter.js"></script>',
-    );
+    page("changes", "Changes", changes(read("changes.json")));
     page("methodology", "Methodology", profilePage);
     const notices = read("warnings.json");
     for (const [id, spec] of Object.entries(run.specs)) {
@@ -127,8 +123,7 @@ export async function build({
             `<ul class="directory">${nav}</ul>` +
             threatNote +
             provenance(base, run.upstream_commit) +
-            warnings(id, notices) +
-            '<script defer src="/filter.js"></script>',
+            warnings(notices.known_issues[id]),
         );
       }
       for (const [list, status] of lists) {
@@ -138,16 +133,16 @@ export async function build({
         const route = tank ? `${path}/${list}` : path;
         const profile = result && json(join(config, "scenarios", `${id}.json`)).fight_profile;
         function listPage(route, view, pageTitle) {
-          const callout = warnings(id, notices, list, view?.best);
+          const issues = notices.known_issues[id];
           const content = view
             ? renderList(view, list, {
                 heading: heading(title, run),
                 pin: run.upstream_commit,
                 published: result,
                 profile,
-                warnings: callout,
+                issues,
               })
-            : soon + callout + '<script defer src="/filter.js"></script>';
+            : soon + warnings(issues);
           page(
             route,
             pageTitle,

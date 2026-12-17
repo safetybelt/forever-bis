@@ -4,6 +4,7 @@ import {
   badge,
   decimal,
   escapeHtml,
+  externalLink,
   link,
   number,
   rows,
@@ -14,7 +15,8 @@ import {
 import { enchant, sources, itemName, itemLink, wowhead } from "./items.js";
 
 export const percent = (n) => `${n.toFixed(2)}%`;
-export const simLink = (set) => (set.wowsims_link ? link(set.wowsims_link, "Open in wowsims") : "");
+export const simLink = (set) =>
+  set.wowsims_link ? externalLink(set.wowsims_link, "Open in wowsims") : "";
 export function change(c, objective) {
   const value = c[`${objective}_pct`];
   return `${value < 0 ? "−" : value > 0 ? "+" : ""}${percent(Math.abs(value))} ± ${percent(c.error_pct)}`;
@@ -38,19 +40,19 @@ export function buildPanels(result, name, pin) {
   const { talents, rotation } = result;
   return `<div class="build-panels">${
     talents
-      ? `<details><summary>Talents</summary><h3>${escapeHtml(name)} · ${points(talents)}</h3>
-  ${rows(
+      ? `<details id="talents-panel"><summary>Talents</summary><h3>${escapeHtml(name)} · ${points(talents)}</h3>
+  <div class="talent-trees">${rows(
     talents.trees,
     (tree) =>
-      `<h4>${escapeHtml(tree.name)} · ${tree.points}</h4><ul>${rows(
+      `<div><h4>${escapeHtml(tree.name)} · ${tree.points}</h4><ul>${rows(
         talents.picks.filter((p) => p.tree === tree.name),
         (p) => `<li>${wowhead("spell", p.spell_id, p.name)} · ${p.rank}/${p.max_rank}</li>`,
-      )}</ul>`,
+      )}</ul></div>`,
   )}
-  <label>Talent string <input readonly value="${escapeHtml(talents.string)}"></label></details>`
+  </div><div class="controls"><label>Talent string <input readonly value="${escapeHtml(talents.string)}"></label><button type="button" id="copy-talents" hidden>Copy</button></div></details>`
       : ""
   }
-  ${rotation ? `<details><summary>Rotation</summary>${simLink(result.best)} · ${link(`${upstream}/blob/${pin}/${rotation.upstream_file}`, "Upstream APL")}</details>` : ""}</div>`;
+  ${rotation ? `<details id="rotation-panel"><summary>Rotation</summary>${simLink(result.best)} · ${externalLink(`${upstream}/blob/${pin}/${rotation.upstream_file}`, "Upstream APL")}</details>` : ""}</div>`;
 }
 export const hasMana = (r) =>
   Boolean(

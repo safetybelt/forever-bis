@@ -37,6 +37,8 @@ export const rows = (values, render) => (values ?? []).map(render).join("");
 export const escapeText = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 export const link = (url, label) => `<a href="${escapeHtml(url)}">${escapeText(label)}</a>`;
+export const externalLink = (url, label) =>
+  `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeText(label)}</a>`;
 export const badge = (label) => `<span class="badge">${escapeHtml(label)}</span>`;
 export const soon = '<p class="pending">Coming soon</p>';
 export const number = (value) => value.toLocaleString("en-US", { maximumSignificantDigits: 6 });
@@ -70,11 +72,11 @@ export function shell({
         .join(", ")
     : "";
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} · Forever BiS</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} · Forever BiS</title><link rel="stylesheet" href="/style.css"><script defer src="/filter.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>${sample ? '<aside class="sample">Sample data, not real results</aside>' : ""}
 <header><nav aria-label="Main"><a class="brand" href="/">Forever <b>BiS</b></a>${run ? '<div><a href="/">Tier list</a><a href="/changes/">Changes</a><a href="/methodology/">Methodology</a></div>' : ""}</nav></header>
 <main id="main" class="${color ?? (route === "changes" ? "changes" : "")}">${hasHero ? "" : `<section class="hero">${heading(title, run)}</section>`}${content}</main>
-<footer><div>Simulation engine · ${link(upstream, "wowsims/forever")} (MIT) · ${link(`${upstream}/commit/${pin}`, pin.slice(0, 7))}</div>
+<footer><div>Simulation engine · ${externalLink(upstream, "wowsims/forever")} (MIT) · ${externalLink(`${upstream}/commit/${pin}`, pin.slice(0, 7))}</div>
 ${run ? `<div>Run ${link("/results/run.json", run.run_id)} · <time datetime="${escapeHtml(run.timestamp)}">${escapeHtml(run.timestamp.slice(0, 10))}</time> · ${escapeHtml(words(run.status))}</div><div>Fight profile · ${link("/methodology/", profiles)}</div>` : ""}</footer></body></html>`;
 }
 

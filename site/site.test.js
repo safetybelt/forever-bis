@@ -14,6 +14,7 @@ import { parseHTML } from "linkedom";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { fixtureIcons } from "./icons.js";
 import { build } from "./build.js";
 import { renderList } from "./gear.js";
@@ -91,7 +92,7 @@ for (const name of ["dps-only", "with-tanks"])
         mage,
         /item=22384"><i[^>]*><\/i>Vault Sword<\/a>.*? \+ .*?item=19366"><i[^>]*><\/i>Vault Tome<\/a>/,
       );
-      contains(mage, "BiS · 0.00%");
+      assert.doesNotMatch(mage, /class="reference"/);
     } else {
       contains(mage, "Two-hander, replaces off hand");
     }
@@ -115,7 +116,7 @@ for (const name of ["dps-only", "with-tanks"])
       "Without Vault Regalia",
       "Lost · Vault Regalia",
       "−1.50% ± 0.50%",
-      'href="#warnings"',
+      'href="/methodology/#unsimulated-effects"',
       'data-sources="dungeon world_drop"',
     ])
       contains(mage.replace(/<\/?em>/g, ""), text);
@@ -187,6 +188,78 @@ for (const name of ["dps-only", "with-tanks"])
     ])
       contains(method, text);
   });
+test("Off-site navigation on every page type uses markup or an unmodified primary click", async (t) => {
+  const output = join(scratch(t), "dist");
+  await build({ fixture: true, output });
+  for (const route of [
+    "",
+    "specs/mage",
+    "specs/mage/builds/fire",
+    "specs/protection_warrior/tank-threat",
+    "changes",
+    "methodology",
+  ]) {
+    const { document, window } = parseHTML(read(join(output, route, "index.html")));
+    const scripts = [...document.querySelectorAll("script[src]")];
+    assert.deepEqual(
+      scripts.map((s) => s.getAttribute("src")),
+      ["/filter.js"],
+      route,
+    );
+    const location = new URL(route + "/", "https://fixture.test");
+    const attributes = (a) => [a.getAttribute("target"), a.getAttribute("rel")];
+    const click = (el, options = {}) =>
+      el.dispatchEvent(
+        Object.assign(new window.Event("click", { bubbles: true }), { button: 0, ...options }),
+      );
+    for (const anchor of document.querySelectorAll("a[href]")) {
+      const url = new URL(anchor.getAttribute("href"), location);
+      if (url.host === location.host || url.host === "www.wowhead.com") {
+        assert.deepEqual(attributes(anchor), [null, null], url.href);
+      } else {
+        assert.deepEqual(attributes(anchor), ["_blank", "noopener"], url.href);
+      }
+    }
+    runInNewContext(read(join(output, "filter.js")), {
+      document,
+      window,
+      location,
+      URL,
+      URLSearchParams,
+      atob,
+      btoa,
+    });
+    // Tier list and methodology have no item rows. Exercise the same delegated
+    // handler there with a newly inserted anchor, just like a picker replacement.
+    const anchor = document.querySelector('a[href*="wowhead.com"]') ?? document.createElement("a");
+    if (!anchor.parentElement) {
+      anchor.href = "https://www.wowhead.com/forever/item=1";
+      document.body.append(anchor);
+    }
+    const child = anchor.firstElementChild ?? anchor;
+    for (const mod of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+    ]) {
+      click(child, mod);
+      assert.deepEqual(attributes(anchor), [null, null], route);
+    }
+    click(child);
+    assert.deepEqual(attributes(anchor), ["_blank", "noopener"], route);
+    for (const repeated of document.querySelectorAll('a[href*="wowhead.com/forever/"]')) {
+      click(repeated);
+      assert.deepEqual(attributes(repeated), ["_blank", "noopener"], repeated.href);
+    }
+    for (const local of document.querySelectorAll("a.brand,a.skip")) {
+      click(local);
+      assert.deepEqual(attributes(local), [null, null]);
+    }
+    if (route === "methodology") assert.ok(document.querySelector("#unsimulated-effects"));
+  }
+});
 test("Preview uses samples until publication and production clears a previous preview", async (t) => {
   const root = scratch(t),
     results = join(root, "results"),
@@ -196,7 +269,7 @@ test("Preview uses samples until publication and production clears a previous pr
   for (const p of allPages(output))
     contains(read(join(output, p)), "Sample data, not real results");
   await build({ iconSource: fixtureIcons, results, output, environment: "production" });
-  assert.deepEqual(readdirSync(output).sort(), ["index.html", "style.css"]);
+  assert.deepEqual(readdirSync(output).sort(), ["filter.js", "index.html", "style.css"]);
   contains(read(join(output, "index.html")), "No results published yet");
   assert.doesNotMatch(read(join(output, "index.html")), /sample|fixture/i);
   await assert.rejects(
