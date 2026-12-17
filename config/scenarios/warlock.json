@@ -20,6 +20,12 @@
       "name": "Destruction",
       "purpose": "Compare direct spell damage using the Destruction action list.",
       "build_file": "builds/destro.build.json"
+    },
+    {
+      "id": "affliction-wrack",
+      "name": "Affliction Wrack",
+      "purpose": "Use Wrack to accelerate Affliction's damage-over-time spells.",
+      "build_file": "builds/aff_wrack.build.json"
     }
   ],
   "base": {

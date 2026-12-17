@@ -5,6 +5,9 @@
     "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
   ],
   "build_upstream_files": {
+    "affliction-wrack": [
+      "ui/specs/warlock/dps/builds/aff_wrack.build.json"
+    ],
     "demo-fire-brand": [],
     "demo-shadow-brand": [
       "ui/specs/warlock/dps/builds/demo_shadow_brand.build.json"

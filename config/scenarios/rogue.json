@@ -20,6 +20,20 @@
       "name": "Combat Venom",
       "purpose": "Shift talent points into poison damage.",
       "talents": "00530320241001-320013220201232115"
+    },
+    {
+      "id": "subtlety-death-mark",
+      "name": "Subtlety Death Mark",
+      "purpose": "Use Death Mark with Slice and Dice for sustained damage.",
+      "talents": "00530301-320003-025210231321101151",
+      "preset_gear": "gear_sets/hemo.gear.json"
+    },
+    {
+      "id": "assassination-mutilate",
+      "name": "Assassination Mutilate",
+      "purpose": "Build combo points with Mutilate using a dagger in each hand.",
+      "talents": "00530311231251031-32030302020103-001",
+      "preset_gear": "gear_sets/muti.gear.json"
     }
   ],
   "base": {
