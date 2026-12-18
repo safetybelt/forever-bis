@@ -96,12 +96,15 @@ func resolvePresets(upstream adapter.Presets, def specDefinition, cfg scenarioCo
 		return nil, Base{}, fmt.Errorf("%s: %w", cfg.Base.APL, err)
 	}
 	if entry, ok := bridge["aplBooleans"]; ok {
-		var values map[string]bool
+		var values map[string]*bool
 		if err := decodeJSON(entry.Value, &values); err != nil {
 			return nil, Base{}, fmt.Errorf("bridge.aplBooleans: %w", err)
 		}
 		for name, enabled := range values {
-			if err := adapter.SetAPLBoolean(settings, name, enabled); err != nil {
+			if enabled == nil {
+				return nil, Base{}, fmt.Errorf("bridge.aplBooleans[%q]: expected true or false, got null", name)
+			}
+			if err := adapter.SetAPLBoolean(settings, name, *enabled); err != nil {
 				return nil, Base{}, fmt.Errorf("%s: %w", cfg.Base.APL, err)
 			}
 		}

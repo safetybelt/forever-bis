@@ -87,6 +87,44 @@ func TestPinnedCatalog(t *testing.T) {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
 	t.Run("raid DPS builds", func(t *testing.T) { checkRaidDPSBuilds(t, catalog, upstream) })
+	t.Run("Rogue APL booleans", func(t *testing.T) {
+		var cfg scenarioConfig
+		if err := readJSON(os.DirFS("."), "scenarios/rogue.json", &cfg); err != nil {
+			t.Fatal(err)
+		}
+		var bridge map[string]BridgeValue
+		if err := json.Unmarshal(cfg.Base.Bridge, &bridge); err != nil {
+			t.Fatal(err)
+		}
+		for _, value := range []string{"null", "false"} {
+			t.Run(value, func(t *testing.T) {
+				entry := bridge["aplBooleans"]
+				entry.Value = json.RawMessage(`{"Use Slice and Dice":` + value + `}`)
+				bridge["aplBooleans"] = entry
+				raw, err := json.Marshal(bridge)
+				if err != nil {
+					t.Fatal(err)
+				}
+				cfg.Base.Bridge = raw
+				settings, _, err := resolveBase(upstream, spec("rogue", "rogue/dps", "Rogue", DPS), cfg)
+				if value == "null" {
+					if err == nil || !strings.Contains(err.Error(), `bridge.aplBooleans["Use Slice and Dice"]`) {
+						t.Fatalf("expected null option to be rejected by name, got %v", err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, variable := range settings.Player.Rotation.ValueVariables {
+					if variable.Name == "Use Slice and Dice" && variable.GetValue().GetConst().GetVal() == "false" {
+						return
+					}
+				}
+				t.Fatal("explicit false did not resolve to a disabled Slice and Dice option")
+			})
+		}
+	})
 	t.Run("battle chicken", func(t *testing.T) {
 		override := ItemOverride{ItemID: 10725, Action: "exclude", Reason: "Worn all fight in the sim but used pre-pull and swapped in game.", Date: "2026-12-17"}
 		if !slices.Contains(catalog.ItemOverrides, override) {
