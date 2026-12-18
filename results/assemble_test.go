@@ -19,7 +19,8 @@ import (
 
 func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 	item := &pool.Item{Gear: &adapter.GearItem{Id: 1}, UnsimulatedEffect: true}
-	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.Ranged: {item}}}
+	conflict := &pool.Item{Gear: &adapter.GearItem{Id: 2}, UnsimulatedEffect: true}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.Ranged: {item, conflict}}}
 	cfg := config.Pruning{ItemsPerSlot: 8, SuffixesPerItem: 1, EffectItemsPerSlot: 8}
 	screen := func(_ *adapter.Settings, _ pool.Pool, _ adapter.GearWeights, _ prune.Metric, _ adapter.ItemSlot, _ []*pool.Item, _ config.Pruning) ([]prune.ScreenResult, error) {
 		return []prune.ScreenResult{{Key: item.Key(), Confirmation: &adapter.Estimate{Mean: 2, Error95: 1}}}, nil
@@ -46,7 +47,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 	}
 	run := readFixture[Run](t, raw)
 	effect := run.Targets["mage/fire"].Pruning[0][adapter.Ranged]["effect"]
-	if effect.ConfirmationCount == nil || effect.Confirmed != 1 || effect.Passed != 1 {
+	if effect.ConfirmationCount == nil || effect.Confirmed != 1 || effect.Passed != 1 || effect.Illegal != 1 {
 		t.Fatalf("assembled effect counters: %+v", effect)
 	}
 }

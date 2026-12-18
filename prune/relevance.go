@@ -14,6 +14,7 @@ import (
 
 // Screen ranks a slot's eligible swaps and their empty-slot floors at the current gear.
 // The provisional pool contains the score and weapon picks used for partners.
+// A successful screen returns one result per legal swap, including losses.
 type Screen func(*adapter.Settings, pool.Pool, adapter.GearWeights, Metric, adapter.ItemSlot, []*pool.Item, config.Pruning) ([]ScreenResult, error)
 
 type ScreenResult struct {
@@ -44,6 +45,7 @@ type StepCount struct {
 	*ConfirmationCount
 	Kept    int `json:"kept"`
 	Dropped int `json:"dropped"`
+	Illegal int `json:"illegal,omitempty"`
 }
 
 type Floor struct {
@@ -222,7 +224,7 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 	for _, slot := range slots {
 		rows := ranks[slot]
 		var inputs []*pool.Item
-		var confirmed, passed int
+		var confirmed, passed, illegal int
 		for _, r := range rows {
 			if eligible(r, sets, encounter) {
 				inputs = append(inputs, r.suffixes...)
@@ -236,6 +238,7 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 			if err != nil {
 				return pool.Pool{}, round, fmt.Errorf("effect screen %s: %w", slot, err)
 			}
+			illegal = len(inputs) - len(results)
 			limit := cfg.EffectItemsPerSlot
 			if adapter.IsRingOrTrinketSlot(slot) {
 				limit = cfg.EffectItemsPerRingOrTrinketSlot
@@ -257,6 +260,7 @@ func Select(spec string, current *adapter.Settings, full pool.Pool, sets map[int
 		}
 		effect := countKept(rows, len(full.BySlot[slot]), cfg.SuffixesPerItem, "score", "weapon", "effect")
 		effect.ConfirmationCount = &ConfirmationCount{Confirmed: confirmed, Passed: passed}
+		effect.Illegal = illegal
 		round.Counts[slot]["effect"] = effect
 		for _, r := range rows {
 			if sets[r.item.Gear.Id] && (r.score > 0 || r.passed) {

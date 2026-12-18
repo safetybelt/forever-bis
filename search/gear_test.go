@@ -27,9 +27,13 @@ func TestProfessionsFollowItemsAndActiveSet(t *testing.T) {
 		full.BySlot[adapter.ItemSlot(i)] = []*pool.Item{row}
 		gear[i] = piece{ItemKey: row.Key()}
 	}
-	c := indexPool(full)
+	e := fixtureEngine(t, full, nil)
+	c := e.all
 	if _, ok := c.professions(gear, original); ok {
 		t.Fatal("accepted three required professions")
+	}
+	if _, err := c.pruningStart(withGear(e.base, gear, original)); err == nil {
+		t.Fatal("accepted pruning gear requiring three professions")
 	}
 	gear[4] = piece{}
 	if pair, ok := c.professions(gear, original); !ok || pair != (professions{engineer, tailor}) {

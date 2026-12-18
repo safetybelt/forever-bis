@@ -16,7 +16,9 @@ import (
 func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, weights adapter.GearWeights, metric prune.Metric, slot adapter.ItemSlot, items []*pool.Item, cfg config.Pruning) ([]prune.ScreenResult, error) {
 	restore := adapter.StageScope("pruning effect screen")
 	defer restore()
-	screen := engine{id: e.id, base: current, selected: partners, weights: weights, all: e.all, cfg: e.cfg, sims: e.sims}
+	// Resolve each swap's professions and ranks from the scenario defaults,
+	// including floors that no longer activate the incumbent's set bonus.
+	screen := engine{id: e.id, base: e.base, selected: partners, weights: weights, all: e.all, cfg: e.cfg, sims: e.sims}
 	if metric == prune.TMI {
 		screen.weights = weights.Negated()
 	}
@@ -41,7 +43,9 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 		groups[p] = append(groups[p], g)
 	}
 	for _, item := range items {
-		g := screen.withPartner(e.all.swapItem(start, slot, item), slot)
+		g := e.all.swapItem(start, slot, item)
+		g[slot].enchant = 0
+		g = screen.withPartner(g, slot)
 		if !e.all.legal(g, bonusLimit{}) {
 			continue
 		}
@@ -62,6 +66,7 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 		add(floor, fp)
 		swaps = append(swaps, swap{item.Key(), g, floor})
 	}
+	context := fmt.Sprintf("%s %s effect screen for %s: eligible=%d illegal=%d", e.id, metric, slot, len(items), len(items)-len(swaps))
 	estimates := map[loadout]adapter.Estimate{}
 	equipment := map[loadout]*adapter.EquipmentSpec{}
 	for _, p := range order {
@@ -71,7 +76,7 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 			input[i] = g.equipment()
 			equipment[g] = input[i]
 		}
-		base := withGear(current, start, p)
+		base := withGear(screen.base, start, p)
 		size := len(input)
 		for metric == prune.DPS && size > 1 && adapter.BulkNeedsChunks(size, size, precision) {
 			size = (size + 1) / 2
@@ -80,7 +85,7 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 		for batch := range slices.Chunk(input, size) {
 			rows, err := e.rankEffects(base, batch, metric, precision)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("%s: %w", context, err)
 			}
 			for _, row := range rows {
 				value := row.Metrics.DPS
@@ -94,24 +99,27 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 			}
 			offset += len(batch)
 		}
-		for _, g := range gear {
-			if _, ok := estimates[g]; !ok {
-				return nil, fmt.Errorf("missing %s estimate for %s", metric, slot)
-			}
-		}
 	}
 	out := make([]prune.ScreenResult, 0, len(swaps))
 	cache := confirmFloors{samples: map[loadout][]float64{}, precise: map[loadout]adapter.Estimate{}}
 	for _, s := range swaps {
-		r := prune.ScreenResult{Key: s.key, Value: estimates[s.gear], Floor: estimates[s.floor], FloorGear: equipment[s.floor]}
+		value, ranked := estimates[s.gear]
+		floor, rankedFloor := estimates[s.floor]
+		if !ranked || !rankedFloor {
+			continue
+		}
+		r := prune.ScreenResult{Key: s.key, Value: value, Floor: floor, FloorGear: equipment[s.floor]}
 		if gain := r.Gain(metric); gain.Mean > 0 && gain.Mean <= gain.Error95 {
 			gain, err := screen.confirmEffect(s.gear, s.floor, metric, cfg.EffectConfirmIterations, cache)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("%s: %w", context, err)
 			}
 			r.Confirmation = &gain
 		}
 		out = append(out, r)
+	}
+	if len(out) != len(swaps) || len(items) > 0 && len(out) == 0 {
+		return nil, fmt.Errorf("%s evaluated=%d", context, len(out))
 	}
 	return out, nil
 }

@@ -94,6 +94,7 @@
               "properties": {
                 "kept": {"type": "integer", "minimum": 0},
                 "dropped": {"type": "integer", "minimum": 0},
+                "illegal": {"type": "integer", "minimum": 0},
                 "confirmed": {"type": "integer", "minimum": 0},
                 "passed": {"type": "integer", "minimum": 0}
               }

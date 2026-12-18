@@ -2,6 +2,7 @@ package search
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -10,6 +11,80 @@ import (
 	"github.com/safetybelt/forever-bis/prune"
 	"github.com/safetybelt/forever-bis/rank"
 )
+
+func TestEffectScreenIllegalSwapsAndLosingResults(t *testing.T) {
+	head := &pool.Item{Gear: &adapter.GearItem{Id: 101, LimitCategory: 1}}
+	conflict := &pool.Item{Gear: &adapter.GearItem{Id: 102, LimitCategory: 1}, UnsimulatedEffect: true}
+	loser := &pool.Item{Gear: &adapter.GearItem{Id: 103}, UnsimulatedEffect: true}
+	for _, tc := range []struct {
+		name  string
+		items []*pool.Item
+	}{
+		{"no results", []*pool.Item{conflict}},
+		{"below floor", []*pool.Item{loser}},
+		{"one illegal and one below floor", []*pool.Item{conflict, loser}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {head}, 1: tc.items}}
+			e := fixtureEngine(t, full, func(g loadout) float64 { return 200 - float64(g[1].ID) })
+			e.id = "fixture/build"
+			e.base.Player.Equipment = (loadout{0: {ItemKey: head.Key()}}).equipment()
+			cfg := config.Pruning{SuffixesPerItem: 1, EffectItemsPerSlot: 1, EffectScreenErrorPct: .5}
+			kept, report, err := prune.Select("fixture", e.base, full, nil, e.weights, prune.DPS, cfg, e.effectScreen)
+			if !slices.Contains(tc.items, loser) {
+				for _, detail := range []string{e.id, adapter.ItemSlot(1).String(), "eligible=1", "illegal=1", "evaluated=0"} {
+					if err == nil || !strings.Contains(err.Error(), detail) {
+						t.Fatalf("missing %q in zero-results diagnostic: %v", detail, err)
+					}
+				}
+				return
+			}
+			if err != nil || len(report.Floors[1]) != 1 || len(kept.BySlot[1]) != 0 {
+				t.Fatalf("losing screen: kept=%v floors=%v err=%v", kept.BySlot[1], report.Floors[1], err)
+			}
+			if got := report.Counts[1]["effect"].Illegal; got != len(tc.items)-1 {
+				t.Fatalf("counted %d illegal swaps among %d inputs and one evaluated loss", got, len(tc.items))
+			}
+		})
+	}
+}
+
+func TestEffectScreenIgnoresReplacedEnchant(t *testing.T) {
+	const slot = adapter.MainHand
+	incumbent := fixtureWeapon(t, 101, "OneHand", "Sword")
+	candidate := fixtureWeapon(t, 102, "OneHand", "Sword")
+	partner := fixtureWeapon(t, 103, "OneHand", "Axe")
+	candidate.UnsimulatedEffect = true
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {incumbent, candidate, partner}, adapter.OffHand: {partner}}}
+	var start loadout
+	start[slot], start[adapter.OffHand] = piece{incumbent.Key(), 7}, piece{partner.Key(), 42}
+	e := fixtureEngine(t, full, func(g loadout) float64 {
+		if g[slot].ID == candidate.Key().ID {
+			if g[adapter.OffHand] != start[adapter.OffHand] {
+				t.Fatalf("candidate lost its enchanted partner: %v", g)
+			}
+			return float64(g[slot].enchant)
+		}
+		return 0
+	})
+	e.base.Player.Equipment = start.equipment()
+	for _, it := range []*pool.Item{incumbent, candidate} {
+		e.all.enchants[slot][it.Key().ID] = []*adapter.Enchant{{EffectId: 7}}
+	}
+	cfg := config.Pruning{SuffixesPerItem: 1, EffectItemsPerSlot: 1, EffectScreenErrorPct: .5}
+	kept, report, err := prune.Select("fixture", e.base, full, nil, e.weights, prune.DPS, cfg, e.effectScreen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept.EffectPass[slot][candidate.Key().ID] {
+		t.Fatal("valueless candidate passed on its incumbent's +7 DPS enchant")
+	}
+	var floor loadout
+	floor[slot] = start[adapter.OffHand]
+	if len(report.Floors[slot]) != 1 || fromProto(report.Floors[slot][0].Gear) != floor {
+		t.Fatalf("floor did not move the enchanted partner to the main hand: %v", report.Floors[slot])
+	}
+}
 
 func TestEffectScreenWeaponFloors(t *testing.T) {
 	staff := fixtureWeapon(t, 101, "TwoHand", "Staff")

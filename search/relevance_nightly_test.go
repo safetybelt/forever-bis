@@ -71,8 +71,8 @@ func TestRelevanceFilter(t *testing.T) {
 			if !ok {
 				t.Fatal("invalid reference professions")
 			}
-			current = withGear(current, start, pair)
 			e := engine{base: current, all: &all, cfg: c.Ranking, weights: snap.Weights, id: s.Spec + "/" + snap.Build, sims: liveSimulations{}}
+			current = withGear(current, start, pair)
 			sets := all.PossibleSetItems()
 			old := prune.Exhaustive(s.Spec, all.Pool, sets, snap.Weights, prune.DPS, c.Pruning)
 			e.selected, _, err = prune.Select(s.Spec, current, all.Pool, sets, snap.Weights, prune.DPS, c.Pruning, e.effectScreen)
