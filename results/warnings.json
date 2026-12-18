@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "unsimulated_effects": [
     {
       "quality": "epic",
@@ -57,15 +57,24 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_shoulder_05",
+      "id": 3748,
+      "random_suffix_id": 0,
+      "name": "Feline Mantle",
+      "results": [
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_belt_01",
       "id": 4262,
       "random_suffix_id": 0,
       "name": "Gem-studded Leather Belt",
       "results": [
-        {
-          "spec": "feral_cat_druid",
-          "list": "dps"
-        },
         {
           "spec": "rogue",
           "list": "dps"
@@ -81,10 +90,6 @@
       "results": [
         {
           "spec": "dps_priest",
-          "list": "dps"
-        },
-        {
-          "spec": "elemental_shaman",
           "list": "dps"
         }
       ]
@@ -104,19 +109,6 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_misc_cape_17",
-      "id": 6629,
-      "random_suffix_id": 0,
-      "name": "Sporid Cape",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
       "icon": "inv_hammer_18",
       "id": 7954,
       "random_suffix_id": 0,
@@ -130,6 +122,19 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_sword_43",
+      "id": 8223,
+      "random_suffix_id": 0,
+      "name": "Blade of the Basilisk",
+      "results": [
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_misc_cape_18",
       "id": 9397,
       "random_suffix_id": 0,
@@ -137,6 +142,10 @@
       "results": [
         {
           "spec": "feral_cat_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "mage",
           "list": "dps"
         }
       ]
@@ -153,6 +162,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -171,54 +184,27 @@
       ]
     },
     {
-      "quality": "common",
-      "icon": "spell_magic_polymorphchicken",
-      "id": 10725,
+      "quality": "uncommon",
+      "icon": "inv_helmet_49",
+      "id": 10726,
       "random_suffix_id": 0,
-      "name": "Gnomish Battle Chicken",
+      "name": "Gnomish Mind Control Cap",
       "results": [
-        {
-          "spec": "balance_druid",
-          "list": "dps"
-        },
-        {
-          "spec": "dps_priest",
-          "list": "dps"
-        },
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "feral_cat_druid",
-          "list": "dps"
-        },
-        {
-          "spec": "hunter",
-          "list": "dps"
-        },
         {
           "spec": "mage",
           "list": "dps"
-        },
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_hammer_09",
+      "id": 11608,
+      "random_suffix_id": 0,
+      "name": "Dark Iron Pulverizer",
+      "results": [
         {
-          "spec": "retribution_paladin",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
-          "list": "dps"
-        },
-        {
-          "spec": "warlock",
+          "spec": "balance_druid",
           "list": "dps"
         }
       ]
@@ -244,19 +230,6 @@
         },
         {
           "spec": "retribution_paladin",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_helmet_01",
-      "id": 11729,
-      "random_suffix_id": 0,
-      "name": "Savage Gladiator Helm",
-      "results": [
-        {
-          "spec": "hunter",
           "list": "dps"
         }
       ]
@@ -392,6 +365,14 @@
       "name": "Smolderweb's Eye",
       "results": [
         {
+          "spec": "elemental_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -425,10 +406,6 @@
           "list": "dps"
         },
         {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "enhancement_shaman",
           "list": "dps"
         },
@@ -459,6 +436,14 @@
       "results": [
         {
           "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         }
       ]
@@ -512,6 +497,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
@@ -541,6 +530,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
@@ -564,10 +557,6 @@
         {
           "spec": "enhancement_shaman",
           "list": "dps"
-        },
-        {
-          "spec": "mage",
-          "list": "dps"
         }
       ]
     },
@@ -584,6 +573,23 @@
         },
         {
           "spec": "retribution_paladin",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_weapon_shortblade_16",
+      "id": 14024,
+      "random_suffix_id": 0,
+      "name": "Frightalon",
+      "results": [
+        {
+          "spec": "hunter",
           "list": "dps"
         }
       ]
@@ -774,10 +780,6 @@
       "name": "Bindings of Elements",
       "results": [
         {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "enhancement_shaman",
           "list": "dps"
         },
@@ -796,6 +798,14 @@
       "results": [
         {
           "spec": "elemental_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         }
       ]
@@ -820,6 +830,10 @@
       "random_suffix_id": 0,
       "name": "Beaststalker's Tunic",
       "results": [
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
         {
           "spec": "retribution_paladin",
           "list": "dps"
@@ -872,10 +886,6 @@
       "random_suffix_id": 0,
       "name": "Beaststalker's Pants",
       "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -949,10 +959,6 @@
       "name": "Magister's Bindings",
       "results": [
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "mage",
           "list": "dps"
         },
@@ -992,6 +998,10 @@
         },
         {
           "spec": "dps_priest",
+          "list": "dps"
+        },
+        {
+          "spec": "elemental_shaman",
           "list": "dps"
         },
         {
@@ -1037,10 +1047,6 @@
           "list": "dps"
         },
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "mage",
           "list": "dps"
         },
@@ -1057,6 +1063,10 @@
       "random_suffix_id": 0,
       "name": "Magister's Robes",
       "results": [
+        {
+          "spec": "balance_druid",
+          "list": "dps"
+        },
         {
           "spec": "dps_priest",
           "list": "dps"
@@ -1108,10 +1118,6 @@
       "name": "Devout Gloves",
       "results": [
         {
-          "spec": "mage",
-          "list": "dps"
-        },
-        {
           "spec": "warlock",
           "list": "dps"
         }
@@ -1125,9 +1131,18 @@
       "name": "Devout Mantle",
       "results": [
         {
-          "spec": "enhancement_shaman",
+          "spec": "mage",
           "list": "dps"
-        },
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_belt_31",
+      "id": 16697,
+      "random_suffix_id": 0,
+      "name": "Devout Bracers",
+      "results": [
         {
           "spec": "mage",
           "list": "dps"
@@ -1188,6 +1203,10 @@
           "list": "dps"
         },
         {
+          "spec": "elemental_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
@@ -1228,15 +1247,28 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_bracer_13",
+      "id": 16703,
+      "random_suffix_id": 0,
+      "name": "Dreadmist Bracers",
+      "results": [
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "mage",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_gauntlets_32",
       "id": 16705,
       "random_suffix_id": 0,
       "name": "Dreadmist Wraps",
       "results": [
-        {
-          "spec": "balance_druid",
-          "list": "dps"
-        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -1269,6 +1301,10 @@
         {
           "spec": "hunter",
           "list": "dps"
+        },
+        {
+          "spec": "rogue",
+          "list": "dps"
         }
       ]
     },
@@ -1279,10 +1315,6 @@
       "random_suffix_id": 0,
       "name": "Shadowcraft Spaulders",
       "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
         {
           "spec": "feral_cat_druid",
           "list": "dps"
@@ -1310,6 +1342,10 @@
         },
         {
           "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "rogue",
           "list": "dps"
         }
       ]
@@ -1351,15 +1387,15 @@
           "list": "dps"
         },
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
         {
           "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         },
         {
@@ -1418,10 +1454,6 @@
           "list": "dps"
         },
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -1475,6 +1507,19 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_helmet_08",
+      "id": 16727,
+      "random_suffix_id": 0,
+      "name": "Lightforge Helm",
+      "results": [
+        {
+          "spec": "retribution_paladin",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_pants_04",
       "id": 16728,
       "random_suffix_id": 0,
@@ -1497,6 +1542,10 @@
       "random_suffix_id": 0,
       "name": "Lightforge Spaulders",
       "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
         {
           "spec": "retribution_paladin",
           "list": "dps"
@@ -1535,13 +1584,13 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_shoulder_30",
-      "id": 16733,
+      "icon": "inv_belt_34",
+      "id": 16736,
       "random_suffix_id": 0,
-      "name": "Spaulders of Valor",
+      "name": "Belt of Valor",
       "results": [
         {
-          "spec": "dps_warrior",
+          "spec": "retribution_paladin",
           "list": "dps"
         }
       ]
@@ -1627,6 +1676,23 @@
         {
           "spec": "hunter",
           "list": "dps"
+        },
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "epic",
+      "icon": "inv_misc_monsterclaw_04",
+      "id": 18203,
+      "random_suffix_id": 0,
+      "name": "Eskhandar's Right Claw",
+      "results": [
+        {
+          "spec": "rogue",
+          "list": "dps"
         }
       ]
     },
@@ -1637,10 +1703,6 @@
       "random_suffix_id": 0,
       "name": "Eskhandar's Pelt",
       "results": [
-        {
-          "spec": "balance_druid",
-          "list": "dps"
-        },
         {
           "spec": "dps_priest",
           "list": "dps"
@@ -1703,6 +1765,23 @@
           "list": "dps"
         },
         {
+          "spec": "rogue",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_jewelry_amulet_05",
+      "id": 18354,
+      "random_suffix_id": 0,
+      "name": "Pimgib's Collar",
+      "results": [
+        {
           "spec": "warlock",
           "list": "dps"
         }
@@ -1739,6 +1818,19 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_misc_enggizmos_16",
+      "id": 18639,
+      "random_suffix_id": 0,
+      "name": "Ultra-Flash Shadow Reflector",
+      "results": [
+        {
+          "spec": "mage",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_mace_08",
       "id": 18671,
       "random_suffix_id": 0,
@@ -1746,10 +1838,6 @@
       "results": [
         {
           "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -1796,6 +1884,19 @@
       "results": [
         {
           "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_misc_eye_01",
+      "id": 19991,
+      "random_suffix_id": 0,
+      "name": "Devilsaur Eye",
+      "results": [
+        {
+          "spec": "hunter",
           "list": "dps"
         }
       ]
@@ -1868,6 +1969,10 @@
       "name": "Highlander's Chain Greaves",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "enhancement_shaman",
           "list": "dps"
         },
@@ -1884,6 +1989,10 @@
       "random_suffix_id": 0,
       "name": "Highlander's Mail Greaves",
       "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -1903,10 +2012,6 @@
       "results": [
         {
           "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -1948,6 +2053,10 @@
         },
         {
           "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         },
         {
@@ -1997,7 +2106,15 @@
       "name": "Highlander's Cloth Boots",
       "results": [
         {
+          "spec": "dps_priest",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -2023,10 +2140,6 @@
       "name": "Highlander's Leather Boots",
       "results": [
         {
-          "spec": "feral_cat_druid",
-          "list": "dps"
-        },
-        {
           "spec": "rogue",
           "list": "dps"
         }
@@ -2039,6 +2152,10 @@
       "random_suffix_id": 0,
       "name": "Defiler's Chain Greaves",
       "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -2084,19 +2201,6 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_boots_cloth_07",
-      "id": 20160,
-      "random_suffix_id": 0,
-      "name": "Defiler's Cloth Boots",
-      "results": [
-        {
-          "spec": "mage",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
       "icon": "inv_boots_cloth_04",
       "id": 20167,
       "random_suffix_id": 0,
@@ -2120,6 +2224,10 @@
         },
         {
           "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         },
         {
@@ -2147,6 +2255,19 @@
     },
     {
       "quality": "rare",
+      "icon": "inv_boots_plate_04",
+      "id": 20185,
+      "random_suffix_id": 0,
+      "name": "Defiler's Lamellar Greaves",
+      "results": [
+        {
+          "spec": "retribution_paladin",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
       "icon": "inv_boots_cloth_05",
       "id": 20186,
       "random_suffix_id": 0,
@@ -2154,10 +2275,6 @@
       "results": [
         {
           "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -2194,6 +2311,10 @@
       "random_suffix_id": 0,
       "name": "Defiler's Mail Greaves",
       "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -2236,19 +2357,6 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_gauntlets_27",
-      "id": 22304,
-      "random_suffix_id": 0,
-      "name": "Ironweave Gloves",
-      "results": [
-        {
-          "spec": "mage",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
       "icon": "inv_boots_cloth_05",
       "id": 22311,
       "random_suffix_id": 0,
@@ -2256,6 +2364,10 @@
       "results": [
         {
           "spec": "dps_priest",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -2268,7 +2380,7 @@
       "name": "Ironweave Bracers",
       "results": [
         {
-          "spec": "mage",
+          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -2456,19 +2568,6 @@
       ]
     },
     {
-      "quality": "rare",
-      "icon": "inv_pants_04",
-      "id": 226868,
-      "random_suffix_id": 0,
-      "name": "Legguards of Heroism",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        }
-      ]
-    },
-    {
       "quality": "epic",
       "icon": "inv_helmet_02",
       "id": 226869,
@@ -2487,19 +2586,6 @@
       "id": 226870,
       "random_suffix_id": 0,
       "name": "Handguards of Heroism",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
-      "icon": "inv_boots_plate_03",
-      "id": 226871,
-      "random_suffix_id": 0,
-      "name": "Sabatons of Heroism",
       "results": [
         {
           "spec": "dps_warrior",
@@ -2630,6 +2716,19 @@
       "id": 226906,
       "random_suffix_id": 0,
       "name": "Deathmist Robe",
+      "results": [
+        {
+          "spec": "warlock",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_bracer_13",
+      "id": 226907,
+      "random_suffix_id": 0,
+      "name": "Deathmist Bracers",
       "results": [
         {
           "spec": "warlock",
@@ -3106,6 +3205,19 @@
       ]
     },
     {
+      "quality": "rare",
+      "icon": "inv_bracer_14",
+      "id": 226977,
+      "random_suffix_id": 0,
+      "name": "Soulforge Bindings",
+      "results": [
+        {
+          "spec": "retribution_paladin",
+          "list": "dps"
+        }
+      ]
+    },
+    {
       "quality": "epic",
       "icon": "inv_helmet_08",
       "id": 226981,
@@ -3119,11 +3231,11 @@
       ]
     },
     {
-      "quality": "rare",
-      "icon": "inv_bracer_14",
-      "id": 226985,
+      "quality": "epic",
+      "icon": "inv_gauntlets_19",
+      "id": 226982,
       "random_suffix_id": 0,
-      "name": "Soulforge Wristguards",
+      "name": "Soulforge Fists",
       "results": [
         {
           "spec": "retribution_paladin",
@@ -3334,10 +3446,10 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_shoulder_29",
-      "id": 227011,
+      "icon": "inv_pants_03",
+      "id": 227012,
       "random_suffix_id": 0,
-      "name": "Mantle of The Five Thunders",
+      "name": "Leggings of The Five Thunders",
       "results": [
         {
           "spec": "elemental_shaman",
@@ -3369,10 +3481,6 @@
       "random_suffix_id": 0,
       "name": "Grasp of The Five Thunders",
       "results": [
-        {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -3429,10 +3537,6 @@
       "random_suffix_id": 0,
       "name": "Girdle of The Five Thunders",
       "results": [
-        {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -3538,6 +3642,19 @@
       ]
     },
     {
+      "quality": "epic",
+      "icon": "",
+      "id": 228162,
+      "random_suffix_id": 0,
+      "name": "Deceit",
+      "results": [
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
       "quality": "rare",
       "icon": "",
       "id": 271214,
@@ -3598,19 +3715,6 @@
       "results": [
         {
           "spec": "feral_cat_druid",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_boots_07",
-      "id": 272484,
-      "random_suffix_id": 0,
-      "name": "Premier Mail Walkers",
-      "results": [
-        {
-          "spec": "elemental_shaman",
           "list": "dps"
         }
       ]
@@ -3794,6 +3898,19 @@
       "id": 272669,
       "random_suffix_id": 0,
       "name": "Premier Lunarhide Headguard",
+      "results": [
+        {
+          "spec": "balance_druid",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_shoulder_07",
+      "id": 272670,
+      "random_suffix_id": 0,
+      "name": "Premier Lunarhide Shoulders",
       "results": [
         {
           "spec": "balance_druid",
@@ -4131,6 +4248,19 @@
       ]
     },
     {
+      "quality": "rare",
+      "icon": "inv_shoulder_07",
+      "id": 273387,
+      "random_suffix_id": 0,
+      "name": "Premier Wyrmhide Shoulders",
+      "results": [
+        {
+          "spec": "balance_druid",
+          "list": "dps"
+        }
+      ]
+    },
+    {
       "quality": "epic",
       "icon": "inv_gauntlets_21",
       "id": 273391,
@@ -4417,19 +4547,6 @@
       ]
     },
     {
-      "quality": "rare",
-      "icon": "inv_boots_07",
-      "id": 274176,
-      "random_suffix_id": 0,
-      "name": "Premier Scalemail Walkers",
-      "results": [
-        {
-          "spec": "elemental_shaman",
-          "list": "dps"
-        }
-      ]
-    },
-    {
       "quality": "epic",
       "icon": "inv_boots_plate_06",
       "id": 274183,
@@ -4503,6 +4620,19 @@
       ]
     },
     {
+      "quality": "rare",
+      "icon": "inv_misc_enggizmos_05",
+      "id": 274761,
+      "random_suffix_id": 0,
+      "name": "Parachute-Priest Pager",
+      "results": [
+        {
+          "spec": "mage",
+          "list": "dps"
+        }
+      ]
+    },
+    {
       "quality": "uncommon",
       "icon": "inv_misc_gem_sapphire_02",
       "id": 275630,
@@ -4544,6 +4674,19 @@
       "results": [
         {
           "spec": "dps_warrior",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "uncommon",
+      "icon": "inv_jewelry_talisman_09",
+      "id": 276337,
+      "random_suffix_id": 0,
+      "name": "Thaelemaches' Talisman",
+      "results": [
+        {
+          "spec": "rogue",
           "list": "dps"
         }
       ]
@@ -4591,6 +4734,27 @@
       ]
     },
     {
+      "quality": "epic",
+      "icon": "inv_sword_1h_raidbarrowc60_d_01",
+      "id": 276786,
+      "random_suffix_id": 0,
+      "name": "Quel'Shalla, the Perfect Darkness",
+      "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
       "quality": "rare",
       "icon": "inv_shoulder_02",
       "id": 277117,
@@ -4598,11 +4762,19 @@
       "name": "Savage Gladiator Shoulders",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "elemental_shaman",
           "list": "dps"
         },
         {
           "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
           "list": "dps"
         }
       ]
@@ -4627,6 +4799,10 @@
           "list": "dps"
         },
         {
+          "spec": "retribution_paladin",
+          "list": "dps"
+        },
+        {
           "spec": "rogue",
           "list": "dps"
         }
@@ -4641,10 +4817,6 @@
       "results": [
         {
           "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "elemental_shaman",
           "list": "dps"
         },
         {
@@ -4673,7 +4845,7 @@
           "list": "dps"
         },
         {
-          "spec": "feral_cat_druid",
+          "spec": "elemental_shaman",
           "list": "dps"
         },
         {
@@ -4718,19 +4890,6 @@
     },
     {
       "quality": "epic",
-      "icon": "",
-      "id": 278665,
-      "random_suffix_id": 0,
-      "name": "Riftbite",
-      "results": [
-        {
-          "spec": "rogue",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
       "icon": "inv_misc_bandana_03",
       "id": 278936,
       "random_suffix_id": 0,
@@ -4742,6 +4901,10 @@
         },
         {
           "spec": "feral_cat_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
           "list": "dps"
         },
         {
@@ -4771,6 +4934,10 @@
         },
         {
           "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "mage",
           "list": "dps"
         },
         {
@@ -4809,6 +4976,63 @@
       "results": [
         {
           "spec": "balance_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "dps_priest",
+          "list": "dps"
+        },
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "elemental_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "feral_cat_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "mage",
+          "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
+          "list": "dps"
+        },
+        {
+          "spec": "rogue",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "epic",
+      "icon": "inv_misc_horn_05",
+      "id": 278990,
+      "random_suffix_id": 0,
+      "name": "Left Tusk of Umbrinoth",
+      "results": [
+        {
+          "spec": "balance_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "dps_priest",
           "list": "dps"
         },
         {
@@ -4894,6 +5118,31 @@
           "list": "dps"
         },
         {
+          "spec": "feral_cat_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
+          "list": "dps"
+        },
+        {
+          "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "epic",
+      "icon": "inv_misc_horn_03",
+      "id": 280573,
+      "random_suffix_id": 0,
+      "name": "Right Tusk of Umbrinoth",
+      "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "enhancement_shaman",
           "list": "dps"
         },
@@ -4925,6 +5174,10 @@
         {
           "spec": "enhancement_shaman",
           "list": "dps"
+        },
+        {
+          "spec": "feral_cat_druid",
+          "list": "dps"
         }
       ]
     },
@@ -4949,6 +5202,10 @@
       "name": "Horseman's Unyielding Shroud",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "enhancement_shaman",
           "list": "dps"
         },
@@ -4958,6 +5215,10 @@
         },
         {
           "spec": "retribution_paladin",
+          "list": "dps"
+        },
+        {
+          "spec": "rogue",
           "list": "dps"
         }
       ]
@@ -4969,10 +5230,6 @@
       "random_suffix_id": 0,
       "name": "Signet of the Soulless Rider",
       "results": [
-        {
-          "spec": "balance_druid",
-          "list": "dps"
-        },
         {
           "spec": "dps_priest",
           "list": "dps"
@@ -4986,15 +5243,15 @@
           "list": "dps"
         },
         {
+          "spec": "hunter",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
         {
           "spec": "retribution_paladin",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
           "list": "dps"
         },
         {
@@ -5074,15 +5331,15 @@
       "name": "Raptor Hide Cloak",
       "results": [
         {
-          "spec": "dps_warrior",
+          "spec": "feral_cat_druid",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
           "list": "dps"
         },
         {
           "spec": "mage",
-          "list": "dps"
-        },
-        {
-          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -5094,6 +5351,10 @@
       "random_suffix_id": 0,
       "name": "Signet of the Zhevra",
       "results": [
+        {
+          "spec": "dps_priest",
+          "list": "dps"
+        },
         {
           "spec": "dps_warrior",
           "list": "dps"
@@ -5117,10 +5378,6 @@
         {
           "spec": "rogue",
           "list": "dps"
-        },
-        {
-          "spec": "warlock",
-          "list": "dps"
         }
       ]
     },
@@ -5131,10 +5388,6 @@
       "random_suffix_id": 0,
       "name": "Mark of the Pack Leader",
       "results": [
-        {
-          "spec": "balance_druid",
-          "list": "dps"
-        },
         {
           "spec": "dps_priest",
           "list": "dps"
@@ -5165,6 +5418,10 @@
         },
         {
           "spec": "rogue",
+          "list": "dps"
+        },
+        {
+          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -5208,18 +5465,6 @@
         {
           "spec": "dps_warrior",
           "list": "dps"
-        },
-        {
-          "spec": "feral_cat_druid",
-          "list": "dps"
-        },
-        {
-          "spec": "hunter",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
-          "list": "dps"
         }
       ]
     },
@@ -5230,10 +5475,6 @@
       "random_suffix_id": 0,
       "name": "Escape Plan",
       "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
         {
           "spec": "rogue",
           "list": "dps"
