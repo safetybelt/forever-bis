@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "source": "presets",
   "upstream_files": [
     "ui/specs/mage/dps/gear_sets/preraid.gear.json",
@@ -9,42 +9,42 @@
     "channelClipDelayMaxMs": {
       "value": 250,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "channelClipDelayMs": {
       "value": 100,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "distanceFromTarget": {
       "value": 20,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "profession2": {
       "value": "Tailoring",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "race": {
       "value": "RaceHuman",
       "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "specOptions": {
       "value": {
@@ -53,12 +53,12 @@
         }
       },
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "talentsString": {
       "value": "050205223101311531-5500003-003",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     }
   },
   "build_upstream_files": {
