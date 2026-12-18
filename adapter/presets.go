@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"strconv"
 	"strings"
 
 	"github.com/wowsims/forever/sim/core/proto"
@@ -209,4 +210,20 @@ func SetAPL(dest, source *Settings) error {
 	dest.Player.Rotation.Type = proto.APLRotation_TypeAPL
 	dest.Player.Rotation.Simple = nil
 	return nil
+}
+
+// SetAPLBoolean applies a preset's rotation option to its authored APL.
+func SetAPLBoolean(settings *Settings, name string, enabled bool) error {
+	for _, variable := range settings.GetPlayer().GetRotation().GetValueVariables() {
+		if variable.Name != name {
+			continue
+		}
+		value := variable.GetValue().GetConst()
+		if value == nil || (value.Val != "true" && value.Val != "false") {
+			return fmt.Errorf("APL variable %q is not a boolean constant", name)
+		}
+		value.Val = strconv.FormatBool(enabled)
+		return nil
+	}
+	return fmt.Errorf("missing APL boolean variable %q", name)
 }

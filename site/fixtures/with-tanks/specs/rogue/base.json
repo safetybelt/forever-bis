@@ -2,61 +2,68 @@
   "schema_version": 7,
   "source": "presets",
   "upstream_files": [
-    "ui/specs/rogue/dps/gear_sets/sinister.gear.json",
+    "ui/specs/rogue/dps/gear_sets/sinister/sinister_ar.gear.json",
     "ui/specs/rogue/dps/apls/default.apl.json"
   ],
   "bridge": {
+    "aplBooleans": {
+      "value": {
+        "Use Slice and Dice": true
+      },
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
+    },
     "distanceFromTarget": {
       "value": 5,
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "profession2": {
       "value": "ProfessionUnknown",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "race": {
       "value": "RaceHuman",
       "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/sim/player/player.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/sim/player/player.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "specOptions": {
       "value": {
         "classOptions": {}
       },
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     },
     "talentsString": {
       "value": "00530320201-3200132202012321551",
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+      "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
     }
   },
   "build_upstream_files": {
     "assassination-mutilate": [
-      "ui/specs/rogue/dps/gear_sets/muti.gear.json"
+      "ui/specs/rogue/dps/gear_sets/muti/muti.gear.json"
     ],
     "combat-sinister": [],
     "combat-venom": [],
     "subtlety-death-mark": [
-      "ui/specs/rogue/dps/gear_sets/hemo.gear.json"
+      "ui/specs/rogue/dps/gear_sets/hemo/hemo.gear.json"
     ]
   }
 }

@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -349,8 +350,29 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 	if scenarios != 11 || len(builds) != 29 {
 		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 29", scenarios, len(builds))
 	}
+	t.Run("Human Arcane Wrath threat", func(t *testing.T) {
+		settings := builds["mage/arcane"].Settings
+		if settings.GetPlayer().GetRace().String() != "RaceHuman" {
+			t.Fatal("expected the configured Human Arcane build")
+		}
+		result := adapter.RaidSim("mage/arcane-hotfix", adapter.SoloRaidRequest(settings, 1))
+		if err := result.GetError(); err != nil {
+			t.Fatal(err)
+		}
+		for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+			if action.Id.GetSpellId() == 1326082 {
+				target := action.Targets[0]
+				if target.Casts == 0 || target.Damage <= 0 || math.Abs(target.Threat/target.Damage-0.70) > 1e-8 {
+					t.Fatalf("Arcane Wrath with two points in Arcane Subtlety: casts %d, damage %g, threat %g", target.Casts, target.Damage, target.Threat)
+				}
+				return
+			}
+		}
+		t.Fatal("configured Arcane rotation did not cast Arcane Wrath")
+	})
 	for _, tc := range []struct {
 		id, talents, rotation, gear string
+		mainHand, offHand           int32
 		spells                      []int32
 	}{
 		{
@@ -358,12 +380,20 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 			rotation: wrackBuild, gear: wrackBuild, spells: []int32{wrack},
 		},
 		{
-			id: "rogue/subtlety-death-mark", talents: "00530301-320003-025210231321101151",
-			rotation: directAPL, gear: rogue + "gear_sets/hemo.gear.json", spells: []int32{deathMark, sliceAndDice},
+			id: "rogue/combat-sinister", talents: "00530320201-3200132202012321551",
+			rotation: directAPL, gear: rogue + "gear_sets/sinister/sinister_ar.gear.json", mainHand: 17068, offHand: 278218, spells: []int32{11294, sliceAndDice},
 		},
 		{
-			id: "rogue/assassination-mutilate", talents: "00530311231251031-32030302020103-001",
-			rotation: directAPL, gear: rogue + "gear_sets/muti.gear.json", spells: []int32{mutilate},
+			id: "rogue/combat-venom", talents: "00530320241001-320013220201232115",
+			rotation: directAPL, gear: rogue + "gear_sets/sinister/sinister_ar.gear.json", mainHand: 17068, offHand: 278218, spells: []int32{11294, sliceAndDice},
+		},
+		{
+			id: "rogue/subtlety-death-mark", mainHand: 17068, offHand: 18202, talents: "005303012-320001-025210231321101151",
+			rotation: directAPL, gear: rogue + "gear_sets/hemo/hemo.gear.json", spells: []int32{deathMark, sliceAndDice},
+		},
+		{
+			id: "rogue/assassination-mutilate", mainHand: 278461, offHand: 12590, talents: "00530311231251031-32030302020103-001",
+			rotation: directAPL, gear: rogue + "gear_sets/muti/muti.gear.json", spells: []int32{mutilate},
 		},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
@@ -378,10 +408,24 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.Contains(b.UpstreamFiles, tc.gear) || !pb.Equal(b.PresetGear, preset.GetPlayer().GetEquipment()) {
+			if b.PresetPath != tc.gear || !pb.Equal(b.PresetGear, preset.GetPlayer().GetEquipment()) {
 				t.Fatalf("preset gear differs from %s", tc.gear)
 			}
 			settings := pb.CloneOf(b.Settings)
+			if tc.mainHand != 0 {
+				player := settings.Player
+				if player.Race.String() != "RaceHuman" || player.GetRogue().GetOptions().GetClassOptions() == nil {
+					t.Fatalf("unexpected Rogue race or options: %v, %v", player.Race, player.GetRogue())
+				}
+				consumes := player.GetConsumables()
+				if consumes.GetMhWeaponImbueId() != 8928 || consumes.GetOhWeaponImbueId() != 8985 {
+					t.Fatalf("unexpected raid profile poisons: %v", consumes)
+				}
+				mh, oh := b.PresetGear.Items[adapter.MainHand].Id, b.PresetGear.Items[adapter.OffHand].Id
+				if mh != tc.mainHand || oh != tc.offHand {
+					t.Fatalf("preset weapons = %d/%d, want %d/%d", mh, oh, tc.mainHand, tc.offHand)
+				}
+			}
 			if tc.id == "rogue/assassination-mutilate" {
 				settings.Player.Equipment = pb.CloneOf(rogueStart)
 				if casts := spellCasts(t, tc.id, settings)[mutilate]; casts != 0 {
@@ -465,7 +509,15 @@ func checkPublishedBuild(t *testing.T, up adapter.Presets, b TalentBuild) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := adapter.SetAPL(rotation, rotation); err != nil || !pb.Equal(rotation.Player.Rotation, player.Rotation) {
-		t.Fatalf("rotation differs from %s: %v", b.Rotation.UpstreamFile, err)
+	if err := adapter.SetAPL(rotation, rotation); err != nil {
+		t.Fatal(err)
+	}
+	if player.GetRogue() != nil {
+		if err := adapter.SetAPLBoolean(rotation, "Use Slice and Dice", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !pb.Equal(rotation.Player.Rotation, player.Rotation) {
+		t.Fatalf("rotation differs from %s with its preset options", b.Rotation.UpstreamFile)
 	}
 }
