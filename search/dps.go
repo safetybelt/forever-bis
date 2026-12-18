@@ -46,24 +46,36 @@ func (e *engine) searchRound(start loadout, previous pool.Pool, round int, mode 
 	return e.search(start, daggers)
 }
 
-func (c *catalog) pruningStart(settings *adapter.Settings, race adapter.Race) *adapter.Settings {
-	current := pb.CloneOf(settings)
-	current.Player.Race = race
-	start := fromProto(current.Player.Equipment)
-	if seeded := c.seed(start, bonusLimit{}); seeded != start || len(current.Player.Equipment.GetItems()) > len(start) {
-		current.Player.Equipment = seeded.equipment()
+func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error) {
+	player := base.Player
+	start := fromProto(player.Equipment)
+	seeded := c.seed(start, bonusLimit{})
+	defaults := professions{player.Profession1, player.Profession2}
+	pair, ok := c.professions(seeded, defaults)
+	if !ok {
+		return nil, fmt.Errorf("invalid profession requirements for seeded pruning gear")
 	}
-	return current
+	if seeded == start && pair == defaults && len(player.Equipment.GetItems()) <= len(start) {
+		return base, nil
+	}
+	return withGear(base, seeded, pair), nil
 }
 
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, mode buildSearchMode) (*buildRun, error) {
-	b.Settings = full.pruningStart(b.Settings, race)
+	b.Settings = pb.CloneOf(b.Settings)
+	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
 	round := 0
 	var finalists []contender
-	_, err := prune.RunWeighted(s, b, full.Pool, pc, prune.DPS, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
+	startSettings, err := full.pruningStart(b.Settings)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", run.id, err)
+	}
+	pruningBuild := b
+	pruningBuild.Settings = startSettings
+	_, err = prune.RunWeighted(s, pruningBuild, full.Pool, pc, prune.DPS, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
 		round++
 		adapter.SimulationStage(fmt.Sprintf("gear search round %d", round))
 		previous := run.selected

@@ -16,7 +16,9 @@ import (
 func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, weights adapter.GearWeights, metric prune.Metric, slot adapter.ItemSlot, items []*pool.Item, cfg config.Pruning) ([]prune.ScreenResult, error) {
 	restore := adapter.StageScope("pruning effect screen")
 	defer restore()
-	screen := engine{id: e.id, base: current, selected: partners, weights: weights, all: e.all, cfg: e.cfg, sims: e.sims}
+	// Resolve each swap's professions and ranks from the scenario defaults,
+	// including floors that no longer activate the incumbent's set bonus.
+	screen := engine{id: e.id, base: e.base, selected: partners, weights: weights, all: e.all, cfg: e.cfg, sims: e.sims}
 	if metric == prune.TMI {
 		screen.weights = weights.Negated()
 	}
@@ -74,7 +76,7 @@ func (e *engine) effectScreen(current *adapter.Settings, partners pool.Pool, wei
 			input[i] = g.equipment()
 			equipment[g] = input[i]
 		}
-		base := withGear(current, start, p)
+		base := withGear(screen.base, start, p)
 		size := len(input)
 		for metric == prune.DPS && size > 1 && adapter.BulkNeedsChunks(size, size, precision) {
 			size = (size + 1) / 2
