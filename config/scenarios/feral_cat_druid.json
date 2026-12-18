@@ -30,49 +30,49 @@
       "race": {
         "value": "RaceTauren",
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "talentsString": {
         "value": "050021-53200032123012125001-055",
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "profession2": {
         "value": "Enchanting",
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "specOptions": {
         "value": {
           "assumeBleedActive": true
         },
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "distanceFromTarget": {
         "value": 25,
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/specs/druid/feralcat/presets.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "enableItemSwap": {
         "value": true,
         "path": "ui/specs/druid/feralcat/spec.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       },
       "itemSwap": {
         "value": {
@@ -100,7 +100,7 @@
           ]
         },
         "path": "ui/specs/druid/feralcat/spec.ts",
-        "commit": "2068e40f1e8e2443d5dcbc74f59ced201dc078c0"
+        "commit": "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
       }
     }
   }

@@ -95,6 +95,20 @@ func resolvePresets(upstream adapter.Presets, def specDefinition, cfg scenarioCo
 	if err := adapter.SetAPL(settings, apl); err != nil {
 		return nil, Base{}, fmt.Errorf("%s: %w", cfg.Base.APL, err)
 	}
+	if entry, ok := bridge["aplBooleans"]; ok {
+		var values map[string]*bool
+		if err := decodeJSON(entry.Value, &values); err != nil {
+			return nil, Base{}, fmt.Errorf("bridge.aplBooleans: %w", err)
+		}
+		for name, enabled := range values {
+			if enabled == nil {
+				return nil, Base{}, fmt.Errorf("bridge.aplBooleans[%q]: expected true or false, got null", name)
+			}
+			if err := adapter.SetAPLBoolean(settings, name, *enabled); err != nil {
+				return nil, Base{}, fmt.Errorf("%s: %w", cfg.Base.APL, err)
+			}
+		}
+	}
 	return settings, Base{Source: Presets, UpstreamFiles: uniqueFiles(gearFiles, aplFiles), Bridge: bridge}, nil
 }
 
@@ -134,6 +148,8 @@ func decodeBridge(upstream adapter.Presets, def specDefinition, raw json.RawMess
 			return nil, nil, fmt.Errorf("bridge.%s citation: %w", name, err)
 		}
 		switch name {
+		case "aplBooleans":
+			// Applied after the preset rotation is loaded.
 		case "specOptions":
 			player[def.id] = map[string]any{"options": entry.Value}
 		case "tanks":

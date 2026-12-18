@@ -33,7 +33,7 @@ func newDaggerFixture(t *testing.T, tc daggerCase) daggerFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gear, _, err := upstream.Read("ui/specs/rogue/dps/gear_sets/muti.gear.json")
+	gear, _, err := upstream.Read("ui/specs/rogue/dps/gear_sets/muti/muti.gear.json")
 	if err != nil {
 		t.Fatal(err)
 	}
