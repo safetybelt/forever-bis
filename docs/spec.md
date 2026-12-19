@@ -1,6 +1,6 @@
 # forever-bis: BiS & Tier List Engine Spec
 
-Last updated: 2026-12-17. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
+Last updated: 2026-12-19. This file is the source of truth for the project. Codex sessions and GitHub issues reference its sections by heading.
 
 ## Overview
 
@@ -214,6 +214,24 @@ The site shows a few alternatives per slot, and its filters pick from every cand
 6. Publish: per slot, the union of each group's top rows by measured objective metric (up to the group size, after the floor rule), plus every row tied with BiS, each restricted BiS item's best-without row, the best one-hand pair's rows (step 1) and, when the winner wears a one-hand pair, the best measured two-hander's row, sorted by the objective metric. A group with fewer useful candidates than its size publishes fewer rows. Identical rows publish as one (see Identical items, below), and a group of identical rows counts as one row toward every group size. The slot also records how many kept pool candidates it had and its floor, as a % change from BiS.
 7. Refine's promotion check (Search cost, Refine and alternatives) uses the measured finalists. The challenger-race BiS (Race comparison) publishes no alternatives rows; the site shows how its gear differs from the BiS.
 8. Exhaustive mode sims every candidate at high precision and applies the same publish rule, so its alternatives have no screen misses.
+
+**Weapon-partner reruns on winner-only DPS race challengers (Policy B)**
+
+A winner-only DPS race challenger publishes its winning set and ties. When its incumbent wears a two-hander, the ordinary alternatives search can find a higher-mean one-hand pair on the first hand passes and rerun a hand with the newly selected partner. Apply Policy B once, immediately before the first such rerun would begin, using only measurements already available. If no rerun is due, finish normally. Other targets, one-hand incumbents and screen widths other than the validated one percentage point (`search.screen_error_pct = 1`) use the ordinary search.
+
+1. Complete the legal opening-pair search, optimize both hand enchants and measure the opening pair at high precision (Weapons, step 4). Complete both initial hand passes over their full eligible pools, including the overall ranking, every source group, both factions and every applicable best-without restriction group. Resolve widening and each group's cutoff. Measure every advancing pair precisely, including the retained hand's enchant variants. Two-handed finalists still receive the ordinary promotion and tie checks.
+2. Select the union of both initial passes' advancing loadouts with an occupied off hand, keeping each distinct weapon, suffix and enchant combination. For each pair, take its precise DPS samples `x` and the incumbent's precise DPS samples `y` from the same scenario and seed. Use their common prefix of `n = min(length(x), length(y)) ≥ 2` iterations. All sums below run over that prefix.
+
+   ```text
+   r = Σx / Σy
+   d = 100(r − 1)
+   h = 196 × sqrt[n/(n−1) × Σ(xᵢ − r yᵢ)²] / Σy
+   U = max(d + h) over the selected pairs
+   ```
+
+   The paired change `d` is a percent of incumbent DPS, and `h` is its 95% half-width in percentage points. The ordinary production comparison promotes at `d > h` and counts a tie at `|d| ≤ h`.
+3. Separately, use **whole-run mean DPS** for `I` (incumbent), `O` (precise optimized opening pair) and `M` (highest mean among the selected first-pass pairs). At the one-point screen width the buffer is `2 + 200(M − O)/I` percentage points. Use the signed gain as measured, without clamping or taking its absolute value.
+4. **STOP** if and only if all prerequisites hold, every `h ≤ 1` percentage point and `U < −buffer`. Skip only the subsequent weapon-partner reruns. Carry the incumbent, measured finalists and already-discovered ties through the ordinary promotion and tie checks. **CONTINUE** uses the ordinary search whenever the STOP test fails. This includes equality at the negative buffer, an absent legal opening pair, incomplete coverage, an unresolved cutoff or widening, any missing required measurement, or insufficient paired evidence. An independent-error estimate cannot authorize STOP.
 
 **Identical items**
 
@@ -702,6 +720,12 @@ After the bump merges, one manual publish run on main runs every DPS spec with d
 ## Testing and validation
 
 Tests prove two things: the code does what this spec says, and the published BiS really is best within the sim's error margin. Every test below is required before the first public launch.
+
+**Policy B saved-answer regression.** Exercise the winner-only challenger search with deterministic saved answers for the ordinary search and for Policy B. Assert which partner passes run as well as the resulting winner and ties.
+
+- **CONTINUE into a tie.** Give the incumbent two-hander 1,000 DPS and the optimized opening pair 960 DPS. Only a source group advances the main-hand enchant that raises the best first-pass pair to 967.5 DPS. Give this pair `d = −3.25%` and `h = 0.20` points, with every other upper endpoint lower. Assert `U = −3.05%` and a buffer of `3.50` points. Every initial pair loses, but Policy B must CONTINUE. Make the ensuing off-hand partner swap the only way to discover a 999-DPS pair with `d = −0.10%` and `h = 0.20` points. Both searches must retain the two-hander and that exact tie, checking the item, suffix and enchant on each hand. A winner-only assertion would miss the lost tie.
+- **Decisive STOP.** Supply a case where ordinary search actually starts a partner rerun, all prerequisites hold and the upper endpoint clears the strict STOP boundary. Verify that Policy B skips the rerun and that the incumbent and all already-discovered ties, including a two-handed finalist tie, survive.
+- **Boundary and missing evidence.** With the other prerequisites met, require CONTINUE at `U = −buffer`. Separately, remove required paired evidence and require CONTINUE even when an independent-error estimate would clear the boundary.
 
 | Test | What it checks | Pass criterion |
 | --- | --- | --- |
