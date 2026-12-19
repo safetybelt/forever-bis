@@ -15,6 +15,10 @@ type challengerSearch struct {
 	decision                  *partnerScreen
 }
 
+func (e *engine) eligibleForPartnerScreen(winner loadout) bool {
+	return e.challenger != nil && e.policy != nil && e.policy.Search.ScreenErrorPct == 1 && e.twoHand(winner)
+}
+
 func (c *challengerSearch) retain(row contender) {
 	if c != nil {
 		c.finalists = append(c.finalists, row)

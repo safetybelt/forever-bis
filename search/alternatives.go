@@ -334,7 +334,7 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 
 func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
 	c := e.challenger
-	checkPartners := c != nil && c.decision == nil && e.policy != nil && e.policy.Search.ScreenErrorPct == 1 && e.twoHand(winner)
+	checkPartners := e.eligibleForPartnerScreen(winner) && c.decision == nil
 	first := 0
 	if checkPartners {
 		first = len(c.finalists)
@@ -550,7 +550,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 	}
 	leaders := map[pool.ItemKey]contender{}
-	var advancing []loadout
+	advancing := map[pool.ItemKey][]loadout{}
 	for _, name := range slices.Sorted(maps.Keys(groups)) {
 		rows, err := e.screenGroup(slot, groups[name], e.measured[winner].metrics.DPS.Mean)
 		if err != nil {
@@ -562,21 +562,13 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 				leaders[key] = row
 			}
 			if e.challenger != nil && e.challenger.checkingHands {
-				advancing = append(advancing, row.gear)
+				advancing[key] = append(advancing[key], row.gear)
 			}
 		}
 	}
 	for key, row := range leaders {
 		if _, retained := candidates[key]; !retained {
 			candidates[key] = []loadout{row.gear}
-		}
-	}
-	// Keep the ordinary variant first on equal precise means. Policy B also
-	// needs the exact enchant advanced by each other group on this hand pass.
-	for _, g := range advancing {
-		key := g[slot].ItemKey
-		if !slices.Contains(candidates[key], g) {
-			candidates[key] = append(candidates[key], g)
 		}
 	}
 	// Pool order is also the tie-breaker for equal measured scores.
@@ -589,19 +581,28 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 	}
 	for _, item := range e.selected.BySlot[slot] {
-		variants := candidates[item.Key()]
+		key := item.Key()
+		ordinary := candidates[key]
+		variants := ordinary
+		for _, g := range advancing[key] {
+			if !slices.Contains(variants, g) {
+				variants = append(variants, g)
+			}
+		}
 		var best contender
-		for _, variant := range variants {
+		for i, variant := range variants {
 			m, err := twins.measure(e, slot, item, variant)
 			if err != nil {
 				return nil, err
 			}
 			e.challenger.retain(contender{variant, m.metrics.DPS.Mean})
-			if m.metrics.DPS.Mean > best.score {
+			// All variants are finalists. Only the ordinary candidates choose
+			// the partner for the next hand pass.
+			if i < len(ordinary) && m.metrics.DPS.Mean > best.score {
 				best = contender{variant, m.metrics.DPS.Mean}
 			}
 		}
-		if len(variants) > 0 && best.gear != winner {
+		if len(ordinary) > 0 && best.gear != winner {
 			results = append(results, swapResult{slot, best})
 		}
 	}
@@ -643,19 +644,34 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 			return loadout{}, nil, err
 		}
 		adapter.SimulationStage("alternatives")
+		compareFinalists := e.eligibleForPartnerScreen(winner)
+		first := 0
+		if compareFinalists {
+			first = len(e.challenger.finalists)
+		}
 		swaps, err := e.alternatives(winner, confirmed)
 		if err != nil {
 			return loadout{}, nil, err
 		}
 		// A screened slot leader can lose while its measured runner-up wins.
-		var best *swapResult
-		for i := range swaps {
-			swap := &swaps[i]
-			if (best == nil || swap.score > best.score) && e.beats(swap.gear, winner) {
-				best = swap
+		best := contender{gear: winner}
+		consider := func(row contender) {
+			if e.beats(row.gear, winner) && row.score > best.score {
+				best = row
 			}
 		}
-		if best == nil {
+		for _, swap := range swaps {
+			consider(swap.contender)
+		}
+		// A higher-mean enchant can tie while a more precise variant wins.
+		// Include this round's measured finalists even if a rerun replaced
+		// their hand table. Ordinary rows keep precedence on equal means.
+		if compareFinalists {
+			for _, row := range e.challenger.finalists[first:] {
+				consider(row)
+			}
+		}
+		if best.gear == winner {
 			return winner, swaps, nil
 		}
 		if round >= e.policy.Search.RefineRounds {

@@ -143,13 +143,15 @@ func (f challengerFixture) run(t *testing.T, width float64, answers map[loadout]
 	return run, sim
 }
 
-// The first off-hand rerun ranks both off-hand items with the quest main hand.
+// The first off-hand rerun ranks both off-hand items with the expected main hand.
 // Return the index of its first request, so STOP can be checked against the
 // ordinary search's entire pre-rerun request history.
 func (f challengerFixture) firstRerun(sim *savedChallenger) int {
+	beforeSwap := f.later
+	beforeSwap[adapter.OffHand] = f.opening[adapter.OffHand]
 	return slices.IndexFunc(sim.batches, func(batch []loadout) bool {
-		return slices.Contains(batch, f.first) && slices.Contains(batch, f.later) &&
-			!slices.ContainsFunc(batch, func(g loadout) bool { return g[adapter.MainHand] != f.first[adapter.MainHand] })
+		return slices.Contains(batch, beforeSwap) && slices.Contains(batch, f.later) &&
+			!slices.ContainsFunc(batch, func(g loadout) bool { return g[adapter.MainHand] != beforeSwap[adapter.MainHand] })
 	})
 }
 
@@ -245,7 +247,8 @@ func TestChallengerPartnerReruns(t *testing.T) {
 	}
 }
 
-func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
+func distinctGroupEnchants(t *testing.T) (challengerFixture, loadout) {
+	t.Helper()
 	f := newChallengerFixture(t)
 	const mh = adapter.MainHand
 	bare := f.first
@@ -257,6 +260,12 @@ func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
 	// The quest group advances the proc at 930 bulk DPS. The vendor group
 	// advances the same item and suffix bare at a higher bulk score.
 	f.groupScore = &savedGroupScore{[]loadout{f.staffTie, bare, f.first}, contender{bare, 950}}
+	f.later[mh] = bare[mh]
+	return f, bare
+}
+
+func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
+	f, bare := distinctGroupEnchants(t)
 	run, sim := f.run(t, 1, map[loadout]adapter.DPSMeasurement{
 		f.winner: savedDPS(1000, 0), f.opening: savedDPS(920, 0),
 		bare: savedDPS(925, .2), f.first: savedDPS(999, .2),
@@ -264,7 +273,7 @@ func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
 	rerun := f.firstRerun(sim)
 	for _, g := range []loadout{bare, f.first} {
 		if n, ok := sim.reads[g]; !ok || n > rerun {
-			t.Errorf("advancing enchant %d: precise read %d (present %t), first rerun %d", g[mh].enchant, n, ok, rerun)
+			t.Errorf("advancing enchant %d: precise read %d (present %t), first rerun %d", g[adapter.MainHand].enchant, n, ok, rerun)
 		}
 	}
 	s := run.challenger.decision
@@ -272,6 +281,66 @@ func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
 		t.Errorf("quest tie should force CONTINUE, got %+v", s)
 	}
 	checkChallengerTies(t, run, f.winner, map[loadout]float64{f.first: 999})
+}
+
+func TestChallengerPromotesSignificantGroupEnchant(t *testing.T) {
+	f, vendor := distinctGroupEnchants(t)
+	for _, tc := range []struct {
+		name     string
+		win, tie loadout
+	}{
+		{"ordinary vendor winner", vendor, f.first},
+		{"additional quest winner", f.first, vendor},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			answers := map[loadout]adapter.DPSMeasurement{
+				f.winner: savedDPS(1000, 0), f.opening: savedDPS(960, 0),
+				tc.win: savedDPS(1000.7, .02), tc.tie: savedDPS(1001, .2),
+			}
+			if tc.win == vendor {
+				ordinary, _ := f.run(t, math.Nextafter(1, 2), answers)
+				if ordinary.best != vendor {
+					t.Fatal("ordinary search did not promote the vendor variant")
+				}
+			}
+			run, _ := f.run(t, 1, answers)
+			s := run.challenger.decision
+			if s == nil || !s.complete || s.stop() || !run.beats(tc.win, f.winner) ||
+				!difference(run.measured[tc.tie].metrics, run.measured[f.winner].metrics).Tie {
+				t.Fatal("expected CONTINUE with one significant winner and a higher-mean tie")
+			}
+			report := run.report.challenger()
+			winner, err := loadoutFromSet(report.Best)
+			if err != nil || winner != tc.win || report.Best.Metrics.DPS.Mean != 1000.7 {
+				t.Fatalf("expected the significant 1000.7-DPS variant, got %g DPS (%v)", report.Best.Metrics.DPS.Mean, err)
+			}
+		})
+	}
+}
+
+func TestChallengerContinueKeepsOrdinaryPartner(t *testing.T) {
+	f, vendor := distinctGroupEnchants(t)
+	answers := map[loadout]adapter.DPSMeasurement{
+		f.winner: savedDPS(1000, 0), f.opening: savedDPS(960, 0),
+		vendor: savedDPS(966, .2), f.first: savedDPS(967.5, .2), f.later: savedDPS(999, .2),
+	}
+	ordinary, control := f.run(t, math.Nextafter(1, 2), answers)
+	policy, actual := f.run(t, 1, answers)
+	s := policy.challenger.decision
+	if s == nil || !s.complete || s.stop() || math.Abs(s.upper+3.05) > 1e-9 || s.buffer != 3.5 {
+		t.Fatalf("expected CONTINUE using the quest variant's upper endpoint and buffer, got %+v", s)
+	}
+	for _, sim := range []*savedChallenger{control, actual} {
+		if i := f.firstRerun(sim); i < 0 || sim.reads[f.later] <= i {
+			t.Errorf("missing off-hand rerun with the vendor partner or its precise 999-DPS answer (rerun %d)", i)
+		}
+	}
+	if !slices.EqualFunc(control.batches, actual.batches, slices.Equal[[]loadout]) {
+		t.Error("CONTINUE changed the ordinary bulk request trace")
+	}
+	for _, run := range []*buildRun{ordinary, policy} {
+		checkChallengerTies(t, run, f.winner, map[loadout]float64{f.later: 999})
+	}
 }
 
 func TestChallengerStopKeepsRefinementEnchantTie(t *testing.T) {
