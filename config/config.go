@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -154,6 +155,7 @@ type projectSettings struct {
 	Ranking          Ranking             `json:"ranking"`
 	EligibleRaces    map[string][]string `json:"eligible_races"`
 	RaceToFaction    raceFactionConfig   `json:"race_to_faction"`
+	SpecIcons        specIconConfig      `json:"spec_icons"`
 }
 
 type raceFactionConfig struct {
@@ -203,6 +205,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, fmt.Errorf("settings.json: race_to_faction: %w", err)
 	}
+	if err := settings.SpecIcons.validate(upstream); err != nil {
+		return nil, fmt.Errorf("settings.json: spec_icons: %w", err)
+	}
 	var overrides []ItemOverride
 	if err := readJSON(files, "item_overrides.json", &overrides); err != nil {
 		return nil, err
@@ -239,6 +244,45 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		catalog.Scenarios = append(catalog.Scenarios, scenario)
 	}
 	return catalog, nil
+}
+
+// specIconConfig cites upstream's per-spec getIcon names. The icons are display
+// only (the site reads them from settings.json), so they stay out of every fingerprint.
+type specIconConfig struct {
+	Path   string            `json:"path"`
+	Commit string            `json:"commit"`
+	Value  map[string]string `json:"value"`
+}
+
+var iconName = regexp.MustCompile(`^[a-z0-9_-]+$`)
+
+func (cfg specIconConfig) validate(upstream adapter.Presets) error {
+	if cfg.Path != "ui/sim/player/specs/" || !commitID.MatchString(cfg.Commit) {
+		return fmt.Errorf("expected the upstream getIcon path and full commit")
+	}
+	for name := range cfg.Value {
+		if !slices.ContainsFunc(specs, func(def specDefinition) bool { return def.id == name }) {
+			return fmt.Errorf("unknown scenario %q", name)
+		}
+	}
+	for _, def := range specs {
+		icon, ok := cfg.Value[def.id]
+		if !ok {
+			return fmt.Errorf("scenario %s has no icon", def.id)
+		}
+		if !iconName.MatchString(icon) {
+			return fmt.Errorf("invalid icon name %q for %s", icon, def.id)
+		}
+		file := path.Join(cfg.Path, strings.ToLower(strings.TrimPrefix(def.class, "Class"))+".ts")
+		source, err := fs.ReadFile(upstream, file)
+		if err != nil {
+			return fmt.Errorf("upstream citation: %w", err)
+		}
+		if !bytes.Contains(source, []byte("wowheadIconUrl('"+icon+"'")) {
+			return fmt.Errorf("%s does not contain wowheadIconUrl('%s'", file, icon)
+		}
+	}
+	return nil
 }
 
 func (cfg raceFactionConfig) resolve(upstream adapter.Presets) (map[adapter.Race]adapter.Faction, error) {

@@ -7,7 +7,9 @@ document.addEventListener("click", (event) => {
   }
 });
 function loadIcons(root) {
-  for (const icon of root.querySelectorAll(".item > i[data-i]:not(.loaded)")) {
+  for (const icon of root.querySelectorAll(
+    ".item > i[data-i]:not(.loaded), i.spec-icon[data-i]:not(.loaded)",
+  )) {
     if (icon.closest("[hidden], details:not([open])")) continue;
     icon.style.backgroundImage = `url("/icons/${icon.dataset.i}.jpg")`;
     icon.classList.add("loaded");

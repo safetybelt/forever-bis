@@ -192,6 +192,58 @@ func TestPinnedCatalog(t *testing.T) {
 			t.Fatalf("Load with a missing faction: %v", err)
 		}
 	})
+	if got := settings.SpecIcons.Commit; got != wantCommit {
+		t.Errorf("spec_icons commit = %s, want %s", got, wantCommit)
+	}
+	t.Run("spec icons", func(t *testing.T) {
+		// Each case edits a fresh copy of the checked-in settings.
+		loadWith := func(t *testing.T, edit func(*specIconConfig)) (*Catalog, error) {
+			t.Helper()
+			var fresh projectSettings
+			if err := readJSON(os.DirFS("."), "settings.json", &fresh); err != nil {
+				t.Fatal(err)
+			}
+			edit(&fresh.SpecIcons)
+			dir := t.TempDir()
+			if err := os.CopyFS(dir, os.DirFS(".")); err != nil {
+				t.Fatal(err)
+			}
+			if err := writeJSON(filepath.Join(dir, "settings.json"), fresh); err != nil {
+				t.Fatal(err)
+			}
+			return Load(os.DirFS(dir), upstream)
+		}
+		for name, tc := range map[string]struct {
+			edit func(*specIconConfig)
+			want string
+		}{
+			"missing scenario":  {func(c *specIconConfig) { delete(c.Value, "warlock") }, "scenario warlock has no icon"},
+			"invalid name":      {func(c *specIconConfig) { c.Value["mage"] = "Classicon Mage" }, `invalid icon name "Classicon Mage" for mage`},
+			"not in class file": {func(c *specIconConfig) { c.Value["dps_warrior"] = "classicon_mage" }, "ui/sim/player/specs/warrior.ts does not contain wowheadIconUrl('classicon_mage'"},
+			"unknown scenario":  {func(c *specIconConfig) { c.Value["holy_paladin"] = "spell_holy_holybolt" }, `unknown scenario "holy_paladin"`},
+			"wrong path":        {func(c *specIconConfig) { c.Path = "ui/sim/player/" }, "expected the upstream getIcon path"},
+			"short commit":      {func(c *specIconConfig) { c.Commit = c.Commit[:12] }, "expected the upstream getIcon path and full commit"},
+		} {
+			t.Run(name, func(t *testing.T) {
+				if _, err := loadWith(t, tc.edit); err == nil || !strings.Contains(err.Error(), "spec_icons: "+tc.want) {
+					t.Fatalf("Load = %v, want error containing %q", err, tc.want)
+				}
+			})
+		}
+		// Another valid icon from the same class file changes no loaded value, so
+		// no scenario, policy or fingerprint input depends on spec_icons.
+		changed, err := loadWith(t, func(c *specIconConfig) { c.Value["dps_warrior"] = "ability_warrior_defensivestance" })
+		if err != nil {
+			t.Fatal(err)
+		}
+		original, err := Load(os.DirFS("."), upstream)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(changed, original) {
+			t.Fatal("spec_icons changed the loaded catalog")
+		}
+	})
 	dir := t.TempDir()
 	if err := catalog.WriteMetadata(dir); err != nil {
 		t.Fatal(err)

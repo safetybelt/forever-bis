@@ -4,6 +4,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import { renderList } from "./gear.js";
+import { rankings } from "./pages.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const fixture = (spec = "mage") => JSON.parse(read(`fixtures/dps-only/specs/${spec}/dps.json`));
@@ -1087,5 +1088,22 @@ test("Copy writes the talent string or selects it when the clipboard is unavaila
     await Promise.resolve();
     assert.equal(copied, r.talents.string);
     assert.equal(selected, !navigator.clipboard);
+  }
+});
+
+test("The page script fills tier list spec icons like item icons", () => {
+  const tiers = JSON.parse(read("fixtures/with-tanks/tierlist.json"));
+  const run = JSON.parse(read("fixtures/with-tanks/run.json"));
+  const { window, document } = parseHTML(`<main>${rankings(tiers, run)}</main>`);
+  runInNewContext(read("filter.js"), {
+    window,
+    document,
+    location: new URL("https://example.com/"),
+  });
+  const icons = [...document.querySelectorAll("i.spec-icon[data-i]")];
+  assert.ok(icons.length);
+  for (const icon of icons) {
+    assert.ok(icon.classList.contains("loaded"));
+    assert.equal(icon.style.backgroundImage, `url("/icons/${icon.dataset.i}.jpg")`);
   }
 });

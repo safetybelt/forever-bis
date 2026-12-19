@@ -341,7 +341,8 @@ details summary {
 .q7 {
   color: #00ccff;
 }
-.item > i {
+.item > i,
+.spec-icon {
   display: inline-grid;
   vertical-align: middle;
   place-items: center;
@@ -353,7 +354,14 @@ details summary {
   border-radius: 4px;
   background: var(--dark) center / cover;
 }
-.item > i:not(.loaded):before {
+.spec-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--class-color);
+}
+.item > i:not(.loaded):before,
+.spec-icon:not(.loaded):before {
   content: "";
   background: var(--muted);
   width: 24%;

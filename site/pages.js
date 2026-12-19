@@ -18,14 +18,20 @@ import {
 } from "./html.js";
 
 import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
+import projectSettings from "../config/settings.json" with { type: "json" };
 import { itemLink } from "./items.js";
 
+const specIcons = projectSettings.spec_icons.value;
 // The screened mark is a CSS-drawn icon (a part-filled circle: a partial search); its
 // meaning is in its label, its title and the ranking's legend.
 const screenedMeaning = "Screened: gear found by a shorter search; may be slightly low";
 
 function tierChip(entry, list, showBuild) {
-  const [name, color] = specs[entry.spec];
+  const [fullName, color] = specs[entry.spec];
+  // DPS is implied on the DPS rankings; tank rankings and other pages keep full names.
+  const name = list === "dps" ? fullName.replace(/^DPS /, "") : fullName;
+  // Decorative: the spec name follows. Filled by loadIcons, like item icons.
+  const icon = `<i class="spec-icon" aria-hidden="true" data-i="${escapeHtml(specIcons[entry.spec] ?? "")}"></i>`;
   const path = listPath(
     entry.spec,
     entry.build ? list : "dps",
@@ -37,7 +43,7 @@ function tierChip(entry, list, showBuild) {
     ? `<span class="screened" role="img" aria-label="${screenedMeaning}" title="${screenedMeaning}"></span>`
     : "";
   const preset = entry.gear_source === "pinned_preset" ? badge("Upstream preset") : "";
-  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span><span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
+  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span>${icon}<span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
   return entry.wowsims_link
     ? `<div class="tier-entry">${chip}${externalLink(entry.wowsims_link, "Wowsims")}</div>`
     : chip;
