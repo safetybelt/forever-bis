@@ -167,6 +167,9 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 		if err != nil {
 			return nil, err
 		}
+		if len(rows) < n {
+			e.challenger.shortRanking()
+		}
 		distinct := 0
 		var previous uint64
 		for i, row := range rows {
@@ -330,6 +333,13 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 }
 
 func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
+	c := e.challenger
+	checkPartners := c != nil && c.decision == nil && e.policy != nil && e.policy.Search.ScreenErrorPct == 1 && e.twoHand(winner)
+	first := 0
+	if checkPartners {
+		first = len(c.finalists)
+		c.checkingHands, c.incomplete = true, false
+	}
 	pair, err := e.bestOneHandPair(winner)
 	if err != nil {
 		return nil, err
@@ -339,10 +349,16 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	bySlot := make([][]swapResult, len(winner))
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
+		if checkPartners {
+			c.checkingHands = slot == adapter.MainHand || slot == adapter.OffHand
+		}
 		bySlot[i], err = e.slotAlternatives(winner, slot, confirmed)
 		if err != nil {
 			return nil, err
 		}
+	}
+	if checkPartners {
+		c.checkingHands = false
 	}
 	// A proc or a weapon outside the shortlist can beat the bulk winner.
 	// Only the opposite hand's rows were measured with an obsolete partner.
@@ -363,6 +379,16 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		}
 		if best.gear == e.bestPair {
 			break
+		}
+		if checkPartners && c.decision == nil {
+			screen := partnerScreen{}
+			if hadPair && !c.incomplete && e.handCoverageComplete(winner) {
+				screen = e.partnerScreen(winner, pair, c.finalists[first:])
+			}
+			c.decision = &screen
+			if screen.stop() {
+				break
+			}
 		}
 		e.bestPair = best.gear
 		if !hadPair {
@@ -445,6 +471,7 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 					return err
 				}
 				row.contender = contender{g, m.metrics.DPS.Mean}
+				e.challenger.retain(row.contender)
 			}
 			rows = append(rows, row)
 		}
@@ -557,6 +584,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			if err != nil {
 				return nil, err
 			}
+			e.challenger.retain(contender{variant, m.metrics.DPS.Mean})
 			if m.metrics.DPS.Mean > best.score {
 				best = contender{variant, m.metrics.DPS.Mean}
 			}

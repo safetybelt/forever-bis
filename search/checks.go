@@ -49,22 +49,27 @@ func coverageChecks(run *buildRun) []Check {
 				checks = append(checks, Check{"swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[key])}})
 			}
 		}
-		required, screened := 0, 0
-		for _, item := range run.selected.BySlot[slot] {
-			if item.Key() == run.best[slot].ItemKey {
-				continue
-			}
-			base := run.alternativeBase(run.best, slot, item)
-			g := run.withPartner(run.all.swapItem(base, slot, item), slot)
-			g[slot].enchant = 0
-			if _, wearable := run.pair(g); wearable && run.all.legal(g, bonusLimit{}) {
-				required++
-				if run.screened[slot][item.Key()] {
-					screened++
-				}
-			}
-		}
+		required, screened := run.slotCoverage(run.best, slot)
 		checks = append(checks, Check{"swap coverage", slot.String(), required == screened, map[string]float64{"required": float64(required), "screened": float64(screened)}})
 	}
 	return checks
+}
+
+func (e *engine) slotCoverage(winner loadout, slot adapter.ItemSlot) (required, screened int) {
+	for _, item := range e.selected.BySlot[slot] {
+		if item.Key() == winner[slot].ItemKey {
+			continue
+		}
+		base := e.alternativeBase(winner, slot, item)
+		g := e.withPartner(e.all.swapItem(base, slot, item), slot)
+		g[slot].enchant = 0
+		if _, wearable := e.pair(g); wearable && e.all.legal(g, bonusLimit{}) {
+			required++
+			if e.screened[slot][item.Key()] {
+				screened++
+			}
+		}
+	}
+
+	return required, screened
 }
