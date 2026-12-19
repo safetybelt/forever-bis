@@ -130,15 +130,22 @@ type screenRanking func([]loadout, int32) ([]contender, error)
 // When the group exceeds the call budget, split by enchant first. In each
 // partition every row is a distinct candidate, so the bulk ranker only needs
 // N survivors. Rank their union together for the group's final comparison.
-func narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int, rank screenRanking) ([]loadout, error) {
+func narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int, rank screenRanking, eq enchantEquivalence) ([]loadout, error) {
 	partitions := map[int32][]loadout{}
 	for _, g := range gear {
 		id := g[slot].enchant
 		partitions[id] = append(partitions[id], g)
 	}
 	var survivors []loadout
+	var inactivePartitions [][]loadout
 	for _, id := range slices.Sorted(maps.Keys(partitions)) {
 		batch := partitions[id]
+		if len(eq.inactive) != 0 && (id == 0 || eq.inactive[id]) {
+			if slices.ContainsFunc(inactivePartitions, func(prev []loadout) bool { return eq.samePartition(prev, batch) }) {
+				continue
+			}
+			inactivePartitions = append(inactivePartitions, batch)
+		}
 		if len(batch) <= n {
 			survivors = append(survivors, batch...)
 			continue
@@ -158,12 +165,13 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 	if len(group.variants) == 1 {
 		return []contender{{gear: group.variants[0]}}, nil
 	}
+	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.base, slot)}
 	cutoff := bis * (1 - e.policy.Search.ScreenErrorPct/100)
 	limit := group.size + e.selection.ScreenMargin
 	// Ask for a lookahead candidate so members tied at the last counted
 	// score are recovered even when upstream truncates a run of duplicates.
 	for n := min(limit+1, group.candidates); ; n = min(n*2, group.candidates) {
-		rows, err := e.rankDistinct(slot, group.variants, n, e.rankAlternativeScreen)
+		rows, err := e.rankDistinct(slot, group.variants, n, e.rankAlternativeScreen, eq)
 		if err != nil {
 			return nil, err
 		}
@@ -214,18 +222,22 @@ func (e *engine) rankAlternativeScreen(gear []loadout, finalists int32) ([]conte
 	return rows[:min(len(rows), count)], nil
 }
 
-func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int, rank screenRanking) ([]contender, error) {
+func (e *engine) rankDistinct(slot adapter.ItemSlot, gear []loadout, limit int, rank screenRanking, eq enchantEquivalence) ([]contender, error) {
 	n := min(limit, len(gear))
 	if n == 0 {
 		return nil, nil
 	}
+	originalSize := len(gear)
 	count := variantCutoff(gear, slot, n)
 	if count > n && adapter.BulkNeedsChunks(len(gear), count, e.policy.Search.ScreenErrorPct) {
 		var err error
-		gear, err = narrowEnchantPartitions(gear, slot, n, rank)
+		gear, err = narrowEnchantPartitions(gear, slot, n, rank, eq)
 		if err != nil {
 			return nil, err
 		}
+	}
+	gear = eq.distinct(gear)
+	if len(gear) != originalSize {
 		count = variantCutoff(gear, slot, n)
 	}
 	rows, err := rank(gear, int32(count))
@@ -466,6 +478,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 	var results []swapResult
 	groups := make(map[string]*selectionGroup)
 	candidates := make(map[pool.ItemKey][]loadout)
+	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.base, slot)}
 	procOptions := make(map[int32][]*adapter.Enchant)
 	e.screened[slot] = make(map[pool.ItemKey]bool)
 	for _, item := range e.selected.BySlot[slot] {
@@ -499,7 +512,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		// The retained pair always gets a row. Measure its enchant variants
 		// against the retained setup, even if another item wins every group.
 		if e.policy == nil || base != winner && base[slot].ItemKey == item.Key() {
-			candidates[item.Key()] = variants
+			candidates[item.Key()] = eq.distinct(variants)
 		}
 		if e.policy == nil {
 			continue
