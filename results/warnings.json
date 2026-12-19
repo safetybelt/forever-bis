@@ -102,6 +102,10 @@
       "name": "Silverlaine's Family Seal",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "rogue",
           "list": "dps"
         }
@@ -159,10 +163,6 @@
       "results": [
         {
           "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -230,6 +230,19 @@
         },
         {
           "spec": "retribution_paladin",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_helmet_01",
+      "id": 11729,
+      "random_suffix_id": 0,
+      "name": "Savage Gladiator Helm",
+      "results": [
+        {
+          "spec": "hunter",
           "list": "dps"
         }
       ]
@@ -439,10 +452,6 @@
           "list": "dps"
         },
         {
-          "spec": "hunter",
-          "list": "dps"
-        },
-        {
           "spec": "retribution_paladin",
           "list": "dps"
         }
@@ -494,10 +503,6 @@
         },
         {
           "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -577,19 +582,6 @@
         },
         {
           "spec": "warlock",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_weapon_shortblade_16",
-      "id": 14024,
-      "random_suffix_id": 0,
-      "name": "Frightalon",
-      "results": [
-        {
-          "spec": "hunter",
           "list": "dps"
         }
       ]
@@ -1131,6 +1123,10 @@
       "name": "Devout Mantle",
       "results": [
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         }
@@ -1252,10 +1248,6 @@
       "random_suffix_id": 0,
       "name": "Dreadmist Bracers",
       "results": [
-        {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
         {
           "spec": "mage",
           "list": "dps"
@@ -1382,10 +1374,6 @@
       "random_suffix_id": 0,
       "name": "Shadowcraft Boots",
       "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
         {
           "spec": "feral_cat_druid",
           "list": "dps"
@@ -1799,6 +1787,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -2012,6 +2004,10 @@
       "results": [
         {
           "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -2275,6 +2271,10 @@
       "results": [
         {
           "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -3339,10 +3339,6 @@
         {
           "spec": "elemental_shaman",
           "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
-          "list": "dps"
         }
       ]
     },
@@ -3650,6 +3646,19 @@
       "results": [
         {
           "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "legendary",
+      "icon": "",
+      "id": 266153,
+      "random_suffix_id": 0,
+      "name": "Taldramir, the Whispering Wood",
+      "results": [
+        {
+          "spec": "enhancement_shaman",
           "list": "dps"
         }
       ]
@@ -4652,6 +4661,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
@@ -4767,10 +4780,6 @@
         },
         {
           "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -4896,10 +4905,6 @@
       "name": "Mask of the Dreadmother",
       "results": [
         {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -4942,23 +4947,6 @@
         },
         {
           "spec": "retribution_paladin",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
-      "icon": "",
-      "id": 278957,
-      "random_suffix_id": 0,
-      "name": "Buriza-Do Kyanon",
-      "results": [
-        {
-          "spec": "hunter",
           "list": "dps"
         },
         {
@@ -5114,6 +5102,10 @@
       "name": "Gloves of Stolen Divinity",
       "results": [
         {
+          "spec": "balance_druid",
+          "list": "dps"
+        },
+        {
           "spec": "dps_warrior",
           "list": "dps"
         },
@@ -5243,6 +5235,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "hunter",
           "list": "dps"
         },
@@ -5332,10 +5328,6 @@
       "results": [
         {
           "spec": "feral_cat_druid",
-          "list": "dps"
-        },
-        {
-          "spec": "hunter",
           "list": "dps"
         },
         {
@@ -5464,6 +5456,10 @@
       "results": [
         {
           "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "hunter",
           "list": "dps"
         }
       ]
