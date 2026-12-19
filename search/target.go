@@ -166,7 +166,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 	})
 }
 
-func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims simulations, policy *config.SearchPolicy, gap gapWriter) error {
+func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
 	if task.Kind == "fixed" {

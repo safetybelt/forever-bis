@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	challenger   *challengerSearch
 	directory    string
 	selection    config.Alternatives
 	screened     map[adapter.ItemSlot]map[pool.ItemKey]bool
@@ -43,7 +44,16 @@ type simulations interface {
 	loadout(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error)
 }
 
+type buildSimulations interface {
+	simulations
+	weights(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error)
+}
+
 type liveSimulations struct{}
+
+func (liveSimulations) weights(id string, settings *adapter.Settings, iterations int32, stats []adapter.GearStats) (adapter.MetricWeights, error) {
+	return adapter.MeasureGearWeights(id, settings, iterations, stats)
+}
 
 func (liveSimulations) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
 	return r.Rank(gear, rank.DPS, rank.Constraints{})
@@ -101,6 +111,9 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 		rows, err := e.sims.bulk(r, input)
 		if err != nil {
 			return nil, err
+		}
+		if len(rows) < min(len(candidates), int(count)) {
+			e.challenger.shortRanking()
 		}
 		for _, row := range rows {
 			results = append(results, contender{candidates[row.Index], row.Metrics.DPS.Mean})

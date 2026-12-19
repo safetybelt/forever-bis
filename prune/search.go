@@ -37,13 +37,18 @@ func run(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg
 type WeightedSearch func(*adapter.Settings, pool.Pool, adapter.GearWeights) (*adapter.Settings, error)
 
 type Screens struct {
-	Rank   Screen
-	Record func(Round, adapter.GearWeights)
+	Weights measureWeights
+	Rank    Screen
+	Record  func(Round, adapter.GearWeights)
 }
 
 // RunWeighted shares the pruning measurement with the finalist gear optimizer.
 func RunWeighted(scenario config.Scenario, build config.TalentBuild, full pool.Pool, cfg config.Pruning, metric Metric, search WeightedSearch, screens Screens) (*adapter.Settings, error) {
-	return weightedRun(scenario, build, full, cfg, metric, search, adapter.MeasureGearWeights, screens)
+	measure := screens.Weights
+	if measure == nil {
+		measure = adapter.MeasureGearWeights
+	}
+	return weightedRun(scenario, build, full, cfg, metric, search, measure, screens)
 }
 
 // Exhaustive selects the pre-filter pool at the supplied weights.
