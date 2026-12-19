@@ -856,15 +856,6 @@ tr[aria-current="page"] {
   border-color: transparent;
   color: var(--muted);
 }
-.sources .check {
-  display: inline-block;
-  width: 0.8rem;
-  margin-right: 0.15rem;
-  font-weight: 700;
-}
-.sources button[aria-pressed="false"] .check {
-  visibility: hidden;
-}
 .sources i {
   display: inline-block;
   width: 0.5rem;

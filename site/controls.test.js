@@ -830,10 +830,9 @@ test("Source summary counts the chips that are on and clears when all are on", (
   assert.equal(summary.getAttribute("aria-live"), "polite");
   assert.equal(summary.textContent, "");
   for (const chip of chips) {
-    const check = chip.querySelector(".check");
-    assert.equal(check.getAttribute("aria-hidden"), "true");
-    assert.equal(check.textContent, "\u2713");
     assert.ok(chip.querySelector("i"));
+    assert.equal(chip.querySelector(".check"), null);
+    assert.doesNotMatch(chip.textContent, /\u2713/);
   }
   assert.equal(document.querySelectorAll("[data-reset]").length, 0);
   assert.ok(

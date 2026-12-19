@@ -289,7 +289,7 @@ test("Armory text colors have at least 4.5:1 contrast on their surfaces", () => 
     const fg = color(m[2].trim());
     check(fg, blend(fg, variable("ground"), 0.1), m[1]);
     // An on source chip is tinted 18% with its tag color over the surface; its
-    // text and check mark are ink and its dot is the tag color (3:1 for graphics).
+    // text is ink and its dot is the tag color (3:1 for graphics).
     const chip = blend(fg, variable("surface"), 0.18);
     check(variable("ink"), chip, "ink on " + m[1] + " chip");
     check(fg, chip, m[1] + " dot", 3);
@@ -299,24 +299,23 @@ test("Armory text colors have at least 4.5:1 contrast on their surfaces", () => 
   check(variable("muted"), variable("ground"), "off chip text");
 });
 
-test("Source chips keep their width and show the check mark only when on", () => {
+test("Source chips show on and off by dot, fill and border, with no check mark", () => {
   const css = read(join(site, "style.css"));
   const rule = (selector) => {
     const at = css.indexOf(selector + " {");
     assert.ok(at >= 0, selector);
     return css.slice(at, css.indexOf("}", at));
   };
-  assert.match(rule(".sources .check"), /display:\s*inline-block/);
-  assert.match(rule(".sources .check"), /width:\s*[\d.]+rem/);
-  // Hidden with visibility, never display: none, so the reserved space stays.
-  assert.match(rule('.sources button[aria-pressed="false"] .check'), /visibility:\s*hidden/);
-  assert.doesNotMatch(css, /\.check[^{]*\{[^}]*display:\s*none/);
+  assert.doesNotMatch(css, /\.check\b/);
+  assert.match(rule(".sources i"), /background:\s*var\(--tag\)/);
   assert.match(rule('.sources button[aria-pressed="false"] i'), /background:\s*transparent/);
   assert.match(
     rule('.sources button[aria-pressed="false"] i'),
     /box-shadow:\s*inset[^;]*var\(--tag\)/,
   );
   assert.match(rule('.sources button[aria-pressed="true"]'), /border-color:\s*var\(--tag\)/);
+  assert.match(rule('.sources button[aria-pressed="true"]'), /background:\s*color-mix/);
+  assert.match(rule('.sources button[aria-pressed="false"]'), /background:\s*transparent/);
   assert.match(rule('.sources button[aria-pressed="false"]'), /border-color:\s*var\(--line\)/);
   assert.match(rule(".source-summary:empty"), /display:\s*none/);
 });
