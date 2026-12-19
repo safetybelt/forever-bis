@@ -314,7 +314,7 @@ func TestTankAdapterContract(t *testing.T) {
 					names[i] = string(fields.Get(i).Name())
 				}
 				slices.Sort(names)
-				want := []string{"candidate_index", "dps_metrics", "gear", "paired_error_to_baseline", "tie_group"}
+				want := []string{"candidate_index", "dps_metrics", "gear", "paired_diff_to_baseline", "paired_error_to_baseline", "tie_group"}
 				if diff := cmp.Diff(want, names); diff != "" {
 					t.Fatalf("upstream BulkGearResult fields changed (-want +got); revisit #21 and #11:\n%s", diff)
 				}

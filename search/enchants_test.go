@@ -59,10 +59,10 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 	searched[slot] = piece{item.Key(), 66}
 	optimized := searched
 	optimized[slot].enchant = 929
-	weights := adapter.GearWeights{Stats: make([]float64, len(enchants[0].GetStats()))}
+	weights := adapter.GearWeights{Stats: make([]float64, len(adapter.StatsForEnchant(enchants[0]).Stats))}
 	// Drive the solver using the positive stat in these stamina-only rows.
 	for _, e := range enchants {
-		for i, x := range e.GetStats() {
+		for i, x := range adapter.StatsForEnchant(e).Stats {
 			if x > 0 {
 				weights.Stats[i] = 1
 			}
@@ -278,7 +278,7 @@ func TestRaceComparisonReoptimizesDefaultBeforeChallenger(t *testing.T) {
 	for _, row := range adapter.LoadItemDatabase().Enchants {
 		if row.EffectId == 2563 && adapter.EnchantApplies(row, item.Gear) {
 			enchants = append(enchants, row)
-			item.Stats.Stats = row.GetStats()
+			item.Stats.Stats = adapter.StatsForEnchant(row).Stats
 		}
 	}
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item}}, Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}}, nil)

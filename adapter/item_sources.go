@@ -8,6 +8,8 @@ import (
 
 type GearItem = proto.UIItem
 
+const BindOnEquip = proto.BindType_BindTypeOnEquip
+
 type SourceCategory string
 
 const (
@@ -59,7 +61,7 @@ func ItemSources(db *ItemDatabase) map[int32][]ItemSource {
 	for _, item := range db.GetItems() {
 		id := item.GetId()
 		for _, entry := range item.GetSources() {
-			source := itemSource(entry)
+			source := itemSource(entry, item.GetBindType())
 			source.Zone = zones[source.ZoneID]
 			if source.NPC == "" {
 				source.NPC = npcs[source.NPCID]
@@ -74,12 +76,18 @@ func ItemSources(db *ItemDatabase) map[int32][]ItemSource {
 	return sources
 }
 
-func itemSource(entry *proto.UIItemSource) ItemSource {
+func itemSource(entry *proto.UIItemSource, bindType proto.BindType) ItemSource {
 	switch {
 	case entry.GetCrafted() != nil:
 		crafted := entry.GetCrafted()
-		// The pinned UI database exposes the recipe and profession but omits bonding.
-		return ItemSource{Category: SourceCrafted, Profession: crafted.GetProfession().String(), SpellID: crafted.GetSpellId(), Binding: "unknown"}
+		var binding string
+		switch bindType {
+		case proto.BindType_BindTypeOnPickup:
+			binding = "BoP"
+		case BindOnEquip:
+			binding = "BoE"
+		}
+		return ItemSource{Category: SourceCrafted, Profession: crafted.GetProfession().String(), SpellID: crafted.GetSpellId(), Binding: binding}
 	case entry.GetDrop() != nil:
 		drop := entry.GetDrop()
 		category := SourceUnknown

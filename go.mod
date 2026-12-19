@@ -8,7 +8,7 @@ require (
 	github.com/bufbuild/protocompile v0.14.1
 	github.com/google/go-cmp v0.7.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	github.com/wowsims/forever v1.0.87-0.20261217235015-928ed7389919 // 928ed7389919b295a2b38ba6e3596e9e9bbbc466
+	github.com/wowsims/forever v1.0.96-0.20261219015021-289d6dbc63b3 // 289d6dbc63b39a7cda7fc000f839091291ab6dcd
 	google.golang.org/protobuf v1.36.12
 )
 
