@@ -20,6 +20,10 @@ import {
 import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
 import { itemLink } from "./items.js";
 
+// The screened mark is a CSS-drawn icon (a part-filled circle: a partial search); its
+// meaning is in its label, its title and the ranking's legend.
+const screenedMeaning = "Screened: gear found by a shorter search; may be slightly low";
+
 function tierChip(entry, list, showBuild) {
   const [name, color] = specs[entry.spec];
   const path = listPath(
@@ -30,10 +34,10 @@ function tierChip(entry, list, showBuild) {
   const hash = entry.race !== entry.searched_race ? "#race=" + raceKey(entry.race) : "";
   const label = showBuild ? " · " + escapeHtml(entry.build_name) : "";
   const screened = entry.screened
-    ? '<span class="badge" title="Gear found by a shorter search; may be slightly low">Screened</span>'
+    ? `<span class="screened" role="img" aria-label="${screenedMeaning}" title="${screenedMeaning}"></span>`
     : "";
   const preset = entry.gear_source === "pinned_preset" ? badge("Upstream preset") : "";
-  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank} ${entry.tie ? badge("Tie") : ""}</span><span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)} ± ${decimal(entry.error_95)}</small></a>`;
+  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span><span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
   return entry.wowsims_link
     ? `<div class="tier-entry">${chip}${externalLink(entry.wowsims_link, "Wowsims")}</div>`
     : chip;
@@ -49,7 +53,11 @@ function tierLanes(ranking, boundaries, list) {
     ? [...new Set([...ranked.map((e) => e.tier), ...tiers])]
     : tiers;
   return (
-    `<p class="legend">${escapeHtml(ranking.metric.toUpperCase())} ± 95% error</p>` +
+    `<p class="legend">${escapeHtml(ranking.metric.toUpperCase())}. ${perBuild ? "Builds" : "Specs"} within each other's 95% error margin share a rank and tier.${
+      ranked.some((e) => e.screened)
+        ? ` <span class="screened" aria-hidden="true"></span> ${screenedMeaning}.`
+        : ""
+    }</p>` +
     rows(labels, (tier) => {
       const entries = ranked.filter((e) => e.tier === tier);
       return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
@@ -78,10 +86,10 @@ export function rankings(
     : "";
   const explanation =
     selected !== tiers.dps
-      ? "<p>Each build compares its five-minute BiS gear with its eligible upstream preset at this fight length. Rows without the Upstream preset label use five-minute BiS gear.</p>"
+      ? "<p>Each build compares its five-minute BiS gear with its eligible upstream preset at this fight length. Cards without the Upstream preset label use five-minute BiS gear.</p>"
       : "";
   const note = [tiers.dps, tiers.tank].some((ranking) => ranking.entries.some((e) => e.build))
-    ? '<p class="note">Each row is a talent build on its best race; open a row to see the race.</p>'
+    ? '<p class="note">Each tier is a row of cards. Each card is a talent build on its best race; open a card to see the race.</p>'
     : "";
   return (
     note +

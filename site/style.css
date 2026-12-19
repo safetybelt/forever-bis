@@ -639,6 +639,17 @@ dd b {
   color: var(--ink);
   text-decoration: none;
 }
+.screened {
+  display: inline-block;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) 0 25%, transparent 0);
+  vertical-align: -0.1rem;
+  cursor: help;
+}
 .changes {
   --icon: 22px;
 }
