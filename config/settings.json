@@ -62,6 +62,35 @@
       "protection_warrior": "ability_warrior_defensivestance"
     }
   },
+  "tree_icons": {
+    "source": "https://www.wowhead.com/tbc/talent-calc/ (tree header icons; Arms uses ability_warrior_savageblow because Wowhead gives it Rogue Assassination's icon)",
+    "value": {
+      "hunter": {
+        "Beast Mastery": "ability_hunter_beasttaming",
+        "Marksmanship": "ability_marksmanship",
+        "Survival": "ability_hunter_swiftstrike"
+      },
+      "mage": {
+        "Arcane": "spell_holy_magicalsentry",
+        "Fire": "spell_fire_firebolt02",
+        "Frost": "spell_frost_frostbolt02"
+      },
+      "rogue": {
+        "Assassination": "ability_rogue_eviscerate",
+        "Combat": "ability_backstab",
+        "Subtlety": "ability_stealth"
+      },
+      "warlock": {
+        "Affliction": "spell_shadow_deathcoil",
+        "Demonology": "spell_shadow_metamorphosis",
+        "Destruction": "spell_shadow_rainoffire"
+      },
+      "dps_warrior": {
+        "Arms": "ability_warrior_savageblow",
+        "Fury": "ability_warrior_innerrage"
+      }
+    }
+  },
   "eligible_races": {
     "ClassWarrior": [
       "RaceHuman",
