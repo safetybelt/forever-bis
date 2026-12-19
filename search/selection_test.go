@@ -150,7 +150,7 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 			}
 			defer closeSession()
 		}
-		rows, err := e.rankDistinct(slot, group.variants, 2, e.rankAlternativeScreen)
+		rows, err := e.rankDistinct(slot, group.variants, 2, e.rankAlternativeScreen, enchantEquivalence{})
 		if err != nil || len(rows) != 2 {
 			t.Fatalf("rows %v, error %v", rows, err)
 		}

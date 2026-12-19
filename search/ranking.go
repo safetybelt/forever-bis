@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	upstreamPin  string
 	challenger   *challengerSearch
 	directory    string
 	selection    config.Alternatives

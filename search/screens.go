@@ -248,7 +248,7 @@ func (e *engine) prepareScreens(start loadout) error {
 				}
 				swaps = append(swaps, e.setupSwaps(start, slot, item)...)
 			}
-			rows, err := e.rankDistinct(slot, swaps, e.policy.Search.WeaponsPerHand, e.rankWith)
+			rows, err := e.rankDistinct(slot, swaps, e.policy.Search.WeaponsPerHand, e.rankWith, enchantEquivalence{})
 			if err != nil {
 				return err
 			}
