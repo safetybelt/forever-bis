@@ -201,7 +201,7 @@ func TestLocalOptimumCrossesShortlistedHands(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, first, second}, oh: {low, high}}}, score)
 	e.policy = &config.SearchPolicy{Search: config.Search{WeaponsPerHand: 2, ScreenErrorPct: 1}}
 	e.weights.Stats = []float64{1}
-	e.all.enchants[oh][high.Gear.Id] = []*adapter.Enchant{{EffectId: 2563, Stats: []float64{3}}}
+	e.all.enchants[oh][high.Gear.Id] = []*adapter.Enchant{{EffectId: 2563, UnitStats: &adapter.UnitStats{Stats: []float64{3}}}}
 	if err := e.prepareScreens(start); err != nil {
 		t.Fatal(err)
 	}

@@ -48,20 +48,20 @@ func TestSuffixedItemStatsContract(t *testing.T) {
 			case ofStrength:
 				// The breastplate's 30 points at 85% allocation give exactly 25.5 Strength.
 				points := item.GetScalingOptions()[0].GetRandPropPoints()
-				allocations := suffix.GetStats()
+				allocations := suffix.GetUnitStats().GetStats()
 				if len(allocations) == 0 || allocations[proto.Stat_StatStrength]*float64(points) != 255_000 {
 					t.Fatal("fixture must allocate exactly 25.5 Strength before rounding")
 				}
 			case ofEluding:
 				dodge := proto.PseudoStat_PseudoStatDodgePercent
-				if values := suffix.GetPseudoStats(); len(values) <= int(dodge) || values[dodge] != 1 {
+				if values := suffix.GetUnitStats().GetPseudoStats(); len(values) <= int(dodge) || values[dodge] != 1 {
 					t.Fatal("fixture must grant 1 percentage point of flat dodge")
 				}
 			case ofTheSorcerer:
 				// Half-up rounds 66.5 to 67, while half-to-even rounds it to 66.
 				points := item.GetScalingOptions()[0].GetRandPropPoints()
 				spellDamage := proto.Stat_StatSpellDamage
-				if allocations := suffix.GetStats(); len(allocations) <= int(spellDamage) || allocations[spellDamage]*float64(points) != 665_000 {
+				if allocations := suffix.GetUnitStats().GetStats(); len(allocations) <= int(spellDamage) || allocations[spellDamage]*float64(points) != 665_000 {
 					t.Fatal("fixture must allocate exactly 66.5 spell damage before rounding")
 				}
 			}

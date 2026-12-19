@@ -14,7 +14,7 @@ import (
 func TestRestrictionFlags(t *testing.T) {
 	db := fromJSON(t, &adapter.ItemDatabase{}, `{
 		"items": [
-			{"id":1,"type":"ItemTypeHead","phase":1,"factionRestriction":"FACTION_RESTRICTION_ALLIANCE_ONLY",
+			{"id":1,"type":"ItemTypeHead","phase":1,"bindType":"BindTypeOnEquip","factionRestriction":"FACTION_RESTRICTION_ALLIANCE_ONLY",
 			 "sources":[{"soldBy":{"faction":"Horde"}}]},
 			{"id":2,"type":"ItemTypeHead","phase":1,"factionRestriction":"FACTION_RESTRICTION_HORDE_ONLY"},
 			{"id":3,"type":"ItemTypeHead","phase":1,
@@ -28,7 +28,8 @@ func TestRestrictionFlags(t *testing.T) {
 			{"id":9,"type":"ItemTypeHead","phase":1,"setId":441},
 			{"id":10,"type":"ItemTypeHead","phase":1,"requiredProfession":"Tailoring","setId":421,
 			 "factionRestriction":"FACTION_RESTRICTION_HORDE_ONLY","randomSuffixOptions":[11,12]},
-			{"id":11,"type":"ItemTypeHead","phase":1,"sources":[{"soldBy":{"faction":"Horde"}}]}
+			{"id":11,"type":"ItemTypeHead","phase":1,"bindType":"BindTypeOnPickup","sources":[{"soldBy":{"faction":"Horde"}}]},
+			{"id":12,"type":"ItemTypeHead","phase":1,"bindType":"BindTypeOnEquip","sources":[{"soldBy":{"faction":"Horde"}}]}
 		],
 		"randomSuffixes": [{"id":11,"name":"of Power"},{"id":12,"name":"of Magic"}]
 	}`)
@@ -67,6 +68,7 @@ func registerSets() {
 		1: {alliance}, 2: {horde}, 3: {{Kind: FactionSourceRestriction, Faction: adapter.Alliance}},
 		4: {}, 5: {}, 6: {}, 7: {tailoring}, 8: {bloodvine}, 9: {}, 10: {horde, tailoring, bloodvine},
 		11: {{Kind: FactionSourceRestriction, Faction: adapter.Horde}},
+		12: {},
 	}
 	excluded := map[int32][]adapter.Race{1: {orc, undead}, 2: {human}, 3: {orc, undead}, 10: {human}, 11: {human}}
 	var keys []ItemKey
@@ -86,7 +88,7 @@ func registerSets() {
 			}
 		}
 	}
-	wantKeys := []ItemKey{{ID: 1}, {ID: 2}, {ID: 3}, {ID: 4}, {ID: 5}, {ID: 6}, {ID: 7}, {ID: 8}, {ID: 9}, {10, 11}, {10, 12}, {ID: 11}}
+	wantKeys := []ItemKey{{ID: 1}, {ID: 2}, {ID: 3}, {ID: 4}, {ID: 5}, {ID: 6}, {ID: 7}, {ID: 8}, {ID: 9}, {10, 11}, {10, 12}, {ID: 11}, {ID: 12}}
 	if !slices.Equal(keys, wantKeys) {
 		t.Fatalf("pool candidate keys = %v, want %v", keys, wantKeys)
 	}

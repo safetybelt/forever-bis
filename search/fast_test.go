@@ -10,15 +10,15 @@ import (
 )
 
 func TestEnchantDominance(t *testing.T) {
-	weak := &adapter.Enchant{EffectId: 100001, Stats: []float64{1}}
-	strong := &adapter.Enchant{EffectId: 100002, Stats: []float64{2}}
+	weak := &adapter.Enchant{EffectId: 100001, UnitStats: &adapter.UnitStats{Stats: []float64{1}}}
+	strong := &adapter.Enchant{EffectId: 100002, UnitStats: &adapter.UnitStats{Stats: []float64{2}}}
 	proc := &adapter.Enchant{EffectId: 1900}
 	if !adapter.HasEnchantEffect(proc.EffectId) {
 		t.Fatal("expected registered Crusader enchant")
 	}
-	pseudo := &adapter.Enchant{EffectId: 100003, PseudoStats: []float64{1}}
+	pseudo := &adapter.Enchant{EffectId: 100003, UnitStats: &adapter.UnitStats{PseudoStats: []float64{1}}}
 	flat := &adapter.Enchant{EffectId: 100004, WeaponDamage: 1}
-	profession := &adapter.Enchant{EffectId: 100005, Stats: []float64{4}, RequiredProfession: 1}
+	profession := &adapter.Enchant{EffectId: 100005, UnitStats: &adapter.UnitStats{Stats: []float64{4}}, RequiredProfession: 1}
 	got := remaining([]*adapter.Enchant{weak, strong, proc, pseudo, flat, profession})
 	if slices.Contains(got, weak) || len(got) != 5 || dominates(profession, strong) {
 		t.Fatalf("remaining options: %v", got)

@@ -14,7 +14,8 @@ func dominates(a, b *adapter.Enchant) bool {
 		return false
 	}
 	better := a.WeaponDamage > b.WeaponDamage
-	for _, pair := range [][2][]float64{{a.Stats, b.Stats}, {a.PseudoStats, b.PseudoStats}} {
+	as, bs := adapter.StatsForEnchant(a), adapter.StatsForEnchant(b)
+	for _, pair := range [][2][]float64{{as.Stats, bs.Stats}, {as.PseudoStats, bs.PseudoStats}} {
 		for i := range max(len(pair[0]), len(pair[1])) {
 			var x, y float64
 			if i < len(pair[0]) {
@@ -97,7 +98,7 @@ func (e *engine) bestStatEnchant(slot adapter.ItemSlot, item *pool.Item, options
 		if adapter.HasEnchantEffect(en.EffectId) {
 			continue
 		}
-		value := e.weights.Score(slot, item.Gear, adapter.GearStats{Stats: en.Stats, PseudoStats: en.PseudoStats, WeaponDamageMin: en.WeaponDamage, WeaponDamageMax: en.WeaponDamage})
+		value := e.weights.Score(slot, item.Gear, adapter.StatsForEnchant(en))
 		if value > score || value == score && best == 0 {
 			best, score = en.EffectId, value
 		}

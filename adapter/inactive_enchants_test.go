@@ -23,7 +23,7 @@ func TestInactiveEnchantPin(t *testing.T) {
 		seen[e.EffectId] = true
 		nonzero := func(v float64) bool { return v != 0 }
 		if e.SpellId != spell || e.WeaponDamage != 0 || e.RequiredProfession != 0 ||
-			slices.ContainsFunc(e.Stats, nonzero) || slices.ContainsFunc(e.PseudoStats, nonzero) {
+			slices.ContainsFunc(e.GetUnitStats().GetStats(), nonzero) || slices.ContainsFunc(e.GetUnitStats().GetPseudoStats(), nonzero) {
 			t.Fatalf("review static channels, registered spell and profession for %v", e)
 		}
 	}

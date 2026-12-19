@@ -9,6 +9,15 @@ import (
 )
 
 type Enchant = proto.UIEnchant
+type UnitStats = proto.UnitStats
+
+func StatsForEnchant(enchant *Enchant) GearStats {
+	stats := enchant.GetUnitStats()
+	return GearStats{
+		Stats: stats.GetStats(), PseudoStats: stats.GetPseudoStats(),
+		WeaponDamageMin: enchant.GetWeaponDamage(), WeaponDamageMax: enchant.GetWeaponDamage(),
+	}
+}
 
 func HasEnchantEffect(id int32) bool { return core.HasEnchantEffect(id) }
 

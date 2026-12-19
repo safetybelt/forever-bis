@@ -22,10 +22,11 @@ type GearStats struct {
 // if any. Compact database rows take precedence over the standalone fields.
 func StatsForItem(item *GearItem, suffix *RandomSuffix) GearStats {
 	base := item.GetScalingOptions()[0]
+	suffixStats := suffix.GetUnitStats()
 	points := item.GetRandPropPoints()
 	result := GearStats{
 		Stats:           make([]float64, len(proto.Stat_name)),
-		PseudoStats:     make([]float64, max(len(item.GetPseudoStats()), len(suffix.GetPseudoStats()))),
+		PseudoStats:     make([]float64, max(len(item.GetPseudoStats()), len(suffixStats.GetPseudoStats()))),
 		WeaponDamageMin: item.GetWeaponDamageMin(),
 		WeaponDamageMax: item.GetWeaponDamageMax(),
 	}
@@ -40,12 +41,12 @@ func StatsForItem(item *GearItem, suffix *RandomSuffix) GearStats {
 		result.WeaponDamageMax = base.GetWeaponDamageMax()
 		result.UnroundedDPS = base.GetUnroundedDps()
 	}
-	for stat, allocation := range suffix.GetStats() {
+	for stat, allocation := range suffixStats.GetStats() {
 		// Multiply before dividing so exact half points round correctly.
 		result.Stats[stat] += math.Round(allocation * float64(points) / 10_000)
 	}
 	copy(result.PseudoStats, item.GetPseudoStats())
-	for stat, value := range suffix.GetPseudoStats() {
+	for stat, value := range suffixStats.GetPseudoStats() {
 		result.PseudoStats[stat] += value
 	}
 	if reduced := base.GetReducedCasterWeaponDamage(); suffix.GetReducedCasterDps() && reduced != nil {

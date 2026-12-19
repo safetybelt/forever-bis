@@ -27,7 +27,7 @@ func itemRestrictions(gear *adapter.GearItem, sources []adapter.ItemSource, setP
 	restrictions := []Restriction{}
 	if faction := adapter.ItemFaction(gear); faction != "" {
 		restrictions = append(restrictions, Restriction{Kind: FactionRestriction, Faction: faction})
-	} else if faction := sourceFaction(sources); faction != "" {
+	} else if faction := sourceFaction(sources); faction != "" && gear.GetBindType() != adapter.BindOnEquip {
 		restrictions = append(restrictions, Restriction{Kind: FactionSourceRestriction, Faction: faction})
 	}
 	if profession := adapter.ItemProfession(gear); profession != "" {

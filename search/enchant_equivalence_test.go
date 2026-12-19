@@ -13,7 +13,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-const enchantFixturePin = "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
+const enchantFixturePin = "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
 
 func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 	const normal = `{"id":31146,"swingSpeed":3}`
@@ -43,6 +43,8 @@ func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 		{"Elemental enables melee", "Shaman", "elementalShaman", demon, "", "", adapter.MainHand, caster, caster, 803},
 		{"unassigned shield", "Shaman", "elementalShaman", normal, "", "", adapter.OffHand, shield, []int32{0, 7664}, 7664},
 		{"incoming melee", "Warrior", "dpsWarrior", normal, tank, "", adapter.OffHand, shield, shield, 1704},
+		{"assigned tank without swings", "Warrior", "dpsWarrior", `{"id":31146,"swingSpeed":0}`, tank, "", adapter.OffHand, shield, []int32{0, 7664}, 7664},
+		{"unknown encounter AI", "Warrior", "dpsWarrior", `{"id":99999}`, "", "", adapter.OffHand, shield, shield, 1704},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// Both suffixes tie for first, with the same displayed enchant.

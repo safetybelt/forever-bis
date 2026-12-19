@@ -154,8 +154,8 @@ func TestRandomSuffixPool(t *testing.T) {
 			{"id":5,"name":"Future ring","type":"ItemTypeFinger","phase":2,"randomSuffixOptions":[11,12]}
 		],
 		"randomSuffixes": [
-			{"id":11,"name":"of Power","stats":[47500],"pseudoStats":[0,0,0,0,1.25]},
-			{"id":12,"name":"of Magic","stats":[2500],"reducedCasterDps":true}
+			{"id":11,"name":"of Power","unitStats":{"stats":[47500],"pseudoStats":[0,0,0,0,1.25]}},
+			{"id":12,"name":"of Magic","unitStats":{"stats":[2500]},"reducedCasterDps":true}
 		]
 	}`)
 	catalog := &config.Catalog{
