@@ -26,6 +26,7 @@ const (
 	fullGearSearch buildSearchMode = iota
 	screenedGearSearch
 	refreshGearSearch
+	challengerGearSearch
 )
 
 func talentSearchMode(screened bool) buildSearchMode {
@@ -61,10 +62,13 @@ func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error
 	return withGear(base, seeded, pair), nil
 }
 
-func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, mode buildSearchMode) (*buildRun, error) {
+func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	if mode == challengerGearSearch && race != s.DefaultRace && s.Role == config.DPS {
+		run.challenger = &challengerSearch{}
+	}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
 	round := 0
@@ -89,7 +93,7 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 		finalists = rows
 		g := rows[0].gear
 		return withGear(run.base, g, run.measured[g].pair), nil
-	}, prune.Screens{Rank: run.effectScreen, Record: func(r prune.Round, w adapter.GearWeights) {
+	}, prune.Screens{Weights: sims.weights, Rank: run.effectScreen, Record: func(r prune.Round, w adapter.GearWeights) {
 		run.pruning = append(run.pruning, r)
 		run.pruningWeights = w
 	}})
@@ -112,6 +116,9 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
+	if run.challenger != nil {
+		finalists = append(finalists, run.challenger.finalists...)
+	}
 	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
 	return run, err
 }
@@ -139,7 +146,7 @@ func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	return dps(s, full, pc, rc, liveSimulations{})
 }
 
-func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims simulations) (*Result, error) {
+func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims buildSimulations) (*Result, error) {
 	if s.Role != config.DPS || len(s.Builds) == 0 || !slices.Contains(s.EligibleRaces, s.DefaultRace) {
 		return nil, fmt.Errorf("%s: expected a DPS scenario with builds and an eligible default race", s.Spec)
 	}
@@ -260,10 +267,10 @@ func searchScreenedBuild(b config.TalentBuild, gear *adapter.EquipmentSpec, base
 	return full, nil
 }
 
-func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims simulations) (*buildRun, error) {
+func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations) (*buildRun, error) {
 	build.Settings = pb.CloneOf(build.Settings)
 	build.Settings.Player.Equipment = gear.equipment()
-	return searchBuild(s, build, race, all, pc, rc, sims, refreshGearSearch)
+	return searchBuild(s, build, race, all, pc, rc, sims, challengerGearSearch)
 }
 
 func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, loadout, error) {
