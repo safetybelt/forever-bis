@@ -70,6 +70,7 @@ func (s *savedChallenger) loadout(_ string, settings *adapter.Settings, _ config
 }
 
 type challengerFixture struct {
+	refineRounds                                             int
 	groupScore                                               *savedGroupScore
 	shortOffHandWith                                         piece
 	all                                                      catalog
@@ -97,7 +98,7 @@ func newChallengerFixture(t *testing.T) challengerFixture {
 	}
 	e.all.enchants[oh][swap.Key().ID] = []*adapter.Enchant{{EffectId: 1900, ProcKind: 1}}
 	defaultRace, _ := adapter.ParseRace("Troll")
-	f := challengerFixture{all: *e.all, build: config.TalentBuild{ID: "fixture", Settings: e.base},
+	f := challengerFixture{refineRounds: 2, all: *e.all, build: config.TalentBuild{ID: "fixture", Settings: e.base},
 		scenario: config.Scenario{Spec: "dps_warrior", Role: config.DPS, DefaultRace: defaultRace,
 			Alternatives: config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}}}
 	f.winner[mh], f.staffTie[mh] = piece{ItemKey: staff.Key()}, piece{ItemKey: staffTie.Key()}
@@ -113,7 +114,7 @@ func newChallengerFixture(t *testing.T) challengerFixture {
 
 func (f challengerFixture) run(t *testing.T, width float64, answers map[loadout]adapter.DPSMeasurement) (*buildRun, *savedChallenger) {
 	t.Helper()
-	f.scenario.Policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: width, WeaponsPerHand: 1, RefineRounds: 2},
+	f.scenario.Policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: width, WeaponsPerHand: 1, RefineRounds: f.refineRounds},
 		Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}}
 	// The staff and opening pair fill the overall and both faction cutoffs.
 	// Only the quest screen selects the proc on the second main hand.
@@ -315,6 +316,35 @@ func TestChallengerPromotesSignificantGroupEnchant(t *testing.T) {
 				t.Fatalf("expected the significant 1000.7-DPS variant, got %g DPS (%v)", report.Best.Metrics.DPS.Mean, err)
 			}
 		})
+	}
+}
+
+func TestChallengerRefineLimitFailsLocalOptimum(t *testing.T) {
+	f, vendor := distinctGroupEnchants(t)
+	f.refineRounds = 1
+	answers := map[loadout]adapter.DPSMeasurement{
+		f.winner: savedDPS(1000, 0), f.opening: savedDPS(960, 0),
+		vendor: savedDPS(1001, .2), f.first: savedDPS(1000.7, .02),
+	}
+	run, _ := f.run(t, 1, answers)
+	report := run.report.challenger()
+	winner, err := loadoutFromSet(report.Best)
+	if err != nil || winner != f.winner || !run.beats(f.first, winner) {
+		t.Fatalf("expected the capped incumbent and a measured quest improvement, got %v, %v", winner, err)
+	}
+	var failures []Check
+	for _, check := range report.checks {
+		if check.Name == "local optimum" && !check.Passed {
+			failures = append(failures, check)
+		}
+	}
+	if len(failures) != 1 {
+		t.Fatalf("want one failed local-optimum check for the quest enchant, got %+v", report.checks)
+	}
+	n := failures[0].Numbers
+	if n["winner_dps"] != 1000 || n["alternative_dps"] != 1000.7 ||
+		math.Abs(n["change_pct"]-.07) > 1e-9 || math.Abs(n["margin_pct"]-.02) > 1e-9 {
+		t.Errorf("wrong round-limit evidence: %+v", failures[0])
 	}
 }
 

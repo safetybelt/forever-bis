@@ -676,6 +676,16 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 		}
 		if round >= e.policy.Search.RefineRounds {
 			log.Printf("%s: reached search.refine_rounds=%d with a measured alternative beating the winner", e.id, e.policy.Search.RefineRounds)
+			// The local-optimum check needs the exact improving loadout even
+			// when a different enchant or partner occupies its ordinary row.
+			if !slices.ContainsFunc(swaps, func(s swapResult) bool { return s.gear == best.gear }) {
+				for slot, p := range best.gear {
+					if p != winner[slot] {
+						swaps = append(swaps, swapResult{adapter.ItemSlot(slot), best})
+						break
+					}
+				}
+			}
 			return winner, swaps, nil
 		}
 		start = best.gear
