@@ -37,7 +37,7 @@
       "floor_pct": -9.320362886068335
     },
     "ItemSlotNeck": {
-      "candidates": 16,
+      "candidates": 17,
       "floor_pct": -2.209026080267995
     },
     "ItemSlotOffHand": {
@@ -210,7 +210,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1306543
             }
           ],
@@ -1317,7 +1317,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 18436
             }
           ],
@@ -1840,7 +1840,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 18456
             }
           ],
@@ -2390,7 +2390,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12068
             }
           ],
@@ -2849,7 +2849,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292960
             }
           ],
@@ -3371,7 +3371,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292964
             }
           ],
@@ -3557,7 +3557,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12090
             }
           ],
@@ -5580,7 +5580,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 18454
             },
             {
@@ -5816,7 +5816,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 22867
             }
           ],
@@ -6004,7 +6004,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292958
             }
           ],
@@ -7016,7 +7016,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12622
             }
           ],
@@ -7441,7 +7441,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12622
             }
           ],
@@ -7616,7 +7616,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12622
             }
           ],
@@ -8310,7 +8310,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292957
             }
           ],
@@ -8881,7 +8881,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292961
             }
           ],
@@ -9007,7 +9007,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12062
             }
           ],
@@ -9362,7 +9362,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -10775,7 +10775,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249061
             }
           ],
@@ -10962,7 +10962,7 @@
             {
               "category": "crafted",
               "profession": "Blacksmithing",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 10003
             }
           ],
@@ -11026,7 +11026,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -11312,7 +11312,11 @@
           "enchant_name": "Enchant Necklace - Spell Power",
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259906,
+              "npc": "Darlissa"
             }
           ],
           "restrictions": [],
@@ -11459,29 +11463,25 @@
       },
       {
         "item": {
-          "quality": "epic",
-          "icon": "inv_jewelry_necklace_22",
+          "quality": "rare",
+          "icon": "inv_misc_gem_ruby_01",
           "identical": [],
           "stats": {
-            "StatAgility": 13,
-            "StatCritRating": 7,
-            "StatHitRating": 10,
-            "StatStamina": 6
+            "StatArcaneDamage": 13,
+            "StatIntellect": 10,
+            "StatShadowDamage": 13,
+            "StatStamina": 10
           },
           "enchant_spell_id": 1249057,
           "slot": "ItemSlotNeck",
-          "id": 278298,
-          "name": "Skywarden Pendant",
-          "ilvl": 70,
+          "id": 18023,
+          "name": "Blood Ruby Pendant",
+          "ilvl": 59,
           "enchant": 8218,
           "enchant_name": "Enchant Necklace - Spell Power",
           "sources": [
             {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "npc_id": 257638,
-              "npc": "Sylvestris Dusksong"
+              "category": "unknown"
             }
           ],
           "restrictions": [],
@@ -11490,27 +11490,27 @@
         },
         "metrics": {
           "dps": {
-            "Mean": 978.4327126256976,
-            "Error95": 1.1967585108046683,
+            "Mean": 978.8059429158039,
+            "Error95": 1.2637089724250608,
             "Samples": 1000
           },
           "tps": {
-            "Mean": 732.9243083795162,
-            "Error95": 0.8440741709434526,
+            "Mean": 734.0682313288411,
+            "Error95": 0.8989758505194838,
             "Samples": 1000
           },
-          "mana_left": 4915.192,
+          "mana_left": 4092.889,
           "mana_left_samples": 1,
           "seconds_oom": 0,
           "met_precision": true
         },
         "change": {
-          "dps_pct": -1.3345022041883037,
-          "error_pct": 0.15208934508968922,
+          "dps_pct": -1.2968655308733368,
+          "error_pct": 0.07119988554479274,
           "tie_with_bis": false,
-          "tps_pct": -1.341401987884605,
-          "mana_left_pct": 23.921077836793113,
-          "mana_left_delta": 948.8029999999999,
+          "tps_pct": -1.1874190552352504,
+          "mana_left_pct": 3.1892988811737855,
+          "mana_left_delta": 126.5,
           "seconds_oom_delta": 0
         }
       },
@@ -11818,7 +11818,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -11914,7 +11914,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12009,7 +12009,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12127,7 +12127,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12245,7 +12245,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12336,7 +12336,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12457,7 +12457,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12650,7 +12650,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12745,7 +12745,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12836,7 +12836,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12926,7 +12926,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -12957,7 +12957,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249069
             }
           ],
@@ -13025,7 +13025,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -13118,7 +13118,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -13218,7 +13218,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "item": {
@@ -13741,7 +13741,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1248650
                 }
               ],
@@ -14000,7 +14000,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1248515
                 }
               ],
@@ -14089,7 +14089,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1248505
                 }
               ],
@@ -14255,7 +14255,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1248509
                 }
               ],
@@ -14470,7 +14470,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 23663
             }
           ],
@@ -14786,7 +14786,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292959
             }
           ],
@@ -15266,7 +15266,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292963
             }
           ],
@@ -15809,7 +15809,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19830
             }
           ],
@@ -16149,7 +16149,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249107
             }
           ],
@@ -16636,7 +16636,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19830
             }
           ],
@@ -16976,7 +16976,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249107
             }
           ],
@@ -18625,7 +18625,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1257459
             }
           ],
@@ -19102,7 +19102,7 @@
     ]
   },
   "best": {
-    "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BABjrIY4=",
+    "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BABjsIY8=",
     "gear": [
       {
         "quality": "epic",
@@ -19348,7 +19348,7 @@
           {
             "category": "crafted",
             "profession": "Tailoring",
-            "binding": "unknown",
+            "binding": "BoE",
             "spell_id": 22866
           }
         ],
@@ -19652,7 +19652,7 @@
       "rows": [
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAnEJxCNjYmIfcC0LxrsgyGaak0a4k8wWmM1NiEk1Rf/0sRETTWAiTVrUHNnZ/mJP0/a87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwAuAlgFcAGPqo1AJ8wUDDUvkEkI6fT4TtlRtJx5MTYft0mnScmwrbC+Lm93XLPqORjl+sW/arHaTjzLNhe7WNdHx7KixuFPz2OUHy0dMByeIffqaCH06FScHpqxYp+Pyi+LywaJGOl9ct+6c2CpGCy+tWLGJdHGj4Mef88kjX9BzMgzo98PXLN3wDTw50FJ8LaXhL2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLkrykmRekd7RiZHOVZKt1VxMJ5XkxqRHu6iKqKDppO4fyedyHElr0HBlFjZTqsjgOqkNBn5wIGaQTmpjoinlsWpeSWUxIjwHKsm4Oi7IcXWc1fAIlRc0Iryrd+TR6L7eIz6tijO/7WWc21RR0Ewy7h84mj0evTvXzzVS8IW1TlbFdwSPuWcofyzj359d62QWr7gCJhl35vO5vvzYkMcULrWG2E28hqyCVk7mvoNd0e5M/0jGy/pvRZw+wGo5p4pYGZEr5DVcmoWgv6VZYCbfbIuVcfIhBS9ce4CZCNwfFZ4fY/fxPXQ7a6W6eC2qzPxBE3k6fj8LPDhoeO0kkB2vQo3RPJRIxfNJavb4RgGrQeDVbmXRB3zRI9oCRv4O8rnFRJ+AqtKRl3EiLGgqyXt3J205Hts6GuIolK3zSxYzim1YM8fcuk03GItbqDDpcEiok+I6juO2UfjeoaHMSHR3/sioF+0ezWU8Vs9uLk5wbqMrEsUak1qD4uamlOfWbnOAlcdMMtySD+6OYLmYuaxs7Jc7tmUD2CDLkrGsBItAD7NDJD8DoWCoxmCJSzhGcsLxqIXfQpF4tRj54Ka9G3ARMudhE/PtaPHcx4L1YlnWXxI9u9ZJh9jBomh1vHK7aFBJt/JUyebBv/D+m+RO3ykmaoGZn8gbzgp3CJLFBPcfE9zvpFlYkfom5ZAfzekV+SvpV7kA74PvNoINsddlQ4Chif50WHyHQk3pyOlTIj5u39Xvx2ft7qQcbY+/J4Wuc1x9cKHuqerRdOn8v0b9a9t0zlxK3VH6/V/FbWKc9V++mQ6YMd0Dw/M/w+Nmd+9AX3R/78jRzPETAKcgojxU0Xju3fY34NKnIlbaD0sg9VyehA6OYEnFfyUHWiANe6ALeiALwzCu/DkAsjAhRw==",
+          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAnEJxCNjYmIfcC0LxrsgyGaak0a4k8wWmM1NiEk1Rf/0sRETTWAiTVrUHNnZ/mJP0/a87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwAuAlgFcAGPqo1AJ8wUDDUvkEkI6fT4TtlRtJx5MTYft0mnScmwrbC+Lm93XLPqORjl+sW/arHaTjzLNhe7WNdHx7KixuFPz2OUHy0dMByeIffqaCH06FScHpqxYp+Pyi+LywaJGOl9ct+6c2CpGCy+tWLGJdHGj4Mef88kjX9BzMgzo98PXLN3wDTw50FJ8LaXhL2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLkrykmRekd7RiZHOVZKt1VxMJ5XkxqRHu6iKqKDppO4fyedyHElr0HBlFjZTqsjgOqkNBn5wIGaQTmpjoinlsWpeSWUxIjwHKsm4Oi7IcXWc1fAIlRc0Iryrd+TR6L7eIz6tijO/7WWc21RR0Ewy7h84mj0evTvXzzVS8IW1TlbFdwSPuWcofyzj359d62QWr7gCJhl35vO5vvzYkMcULrWG2E28hqyCVk7mvoNd0e5M/0jGy/pvRZw+wGo5p4pYGZEr5DVcmoWgv6VZYCbfbIuVcfIhBS9ce4CZCNwfFZ4fY/fxPXQ7a6W6eC2qzPxBE3k6fj8LPDhoeO0kkB2vQo3RPJRIxfNJavb4RgGrQeDVbmXRB3zRI9oCRv4O8rnFRJ+AqtKRl3EiLGgqyXt3J205Hts6GuIolK3zSxYzim1YM8fcuk03GItbqDDpcEiok+I6juO2UfjeoaHMSHR3/sioF+0ezWU8Vs9uLk5wbqMrEsUak1qD4uamlOfWbnOAlcdMMtySD+6OYLmYuaxs7Jc7tmUD2CDLkrGsBItAD7NDJD8DoWCoxmCJSzhGcsLxqIXfQpF4tRj54Ka9G3ARMudhE/PtaPHcx4L1YlnWXxI9u9ZJh9jBomh1vHK7aFBJt/JUyebBv/D+m+RO3ykmaoGZn8gbzgp3CJLFBPcfE9zvpFlYkfom5ZAfzekV+SvpV7kA74PvNoINsddlQ4Chif50WHyHQk3pyOlTIj5u39Xvx2ft7qQcbY+/J4Wuc1x9cKHuqerRdOn8v0b9a9t0zlxK3VH6/V/FbWKc9V++mQ6YMd0Dw/M/w+Nmd+9AX3R/78jRzPETAKcgojxU0Xju3fY34NKnIlbaD0sg9VyehA6OYEnFfyUHWiANe6ALeiALwzCu/jkAsjEhSA==",
           "build": "shadow",
           "race": "RaceUndead",
           "dps": {
@@ -19663,7 +19663,7 @@
         },
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAnEJxCNjYmIPmDaFw32wRBNtSYN8ScYrbEamxCS6ota08RETTWAiTVrsObOzvITf57U87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwAuBlgFcBGPqo1AJ8wUDDUvkEkI5fTITtlRtJx8vXLftUmnScmwrbC+Lm93XLPq2Rjl+uW/ZrHaTjzLNhe7WNdHxnKixuFPz2OUHy8dMByeJ1P1PBj6bCpOD0VYsUfH5RfJ5ftEjHS+uW/VMbhUjB5XUrFrEuDDT8mHN+eaRreg7mQZ0euPzKDd/AkwMdxedCGt6WdjpOKukkHSfhJBuTjSnHSbquk3BTiWTCdVKJC5K8JJlXpHd1YqRzlWRrNRfTSSW5MenRLqoiKmg6qftH8rkcR9IaNFyZhc2UKjK4TmqDgR8eiBmkk9qYaEp5rJpXUlmMCM+CSjKujgtyXB1nNTxC5QWNCO/qHXk0uq/3iE+r4sxvexnnNlUUNJOM+weOZo9H7871c40UfHGtk1XxHcFj7hnKH8v492fWOpnFK66AScad+XyuLz825DGFS60hdhOvIauglZO572BXtDvTP5Lxsv5bEacPsFrOqSJWRuQKeQ2XZiHob2kWmMk322JlnHxIwfPXHmAmAvdHhefG2H18D93OWqkuXosqM3/QRJ6O388CDw4aXnsByI5XocZoHkqk4vkkNXt8o4DVIPBqt7LoA77kEW0BI38F+dxiok9AVenIyzgRFjSV5L27k7Ycj20dDXEUyta5JYsZxTasmWNu3aYbjMUtVJh0OCTUSXEdx3HbKHzv0FBmJLo7f2TUi3aP5jIeq2c3Fyc4t9EViWKNSa1BcXNTynNrtznAymMmGW7JB3dHsFzMXFY29ssd27IBbJBlyVhWgkWgh9khkp+BUDBUY7DEJRwjOeF41MJvoUi8Wox8cNPeDbgImfOwifl2tHjuY8F6sSzrL4meWeukQ+xgUbQ6XrldNKikW3mqZPPgn3j/SXKn7xQTtcDMT+UNZ4U7BMligvu3Ce530iysSH2TcsiP5vSK/LX0q1yAD8B3G8GG2BuyIcDQRH86LL5DoaZ05NRJEZ+07+r34/N2d1KOtsffl0L/c1x9cKHuqerRdOn8n0b969t0Tl9M3VH6/W/FbWKc9V+9lQ6YMd0Dw/M/w+Nmd+9AX3R/78jRzPETACchojxU0Xj2vfY34eJnIlbaD0sg9VyahA6OYEnFfyUHWiANe6ALeiALwzCu/DEA0ZwiEg==",
+          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAnEJxCNjYmIPmDaFw32wRBNtSYN8ScYrbEamxCS6ota08RETTWAiTVrsObOzvITf57U87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwAuBlgFcBGPqo1AJ8wUDDUvkEkI5fTITtlRtJx8vXLftUmnScmwrbC+Lm93XLPq2Rjl+uW/ZrHaTjzLNhe7WNdHxnKixuFPz2OUHy8dMByeJ1P1PBj6bCpOD0VYsUfH5RfJ5ftEjHS+uW/VMbhUjB5XUrFrEuDDT8mHN+eaRreg7mQZ0euPzKDd/AkwMdxedCGt6WdjpOKukkHSfhJBuTjSnHSbquk3BTiWTCdVKJC5K8JJlXpHd1YqRzlWRrNRfTSSW5MenRLqoiKmg6qftH8rkcR9IaNFyZhc2UKjK4TmqDgR8eiBmkk9qYaEp5rJpXUlmMCM+CSjKujgtyXB1nNTxC5QWNCO/qHXk0uq/3iE+r4sxvexnnNlUUNJOM+weOZo9H7871c40UfHGtk1XxHcFj7hnKH8v492fWOpnFK66AScad+XyuLz825DGFS60hdhOvIauglZO572BXtDvTP5Lxsv5bEacPsFrOqSJWRuQKeQ2XZiHob2kWmMk322JlnHxIwfPXHmAmAvdHhefG2H18D93OWqkuXosqM3/QRJ6O388CDw4aXnsByI5XocZoHkqk4vkkNXt8o4DVIPBqt7LoA77kEW0BI38F+dxiok9AVenIyzgRFjSV5L27k7Ycj20dDXEUyta5JYsZxTasmWNu3aYbjMUtVJh0OCTUSXEdx3HbKHzv0FBmJLo7f2TUi3aP5jIeq2c3Fyc4t9EViWKNSa1BcXNTynNrtznAymMmGW7JB3dHsFzMXFY29ssd27IBbJBlyVhWgkWgh9khkp+BUDBUY7DEJRwjOeF41MJvoUi8Wox8cNPeDbgImfOwifl2tHjuY8F6sSzrL4meWeukQ+xgUbQ6XrldNKikW3mqZPPgn3j/SXKn7xQTtcDMT+UNZ4U7BMligvu3Ce530iysSH2TcsiP5vSK/LX0q1yAD8B3G8GG2BuyIcDQRH86LL5DoaZ05NRJEZ+07+r34/N2d1KOtsffl0L/c1x9cKHuqerRdOn8n0b969t0Tl9M3VH6/W/FbWKc9V+9lQ6YMd0Dw/M/w+Nmd+9AX3R/78jRzPETACchojxU0Xj2vfY34eJnIlbaD0sg9VyahA6OYEnFfyUHWiANe6ALeiALwzCu/jEA0Z0iEw==",
           "build": "mental-strength",
           "race": "RaceUndead",
           "dps": {
@@ -19681,7 +19681,7 @@
       "rows": [
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAmkTyAaGxMR+4BpXzTYB0M01Zo0xJ9gtMZqbEJIqi/+pYmJmmoAE2vWoObOzvITf57U87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwEuBFgJcBGPqo1AJ8wUDDUvkEkI6fTYTtlRtJx1MTYftMmnScmwrbC+Lmt3XLPquRjp+vW/YrHaTjzDNhe7WNdHxrKixuFPzmWUHy4VMByeLvfqaCH0yFScHpaxYp+Nyi+Ly4aJGOV9Yt+8c2CpGCy+tWLGJdGmj4Ief8/EjX9BzMgzo98NVLN3wNTwx0FJ8LaXhT2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLknykmReld7WiZHOVZKt1VxMJ5XkxqRHu6iKqKDppO4fyedyHElr0HBlFjZTqsjgOqkNBr5/IGaQTmpjoinlsWpeSWUxIjwPKsm4Oi7IcXWc1fAIlRc0Iryrd+TR6L7eIz6tijO/7mWc21RR0Ewy7h84mj0evTvXzzVS8Pm1TlbFdwSPuWcofyzj359b62QWr7gKJhl35vO5vvzYkMcULrWG2E28hqyCVk7mvoNd0e5M/0jGy/pvRZw+wGo5p4pYGZEr5DVcmoWgv6VZYCbfbIuVcfIhBS9ef4CZCNwfFV4YY/fxPXQ7a6W6eC2qzPxeE3k6fjcLPDhoeP0UkB2vQo3RPJRIxfNJavb4RgGrQeDVbmXRB3zBI9oCRv4K8rnFRB+HqtKRl3EiLGgqyXt3J205Hts6GuIolK0LSxYzim1YM8fcuk03GItbqDDpcEiok+I6juO2UfjeoaHMSHR3/sioF+0ezWU8Vs9uLk5wbqMrEsUak1qD4uamlOfWbnOAlcdMMtySD+6OYLmYuaxs7Jc7tmUD2CDLkrGsBItAD7NDJD8NoWCoxmCJSzhGcsLxqIXfQpF4tRj54Ka9G3ARMudhE/PtaPHcx4L1YlnWXxI9t9ZJh9jBomh1vHK7aFBJt/JUyebBP/H+k+RO3ykmaoGZH8sbzgp3CJLFBPdvE9xvpVlYkfom5ZAfzekV+UvpF7kA74HvNoINsddkQ4Ch9Il0WHyHQk3pyJnTIj5q39Xvx6ft7qQcbY+/K4X+57j24ELdk9Wj6dL5P436V7fpnL2cuqP0+9+K28Q46794Ix0wY7oHhud/ghNmd+9AX3R/78jRzPGTAKchojxU0Xj+nfbX4fInIlbaD0sg9VyZhA6OYEnFfyUHWiANe6ALeiALwzCu/DEAY7whGw==",
+          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHFUU3jO/Z84Azl4LzF6QbjeGkE0gs7OsIpiwotZqqCJtbVpfwLJ0wS2LTAmkTyAaGxMR+4BpXzTYB0M01Zo0xJ9gtMZqbEJIqi/+pYmJmmoAE2vWoObOzvITf57U87C7937nfN895zvJUi2CBTZEoQF6IAvDMAFwEuBFgJcBGPqo1AJ8wUDDUvkEkI6fTYTtlRtJx1MTYftMmnScmwrbC+Lmt3XLPquRjp+vW/YrHaTjzDNhe7WNdHxrKixuFPzmWUHy4VMByeLvfqaCH0yFScHpaxYp+Nyi+Ly4aJGOV9Yt+8c2CpGCy+tWLGJdGmj4Ief8/EjX9BzMgzo98NVLN3wNTwx0FJ8LaXhT2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLknykmReld7WiZHOVZKt1VxMJ5XkxqRHu6iKqKDppO4fyedyHElr0HBlFjZTqsjgOqkNBr5/IGaQTmpjoinlsWpeSWUxIjwPKsm4Oi7IcXWc1fAIlRc0Iryrd+TR6L7eIz6tijO/7mWc21RR0Ewy7h84mj0evTvXzzVS8Pm1TlbFdwSPuWcofyzj359b62QWr7gKJhl35vO5vvzYkMcULrWG2E28hqyCVk7mvoNd0e5M/0jGy/pvRZw+wGo5p4pYGZEr5DVcmoWgv6VZYCbfbIuVcfIhBS9ef4CZCNwfFV4YY/fxPXQ7a6W6eC2qzPxeE3k6fjcLPDhoeP0UkB2vQo3RPJRIxfNJavb4RgGrQeDVbmXRB3zBI9oCRv4K8rnFRB+HqtKRl3EiLGgqyXt3J205Hts6GuIolK0LSxYzim1YM8fcuk03GItbqDDpcEiok+I6juO2UfjeoaHMSHR3/sioF+0ezWU8Vs9uLk5wbqMrEsUak1qD4uamlOfWbnOAlcdMMtySD+6OYLmYuaxs7Jc7tmUD2CDLkrGsBItAD7NDJD8NoWCoxmCJSzhGcsLxqIXfQpF4tRj54Ka9G3ARMudhE/PtaPHcx4L1YlnWXxI9t9ZJh9jBomh1vHK7aFBJt/JUyebBP/H+k+RO3ykmaoGZH8sbzgp3CJLFBPdvE9xvpVlYkfom5ZAfzekV+UvpF7kA74HvNoINsddkQ4Ch9Il0WHyHQk3pyJnTIj5q39Xvx6ft7qQcbY+/K4X+57j24ELdk9Wj6dL5P436V7fpnL2cuqP0+9+K28Q46794Ix0wY7oHhud/ghNmd+9AX3R/78jRzPGTAKchojxU0Xj+nfbX4fInIlbaD0sg9VyZhA6OYEnFfyUHWiANe6ALeiALwzCu/jEAY70hHA==",
           "build": "shadow",
           "race": "RaceUndead",
           "dps": {
@@ -19692,7 +19692,7 @@
         },
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHNUX3zOfZ84A/9n7LzB7QbrdGEI2gczOsopgwopaq6GKtLVpfQHL0gW3LDIlkD6BaGxMRPQB075osA+GaKo1aYgfwWiN1diEkFRf1JomJmqqAUysWYM1d3aWj/jxpJ6H3b33d87vd8/5nWSpFsECG6LQAD2QhWGYADgJ8BLAKwAMfVRqAb5goGGpfAJIx88nwvbK/0nHKzcs+3SadJybCtsL4ua3dcs+o5GOX6xb9qsdpOPMM2F7tY10fHsqLG4U/OZZQfLRUwHJ4g0/U8EPp8Kk4PQ1ixR8blF8Xli0SMfL65b9YxuFSMHldSsWsS4ONPyQc35+pGt6DuZBnR648vL/voYnBjqKz4U0vCXtdJxU0kk6TsJJNiYbU46TdF0n4aYSyYTrpBIXJXlJMq9K7+jESOcqydZqLqaTSnJj0qNdVEVU0HRS94/kczmOpDVouDILmylVZHCd1AYDPzgQM0gntTHRlPJYNa+kshgRngOVZFwdF+S4Os5qeITKCxoR3tU78mh0X+8Rn1bFmV/3Ms5tqihoJhn3DxzNHo/enevnGin4wlonq+I7gsfcM5Q/lvHvz651MotXXAWTjDvz+VxffmzIYwqXWkPsJl5DVkErJ3Pfwa5od6Z/JONl/bciTh9gtZxTRayMyBXyGi7NQtDf0iwwk2+2xco4+ZCCF64/wEwE7o8Kz4+x+/geup21Ul28FlVmfq+JPB2/mwUeHDS8/jyQHa9CjdE8lEjF80lq9vhGAatB4NVuZdEHfNEj2gJG/gzyucVEH4eq0pGXcSIsaCrJe3cnbTke2zoa4iiUrfNLFjOKbVgzx9y6TTcYi1uoMOlwSKiT4jqO47ZR+N6hocxIdHf+yKgX7R7NZTxWz24uTnBuoysSxRqTWoPi5qaU59Zuc4CVx0wy3JIP7o5guZi5rGzslzu2ZQPYIMuSsawEi0APs0MkPw2hYKjGYIlLOEZywvGohd9CkXi1GPngpr0bcBEy52ET8+1o8dzHgvViWdZfEj271kmH2MGiaHW8crtoUEm38lTJ5sE/8P6d5E7fKSZqgZmfyBvOCncIksUE9y8T3G+lWViR+iblkB/N6RX5K+kXuQDvg+82gg2x12VDgKH0iXRYfIdCTenI6VMiPm7f1e/HZ+3upBxtj78nhf7juPbgQt2T1aPp0vlfjfrXtumcuZS6o/T7n4rbxDjrv3wzHTBjugeG53+CE2Z370BfdH/vyNHM8ZMApyCiPFTReO7d9jfg0qciVtoPSyD1XJ6EDo5gScV/JQdaIA17oAt6IAvDMK78PgCDKCHm",
+          "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1MHNUX3zOfZ84A/9n7LzB7QbrdGEI2gczOsopgwopaq6GKtLVpfQHL0gW3LDIlkD6BaGxMRPQB075osA+GaKo1aYgfwWiN1diEkFRf1JomJmqqAUysWYM1d3aWj/jxpJ6H3b33d87vd8/5nWSpFsECG6LQAD2QhWGYADgJ8BLAKwAMfVRqAb5goGGpfAJIx88nwvbK/0nHKzcs+3SadJybCtsL4ua3dcs+o5GOX6xb9qsdpOPMM2F7tY10fHsqLG4U/OZZQfLRUwHJ4g0/U8EPp8Kk4PQ1ixR8blF8Xli0SMfL65b9YxuFSMHldSsWsS4ONPyQc35+pGt6DuZBnR648vL/voYnBjqKz4U0vCXtdJxU0kk6TsJJNiYbU46TdF0n4aYSyYTrpBIXJXlJMq9K7+jESOcqydZqLqaTSnJj0qNdVEVU0HRS94/kczmOpDVouDILmylVZHCd1AYDPzgQM0gntTHRlPJYNa+kshgRngOVZFwdF+S4Os5qeITKCxoR3tU78mh0X+8Rn1bFmV/3Ms5tqihoJhn3DxzNHo/enevnGin4wlonq+I7gsfcM5Q/lvHvz651MotXXAWTjDvz+VxffmzIYwqXWkPsJl5DVkErJ3Pfwa5od6Z/JONl/bciTh9gtZxTRayMyBXyGi7NQtDf0iwwk2+2xco4+ZCCF64/wEwE7o8Kz4+x+/geup21Ul28FlVmfq+JPB2/mwUeHDS8/jyQHa9CjdE8lEjF80lq9vhGAatB4NVuZdEHfNEj2gJG/gzyucVEH4eq0pGXcSIsaCrJe3cnbTke2zoa4iiUrfNLFjOKbVgzx9y6TTcYi1uoMOlwSKiT4jqO47ZR+N6hocxIdHf+yKgX7R7NZTxWz24uTnBuoysSxRqTWoPi5qaU59Zuc4CVx0wy3JIP7o5guZi5rGzslzu2ZQPYIMuSsawEi0APs0MkPw2hYKjGYIlLOEZywvGohd9CkXi1GPngpr0bcBEy52ET8+1o8dzHgvViWdZfEj271kmH2MGiaHW8crtoUEm38lTJ5sE/8P6d5E7fKSZqgZmfyBvOCncIksUE9y8T3G+lWViR+iblkB/N6RX5K+kXuQDvg+82gg2x12VDgKH0iXRYfIdCTenI6VMiPm7f1e/HZ+3upBxtj78nhf7juPbgQt2T1aPp0vlfjfrXtumcuZS6o/T7n4rbxDjrv3wzHTBjugeG53+CE2Z370BfdH/vyNHM8ZMApyCiPFTReO7d9jfg0qciVtoPSyD1XJ6EDo5gScV/JQdaIA17oAt6IAvDMK7+PgCDKSHn",
           "build": "mental-strength",
           "race": "RaceUndead",
           "dps": {
@@ -19708,7 +19708,7 @@
     "build": "shadow",
     "race": "RaceUndead",
     "best": {
-      "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMNS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BADmTIZM=",
+      "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMNS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BADmUIZQ=",
       "gear": [
         {
           "quality": "epic",
@@ -19954,7 +19954,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 22866
             }
           ],
@@ -20246,7 +20246,7 @@
     },
     "ties": [
       {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPS87937nfN895zuwVItggQ1RaIAeyMIwjAOcAHgJ4BUAhj4qtQCfN9CwVD4OpONn42F7+UbS8eR42D6dJh1nJ8P2vLj5bc2yz2ik4+drlv1qB+k4/WzYXmkjHd+eDIsbBb95TpB8+HRAsvC7n6ng1DWLFPxgMkwKPr8gvi8uWKTjlTXL/rGNQqTg0poVi1iXBhp+yDk/P9I1NQtzoE4NfPXyDV/DkwMdpedCGt6SdjpOKum4jpNwko3JxpTjNLuuk3BTiWTCdVKJS5K8KJlXpXd0YqRzlWRrJRfTSSW5MenRLqoiKmo6qfsL+VyOI2kNGi7PwEZKFRlcJ7XBwPcPxAzSSW1MNKU8Vs13UEWMCM+BSjKujAlyXBljNTxC24oaEd7VW3g0uq/3iE+r4vSvexnnNlUWNZOM+weOZo9H7871c40UfGG1k1Xx7cFj7hnKH8v492dXO5nFK6+CScad+XyuLz865DGFS60hdhOvIauobSNz38GuaHemv5Dxsv5bEacOsFrOqTJWQeQKeQ0XZyDob3EGmMk32mIVnHxIwYvXH2AmAvdHhedH2X18D93OWqkuXosqM7/XRJ6O380ADw4aXj8JZMerUGM0B2VS8XySmj2+XsBqEHi1u6PkA77oEW0CI38F+dxiok9AVfnIKzgRFjWV5L27k7Ycj20eDXEUytb5RYsZpTas6WNu3YYbjMUtVJh0OCTUSXEdx3HbKHzv0FCmEN2dPzLiRbtHchmP1bObSxOcXe+KRLHGpNaguLkp5bm1Wxxg22ImGW7ZB3d7sFzMXFLW98sd3bQBbJBlyVhSgkWgh9khkp+BUDBUY7DMJRwjOeF41MJvoUi8Wox8cMPedbgEmXOwgfl2tHjuY8F6sSzrL4ueXe2kQ+xgSbQ6vmOraFBJt/JU2ebBP/H+k+RO3ykmaoGZH8vrzgp3CJKlBPdvE9xvpRlYlvom5JAfzell+UvpF7kI74HvNoINsddlQ4ChC4V0WPyGQk3pyOlTIj5q39Xvx6ft7oQcbY9fkEL/c1x7cL7uqeqRdPn8n0b9a1t0zlxO3VH+/rfiNjHO+i/eTAfMmO6B4bmf4HGzu3egL7q/t3A0c/wEwCmIKA9VNp57t/0NuPyJiOX2wxJIPVcmoIMjWFLpX8mBFkjDHuiCHsjCMIwpfwwAOrkhkw==",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPS87937nfN895zuwVItggQ1RaIAeyMIwjAOcAHgJ4BUAhj4qtQCfN9CwVD4OpONn42F7+UbS8eR42D6dJh1nJ8P2vLj5bc2yz2ik4+drlv1qB+k4/WzYXmkjHd+eDIsbBb95TpB8+HRAsvC7n6ng1DWLFPxgMkwKPr8gvi8uWKTjlTXL/rGNQqTg0poVi1iXBhp+yDk/P9I1NQtzoE4NfPXyDV/DkwMdpedCGt6SdjpOKum4jpNwko3JxpTjNLuuk3BTiWTCdVKJS5K8KJlXpXd0YqRzlWRrJRfTSSW5MenRLqoiKmo6qfsL+VyOI2kNGi7PwEZKFRlcJ7XBwPcPxAzSSW1MNKU8Vs13UEWMCM+BSjKujAlyXBljNTxC24oaEd7VW3g0uq/3iE+r4vSvexnnNlUWNZOM+weOZo9H7871c40UfGG1k1Xx7cFj7hnKH8v492dXO5nFK6+CScad+XyuLz865DGFS60hdhOvIauobSNz38GuaHemv5Dxsv5bEacOsFrOqTJWQeQKeQ0XZyDob3EGmMk32mIVnHxIwYvXH2AmAvdHhedH2X18D93OWqkuXosqM7/XRJ6O380ADw4aXj8JZMerUGM0B2VS8XySmj2+XsBqEHi1u6PkA77oEW0CI38F+dxiok9AVfnIKzgRFjWV5L27k7Ycj20eDXEUytb5RYsZpTas6WNu3YYbjMUtVJh0OCTUSXEdx3HbKHzv0FCmEN2dPzLiRbtHchmP1bObSxOcXe+KRLHGpNaguLkp5bm1Wxxg22ImGW7ZB3d7sFzMXFLW98sd3bQBbJBlyVhSgkWgh9khkp+BUDBUY7DMJRwjOeF41MJvoUi8Wox8cMPedbgEmXOwgfl2tHjuY8F6sSzrL4ueXe2kQ+xgSbQ6vmOraFBJt/JU2ebBP/H+k+RO3ykmaoGZH8vrzgp3CJKlBPdvE9xvpRlYlvom5JAfzell+UvpF7kI74HvNoINsddlQ4ChC4V0WPyGQk3pyOlTIj5q39Xvx6ft7oQcbY9fkEL/c1x7cL7uqeqRdPn8n0b9a1t0zlxO3VH+/rfiNjHO+i/eTAfMmO6B4bmf4HGzu3egL7q/t3A0c/wEwCmIKA9VNp57t/0NuPyJiOX2wxJIPVcmoIMjWFLpX8mBFkjDHuiCHsjCMIypfwwAOrohlA==",
         "gear": [
           {
             "quality": "epic",
@@ -20492,7 +20492,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -20781,6 +20781,542 @@
           "met_precision": true
         },
         "set_bonuses": []
+      },
+      {
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYal8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSScd1nISTbEw2phyn2XWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAWPQiXw==",
+        "gear": [
+          {
+            "quality": "epic",
+            "icon": "inv_helmet_27",
+            "identical": [],
+            "stats": {
+              "StatArmor": 81,
+              "StatHealingPower": 29,
+              "StatHitRating": 10,
+              "StatIntellect": 18,
+              "StatSpellDamage": 29,
+              "StatSpellPiercing": 3,
+              "StatStamina": 19
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 22844,
+            "slot": "ItemSlotHead",
+            "id": 278615,
+            "name": "Crown of the Hollow Queen",
+            "ilvl": 65,
+            "enchant": 2544,
+            "enchant_name": "Arcanum of Focus",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259867,
+                "npc": "Chillhowl"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_jewelry_amulet_02",
+            "identical": [],
+            "stats": {
+              "StatHealingPower": 27,
+              "StatHitRating": 11,
+              "StatIntellect": 6,
+              "StatSpellDamage": 27
+            },
+            "enchant_spell_id": 1249057,
+            "slot": "ItemSlotNeck",
+            "id": 278495,
+            "name": "King's Covenant",
+            "ilvl": 72,
+            "enchant": 8218,
+            "enchant_name": "Enchant Necklace - Spell Power",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250079,
+                "npc": "Valdrus Blackthorne"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_shoulder_03",
+            "identical": [],
+            "stats": {
+              "StatArmor": 83,
+              "StatCritRating": 14,
+              "StatHealingPower": 26,
+              "StatHitRating": 15,
+              "StatSpellDamage": 26,
+              "StatStamina": 11
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 22599,
+            "slot": "ItemSlotShoulder",
+            "id": 278946,
+            "name": "Deepburn Mantle",
+            "ilvl": 72,
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn",
+            "sources": [
+              {
+                "category": "unknown"
+              }
+            ],
+            "restrictions": [],
+            "new_item": true,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "",
+            "identical": [],
+            "stats": {
+              "StatArmor": 50,
+              "StatHealingPower": 16,
+              "StatHitRating": 10,
+              "StatSpellDamage": 16,
+              "StatSpellPiercing": 5,
+              "StatStamina": 8
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 13522,
+            "slot": "ItemSlotBack",
+            "id": 278270,
+            "name": "Decayer's Drape",
+            "ilvl": 65,
+            "enchant": 804,
+            "enchant_name": "Enchant Cloak - Lesser Shadow Resistance",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250076,
+                "npc": "Ancient of Decay"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_chest_cloth_42",
+            "identical": [],
+            "stats": {
+              "StatArmor": 100,
+              "StatHealingPower": 30,
+              "StatHitRating": 20,
+              "StatIntellect": 12,
+              "StatSpellDamage": 30,
+              "StatStamina": 11
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 1254770,
+            "slot": "ItemSlotChest",
+            "id": 278236,
+            "name": "Robe of Withered Boughs",
+            "ilvl": 65,
+            "enchant": 8492,
+            "enchant_name": "Mystic Rugged Armor Kit",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250076,
+                "npc": "Ancient of Decay"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "",
+            "identical": [],
+            "stats": {
+              "StatArmor": 48,
+              "StatHealingPower": 18,
+              "StatIntellect": 12,
+              "StatSpellDamage": 18,
+              "StatSpellPiercing": 3,
+              "StatStamina": 13
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 1220624,
+            "slot": "ItemSlotWrist",
+            "id": 280208,
+            "name": "Bracers of the Unmade King",
+            "ilvl": 72,
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250079,
+                "npc": "Valdrus Blackthorne"
+              }
+            ],
+            "restrictions": [],
+            "new_item": true,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_gauntlets_20",
+            "identical": [],
+            "stats": {
+              "StatArmor": 67,
+              "StatCritRating": 21,
+              "StatHealingPower": 25,
+              "StatIntellect": 16,
+              "StatSpellDamage": 25
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 1254770,
+            "slot": "ItemSlotHands",
+            "id": 278971,
+            "name": "Gloves of Distant Self",
+            "ilvl": 70,
+            "enchant": 8492,
+            "enchant_name": "Mystic Rugged Armor Kit",
+            "sources": [
+              {
+                "category": "unknown"
+              }
+            ],
+            "restrictions": [],
+            "new_item": true,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_belt_31",
+            "identical": [],
+            "stats": {
+              "StatArmor": 54,
+              "StatCritRating": 14,
+              "StatHealingPower": 20,
+              "StatIntellect": 16,
+              "StatSpellDamage": 20,
+              "StatStamina": 10
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotWaist",
+            "id": 18405,
+            "name": "Belt of the Archmage",
+            "ilvl": 62,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "crafted",
+                "profession": "Tailoring",
+                "binding": "BoE",
+                "spell_id": 22866
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_pants_cloth_18",
+            "identical": [],
+            "stats": {
+              "StatArmor": 100,
+              "StatHitRating": 10,
+              "StatIntellect": 18,
+              "StatShadowDamage": 54,
+              "StatStamina": 10
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 22844,
+            "slot": "ItemSlotLegs",
+            "id": 279495,
+            "name": "Leggings of Overwhelming Power",
+            "ilvl": 75,
+            "enchant": 2544,
+            "enchant_name": "Arcanum of Focus",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259866,
+                "npc": "Well of Sorrow"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_boots_cloth_10",
+            "identical": [],
+            "stats": {
+              "StatArmor": 74,
+              "StatHitRating": 13,
+              "StatIntellect": 19,
+              "StatShadowDamage": 36
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 1254770,
+            "slot": "ItemSlotFeet",
+            "id": 278463,
+            "name": "Shriekstep Slippers",
+            "ilvl": 70,
+            "enchant": 8492,
+            "enchant_name": "Mystic Rugged Armor Kit",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250077,
+                "npc": "Kathris"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_16",
+            "identical": [],
+            "stats": {
+              "StatHealingPower": 16,
+              "StatHitRating": 12,
+              "StatIntellect": 9,
+              "StatSpellDamage": 16,
+              "StatSpellPiercing": 3,
+              "StatStamina": 9
+            },
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotFinger1",
+            "id": 278981,
+            "name": "Signet of Darkhallow",
+            "ilvl": 72,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "unknown"
+              }
+            ],
+            "restrictions": [],
+            "new_item": true,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_09",
+            "identical": [],
+            "stats": {
+              "StatCritRating": 14,
+              "StatHealingPower": 18,
+              "StatSpellDamage": 18,
+              "StatStamina": 13
+            },
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotFinger2",
+            "id": 275982,
+            "name": "Warden's Signet of Brilliance",
+            "ilvl": 70,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "reputation",
+                "faction_id": 2819,
+                "faction": "The Watchers",
+                "standing": "Exalted"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "uncommon",
+            "icon": "inv_qiraj_jewelglyphed",
+            "identical": [],
+            "stats": {
+              "StatCritRating": 7,
+              "StatHealingPower": 8,
+              "StatSpellDamage": 8
+            },
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotTrinket1",
+            "id": 270225,
+            "name": "Jewel of the Guard Captain",
+            "ilvl": 51,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "quest",
+                "zone_id": 47,
+                "zone": "The Hinterlands",
+                "quest_id": 7862,
+                "quest": "Job Opening: Guard Captain of Revantusk Village",
+                "side": "Horde"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction_source",
+                "faction": "Horde"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "uncommon",
+            "icon": "inv_misc_coin_08",
+            "identical": [],
+            "stats": {
+              "StatCritRating": 7,
+              "StatHealingPower": 8,
+              "StatSpellDamage": 8
+            },
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotTrinket2",
+            "id": 270276,
+            "name": "Cleansed Vilebranch Icon",
+            "ilvl": 51,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "quest",
+                "zone_id": 47,
+                "zone": "The Hinterlands",
+                "quest_id": 2994,
+                "quest": "Saving Sharpbeak",
+                "side": "Alliance"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction_source",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_staff_2h_raidhyjalc60_d_01",
+            "identical": [],
+            "stats": {
+              "StatCritRating": 28,
+              "StatHealingPower": 98,
+              "StatIntellect": 19,
+              "StatSpellDamage": 98,
+              "StatStamina": 28
+            },
+            "weapon_type": "WeaponTypeStaff",
+            "hand_type": "HandTypeTwoHand",
+            "weapon": {
+              "speed": 3.1,
+              "min_damage": 123,
+              "max_damage": 186
+            },
+            "enchant_spell_id": 1219580,
+            "slot": "ItemSlotMainHand",
+            "id": 278229,
+            "name": "Soulrip Staff",
+            "ilvl": 70,
+            "enchant": 7662,
+            "enchant_name": "Enchant 2H Weapon - Spellblasting",
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250077,
+                "npc": "Kathris"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          },
+          {
+            "quality": "epic",
+            "icon": "inv_wand_1h_raidhyjalc60_d_01",
+            "identical": [],
+            "stats": {
+              "StatHealingPower": 14,
+              "StatIntellect": 7,
+              "StatSpellDamage": 14,
+              "StatStamina": 5
+            },
+            "weapon_type": "RangedWeaponTypeWand",
+            "weapon": {
+              "speed": 2,
+              "min_damage": 119,
+              "max_damage": 223
+            },
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotRanged",
+            "id": 278226,
+            "name": "Wand of Forgotten Wails",
+            "ilvl": 70,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone_id": 16597,
+                "zone": "Hyjal Summit",
+                "npc_id": 250070,
+                "npc": "Old Gloomlurker"
+              }
+            ],
+            "restrictions": [],
+            "new_item": false,
+            "unsimulated_effect": false
+          }
+        ],
+        "professions": [
+          "Enchanting",
+          "Tailoring"
+        ],
+        "metrics": {
+          "dps": {
+            "Mean": 996.384751409747,
+            "Error95": 1.2284133983189174,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 745.9562805494572,
+            "Error95": 0.8647948299907797,
+            "Samples": 1000
+          },
+          "mana_left": 5449.01,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": []
       }
     ]
   },
@@ -20790,7 +21326,7 @@
     {
       "race": "RaceHuman",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BABjrIY4=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BABjsIY8=",
         "gear": [
           {
             "quality": "epic",
@@ -21036,7 +21572,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -21375,7 +21911,7 @@
     {
       "race": "RaceDwarf",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMlS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BAAvbIYw=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMlS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BAAvcIY0=",
         "gear": [
           {
             "quality": "epic",
@@ -21621,7 +22157,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -21960,7 +22496,7 @@
     {
       "race": "RaceNightElf",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQNVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BAB9zIY8=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQNVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BAB90IZA=",
         "gear": [
           {
             "quality": "epic",
@@ -22206,7 +22742,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -22545,7 +23081,7 @@
     {
       "race": "RaceGnome",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQNlS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BABJjIY0=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQNlS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BABJkIY4=",
         "gear": [
           {
             "quality": "epic",
@@ -22791,7 +23327,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -23130,7 +23666,7 @@
     {
       "race": "RaceUndead",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMNS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BADmTIZM=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMNS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BADmUIZQ=",
         "gear": [
           {
             "quality": "epic",
@@ -23376,7 +23912,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -23715,7 +24251,7 @@
     {
       "race": "RaceTroll",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQPRUvk4kI6fjYft5RtJx5PjYft0mnScnQzb8+LmtzXLPqORjp+vWfarHaTj9LNhe6WNdHx7MixuFPzmOUHy4dMBycLvfqaCH0yGScGpaxYp+PyC+Ly4YJGOV9Ys+8c2CpGCS2tWLGJdGmj4Ief8/EjX1CzMgTo18NXLN3wNTw50lJ4LaXhL2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLknyomReld7RiZHOVZKtlVxMJ5XkxqRHu6iKqKjppO4v5HM5jqQ1aLg8AxspVWRwndQGA98/EDNIJ7Ux0ZTyWDXfQRUxIjwHKsm4MibIcWWM1fAIbStqRHhXb+HR6L7eIz6titO/7mWc21RZ1Ewy7h84mj0evTvXzzVS8IXVTlbFtwePuWcofyzj359d7WQWr7wKJhl35vO5vvzokMcULrWG2E28hqyito3MfQe7ot2Z/kLGy/pvRZw6wGo5p8pYBZEr5DVcnIGgv8UZYCbfaItVcPIhBS9ef4CZCNwfFZ4fZffxPXQ7a6W6eC2qzPxeE3k6fjcDPDhoeP0kkB2vQo3RHJRJxfNJavb4egGrQeDV7o6SD/iiR7QJjPwV5HOLiT4BVeUjr+BEWNRUkvfuTtpyPLZ5NMRRKFvnFy1mlNqwpo+5dRtuMBa3UGHS4ZBQJ8V1HMdto/C9Q0OZQnR3/siIF+0eyWU8Vs9uLk1wdr0rEsUak1qD4uamlOfWbnGAbYuZZLhlH9ztwXIxc0lZ3y93dNMGsEGWJWNJCRaBHmaHSH4GQsFQjcEyl3CM5ITjUQu/hSLxajHywQ171+ESZM7BBubb0eK5jwXrxbKsvyx6drWTDrGDJdHq+I6tokEl3cpTZZsH/8T7T5I7faeYqAVmfiyvOyvcIUiWEty/TXC/lWZgWeqbkEN+NKeX5S+lX+QivAe+2wg2xF6XDQGGLhTSYfEdCjWlI6dPifiofVe/H5+2uxNytD1+QQr9z3Htwfm6p6pH0uXzfxr1r23ROXM5dUf5978Vt4lx1n/xZjpgxnQPDM/9BI+b3b0DfdH9vYWjmeMnAE5BRHmosvHcu+1vwOVPRCy3H5ZA6rkyAR0cwZJK/0oOtEAa9kAX9EAWhmFM+WMAMwshkg==",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQPRUvk4kI6fjYft5RtJx5PjYft0mnScnQzb8+LmtzXLPqORjp+vWfarHaTj9LNhe6WNdHx7MixuFPzmOUHy4dMBycLvfqaCH0yGScGpaxYp+PyC+Ly4YJGOV9Ys+8c2CpGCS2tWLGJdGmj4Ief8/EjX1CzMgTo18NXLN3wNTw50lJ4LaXhL2uk4qaTjOk7CSTYmG1OO0+y6TsJNJZIJ10klLknyomReld7RiZHOVZKtlVxMJ5XkxqRHu6iKqKjppO4v5HM5jqQ1aLg8AxspVWRwndQGA98/EDNIJ7Ux0ZTyWDXfQRUxIjwHKsm4MibIcWWM1fAIbStqRHhXb+HR6L7eIz6titO/7mWc21RZ1Ewy7h84mj0evTvXzzVS8IXVTlbFtwePuWcofyzj359d7WQWr7wKJhl35vO5vvzokMcULrWG2E28hqyito3MfQe7ot2Z/kLGy/pvRZw6wGo5p8pYBZEr5DVcnIGgv8UZYCbfaItVcPIhBS9ef4CZCNwfFZ4fZffxPXQ7a6W6eC2qzPxeE3k6fjcDPDhoeP0kkB2vQo3RHJRJxfNJavb4egGrQeDV7o6SD/iiR7QJjPwV5HOLiT4BVeUjr+BEWNRUkvfuTtpyPLZ5NMRRKFvnFy1mlNqwpo+5dRtuMBa3UGHS4ZBQJ8V1HMdto/C9Q0OZQnR3/siIF+0eyWU8Vs9uLk1wdr0rEsUak1qD4uamlOfWbnGAbYuZZLhlH9ztwXIxc0lZ3y93dNMGsEGWJWNJCRaBHmaHSH4GQsFQjcEyl3CM5ITjUQu/hSLxajHywQ171+ESZM7BBubb0eK5jwXrxbKsvyx6drWTDrGDJdHq+I6tokEl3cpTZZsH/8T7T5I7faeYqAVmfiyvOyvcIUiWEty/TXC/lWZgWeqbkEN+NKeX5S+lX+QivAe+2wg2xF6XDQGGLhTSYfEdCjWlI6dPifiofVe/H5+2uxNytD1+QQr9z3Htwfm6p6pH0uXzfxr1r23ROXM5dUf5978Vt4lx1n/xZjpgxnQPDM/9BI+b3b0DfdH9vYWjmeMnAE5BRHmosvHcu+1vwOVPRCy3H5ZA6rkyAR0cwZJK/0oOtEAa9kAX9EAWhmFM/WMAMwwhkw==",
         "gear": [
           {
             "quality": "epic",
@@ -23961,7 +24497,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -24606,7 +25142,7 @@
       "name": "Shadow",
       "purpose": "Use the default Shadowform damage allocation.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx5Y8BABjrIY4=",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHFUU3jO/Z86kcfbaJrM3Md0uEsJCwuxsVmMiZI1aq6Qa09bS+pLYbLqJ22zcaUjwKTGKRTDGPkTaFyX2QYJSrVCCP6RoxSoWQqD64h8FQaVKEsHKSlTu7Gx+8OdJPQ+7e+93zvfdc74DS7UIFtgQhQbogSwMwzjACYCXAF4BYOijUgvweQMVS+XjQDp+Nh62l28kHU+Oh+3TadJxdjJsz4ub39Ys+4xGOn6+ZtmvdpCO08+G7ZU20vHtybC4UfCb5wTJh08HJAu/+5kKfjAZJgWnrlmk4PML4vPigkU6Xlmz7B/bKEQKLq1ZsYh1aaDhh5zz8yNdU7MwB+rUwFcv3/A1PDnQUXoupOEtaafjpJKO6zgJJ9mYbEw5TrPrOgk3lUgmXCeVuCTJi5J5VXpHJ0Y6V0m2VnIxnVSSG5Me7aIqoqKmk7q/kM/lOJLWoOHyDGykVJHBdVIbDHz/QMwgndTGRFPKY9V8B1XEiPAcqCTjypggx5UxVsMjtK2oEeFdvYVHo/t6j/i0Kk7/updxblNlUTPJuH/gaPZ49O5cP9dIwRdWO1kV3x485p6h/LGMf392tZNZvPIqmGTcmc/n+vKjQx5TuNQaYjfxGrKK2jYy9x3sinZn+gsZL+u/FXHqAKvlnCpjFUSukNdwcQaC/hZngJl8oy1WwcmHFLx4/QFmInB/VHh+lN3H99DtrJXq4rWoMvN7TeTp+N0M8OCg4fWTQHa8CjVGc1AmFc8nqdnj6wWsBoFXuztKPuCLHtEmMPJXkM8tJvoEVJWPvIITYVFTSd67O2nL8djm0RBHoWydX7SYUWrDmj7m1m24wVjcQoVJh0NCnRTXcRy3jcL3Dg1lCtHd+SMjXrR7JJfxWD27uTTB2fWuSBRrTGoNipubUp5bu8UBti1mkuGWfXC3B8vFzCVlfb/c0U0bwAZZlowlJVgEepgdIvkZCAVDNQbLXMIxkhOORy38ForEq8XIBzfsXYdLkDkHG5hvR4vnPhasF8uy/rLo2dVOOsQOlkSr4zu2igaVdCtPlW0e/BPvP0nu9J1iohaY+bG87qxwhyBZSnD/NsH9VpqBZalvQg750Zxelr+UfpGL8B74biPYEHtdNgQYulBIh8V3KNSUjpw+JeKj9l39fnza7k7I0fb4BSn0P8e1B+frnqoeSZfP/2nUv7ZF58zl1B3l3/9W3CbGWf/Fm+mAGdM9MDz3EzxudvcO9EX39xaOZo6fADgFEeWhysZz77a/AZc/EbHcflgCqefKBHRwBEsq/Ss50AJp2ANd0ANZGIYx9Y8BABjsIY8=",
         "gear": [
           {
             "quality": "epic",
@@ -24852,7 +25388,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -25353,7 +25889,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1306543
                 }
               ],
@@ -26494,7 +27030,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 18436
                 }
               ],
@@ -27017,7 +27553,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 18456
                 }
               ],
@@ -27567,7 +28103,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12068
                 }
               ],
@@ -27872,7 +28408,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292960
                 }
               ],
@@ -28186,7 +28722,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1257482
                 }
               ],
@@ -28579,7 +29115,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292964
                 }
               ],
@@ -30784,7 +31320,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 18454
                 },
                 {
@@ -31020,7 +31556,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 22867
                 }
               ],
@@ -31208,7 +31744,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292958
                 }
               ],
@@ -32290,7 +32826,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12622
                 }
               ],
@@ -32660,7 +33196,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12622
                 }
               ],
@@ -32835,7 +33371,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12622
                 }
               ],
@@ -33529,7 +34065,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292957
                 }
               ],
@@ -34100,7 +34636,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292961
                 }
               ],
@@ -34226,7 +34762,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12062
                 }
               ],
@@ -34689,7 +35225,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -35994,7 +36530,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249061
                 }
               ],
@@ -36181,7 +36717,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 10003
                 }
               ],
@@ -36532,7 +37068,11 @@
               "enchant_name": "Enchant Necklace - Spell Power",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259906,
+                  "npc": "Darlissa"
                 }
               ],
               "restrictions": [],
@@ -36626,63 +37166,6 @@
           {
             "item": {
               "quality": "epic",
-              "icon": "inv_jewelry_necklace_22",
-              "identical": [],
-              "stats": {
-                "StatAgility": 13,
-                "StatCritRating": 7,
-                "StatHitRating": 10,
-                "StatStamina": 6
-              },
-              "enchant_spell_id": 1249057,
-              "slot": "ItemSlotNeck",
-              "id": 278298,
-              "name": "Skywarden Pendant",
-              "ilvl": 70,
-              "enchant": 8218,
-              "enchant_name": "Enchant Necklace - Spell Power",
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 257638,
-                  "npc": "Sylvestris Dusksong"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 969.2874419064613,
-                "Error95": 1.2399572800792518,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 725.1330838385632,
-                "Error95": 0.8708343615090024,
-                "Samples": 1000
-              },
-              "mana_left": 4345.637,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -1.3180337704419287,
-              "error_pct": 0.03462500390357291,
-              "tie_with_bis": false,
-              "tps_pct": -1.1844934755747882,
-              "mana_left_pct": -22.660140341035696,
-              "mana_left_delta": -1273.2470000000003,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
               "icon": "inv_jewelry_amulet_05",
               "identical": [],
               "stats": {
@@ -36731,6 +37214,59 @@
               "tps_pct": -1.2219450020924172,
               "mana_left_pct": -26.427792422836994,
               "mana_left_delta": -1484.9470000000001,
+              "seconds_oom_delta": 0
+            }
+          },
+          {
+            "item": {
+              "quality": "rare",
+              "icon": "inv_misc_gem_ruby_01",
+              "identical": [],
+              "stats": {
+                "StatArcaneDamage": 13,
+                "StatIntellect": 10,
+                "StatShadowDamage": 13,
+                "StatStamina": 10
+              },
+              "enchant_spell_id": 1249057,
+              "slot": "ItemSlotNeck",
+              "id": 18023,
+              "name": "Blood Ruby Pendant",
+              "ilvl": 59,
+              "enchant": 8218,
+              "enchant_name": "Enchant Necklace - Spell Power",
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ],
+              "restrictions": [],
+              "new_item": false,
+              "unsimulated_effect": false
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 967.9707826143622,
+                "Error95": 1.2794897845783844,
+                "Samples": 1000
+              },
+              "tps": {
+                "Mean": 725.1920286101936,
+                "Error95": 0.897907550827755,
+                "Samples": 1000
+              },
+              "mana_left": 4253.937,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": -1.452081238903069,
+              "error_pct": 0.16042352724240108,
+              "tie_with_bis": false,
+              "tps_pct": -1.1764609397610926,
+              "mana_left_pct": -24.292137015108338,
+              "mana_left_delta": -1364.9470000000001,
               "seconds_oom_delta": 0
             }
           },
@@ -38099,7 +38635,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249069
                 }
               ],
@@ -38877,7 +39413,7 @@
                     {
                       "category": "crafted",
                       "profession": "Enchanting",
-                      "binding": "unknown",
+                      "binding": "BoP",
                       "spell_id": 1248650
                     }
                   ],
@@ -39136,7 +39672,7 @@
                     {
                       "category": "crafted",
                       "profession": "Enchanting",
-                      "binding": "unknown",
+                      "binding": "BoE",
                       "spell_id": 1248515
                     }
                   ],
@@ -39225,7 +39761,7 @@
                     {
                       "category": "crafted",
                       "profession": "Enchanting",
-                      "binding": "unknown",
+                      "binding": "BoE",
                       "spell_id": 1248505
                     }
                   ],
@@ -39391,7 +39927,7 @@
                     {
                       "category": "crafted",
                       "profession": "Enchanting",
-                      "binding": "unknown",
+                      "binding": "BoE",
                       "spell_id": 1248509
                     }
                   ],
@@ -39629,7 +40165,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 23663
                 }
               ],
@@ -39945,7 +40481,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292959
                 }
               ],
@@ -40558,7 +41094,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292963
                 }
               ],
@@ -41085,7 +41621,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19830
                 }
               ],
@@ -41308,7 +41844,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249107
                 }
               ],
@@ -41863,7 +42399,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19830
                 }
               ],
@@ -42086,7 +42622,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249107
                 }
               ],
@@ -43791,7 +44327,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1257459
                 }
               ],
@@ -44124,7 +44660,7 @@
           "floor_pct": -9.36733001232366
         },
         "ItemSlotNeck": {
-          "candidates": 15,
+          "candidates": 16,
           "floor_pct": -2.3721447717087285
         },
         "ItemSlotOffHand": {
@@ -44311,7 +44847,7 @@
           },
           "race": "RaceHuman",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAOFciWQ==",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAOFgiWg==",
             "gear": [
               {
                 "quality": "epic",
@@ -44374,7 +44910,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -44556,7 +45092,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -44904,7 +45440,7 @@
           },
           "race": "RaceDwarf",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gZKl8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAK0ciVw==",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gZKl8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAK0giWA==",
             "gear": [
               {
                 "quality": "epic",
@@ -44967,7 +45503,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -45149,7 +45685,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -45497,7 +46033,7 @@
           },
           "race": "RaceNightElf",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gaql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAPt8iWg==",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gaql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAPuAiWw==",
             "gear": [
               {
                 "quality": "epic",
@@ -45560,7 +46096,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -45742,7 +46278,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -46090,7 +46626,7 @@
           },
           "race": "RaceGnome",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gbKl8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAMc8iWA==",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gbKl8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAMdAiWQ==",
             "gear": [
               {
                 "quality": "epic",
@@ -46153,7 +46689,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -46335,7 +46871,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -46683,7 +47219,7 @@
           },
           "race": "RaceUndead",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYal8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAWP8iXg==",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYal8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAWQAiXw==",
             "gear": [
               {
                 "quality": "epic",
@@ -46746,7 +47282,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -46928,7 +47464,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -47276,7 +47812,7 @@
           },
           "race": "RaceTroll",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gWipfBxIx8/Hw/by/0nHKzcs+1SadJydDNvz4ua3Ncs+rZGOX6xZ9msdpOP0s2F7pY10fGcyLG4U/OY5QfLR0wHJwg0/U8EPJ8Ok4NQ1ixR8fkF8XliwSMfLa5b9YxuFSMGlNSsWsS4ONPyQc35+pGtqFuZAnRq48sr/voYnBzpKz4U0vC3tdJxU0kk6TsJJNiYbU46TdF0n4aYSyYTrpBIXJXlRMq9K7+rESOcqydZKLqaTSnJj0qNdVEVU1HRS9xfyuRxH0ho0XJ6BjZQqMrhOaoOBHxyIGaST2phoSnmsmu+gihgRngWVZFwZE+S4MsZqeIS2FTUivKu38Gh0X+8Rn1bF6V/3Ms5tqixqJhn3DxzNHo/enevnGin44monq+Lbg8fcM5Q/lvHvz6x2MotXXgWTjDvz+VxffnTIYwqXWkPsJl5DVlHbRua+g13R7kx/IeNl/bciTh1gtZxTZayCyBXyGi7OQNDf4gwwk2+0xSo4+ZCCF64/wEwE7o8Kz42y+/geup21Ul28FlVmfq+JPB2/mwEeHDS8/gKQHa9CjdEclEnF80lq9vh6AatB4NXujpIP+JJHtAmM/Bnkc4uJPgFV5SOv4ERY1FSS9+5O2nI8tnk0xFEoW+cWLWaU2rCmj7l1G24wFrdQYdLhkFAnxXUcx22j8L1DQ5lCdHf+yIgX7R7JZTxWz24uTXB2vSsSxRqTWoPi5qaU59ZucYBti5lkuGUf3O3BcjFzSVnfL3d00wawQZYlY0kJFoEeZodIfgZCwVCNwTKXcIzkhONRC7+FIvFqMfLBDXvX4RJkzsEG5tvR4rmPBevFsqy/LHpmtZMOsYMl0er4jq2iQSXdylNlmwf/wPt3kjt9p5ioBWZ+Iq87K9whSJYS3L9McL+VZmBZ6puQQ340p5flr6Rf5CK8D77bCDbE3pANAYbOF9Jh8R0KNaUjp06K+Lh9V78fn7W7E3K0PX5eCv3Hce3B+bqnqkfS5fO/GvWvb9E5fSl1R/n3PxW3iXHWf/lWOmDGdA8Mz/0Ej5vdvQN90f29haOZ4ycATkJEeaiy8ex77W/CpU9FLLcflkDquTwBHRzBkkr/Sg60QBr2QBf0QBaGYUz5fQBSdyJd",
+            "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gWipfBxIx8/Hw/by/0nHKzcs+1SadJydDNvz4ua3Ncs+rZGOX6xZ9msdpOP0s2F7pY10fGcyLG4U/OY5QfLR0wHJwg0/U8EPJ8Ok4NQ1ixR8fkF8XliwSMfLa5b9YxuFSMGlNSsWsS4ONPyQc35+pGtqFuZAnRq48sr/voYnBzpKz4U0vC3tdJxU0kk6TsJJNiYbU46TdF0n4aYSyYTrpBIXJXlRMq9K7+rESOcqydZKLqaTSnJj0qNdVEVU1HRS9xfyuRxH0ho0XJ6BjZQqMrhOaoOBHxyIGaST2phoSnmsmu+gihgRngWVZFwZE+S4MsZqeIS2FTUivKu38Gh0X+8Rn1bF6V/3Ms5tqixqJhn3DxzNHo/enevnGin44monq+Lbg8fcM5Q/lvHvz6x2MotXXgWTjDvz+VxffnTIYwqXWkPsJl5DVlHbRua+g13R7kx/IeNl/bciTh1gtZxTZayCyBXyGi7OQNDf4gwwk2+0xSo4+ZCCF64/wEwE7o8Kz42y+/geup21Ul28FlVmfq+JPB2/mwEeHDS8/gKQHa9CjdEclEnF80lq9vh6AatB4NXujpIP+JJHtAmM/Bnkc4uJPgFV5SOv4ERY1FSS9+5O2nI8tnk0xFEoW+cWLWaU2rCmj7l1G24wFrdQYdLhkFAnxXUcx22j8L1DQ5lCdHf+yIgX7R7JZTxWz24uTXB2vSsSxRqTWoPi5qaU59ZucYBti5lkuGUf3O3BcjFzSVnfL3d00wawQZYlY0kJFoEeZodIfgZCwVCNwTKXcIzkhONRC7+FIvFqMfLBDXvX4RJkzsEG5tvR4rmPBevFsqy/LHpmtZMOsYMl0er4jq2iQSXdylNlmwf/wPt3kjt9p5ioBWZ+Iq87K9whSJYS3L9McL+VZmBZ6puQQ340p5flr6Rf5CK8D77bCDbE3pANAYbOF9Jh8R0KNaUjp06K+Lh9V78fn7W7E3K0PX5eCv3Hce3B+bqnqkfS5fO/GvWvb9E5fSl1R/n3PxW3iXHWf/lWOmDGdA8Mz/0Ej5vdvQN90f29haOZ4ycATkJEeaiy8ex77W/CpU9FLLcflkDquTwBHRzBkkr/Sg60QBr2QBf0QBaGYUz9fQBSeCJe",
             "gear": [
               {
                 "quality": "epic",
@@ -47339,7 +47875,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -47521,7 +48057,7 @@
                   {
                     "category": "crafted",
                     "profession": "Tailoring",
-                    "binding": "unknown",
+                    "binding": "BoE",
                     "spell_id": 22866
                   }
                 ],
@@ -48017,7 +48553,7 @@
       "name": "Mental Strength",
       "purpose": "Trade a rank of Improved Mind Blast for a larger mana pool.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjHl9wEAOFciWQ==",
+        "wowsims_link": "https://wowsims.com/forever/priest/dps/#eJy8VV1oHNUX3zOfZ86k+c/ef5vM3sR0u0gICwmzs1mNiZA1aq2SakxbS+tLYrPpJm6zcachwafEKBbBGH2ItC9K7IMEpVqhBD9I0YpVLIRA9UWtFASVKkkEKyuxcmdn84EfT+p52N17f+f8fvec34GlWgQLbIhCA/RAFoZhHOAEwMsArwIw9FGpBfi8gYql8nEgHT8fD9vL/ycdr9yw7FNp0nF2MmzPi5vf1iz7tEY6frFm2a91kI7Tz4btlTbS8Z3JsLhR8JvnBMlHTwckCzf8TAU/nAyTglPXLFLw+QXxeWHBIh0vr1n2j20UIgWX1qxYxLo40PBDzvn5ka6pWZgDdWrgyiv/+xqeHOgoPRfS8La003FSSSfpOAkn2ZhsTDlO0nWdhJtKJBOuk0pclORFybwqvasTI52rJFsruZhOKsmNSY92URVRUdNJ3V/I53IcSWvQcHkGNlKqyOA6qQ0GfnAgZpBOamOiKeWxar6DKmJEeBZUknFlTJDjyhir4RHaVtSI8K7ewqPRfb1HfFoVp3/dyzi3qbKomWTcP3A0ezx6d66fa6Tgi6udrIpvDx5zz1D+WMa/P7PaySxeeRVMMu7M53N9+dEhjylcag2xm3gNWUVtG5n7DnZFuzP9hYyX9d+KOHWA1XJOlbEKIlfIa7g4A0F/izPATL7RFqvg5EMKXrj+ADMRuD8qPDfK7uN76HbWSnXxWlSZ+b0m8nT8bgZ4cNDw+gtAdrwKNUZzUCYVzyep2ePrBawGgVe7O0o+4Ese0SYw8meQzy0m+gRUlY+8ghNhUVNJ3rs7acvx2ObREEehbJ1btJhRasOaPubWbbjBWNxChUmHQ0KdFNdxHLeNwvcODWUK0d35IyNetHskl/FYPbu5NMHZ9a5IFGtMag2Km5tSnlu7xQG2LWaS4ZZ9cLcHy8XMJWV9v9zRTRvABlmWjCUlWAR6mB0i+RkIBUM1BstcwjGSE45HLfwWisSrxcgHN+xdh0uQOQcbmG9Hi+c+FqwXy7L+suiZ1U46xA6WRKvjO7aKBpV0K0+VbR78A+/fSe70nWKiFpj5ibzurHCHIFlKcP8ywf1WmoFlqW9CDvnRnF6Wv5J+kYvwPvhuI9gQe0M2BBg6X0iHxXco1JSOnDop4uP2Xf1+fNbuTsjR9vh5KfQfx7UH5+ueqh5Jl8//atS/vkXn9KXUHeXf/1TcJsZZ/+Vb6YAZ0z0wPPcTPG529w70Rff3Fo5mjp8AOAkR5aHKxrPvtb8Jlz4Vsdx+WAKp5/IEdHAESyr9KznQAmnYA13QA1kYhjH19wEAOFgiWg==",
         "gear": [
           {
             "quality": "epic",
@@ -48080,7 +48616,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -48262,7 +48798,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],

@@ -340,7 +340,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -508,7 +508,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 22927
             }
           ],
@@ -1716,7 +1716,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19086
             }
           ],
@@ -1891,7 +1891,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19079
             }
           ],
@@ -2231,7 +2231,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12068
             }
           ],
@@ -2291,7 +2291,11 @@
           "enchant_name": "Mystic Rugged Armor Kit",
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259906,
+              "npc": "Darlissa"
             }
           ],
           "restrictions": [],
@@ -2585,6 +2589,61 @@
       {
         "item": {
           "quality": "epic",
+          "icon": "inv_boots_cloth_01",
+          "identical": [],
+          "stats": {
+            "StatArmor": 76,
+            "StatHealingPower": 21,
+            "StatIntellect": 19,
+            "StatSpellDamage": 21,
+            "StatStamina": 8
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 1254770,
+          "slot": "ItemSlotFeet",
+          "id": 278976,
+          "name": "Footpads of Final Judgment",
+          "ilvl": 72,
+          "enchant": 8492,
+          "enchant_name": "Mystic Rugged Armor Kit",
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": [],
+          "new_item": true,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 982.1293064970391,
+            "Error95": 1.8022000660909374,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 1002.0749535155707,
+            "Error95": 1.8090436585468521,
+            "Samples": 1000
+          },
+          "mana_left": 4497.246,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -0.8315830693529036,
+          "error_pct": 0.20581780990069048,
+          "tie_with_bis": false,
+          "tps_pct": -0.8083833213071712,
+          "mana_left_pct": 12.625231430061866,
+          "mana_left_delta": 504.1390000000001,
+          "seconds_oom_delta": 0
+        }
+      },
+      {
+        "item": {
+          "quality": "epic",
           "icon": "",
           "identical": [],
           "stats": {
@@ -2609,7 +2668,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292924
             }
           ],
@@ -2881,7 +2940,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12090
             }
           ],
@@ -3068,7 +3127,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292932
             }
           ],
@@ -5317,7 +5376,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 21943
             }
           ],
@@ -5492,7 +5551,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292921
             }
           ],
@@ -5738,7 +5797,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292930
             }
           ],
@@ -6240,6 +6299,65 @@
           "tps_pct": -3.0692030815548277,
           "mana_left_pct": 5.27731914020837,
           "mana_left_delta": 210.72900000000027,
+          "seconds_oom_delta": 0
+        }
+      },
+      {
+        "item": {
+          "quality": "epic",
+          "icon": "inv_gauntlets_25",
+          "identical": [],
+          "stats": {
+            "StatAgility": 22,
+            "StatArmor": 134,
+            "StatCritRating": 14,
+            "StatStamina": 12,
+            "StatStrength": 13
+          },
+          "armor_type": "ArmorTypeLeather",
+          "enchant_spell_id": 1213626,
+          "slot": "ItemSlotHands",
+          "id": 280209,
+          "name": "Gloves of Stolen Divinity",
+          "ilvl": 72,
+          "enchant": 7647,
+          "enchant_name": "Enchant Gloves - Arcane Power",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250079,
+              "npc": "Valdrus Blackthorne"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": true
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 959.0215975710737,
+            "Error95": 1.849171416694781,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 978.6404270915698,
+            "Error95": 1.8553451289701564,
+            "Samples": 1000
+          },
+          "mana_left": 4174.039,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -3.164834809142225,
+          "error_pct": 0.2262078545623,
+          "tie_with_bis": false,
+          "tps_pct": -3.1280786234810676,
+          "mana_left_pct": 4.531108232261238,
+          "mana_left_delta": 180.9319999999998,
           "seconds_oom_delta": 0
         }
       },
@@ -6817,7 +6935,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1255016
             }
           ],
@@ -7580,7 +7698,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 12083
             }
           ],
@@ -7640,7 +7758,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1255012
             }
           ],
@@ -8390,7 +8508,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292920
             }
           ],
@@ -8446,7 +8564,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19067
             }
           ],
@@ -9385,7 +9503,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -10566,7 +10684,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249061
             }
           ],
@@ -10628,7 +10746,7 @@
             {
               "category": "crafted",
               "profession": "Blacksmithing",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1252362
             }
           ],
@@ -10739,7 +10857,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1252368
                 }
               ],
@@ -10769,7 +10887,7 @@
             {
               "category": "crafted",
               "profession": "Blacksmithing",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 16973
             }
           ],
@@ -10818,7 +10936,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 15292
                 }
               ],
@@ -10835,7 +10953,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 16987
                 }
               ],
@@ -10875,7 +10993,7 @@
             {
               "category": "crafted",
               "profession": "Blacksmithing",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 10011
             }
           ],
@@ -12803,7 +12921,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249069
             }
           ],
@@ -13227,7 +13345,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -13405,7 +13523,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 23663
             }
           ],
@@ -13520,7 +13638,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 23665
             }
           ],
@@ -13580,7 +13698,7 @@
             {
               "category": "crafted",
               "profession": "Leatherworking",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1292923
             }
           ],
@@ -15029,7 +15147,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19830
             }
           ],
@@ -15261,7 +15379,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249107
             }
           ],
@@ -15878,7 +15996,7 @@
             {
               "category": "crafted",
               "profession": "Engineering",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 19830
             }
           ],
@@ -16110,7 +16228,7 @@
             {
               "category": "crafted",
               "profession": "Enchanting",
-              "binding": "unknown",
+              "binding": "BoP",
               "spell_id": 1249107
             }
           ],
@@ -17895,7 +18013,7 @@
             {
               "category": "crafted",
               "profession": "Tailoring",
-              "binding": "unknown",
+              "binding": "BoE",
               "spell_id": 1257487
             }
           ],
@@ -18294,7 +18412,7 @@
     ]
   },
   "best": {
-    "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnpT/GABnP+Xc",
+    "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnoz8MQBnQOXd",
     "gear": [
       {
         "quality": "epic",
@@ -18356,7 +18474,7 @@
           }
         ],
         "restrictions": [],
-        "new_item": true,
+        "new_item": false,
         "unsimulated_effect": false
       },
       {
@@ -18540,7 +18658,7 @@
           {
             "category": "crafted",
             "profession": "Tailoring",
-            "binding": "unknown",
+            "binding": "BoE",
             "spell_id": 22866
           }
         ],
@@ -18837,7 +18955,7 @@
       "rows": [
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHFUU3jM7u3tztk1mb6VOriY5iaaEbRI3m6zG9iHbiNJKQ2pbLBbBTHZns2MnM8vMxDXiQ2sV64PRgggtCiX2oRQVXV/aglb8gfpTKEJ9ELVSEQRrSS0WCbSVmc3GTQ3YB/U87Nw55zvfnHv+WLydgQIqEHTBGBShBLsB9gEcAjgCwFlglQZBfLCSoRIXuwFj7Ph1RZ1bhTF27rqiHsxijM3uTajHfM21q4p6OIox9u1VRX1zGGPs5RcT6qX1GGOv702o59ajzH56ySeZqZE8cy1AyuzTvQmU2cwFBWW2/6T/+8lJBWPs7FVFvbgeQyizt88oHc3KKaPrVzN1ZXzLzCwchciMce6Nph/gWWO4Gi5k4YS0OpPpT6fTqb6+TCrV15/u6+nJZDL9p6TwGYl9I4XOS1/EcS3GRATDyiWzgypSC5N4FGWUUq5IzEcbcYWpT5NnU9nRvCJuxV5s+EqOosyOX9p8Hghbt+panjbr06Zh6d3kFXWLdvhY8spGTr8Jzp14x80Q9VekFAPeXpFa6/j4fLQJVwbB+VGWpkxTNGAMI6neVMbFR26OO12R7mLAl421yl0wjYmiV0fNd/B1I5qlUcn2DNuiKSuvOzSY6qRJzdK6yfaKulM2XJ28ok52oaBbrvGEvgAXzZhINrEwl8ZDIoYRDA+mOoWMkqpyJqLBSfBukUTirdgwy6IoK0cOwY1e96Q6xYKJJ0UXtvEWZLPMr+eV8eXAVQuXhbQuxFvEbTdiBqqE7OKPwF8DvilDtkOTtqOTpzkTuud2+4oBsq2cTiO2bRUMRyfNytMmy9VzHm0ra84kaY5OtkWaaZJd8DMwKUbxPrEBlWQji/LweQj5TYeQwR6+NtBCnXYA8UQ0hpEuZL9sxviJKMNoV4Tt/xiEfwqz+eeBt4kW5EmFyVx6MOTrUU73ZlxR8+Ptoi1gjgSAoAMH3eH4glmRRYh3CFoGsqL2tQDzAvDCNk9zgpuWi4ap0/050yi5OhkuTZV6aXtRp1xRz+2ismZ4LhVshzRypizLsCZo0dezydSsfDe5hp89wyO3pFt5lzTKFf3sija8ZT6awCa9yv9YUbPypu4EV4qyV0Z4XDQEL4wdG1HDycvwT63NC3x0ozFRpFHH789tu6bHbcfyi2NOd/sl8ruzYDiuR45d7qXRqqY6HI5ddsnw/GvaFuVs28zbZUusqlsBYuHJDf6onwavbNc5r6uj96/u0uNTrkdawdOdwOTPaxA0uXrOtvLkeprjuaS5dZ5+jurunRZLh5LjUWnRlrlhGfA7K1I7A44HFzHLzHX6gaU7id9dkfoZ8M6K1BE4xxadl1s4Qe9lUpNu+um/1Y4bYiIYy3gFGMrs5O+qCtjYsQLxN6jVFbv4GlSTq1mUxz/6C1YdkfQSpOAq4udQi6dm82P7WXoV5qT8nnAokIHsXPh76Y/wPIwHCwVDHe+EG3xLaHchm/CfoVBvtvngAV8+G2ovBPL1UHpPmIaSH0qh/1kuPHSs9blbp7K19/9U1ry15DuHT2c21M7/ltzrp3PNd+9lF5hZdgxKRy/DU/GtmpGn7f7Ie/sADkCz/HBjT+X9oXfh9Je+zA3tlEAaO7sHhgUDRar+N0nBIGRhI2yBMShCCZ6U/xwA107ljw==",
+          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHFUU3jM7u3tztk1mb6VOriY5iaaEbRI3m6zG9iHbiNJKQ2pbLBbBTHZns2MnM8vMxDXiQ2sV64PRgggtCiX2oRQVXV/aglb8gfpTKEJ9ELVSEQRrSS0WCbSVmc3GTQ3YB/U87Nw55zvfnHv+WLydgQIqEHTBGBShBLsB9gEcAjgCwFlglQZBfLCSoRIXuwFj7Ph1RZ1bhTF27rqiHsxijM3uTajHfM21q4p6OIox9u1VRX1zGGPs5RcT6qX1GGOv702o59ajzH56ySeZqZE8cy1AyuzTvQmU2cwFBWW2/6T/+8lJBWPs7FVFvbgeQyizt88oHc3KKaPrVzN1ZXzLzCwchciMce6Nph/gWWO4Gi5k4YS0OpPpT6fTqb6+TCrV15/u6+nJZDL9p6TwGYl9I4XOS1/EcS3GRATDyiWzgypSC5N4FGWUUq5IzEcbcYWpT5NnU9nRvCJuxV5s+EqOosyOX9p8Hghbt+panjbr06Zh6d3kFXWLdvhY8spGTr8Jzp14x80Q9VekFAPeXpFa6/j4fLQJVwbB+VGWpkxTNGAMI6neVMbFR26OO12R7mLAl421yl0wjYmiV0fNd/B1I5qlUcn2DNuiKSuvOzSY6qRJzdK6yfaKulM2XJ28ok52oaBbrvGEvgAXzZhINrEwl8ZDIoYRDA+mOoWMkqpyJqLBSfBukUTirdgwy6IoK0cOwY1e96Q6xYKJJ0UXtvEWZLPMr+eV8eXAVQuXhbQuxFvEbTdiBqqE7OKPwF8DvilDtkOTtqOTpzkTuud2+4oBsq2cTiO2bRUMRyfNytMmy9VzHm0ra84kaY5OtkWaaZJd8DMwKUbxPrEBlWQji/LweQj5TYeQwR6+NtBCnXYA8UQ0hpEuZL9sxviJKMNoV4Tt/xiEfwqz+eeBt4kW5EmFyVx6MOTrUU73ZlxR8+Ptoi1gjgSAoAMH3eH4glmRRYh3CFoGsqL2tQDzAvDCNk9zgpuWi4ap0/050yi5OhkuTZV6aXtRp1xRz+2ismZ4LhVshzRypizLsCZo0dezydSsfDe5hp89wyO3pFt5lzTKFf3sija8ZT6awCa9yv9YUbPypu4EV4qyV0Z4XDQEL4wdG1HDycvwT63NC3x0ozFRpFHH789tu6bHbcfyi2NOd/sl8ruzYDiuR45d7qXRqqY6HI5ddsnw/GvaFuVs28zbZUusqlsBYuHJDf6onwavbNc5r6uj96/u0uNTrkdawdOdwOTPaxA0uXrOtvLkeprjuaS5dZ5+jurunRZLh5LjUWnRlrlhGfA7K1I7A44HFzHLzHX6gaU7id9dkfoZ8M6K1BE4xxadl1s4Qe9lUpNu+um/1Y4bYiIYy3gFGMrs5O+qCtjYsQLxN6jVFbv4GlSTq1mUxz/6C1YdkfQSpOAq4udQi6dm82P7WXoV5qT8nnAokIHsXPh76Y/wPIwHCwVDHe+EG3xLaHchm/CfoVBvtvngAV8+G2ovBPL1UHpPmIaSH0qh/1kuPHSs9blbp7K19/9U1ry15DuHT2c21M7/ltzrp3PNd+9lF5hZdgxKRy/DU/GtmpGn7f7Ie/sADkCz/HBjT+X9oXfh9Je+zA3tlEAaO7sHhgUDRar+N0nBIGRhI2yBMShCCZ6M/DkA10/lkA==",
           "build": "moonkin",
           "race": "RaceHighOrderSkyborne",
           "dps": {
@@ -18848,7 +18966,7 @@
         },
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl9oHOUW3zM72f1ytk1mv156J9+9SU5yb0rYJnGzyWpsH7KNKK00pLbFYhHMZHc2O3Yzs8xMXCM+tFaxPhgsiNCiUNI+lKKi60tb1Ip/oP4pFKE+CFqpL4K1pBaLBNrKN5uNmxqwD+p52PnmnN/5zfnOPxb/y0ADHQi6YRwKUIK9AAcAjgAcB+AssCpDIN5fzWJaTOwFjLJTtzR9fg1G2cVbmn44g1E2tz+un5Samzc0/VgEo+zoTU1/fQSj7KUX4/rVjRhlr+2P6xc3osrevaFhlM3WSJ6pIlX2yf44qmz2soYqO3hG/n58RiIv3ND0KxsxhCp787zW2aKdtbp/KiavT2ybnYMT0DBrXTza/B08a41Uw4UMnFbWptMDqVR/sr8/nUz2Dwz09/am0+mBs0r4vMK+VkKXlM9juB6jogHD2tViJ1WUVqbwCKqoJD0RX4g04aqiOUO+Q2XX8Au4Hfuw8Us1gio7dXXrJSBs224aOdpqzhQt2+whv2DatEtiyS9bWfMOOHfj/+6EaKCiJBnwjorSVsfHFyLNuDoITkZZmi4WRSNGsSHZl0x7+Midcacqyl0M+IqxVrnzRWuy4NdR8118w6hhG1RyfMuxadrOmS4NJbtoyrCNHnL8gumWLc8kv2CSk8+btmc9YS7CRQvGE80szJWJkIhiA4aHkl1CRUXXOROR4CR4j0gg8TZsnGMRVLXjR+B2r3uSXWLRxBOiG9t5K7I5Jut5fWIlcNXCVaFsCPFW8Z/bMYNVQnble+CvAt+SJselKcc1yTfcSdP3eqRikBw7a9Ko49h5yzXJsHO0xfbMrE87yoY7RYZrkmOTUSySk5cZmBJjeJ/YhFqiiUV4+BKEZNMhpLGXrw+0UKcdRDwdiWJDN7Ift2LsdIRhpLuBHfwIhDyF2cLzwNtFK/KExlSuPBiSelRTfWlP1Px4h2gPmBsCQNCBQ95IbNGsqSLEOwWtAFlV+1qAeQF4fodvuMFNywWraNL92aJV8kyyPJou9dHOgknZgpndQ2XD8j3KOy4Z5E7btmVP0pKv71DRsHM95Fkye5ZPXsm0cx4ZlC3I7Ip2/NdCJI7NZpX/sYJh54qmG1wpwl4e5THRGLwwdnJUDyeuwZ+1Ns/zsc3WZIHGXNmfO/bMTDiuLYtTnOmRJZLdmbdczyfXKffRWFVTHQ7XKXtk+fKajk1ZxynmnLIt1tStALH45BZ/VKbBLzt1zhvq6OXVPXp82vPJyPumG5jkvAZBk2dmHTtHnm+4vkeGV+cpc1R375RYPpQcTyhLtvRty4D/v6J0MOB4eAmzwlynHli+k/jdFWWAAe+qKJ2Bc3TJeaWFE/ReOjnlpZ7+Q+24JSaDsYxVgKHKzvyi64BNnasQf4ZaXbGbr0M9sZZFeOzD32HVEUktQwquI34GtXhqNhnbD8orMK/k9oVDgQxm5sPfKr+GF2AiWCgY6nwr3Cgtob35TFw+Q6G+TMvhQ1I+He7IB/LVcGpfmIYTHyihf1guP3Sy7bl/T2dq73+rrHtj2XeOnUtvqp3/KrlXpnPdN+9kFplZZhxKJ67BU7HthpWjnXLk/QMAh6BFfbipt/Le8Ntw7gsp88O7FVDGL+yDEcFAU6r/TZIwBBnYDNtgHApQgifV3wYAwRXlrA==",
+          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPBgsitCiUtA+lqOj60ha14gfUj0IR6oOglfoiWEtqsUigrcxsNm5qwDyo52Hnzjm/85tzzxeLdzJQQAWCLhiDIpRgL8ABgCMAxwE4C6zSIIgPV7O4Ehd7AWPs1C1FnVuDMXbxlqIezmKMze5PqCd9zc0binosijF29KaivjmMMfbKywn16kaMsTf2J9SLG1Fm799QMMZmaiTPVZEy+2x/AmU2c1lBmR084/9+esZHXrihqFc2Yghl9vZ5paNZOWt0/WKmro9vm5mFExCZMS4ebfoBnjeGq+FCFk5LazOZ/nS6L9XXl0ml+vr7+3p6MplM/1kpfF5i30qhS9KXcVyPMRHBsHLV7KCK1MIkHkUZpZQrEvPRRlxl6tPk2VR2NK+I27EXG76WoyizU1e3XgLC1u26lqet+rRpWHo3eUXdol0+lryykdNXwLkb71oJUX9FSjHg7RWptY6Pz0ebcHUQnB9laco0RQPGMJLqTWVcfGxl3OmKdA8DvmysVe6CaUwUvTpqvotvGNEsjUq2Z9gWTVl53aHBVCdNapbWTbZX1J2y4erkFXWyCwXdco2n9AW4aMZEsomFuTQeEjGMYHgw1SlklFSVMxENToJ3iyQSb8WGWRZFWTl+BG73ui/VKRZMPCm6sI23IJtlfj2vjy8Hrlq4LKQNId4i7rgdM1AlZFd+BP468C0Zsh2atB2dPM2Z0D2321cMkG3ldBqxbatgODppVp62WK6e82hHWXMmSXN0si3STJPsgp+BSTGKD4hNqCQbWZSHL0HIbzqEDPbw9YEW6rQDiKejMYx0Ift5K8ZPRxlGuyLs4Ccg/FOYzb8IvE20IE8qTObSwyFfj3K6N+OKmh9vF20BcyQABB046A7HF8yKLEK8Q9AykFW1rwWYl4AXdniaE9y0XDRMnR7MmUbJ1clwaarUSzuLOuWKem4PlTXDc6lgO6SRM2VZhjVBi76eTaZm5bvJNfzsGR65Jd3Ku6RRruhnV7Th/+ajCWzSq/xPFDUrb+pOcKUoe3WEx0VD8MLYyRE1nLwGf9favMBHNxsTRRp1/P7csWd63HYsvzjmdLdfIr87C4bjeuTY5V4arWqqw+HYZZcMz7+mbVHOts28XbbEmroVIBae3OCP+2nwynad84Y6ev/qLj055XqkFTzdCUz+vAZBk6vnbCtPrqc5nkuaW+fp56ju3mmxdCg5npAWbZnblgG/uyK1M+B4eBGzzFynH1q6k/i9FamfAe+sSB2Bc2zRebmFE/ReJjXppp/9S+24ISaCsYxXgKHMzvymqoCNHasQf4VaXbGLr0M1uZZFefzjP2HVEUkvQQquIn4BtXhqNj+2n6TXYE7K7wuHAhnIzoW/l34Pz8N4sFAw1PFOuMG3hPYWsgn/GQr1ZpsPH/Ll86H2QiDfDKX3hWko+ZEU+o/l8iMnW1/4/1S29v6vyrq3lnzn2LnMptr5n5L7/XSu++697AIzy45B6cQ1eCa+XTPytNMfee8AwCFolh9t7Kl8MPQunPvKl7mh3RJIYxf2wbBgoEjV/yYpGIQsbIZtMAZFKMHTkT8GAMEW5a0=",
           "build": "dreamstate",
           "race": "RaceWindshaperSkyborne",
           "dps": {
@@ -18866,7 +18984,7 @@
       "rows": [
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXFB9aq1gfjBZEaFEosQ+lqOj60ha04gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgD8B+gMMARwE4C6zSIIj3V7K4Ehd7AGPsxA1FnVuFMXb+hqIeymKMze5LqMd9zfVrinokijH2zTVFfWMYY+ylFxLq5fUYY6/tS6jn16PMfnzRJ5mpkTx9PUDK7JN9CZTZzEUFZXbglP/78SkFY+zcNUW9tB5DKLO3ziodzcppo+sXM3V1fMvMLByDyIxx/vWm7+EZY7gaLmThpLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izE5c3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw/DzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwW+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxZDSGkS5kP2/G+Mkow2hXhB34CIR/CrP554C3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APM88MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGUvj/C4aAheGDs+ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcdj0qItc9My4HdWpHYGHA8tYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt30U3+pHTfERDCW8QowlNmp31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9ArMSfm94VAgA9m58HfS7+F5GA8WCoY63g43+JZQdnc24T9Dod5s86GDvnw61F4I5Kuh9N4wDSU/kEL/sVx86Hjrs/+fytbe/1VZ8+aS7xw5k9lQO/9Tcq+fzjXfvptdYGbZMSgduwK741s1I0/b/ZH39gMchGb54caeyntD78CZL3yZG9opgTR2bi8MCwaKVP1vkoJByMJG2AJjUIQSPCn/MQCRaOVk",
+          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXFB9aq1gfjBZEaFEosQ+lqOj60ha04gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgD8B+gMMARwE4C6zSIIj3V7K4Ehd7AGPsxA1FnVuFMXb+hqIeymKMze5LqMd9zfVrinokijH2zTVFfWMYY+ylFxLq5fUYY6/tS6jn16PMfnzRJ5mpkTx9PUDK7JN9CZTZzEUFZXbglP/78SkFY+zcNUW9tB5DKLO3ziodzcppo+sXM3V1fMvMLByDyIxx/vWm7+EZY7gaLmThpLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izE5c3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw/DzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwW+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxZDSGkS5kP2/G+Mkow2hXhB34CIR/CrP554C3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APM88MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGUvj/C4aAheGDs+ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcdj0qItc9My4HdWpHYGHA8tYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt30U3+pHTfERDCW8QowlNmp31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9ArMSfm94VAgA9m58HfS7+F5GA8WCoY63g43+JZQdnc24T9Dod5s86GDvnw61F4I5Kuh9N4wDSU/kEL/sVx86Hjrs/+fytbe/1VZ8+aS7xw5k9lQO/9Tcq+fzjXfvptdYGbZMSgduwK741s1I0/b/ZH39gMchGb54caeyntD78CZL3yZG9opgTR2bi8MCwaKVP1vkoJByMJG2AJjUIQSPBn5YwCRaeVl",
           "build": "moonkin",
           "race": "RaceWindshaperSkyborne",
           "dps": {
@@ -18877,7 +18995,7 @@
         },
         {
           "gear_source": "searched",
-          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xIfQDTig40kxgSiCSk8EKJG1xcgKsafBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwB2A9wGOAYAGeBVRoE8dFKFlfiYg9gjJ28qahzqzDGLtxU1ENZjLHZfQn1hK+5cV1Rj0Yxxo7cUNS3hjHGXn0loV5ZjzH25r6EemE9yuyD6wrG2EyN5PkqUmaf70ugzGYuKSizA6f9389O+8jz1xX18noMoczeOad0NCtnjK5fzdS18S0zs3AcIjPGhSNNP8ILxnA1XMjCKWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbyyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXYYbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/gbwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIp6IxjHQh+2Uzxk9FGUa7IuzApyD8U5jNvwS8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZiXgRe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9NsLjoiF4YezEiBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPS4u2zC3LgN9bkdoZcDy0iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/2tdtwQE8FYxivAUGanf1dVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0uswJ+X3hkOBDGTnwj9If4TnYTxYKBjqeDfc4FtC2d3ZhP8MhXqzzYcO+vLFUHshkG+H0nvDNJT8WAr9z3LpsROtL945la29/6ey5u0l3zl6NrOhdv635EE/nWu+fz+7wMyyY1A6fhV2x7dqRp62+yPv7Qc4CM3y4409lQ+H3oOzX/syN7RTAmns/F4YFgwUqfrfJAWDkIWNsAXGoAgleFb+cwByoeWA",
+          "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xIfQDTig40kxgSiCSk8EKJG1xcgKsafBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwB2A9wGOAYAGeBVRoE8dFKFlfiYg9gjJ28qahzqzDGLtxU1ENZjLHZfQn1hK+5cV1Rj0Yxxo7cUNS3hjHGXn0loV5ZjzH25r6EemE9yuyD6wrG2EyN5PkqUmaf70ugzGYuKSizA6f9389O+8jz1xX18noMoczeOad0NCtnjK5fzdS18S0zs3AcIjPGhSNNP8ILxnA1XMjCKWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbyyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXYYbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/gbwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIp6IxjHQh+2Uzxk9FGUa7IuzApyD8U5jNvwS8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZiXgRe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9NsLjoiF4YezEiBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPS4u2zC3LgN9bkdoZcDy0iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/2tdtwQE8FYxivAUGanf1dVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0uswJ+X3hkOBDGTnwj9If4TnYTxYKBjqeDfc4FtC2d3ZhP8MhXqzzYcO+vLFUHshkG+H0nvDNJT8WAr9z3LpsROtL945la29/6ey5u0l3zl6NrOhdv635EE/nWu+fz+7wMyyY1A6fhV2x7dqRp62+yPv7Qc4CM3y4409lQ+H3oOzX/syN7RTAmns/F4YFgwUqfrfJAWDkIWNsAXGoAgleDby5wByouWB",
           "build": "dreamstate",
           "race": "RaceWindshaperSkyborne",
           "dps": {
@@ -18895,7 +19013,7 @@
     {
       "race": "RaceNightElf",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrKIEhe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnpT/GAAz6+XW",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrKIEhe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnoz8MQAz7OXX",
         "gear": [
           {
             "quality": "epic",
@@ -18957,7 +19075,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -19141,7 +19259,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -19473,7 +19591,7 @@
     {
       "race": "RaceHighOrderSkyborne",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVjJU4mI3YIwdv6Goc6swxs7fUNSDWYyx2b0J9ZivuX5NUQ9HMca+uaaobw5jjL38YkK9vB5j7PW9CfX8epTZjy/5JDM1kmeuB0iZfbI3gTKbuaigzPaf9H8/PqlgjJ27pqiX1mMIZfb2WaWjWTltdP1ipq6Ob5mZhaMQmTHOv9H0PTxrDFfDhSyckFZnMv3pdDrV15dJpfr60309PZlMpv+0FD4rsa+l0AXp8ziuxZiIYFi5bHZQRWphEo+ijFLKFYn5aCOuMPVp8mwqO5pXxK3Yiw1fylGU2fHLmy8AYetWXcvTZn3aNCy9m7yibtEOH0te2cjpt8C5E++4FaL+ipRiwNsrUmsdH5+PNuHKIDg/ytKUaYoGjGEk1ZvKuPjIrXGnK9JdDPiysVa5C6YxUfTqqPkOvm5EszQq2Z5hWzRl5XWHBlOdNKlZWjfZXlF3yoark1fUyS4UdMs1ntAX4KIZE8kmFubSeEjEMILhwVSnkFFSVc5ENDgJ3i2SSLwVG2ZZFGXlyCG42eueVKdYMPGk6MI23oJslvn1vDq+HLhq4bKQ1oV4i7jtZsxAlZBd+gH4a8A3Zch2aNJ2dPI0Z0L33G5fMUC2ldNpxLatguHopFl52mS5es6jbWXNmSTN0cm2SDNNsgt+BibFKN4nNqCSbGRRHr4AIb/pEDLYw9cGWqjTDiCeiMYw0oXs580YPxFlGO2KsP0fgfBPYTb/PPA20YI8qTCZSw+GfD3K6d6MK2p+vF20BcyRABB04KA7HF8wK7II8Q5By0BW1L4WYF4AXtjmaU5w03LRMHW6P2caJVcnw6WpUi9tL+qUK+q5XVTWDM+lgu2QRs6UZRnWBC36ejaZmpXvJtfws2d45JZ0K++SRrmin13Rhv+bjyawSa/yP1bUrLypO8GVouyVER4XDcELY8dG1HDyCvxda/MCH91oTBRp1PH7c9uu6XHbsfzimNPdfon87iwYjuuRY5d7abSqqQ6HY5ddMjz/mrZFOds283bZEqvqVoBYeHKDP+qnwSvbdc7r6uj9q7v0+JTrkVbwdCcw+fMaBE2unrOtPLme5nguaW6dp5+jununxdKh5HhUWrRlbloG/M6K1M6A48FFzDJznX5g6U7id1ekfga8syJ1BM6xReflFk7Qe5nUpJt++i+144aYCMYyXgGGMjv5m6oCNnasQPwVanXFLr4G1eRqFuXxD/+EVUckvQQpuIr4GdTiqdn82H6SXoU5Kb8nHApkIDsX/k76PTwP48FCwVDHO+EG3xI65WQT/jMU6s02Hzzgy6dD7YVAvhpK7wnTUPKUFPqP5eJDx1qf+/9Utvb+r8qat5Z85/CZzIba+Z+Se/10rvn2vewCM8uOQenoFXgqvlUz8rTdH3lvH8ABaJYfbuypvD/0Lpz5wpe5oZ0SSGPn9sCwYKBI1f8mKRiELGyELTAGRSjBk/IfAwBeseXb",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVjJU4mI3YIwdv6Goc6swxs7fUNSDWYyx2b0J9ZivuX5NUQ9HMca+uaaobw5jjL38YkK9vB5j7PW9CfX8epTZjy/5JDM1kmeuB0iZfbI3gTKbuaigzPaf9H8/PqlgjJ27pqiX1mMIZfb2WaWjWTltdP1ipq6Ob5mZhaMQmTHOv9H0PTxrDFfDhSyckFZnMv3pdDrV15dJpfr60309PZlMpv+0FD4rsa+l0AXp8ziuxZiIYFi5bHZQRWphEo+ijFLKFYn5aCOuMPVp8mwqO5pXxK3Yiw1fylGU2fHLmy8AYetWXcvTZn3aNCy9m7yibtEOH0te2cjpt8C5E++4FaL+ipRiwNsrUmsdH5+PNuHKIDg/ytKUaYoGjGEk1ZvKuPjIrXGnK9JdDPiysVa5C6YxUfTqqPkOvm5EszQq2Z5hWzRl5XWHBlOdNKlZWjfZXlF3yoark1fUyS4UdMs1ntAX4KIZE8kmFubSeEjEMILhwVSnkFFSVc5ENDgJ3i2SSLwVG2ZZFGXlyCG42eueVKdYMPGk6MI23oJslvn1vDq+HLhq4bKQ1oV4i7jtZsxAlZBd+gH4a8A3Zch2aNJ2dPI0Z0L33G5fMUC2ldNpxLatguHopFl52mS5es6jbWXNmSTN0cm2SDNNsgt+BibFKN4nNqCSbGRRHr4AIb/pEDLYw9cGWqjTDiCeiMYw0oXs580YPxFlGO2KsP0fgfBPYTb/PPA20YI8qTCZSw+GfD3K6d6MK2p+vF20BcyRABB04KA7HF8wK7II8Q5By0BW1L4WYF4AXtjmaU5w03LRMHW6P2caJVcnw6WpUi9tL+qUK+q5XVTWDM+lgu2QRs6UZRnWBC36ejaZmpXvJtfws2d45JZ0K++SRrmin13Rhv+bjyawSa/yP1bUrLypO8GVouyVER4XDcELY8dG1HDyCvxda/MCH91oTBRp1PH7c9uu6XHbsfzimNPdfon87iwYjuuRY5d7abSqqQ6HY5ddMjz/mrZFOds283bZEqvqVoBYeHKDP+qnwSvbdc7r6uj9q7v0+JTrkVbwdCcw+fMaBE2unrOtPLme5nguaW6dp5+jununxdKh5HhUWrRlbloG/M6K1M6A48FFzDJznX5g6U7id1ekfga8syJ1BM6xReflFk7Qe5nUpJt++i+144aYCMYyXgGGMjv5m6oCNnasQPwVanXFLr4G1eRqFuXxD/+EVUckvQQpuIr4GdTiqdn82H6SXoU5Kb8nHApkIDsX/k76PTwP48FCwVDHO+EG3xI65WQT/jMU6s02Hzzgy6dD7YVAvhpK7wnTUPKUFPqP5eJDx1qf+/9Utvb+r8qat5Z85/CZzIba+Z+Se/10rvn2vewCM8uOQenoFXgqvlUz8rTdH3lvH8ABaJYfbuypvD/0Lpz5wpe5oZ0SSGPn9sCwYKBI1f8mKRiELGyELTAGRSjBk5E/BgBesuXc",
         "gear": [
           {
             "quality": "epic",
@@ -19535,7 +19653,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -19719,7 +19837,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -20051,7 +20169,7 @@
     {
       "race": "RaceTauren",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrKYEhe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnpT/GABFB+XY",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrKYEhe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnoz8MQBFCOXZ",
         "gear": [
           {
             "quality": "epic",
@@ -20113,7 +20231,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -20297,7 +20415,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -20629,7 +20747,7 @@
     {
       "race": "RaceWindshaperSkyborne",
       "set": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnpT/GABnP+Xc",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnoz8MQBnQOXd",
         "gear": [
           {
             "quality": "epic",
@@ -20691,7 +20809,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -20875,7 +20993,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -21479,7 +21597,7 @@
       "name": "Moonkin",
       "purpose": "Use the upstream Moonkin allocation for sustained caster damage.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnpT/GABnP+Xc",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1oHNUX3zM7u3tztk1mb//0P7ma5CSaErZJ3GyyGtuHbCNKKw2pbbFYBDPZnc2OncwsMxPXiA+tVawPRgsitCiU2IdSVHR9aQva4gfUj0IR6oOolYogWEtqsUigrcxsNm5qwD6o52Hnzjm/85tzzxeLtzNQQAWCLhiDIpRgN8A+gEMARwA4C6zSIIgPVrK4Ehe7AWPs+A1FnVuFMXb+hqIezGKMze5NqMd8zfVrino4ijH2zTVFfXMYY+zlFxPq5fUYY6/vTajn16PMfnzJJ5mpkTxzPUDK7JO9CZTZzEUFZbb/pP/78UkFY+zcNUW9tB5DKLO3zyodzcppo+sXM3V1fMvMLByFyIxx/o2m7+FZY7gaLmThhLQ6k+lPp9Opvr5MKtXXn+7r6clkMv2npfBZiX0thS5In8dxLcZEBMPKZbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Uo6izI5f3nwBCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvwXOnXjHrRD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsVHbo07XZHuYsCXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8YS+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw7BzV73pDrFgoknRRe28RZks8yv59Xx5cBVC5eFtC7EW8RtN2MGqoTs0g/AXwO+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvE+sQGVZCOL8vAFCPlNh5DBHr420EKddgDxRDSGkS5kP2/G+Ikow2hXhO3/CIR/CrP554G3iRbkSYXJXHow5OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMC8MI2T3OCm5aLhqnT/TnTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNvzffDSBTXqV/7GiZuVN3QmuFGWvjPC4aAheGDs2ooaTV+DvWpsX+OhGY6JIo47fn9t2TY/bjuUXx5zu9kvkd2fBcFyPHLvcS6NVTXU4HLvskuH517Qtytm2mbfLllhVtwLEwpMb/FE/DV7ZrnNeV0fvX92lx6dcj7SCpzuByZ/XIGhy9Zxt5cn1NMdzSXPrPP0c1d07LZYOJcej0qItc9My4HdWpHYGHA8uYpaZ6/QDS3cSv7si9TPgnRWpI3COLTovt3CC3sukJt3003+pHTfERDCW8QowlNnJ31QVsLFjBeKvUKsrdvE1qCZXsyiPf/gnrDoi6SVIwVXEz6AWT83mx/aT9CrMSfk94VAgA9m58HfS7+F5GA8WCoY63gk3+JbQKSeb8J+hUG+2+eABXz4dai8E8tVQek+YhpKnpNB/LBcfOtb63P+nsrX3f1XWvLXkO4fPZDbUzv+U3Ounc82372UXmFl2DEpHr8BT8a2akaft/sh7+wAOQLP8cGNP5f2hd+HMF77MDe2UQBo7tweGBQNFqv43ScEgZGEjbIExKEIJnoz8MQBnQOXd",
         "gear": [
           {
             "quality": "epic",
@@ -21541,7 +21659,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -21725,7 +21843,7 @@
               {
                 "category": "crafted",
                 "profession": "Tailoring",
-                "binding": "unknown",
+                "binding": "BoE",
                 "spell_id": 22866
               }
             ],
@@ -22290,7 +22408,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -22458,7 +22576,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 22927
                 }
               ],
@@ -23638,7 +23756,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19086
                 }
               ],
@@ -23884,7 +24002,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19079
                 }
               ],
@@ -24268,7 +24386,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12068
                 }
               ],
@@ -24388,7 +24506,11 @@
               "enchant_name": "Mystic Rugged Armor Kit",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259906,
+                  "npc": "Darlissa"
                 }
               ],
               "restrictions": [],
@@ -24506,7 +24628,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292924
                 }
               ],
@@ -24720,6 +24842,77 @@
               "tps_pct": -1.2499245357487032,
               "mana_left_pct": -35.253741886259334,
               "mana_left_delta": -1557.1190000000001,
+              "seconds_oom_delta": 0
+            }
+          },
+          {
+            "item": {
+              "quality": "uncommon",
+              "icon": "inv_boots_05",
+              "identical": [
+                {
+                  "quality": "uncommon",
+                  "icon": "inv_boots_plate_08",
+                  "id": 15435,
+                  "random_suffix_id": 12734,
+                  "suffix_name": "of Magic",
+                  "name": "Supreme Shoes of Magic",
+                  "armor_type": "ArmorTypeLeather",
+                  "sources": [
+                    {
+                      "category": "unknown"
+                    }
+                  ],
+                  "restrictions": []
+                }
+              ],
+              "stats": {
+                "StatArmor": 56,
+                "StatHealingPower": 25,
+                "StatSpellDamage": 25
+              },
+              "armor_type": "ArmorTypeCloth",
+              "enchant_spell_id": 1254770,
+              "slot": "ItemSlotFeet",
+              "id": 10247,
+              "random_suffix_id": 12734,
+              "suffix_name": "of Magic",
+              "name": "Master's Boots of Magic",
+              "ilvl": 63,
+              "enchant": 8492,
+              "enchant_name": "Mystic Rugged Armor Kit",
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ],
+              "restrictions": [],
+              "new_item": false,
+              "unsimulated_effect": false
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 961.0319871472175,
+                "Error95": 1.868450600063055,
+                "Samples": 1100
+              },
+              "tps": {
+                "Mean": 980.633481733056,
+                "Error95": 1.875417446439216,
+                "Samples": 1100
+              },
+              "mana_left": 4424.883,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": -1.322273135266816,
+              "error_pct": 0.23798949557228954,
+              "tie_with_bis": false,
+              "tps_pct": -1.3091852474499732,
+              "mana_left_pct": 0.18096443425124065,
+              "mana_left_delta": 7.992999999999483,
               "seconds_oom_delta": 0
             }
           },
@@ -25201,7 +25394,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12090
                 }
               ],
@@ -25260,7 +25453,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292932
                 }
               ],
@@ -27421,7 +27614,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 21943
                 }
               ],
@@ -27596,7 +27789,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292921
                 }
               ],
@@ -27837,7 +28030,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 26279
                 }
               ],
@@ -28916,7 +29109,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1255016
                 }
               ],
@@ -29669,7 +29862,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 12083
                 }
               ],
@@ -29729,7 +29922,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1255012
                 }
               ],
@@ -30464,7 +30657,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292920
                 }
               ],
@@ -30520,7 +30713,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19067
                 }
               ],
@@ -32717,7 +32910,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249061
                 }
               ],
@@ -32779,7 +32972,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1252362
                 }
               ],
@@ -32903,7 +33096,7 @@
                 {
                   "category": "crafted",
                   "profession": "Blacksmithing",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 16973
                 }
               ],
@@ -33409,6 +33602,60 @@
           {
             "item": {
               "quality": "epic",
+              "icon": "inv_misc_organ_01",
+              "identical": [],
+              "stats": {
+                "StatHealingPower": 40,
+                "StatIntellect": 10,
+                "StatSpellDamage": 13,
+                "StatSpirit": 11,
+                "StatStamina": 12
+              },
+              "enchant_spell_id": 1249057,
+              "slot": "ItemSlotNeck",
+              "id": 278913,
+              "name": "Umbrinoth's Heart",
+              "ilvl": 72,
+              "enchant": 8218,
+              "enchant_name": "Enchant Necklace - Spell Power",
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ],
+              "restrictions": [],
+              "new_item": true,
+              "unsimulated_effect": false
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 952.875101595878,
+                "Error95": 1.892048745472676,
+                "Samples": 1000
+              },
+              "tps": {
+                "Mean": 972.4767229674445,
+                "Error95": 1.9007614796020147,
+                "Samples": 1000
+              },
+              "mana_left": 4109.239,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": -2.174348644236923,
+              "error_pct": 0.21969918081401582,
+              "tie_with_bis": false,
+              "tps_pct": -2.130080294695902,
+              "mana_left_pct": -6.965330809687376,
+              "mana_left_delta": -307.65100000000075,
+              "seconds_oom_delta": 0
+            }
+          },
+          {
+            "item": {
+              "quality": "epic",
               "icon": "inv_jewelry_necklace_08",
               "identical": [],
               "stats": {
@@ -33515,59 +33762,6 @@
               "tps_pct": -2.207774923182071,
               "mana_left_pct": 6.9743643151629175,
               "mana_left_delta": 308.0499999999993,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
-              "icon": "inv_jewelry_necklace_05",
-              "identical": [],
-              "stats": {
-                "StatAgility": 10,
-                "StatCritRating": 21,
-                "StatExpertiseRating": 10,
-                "StatStamina": 10
-              },
-              "enchant_spell_id": 1249057,
-              "slot": "ItemSlotNeck",
-              "id": 279498,
-              "name": "Locket of Forbidden Love",
-              "ilvl": 75,
-              "enchant": 8218,
-              "enchant_name": "Enchant Necklace - Spell Power",
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ],
-              "restrictions": [],
-              "new_item": true,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 951.8367273244023,
-                "Error95": 1.8862359448930317,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 971.4923276992805,
-                "Error95": 1.8922000183499434,
-                "Samples": 1000
-              },
-              "mana_left": 3896.676,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -2.2809519538292466,
-              "error_pct": 0.2172919188430572,
-              "tie_with_bis": false,
-              "tps_pct": -2.2291496951022283,
-              "mana_left_pct": -11.777834630248895,
-              "mana_left_delta": -520.2140000000004,
               "seconds_oom_delta": 0
             }
           }
@@ -34931,7 +35125,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249069
                 }
               ],
@@ -35503,7 +35697,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -35682,7 +35876,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 23663
                 }
               ],
@@ -35742,7 +35936,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1292923
                 }
               ],
@@ -36022,7 +36216,7 @@
                 {
                   "category": "crafted",
                   "profession": "Leatherworking",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19062
                 }
               ],
@@ -37411,7 +37605,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19830
                 }
               ],
@@ -37630,7 +37824,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249107
                 }
               ],
@@ -38229,7 +38423,7 @@
                 {
                   "category": "crafted",
                   "profession": "Engineering",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 19830
                 }
               ],
@@ -38448,7 +38642,7 @@
                 {
                   "category": "crafted",
                   "profession": "Enchanting",
-                  "binding": "unknown",
+                  "binding": "BoP",
                   "spell_id": 1249107
                 }
               ],
@@ -38558,7 +38752,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 22866
                 }
               ],
@@ -39325,7 +39519,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259906,
+                  "npc": "Darlissa"
                 }
               ],
               "restrictions": [],
@@ -40114,7 +40312,7 @@
                 {
                   "category": "crafted",
                   "profession": "Tailoring",
-                  "binding": "unknown",
+                  "binding": "BoE",
                   "spell_id": 1257487
                 }
               ],
@@ -40813,7 +41011,7 @@
           },
           "race": "RaceNightElf",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlHiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPCv/OQAVJOXy",
+            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlHiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPBv5cwAVJeXz",
             "gear": [
               {
                 "quality": "epic",
@@ -40875,7 +41073,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -41402,7 +41600,7 @@
           },
           "race": "RaceHighOrderSkyborne",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKhkpc7AaMsRM3FXVuFcbYhZuKejCLMTa7N6Ee9zU3rivqkSjG2OEbivr2MMbYa68m1CvrMcbe2ptQL6xHmX14XcEYm6mRvFBFyuzzvQmU2cwlBWW2/5T/+9kpH3n+uqJeXo8hlNm755SOZuWM0fWrmbo2vmVmFo5BZMa4cLjpR3jRGK6GC1k4Ka3OZPrT6b5UX18mlerr7+/r6clkMv1npPA5iX0nhS5KX8VxLcZEBMPKFbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Ro6izE5c2XwRCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvw3OnXjP7RD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsUnbo87XZHuY8CXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8Yy+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw/BrV4PpDrFgoknRRe28RZks8yv57Xx5cBVC5eFtC7EW8Rdt2IGqoTs8k/A3wS+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvEhsQGVZCOL8vBFCPlNh5DBHr420EKddgDxZDSGkS5kv2zG+Mkow2hXhO3/FIR/CrP5l4G3iRbkSYXJXHo05OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMK8MI2T3OCm5aLhqnTwznTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNrxjPprAJr3K/1RRs/Km7gRXirLXR3hcNAQvjB0fUcPJq/BPrc0LfHSjMVGkUcfvz227psdtx/KLY053+yXyu7NgOK5Hjl3updGqpjocjl12yfD8a9oW5WzbzNtlS6yqWwFi4ckN/qSfBq9s1zmvq6P3r+7S01OuR1rB053A5M9rEDS5es628uR6muO5pLl1nn6O6u6dFkuHkuMxadGWuWUZ8HsrUjsDjgcXMcvMdfqRpTuJ31+R+hnwzorUETjHFp2XWzhB72VSk276+b/VjhtiIhjLeAUYyuzU76oK2NixAvE3qNUVu/gaVJOrWZTHP/kLVh2R9BKk4Cril1CLp2bzY/tZegPmpPyecCiQgexc+Afpj/A8jAcLBUMd74UbfEvotJNN+M9QqDfbfPCAL18MtRcC+XYovSdMQ8nTUuh/lkuPHW996c6pbO39P5U17yz5zpGzmQ21878lD/rpXPP9B9kFZpYdg9Kxq/BcfKtm5Gm7P/LePoAD0Cw/3thT+WjofTj7tS9zQzslkMbO74FhwUCRqv9NUjAIWdgIW2AMilCCZ+U/BwA/6uX3",
+            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKhkpc7AaMsRM3FXVuFcbYhZuKejCLMTa7N6Ee9zU3rivqkSjG2OEbivr2MMbYa68m1CvrMcbe2ptQL6xHmX14XcEYm6mRvFBFyuzzvQmU2cwlBWW2/5T/+9kpH3n+uqJeXo8hlNm755SOZuWM0fWrmbo2vmVmFo5BZMa4cLjpR3jRGK6GC1k4Ka3OZPrT6b5UX18mlerr7+/r6clkMv1npPA5iX0nhS5KX8VxLcZEBMPKFbODKlILk3gUZZRSrkjMRxtxhalPk2dT2dG8Im7FXmz4Ro6izE5c2XwRCFu36lqeNuvTpmHp3eQVdYt2+FjyykZOvw3OnXjP7RD1V6QUA95ekVrr+Ph8tAlXBsH5UZamTFM0YAwjqd5UxsUnbo87XZHuY8CXjbXKXTCNiaJXR8138HUjmqVRyfYM26IpK687NJjqpEnN0rrJ9oq6UzZcnbyiTnahoFuu8Yy+ABfNmEg2sTCXxkMihhEMD6Y6hYySqnImosFJ8G6RROKt2DDLoigrRw/BrV4PpDrFgoknRRe28RZks8yv57Xx5cBVC5eFtC7EW8Rdt2IGqoTs8k/A3wS+KUO2Q5O2o5OnORO653b7igGyrZxOI7ZtFQxHJ83K0ybL1XMebStrziRpjk62RZppkl3wMzApRvEhsQGVZCOL8vBFCPlNh5DBHr420EKddgDxZDSGkS5kv2zG+Mkow2hXhO3/FIR/CrP5l4G3iRbkSYXJXHo05OtRTvdmXFHz4+2iLWCOBICgAwfd4fiCWZFFiHcIWgayova1APMK8MI2T3OCm5aLhqnTwznTKLk6GS5NlXppe1GnXFHP7aKyZnguFWyHNHKmLMuwJmjR17PJ1Kx8N7mGnz3DI7ekW3mXNMoV/eyKNrxjPprAJr3K/1RRs/Km7gRXirLXR3hcNAQvjB0fUcPJq/BPrc0LfHSjMVGkUcfvz227psdtx/KLY053+yXyu7NgOK5Hjl3updGqpjocjl12yfD8a9oW5WzbzNtlS6yqWwFi4ckN/qSfBq9s1zmvq6P3r+7S01OuR1rB053A5M9rEDS5es628uR6muO5pLl1nn6O6u6dFkuHkuMxadGWuWUZ8HsrUjsDjgcXMcvMdfqRpTuJ31+R+hnwzorUETjHFp2XWzhB72VSk276+b/VjhtiIhjLeAUYyuzU76oK2NixAvE3qNUVu/gaVJOrWZTHP/kLVh2R9BKk4Cril1CLp2bzY/tZegPmpPyecCiQgexc+Afpj/A8jAcLBUMd74UbfEvotJNN+M9QqDfbfPCAL18MtRcC+XYovSdMQ8nTUuh/lkuPHW996c6pbO39P5U17yz5zpGzmQ21878lD/rpXPP9B9kFZpYdg9Kxq/BcfKtm5Gm7P/LePoAD0Cw/3thT+WjofTj7tS9zQzslkMbO74FhwUCRqv9NUjAIWdgIW2AMilCCZyN/DgA/6+X4",
             "gear": [
               {
                 "quality": "epic",
@@ -41464,7 +41662,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -41991,7 +42189,7 @@
           },
           "race": "RaceTauren",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlPiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPCv/OQAmQOX0",
+            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlPiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPBv5cwAmQeX1",
             "gear": [
               {
                 "quality": "epic",
@@ -42053,7 +42251,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -42580,7 +42778,7 @@
           },
           "race": "RaceWindshaperSkyborne",
           "set": {
-            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlfiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPCv/OQBIeOX4",
+            "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlfiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPBv5cwBIeeX5",
             "gear": [
               {
                 "quality": "epic",
@@ -42642,7 +42840,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -43303,7 +43501,7 @@
       "name": "Dreamstate",
       "purpose": "Trade one point of range and threat reduction for more mana regeneration.",
       "best": {
-        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlfiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPCv/OQBIeOX4",
+        "wowsims_link": "https://wowsims.com/forever/druid/balance/#eJy8Vl1sFFUU3jM7u3t7FtrZi8Hp1ban1ZJmaet229UKD11qNGBoikAkEhM73Z3tjkxnNjNT1xofQDTig40kxgSiCSk8EKJG1xcgKsSfBH9IiAk+mCgGX0xEUiQS0wQwM9utW2wiD+p52Llzzne+Off8ZfFuBgqoQNAFY1CEEuwG2AdwCOAoAGeBVRoE8fFKFlfiYjdgjJ24qahzqzDGLtxU1INZjLHZvQn1uK+5cV1Rj0Qxxg7fUNS3hzHGXns1oV5ZjzH21t6EemE9yuzD6wrG2EyN5IUqUmaf702gzGYuKSiz/af8389O+cjz1xX18noMoczePad0NCtnjK5fzdS18S0zs3AMIjPGhcNNP8KLxnA1XMjCSWl1JtOfTvel+voyqVRff39fT08mk+k/I4XPSew7KXRR+iqOazEmIhhWrpgdVJFamMSjKKOUckViPtqIK0x9mjybyo7mFXEr9mLDN3IUZXbiyuaLQNi6VdfytFmfNg1L7yavqFu0w8eSVzZy+m1w7sR7boeovyKlGPD2itRax8fno024MgjOj7I0ZZqiAWMYSfWmMi4+cXvc6Yp0HwO+bKxV7oJpTBS9Omq+g68b0SyNSrZn2BZNWXndocFUJ01qltZNtlfUnbLh6uQVdbILBd1yjWf0BbhoxkSyiYW5NB4SMYxgeDDVKWSUVJUzEQ1OgneLJBJvxYZZFkVZOXoIbvV6INUpFkw8Kbqwjbcgm2V+Pa+NLweuWrgspHUh3iLuuhUzUCVkl38C/ibwTRmyHZq0HZ08zZnQPbfbVwyQbeV0GrFtq2A4OmlWnjZZrp7zaFtZcyZJc3SyLdJMk+yCn4FJMYoPiQ2oJBtZlIcvQshvOoQM9vC1gRbqtAOIJ6MxjHQh+2Uzxk9GGUa7Imz/pyD8U5jNvwy8TbQgTypM5tKjIV+Pcro344qaH28XbQFzJAAEHTjoDscXzIosQrxD0DKQFbWvBZhXgBe2eZoT3LRcNEydHs6ZRsnVyXBpqtRL24s65Yp6bheVNcNzqWA7pJEzZVmGNUGLvp5Npmblu8k1/OwZHrkl3cq7pFGu6GdXtOEd89EENulV/qeKmpU3dSe4UpS9PsLjoiF4Yez4iBpOXoV/am1e4KMbjYkijTp+f27bNT1uO5ZfHHO62y+R350Fw3E9cuxyL41WNdXhcOyyS4bnX9O2KGfbZt4uW2JV3QoQC09u8Cf9NHhlu855XR29f3WXnp5yPdIKnu4EJn9eg6DJ1XO2lSfX0xzPJc2t8/RzVHfvtFg6lByPSYu2zC3LgN9bkdoZcDy4iFlmrtOPLN1J/P6K1M+Ad1akjsA5tui83MIJei+TmnTTz/+tdtwQE8FYxivAUGanfldVwMaOFYi/Qa2u2MXXoJpczaI8/slfsOqIpJcgBVcRv4RaPDWbH9vP0hswJ+X3hEOBDGTnwj9If4TnYTxYKBjqeC/c4FtCp51swn+GQr3Z5oMHfPliqL0QyLdD6T1hGkqelkL/s1x67HjrS3dOZWvv/6mseWfJd46czWyonf8tedBP55rvP8guMLPsGJSOXYXn4ls1I0/b/ZH39gEcgGb58caeykdD78PZr32ZG9opgTR2fg8MCwaKVP1vkoJByMJG2AJjUIQSPBv5cwBIeeX5",
         "gear": [
           {
             "quality": "epic",
@@ -43365,7 +43563,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
