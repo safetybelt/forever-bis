@@ -44,3 +44,20 @@ func (eq enchantEquivalence) distinct(gear []loadout) []loadout {
 func (eq enchantEquivalence) samePartition(a, b []loadout) bool {
 	return slices.EqualFunc(a, b, func(x, y loadout) bool { return eq.key(x) == eq.key(y) })
 }
+
+// A one-finalist bulk that exceeds budget sorts equipment before chunking.
+// If every variant is equivalent, only the enchant ID differs in that sort.
+// Mixed budgeted screens retain their original batches and merge order.
+func (eq enchantEquivalence) chunkedWinner(gear []loadout) []loadout {
+	key := eq.key(gear[0])
+	best := gear[0]
+	for _, g := range gear[1:] {
+		if eq.key(g) != key {
+			return gear
+		}
+		if g[eq.slot].enchant < best[eq.slot].enchant {
+			best = g
+		}
+	}
+	return []loadout{best}
+}

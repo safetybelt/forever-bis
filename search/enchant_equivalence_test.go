@@ -13,6 +13,8 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
+const enchantFixturePin = "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
+
 func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 	const normal = `{"id":31146,"swingSpeed":3}`
 	const demon = `{"mobType":"MobTypeDemon"}`
@@ -60,6 +62,7 @@ func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 				return 100
 			}
 			e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{tc.slot: items}}, score)
+			e.upstreamPin = enchantFixturePin
 			e.policy = &config.SearchPolicy{}
 			settings := fmt.Sprintf(`{"player":{"class":"Class%s","%s":{},"rotation":{"type":"TypeAPL"%s}},"encounter":{"targets":[%s]}%s}`, tc.class, tc.spec, tc.apl, tc.targets, tc.tanks)
 			if err := protojson.Unmarshal([]byte(settings), e.base); err != nil {
@@ -133,6 +136,7 @@ func TestShieldPartitionRepresentativeDuringWidening(t *testing.T) {
 		}
 	}
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+	e.upstreamPin = enchantFixturePin
 	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
 	e.selection.ScreenMargin = 0
 	sim := &shieldScreenSim{}
@@ -181,5 +185,71 @@ func TestEquivalentHandEnchantsKeepPartnersAndRangedProcs(t *testing.T) {
 	}
 	if got := eq.distinct(gear); !slices.Equal(got, want) {
 		t.Fatalf("representatives %v, want %v", got, want)
+	}
+}
+
+func TestChunkedEnchantTieAndUnauditedPin(t *testing.T) {
+	const slot = adapter.MainHand
+	it := fixtureWeapon(t, 15801, "MainHand", "Sword")
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {it}}}, nil)
+	e.id = "warlock/enchant-tie"
+	e.cfg = config.Ranking{InitialIterations: 50, MaxIterations: 1000, Finalists: 1}
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	pin, err := adapter.PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.base, _, err = pin.Read("ui/specs/warlock/dps/builds/destro.build.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.base.Encounter = &adapter.Encounter{Duration: 10, Targets: []*adapter.Target{{Level: 63}}}
+	group := selectionGroup{size: 1, candidates: 1}
+	for _, id := range []int32{1898, 803, 36} {
+		var g loadout
+		g[slot] = piece{it.Key(), id}
+		group.variants = append(group.variants, g)
+	}
+	// Three inputs exceed this budget, two inputs fit. The real chunked
+	// ranker sorts these variants by enchant before breaking the DPS tie.
+	session := adapter.SimulationSession{Identity: &adapter.SimIdentity{Fingerprint: "tie fixture"}, Directory: t.TempDir(), MaxCall: 3 * time.Second, BulkPerIteration: time.Millisecond}
+	stop, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stop()
+	if !adapter.BulkNeedsChunks(3, 1, 1) || adapter.BulkNeedsChunks(2, 1, 1) {
+		t.Fatal("fixture must cross the chunk boundary")
+	}
+	e.upstreamPin = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	ranker := e.sims.(*weaponRanking)
+	if _, err := e.screenGroup(slot, &group, 100); err != nil {
+		t.Fatal(err)
+	}
+	if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], group.variants) {
+		t.Fatalf("unaudited pin ranked %v", ranker.batches)
+	}
+	e.sims = liveSimulations{}
+	control, err := e.screenGroup(slot, &group, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.upstreamPin = pin.Commit
+	rows, err := e.screenGroup(slot, &group, 100)
+	if err != nil || len(rows) != 1 || !slices.Equal(rows, control) {
+		t.Fatalf("screen %v, full control %v, error %v", rows, control, err)
+	}
+	if pin.Commit == enchantFixturePin {
+		if rows[0].gear[slot].enchant != 36 || rows[0].score <= 0 {
+			t.Fatalf("expected Fiery Blaze on the scored finalist: %v", rows)
+		}
+		ranker.batches = nil
+		e.sims = ranker
+		if _, err := e.screenGroup(slot, &group, 100); err != nil {
+			t.Fatal(err)
+		}
+		if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], []loadout{rows[0].gear}) {
+			t.Fatalf("reduced inputs %v", ranker.batches)
+		}
 	}
 }

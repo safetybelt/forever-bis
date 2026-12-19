@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	upstreamPin  string
 	directory    string
 	selection    config.Alternatives
 	screened     map[adapter.ItemSlot]map[pool.ItemKey]bool

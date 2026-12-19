@@ -64,7 +64,7 @@ func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims simulations, mode buildSearchMode) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
-	run := &buildRun{engine: engine{directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
 	round := 0

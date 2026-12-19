@@ -10,8 +10,9 @@ func TestInactiveEnchantPin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if tree.Commit != "928ed7389919b295a2b38ba6e3596e9e9bbbc466" {
-		t.Fatal("review the proc masks, target and class gates, observable APL actions and registered spell IDs for the new simulator pin")
+	if tree.Commit != auditedEnchantPin {
+		// The static-channel contract only applies when the runtime audit is enabled.
+		return
 	}
 	seen := map[int32]bool{}
 	for _, e := range LoadItemDatabase().GetEnchants() {

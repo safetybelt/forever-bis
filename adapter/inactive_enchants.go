@@ -9,6 +9,8 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
+const auditedEnchantPin = "928ed7389919b295a2b38ba6e3596e9e9bbbc466"
+
 // At 928ed738 the generated and handwritten sim/common/{forever,classic}
 // listeners register under the effect ID and/or the following spell ID.
 // TestInactiveEnchantPin guards their static channels and the implementation pin.
@@ -20,7 +22,10 @@ var weaponProcSpells = map[int32]int32{
 // InactiveWeaponEnchants identifies effects equivalent to no enchant in this
 // solo ranking. The caller must retain a legal equivalent loadout and exclude
 // a hand proc also worn on the ranged weapon (the proc mask includes both).
-func InactiveWeaponEnchants(s *Settings, slot ItemSlot) map[int32]bool {
+func InactiveWeaponEnchants(pin string, s *Settings, slot ItemSlot) map[int32]bool {
+	if pin != auditedEnchantPin {
+		return nil
+	}
 	if slot != MainHand && slot != OffHand && slot != Ranged {
 		return nil
 	}
