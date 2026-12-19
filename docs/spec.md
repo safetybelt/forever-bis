@@ -79,7 +79,7 @@ Rules for the chain:
 - Spec, and the races that can play it. BiS is searched on the spec's default race (the one upstream presets use) and uses every item the class can equip, whatever faction or profession it needs; restricted items are flagged and the alternatives show the cost of going without them (see Restricted items). Every other eligible race is compared (see Race comparison).
 - Race to faction mapping: a config table that maps every race to Alliance or Horde, used to show which races can use a faction-flagged item. Upstream records this mapping only in TypeScript (`raceToFaction` in `ui/sim/proto/utils.ts`), so the table cites that path and the pinned commit, like a bridge value. Config validation fails if an eligible race has no faction.
 - Professions: the scenario's two professions, from its base (or `bridge` block). They are the starting professions for every sim; a searched set that needs other professions swaps them in (see Restricted items).
-- Candidate talent builds: 2 to 4 per spec, each with a name and a one-line purpose (for example "max damage" or "mana-efficient").
+- Candidate talent builds: 2 to 4 per spec, each with a name, a one-line purpose (for example "max damage" or "mana-efficient") and a `screen_group` (see Talent build screening).
 - Rotation: upstream's default APL for the spec unless a build needs its own.
 - Fight profile reference (below).
 - Raid buffs, debuffs and consumables profile reference (below).
@@ -318,10 +318,35 @@ For a set-bonus target, the start set is the winner with the bonus's lowest-scor
 
 **Talent build screening**
 
-1. Screen: sim every candidate build on the same start set (the incumbent of the spec's best build, or the preset BiS when there is none) at high precision.
-2. Builds within `search.build_screen_pct` (default 3%) of the best screened build get the full gear search.
-3. Every other build gets a local search from the best build's winner, with every kept candidate as focus. Its result is published like any build's, marked "screened" on the talent comparison, with a note that its gear was found by a shorter search.
-4. If a screened build's local search beats the best fully searched build by more than the error margin, it gets the full gear search in the same run.
+Screening shortens the search only for a build that has a clearly better variant on the same talent tree, such as Combat Sinister Strike next to Combat Venom. A stronger build on another tree never screens a build: Subtlety Rogue leading the spec doesn't screen Combat or Assassination.
+
+1. Screen groups: every talent build names its `screen_group` in the scenario config, which is its main talent tree (the tree with the most points). Config validation fails if a build has no `screen_group`. Builds are compared only with builds in their own group, and a build alone in its group is never screened.
+2. Screen: sim every candidate build on the same start set (the incumbent of the spec's best build, or the preset BiS when there is none) at high precision.
+3. In each group, the best screened build and every build within `search.build_screen_pct` (default 3%) of it get the full gear search.
+4. Every other build gets a local search from the winner of the best fully searched build in its group, with every kept candidate as focus. Its result is published like any build's, marked "screened" on the talent comparison, with `screened_from` naming the build whose winner it started from, and a note that its gear was found by a shorter search.
+5. If a screened build's local search beats the best fully searched build in its group by more than the error margin, it gets the full gear search in the same run.
+6. `run.json` records, per spec, each build's screen group, its screen result with error, and whether it got the full search or a local search (with `screened_from`), so the split can be checked against a run.
+
+The groups at the pin, from each build's talent points (tank builds included, for #7). `screen_group` is part of the talent build, so changing it changes the settings fingerprint of that spec's build targets.
+
+| Spec | Builds (`screen_group`) |
+| --- | --- |
+| Balance Druid | Moonkin, Dreamstate (Balance) |
+| Shadow Priest | Shadow, Mental Strength (Shadow) |
+| DPS Warrior | Arms (Arms); Fury, Two-handed Fury (Fury) |
+| Elemental Shaman | Elemental, Mana Tide (Elemental) |
+| Enhancement Shaman | Enhancement, Ancestral Knowledge (Enhancement) |
+| Feral Cat Druid | Cat, Hybrid (Feral Combat) |
+| Hunter | Survival Weave (Survival); Marksmanship (Marksmanship); Beast Mastery (Beast Mastery) |
+| Mage | Arcane (Arcane); Fire (Fire); Frost (Frost) |
+| Retribution Paladin | Unsealed Wrath, Holy Shock (Retribution) |
+| Rogue | Combat Sinister Strike, Combat Venom (Combat); Subtlety Death Mark (Subtlety); Assassination Mutilate (Assassination) |
+| Warlock | Demonology Fire Brand, Demonology Shadow Brand (Demonology); Destruction (Destruction); Affliction Wrack (Affliction) |
+| Feral Bear Druid | Bear, Hybrid (Feral Combat) |
+| Protection Paladin | Shieldsworn, Toughness (Protection) |
+| Protection Warrior | Balanced, Offensive (Protection) |
+
+In run 50437318232's published results, 12 of the 29 DPS builds were screened. Six of them are alone in their group and now always get the full search: Marksmanship, Beast Mastery, Arcane, Frost, Destruction and Assassination Mutilate. Combat Venom finished 3.8% ahead of Combat Sinister Strike, so it is expected to lead the Combat group and get the full search too. Combat Sinister Strike, Two-handed Fury, Demonology Shadow Brand, Holy Shock and Feral Hybrid share a group with a build that finished ahead of them, so they are expected to stay screened. Each run's screen decides the split; the screen results of that run weren't published, so this is a prediction from final results.
 
 **Weapon screen**
 
@@ -331,7 +356,7 @@ For the Assassination Rogue Mutilate build only, include the main-hand and off-h
 
 1. Form the ordinary candidates on the current gear. Match each preset dagger by item id and random suffix id in its intended hand, with all other slots and their enchants held fixed. If the exact pair is present, score it once through the ordinary path.
 2. If the exact pair is absent, try both preset daggers together on that same gear, even if another legal dagger pair survived. Use the ordinary weapon enchant choices. If either dagger is unavailable under the availability rules or the resulting loadout has no legal variant, omit the pair and continue with the ordinary candidates.
-3. Rank the legal pair alongside the ordinary candidates before choosing weapon finalists or local seeds. This adds at most one weapon pair outside the ordinary per-hand cap. A screened build earns promotion only when its measured local result beats the best fully searched result by more than the existing error margin (Talent build screening, step 4).
+3. Rank the legal pair alongside the ordinary candidates before choosing weapon finalists or local seeds. This adds at most one weapon pair outside the ordinary per-hand cap. A screened build earns promotion only when its measured local result beats the best fully searched result in its screen group by more than the existing error margin (Talent build screening, step 5).
 
 **Scheduling**
 
@@ -339,6 +364,7 @@ Targets start as soon as their inputs exist, never after a whole spec's other wo
 
 - A build's set-bonus targets start as soon as that build's winner exists, without waiting for the spec's other builds.
 - Race comparison and challenger race targets start from the build that leads the talent build screen, as soon as that build's winner exists. The spec's winning build is the one with the best mean result. If that isn't the screen leader, race comparison and challenger race targets run again on the winning build's winner (one sim per race, plus at most one local search).
+- A screened build's local search starts as soon as the fully searched builds in its screen group have winners, without waiting for other groups.
 - Each of these targets is its own job, so a slow build delays only its own targets.
 
 **Precision**
@@ -411,7 +437,7 @@ The data model always holds every configured spec and both rankings, so later re
 
 **Each talent comparison row carries**
 
-Besides the build entry fields (below), `best`, `change`, `screened` and `without_bonus`, every talent comparison row for a build other than the list's published build carries that build's own:
+Besides the build entry fields (below), `best`, `change`, `screened`, `screened_from` (only on screened rows: the id of the build whose winner its local search started from, see Talent build screening, step 4) and `without_bonus`, every talent comparison row for a build other than the list's published build carries that build's own:
 
 - `alternatives`, `alternative_slots` and `restricted_alternatives`, in the same shape as the list's top level, measured on that build's BiS on the searched race.
 - `ties`, when the build's search found tied sets.
@@ -507,7 +533,7 @@ Every spec list page (the DPS page, and each tank list page) follows this layout
 14. Size: the largest spec page and the largest build page are each under 400 KB (400,000 bytes) of uncompressed HTML. Below 640 px wide, the gear table and panels stack into one column.
 15. Build and race picker: two selects in the header, Build and Race.
    - Build lists every talent comparison build, best first, with "(screened)" after screened builds; it defaults to the page's build. The winning build is the spec page itself. Every other build has its own page, `/specs/<spec>/builds/<build id>/` (tank lists: `/specs/<spec>/<list>/builds/<build id>/`), built from its talent comparison row with every section of this layout. Choosing a build opens its page and keeps the hash.
-   - A build page's header names the build, its change from the spec's BiS ("1.84% behind Fire"), and when screened a "Screened" badge with the note "Gear found by a shorter search from <best build>'s gear". Its talent comparison table is the spec's, with the current build's row highlighted; its race comparison is the build's own. A best race on a build page has no expansion: only the winning build gets a challenger-race search (item 11), so its row says "Gear searched on <searched race>".
+   - A build page's header names the build, its change from the spec's BiS ("1.84% behind Fire"), and when screened a "Screened" badge with the note "Gear found by a shorter search from <build>'s gear", naming the build in the row's `screened_from`. Results from before `screened_from` existed name the spec's winning build, as before. Its talent comparison table is the spec's, with the current build's row highlighted; its race comparison is the build's own. A best race on a build page has no expansion: only the winning build gets a challenger-race search (item 11), so its row says "Gear searched on <searched race>".
    - Race lists every eligible race with its faction; it defaults to the searched race (the spec's default race). The choice is kept in the URL hash as `race=<race>` (lower-case, for example `#race=orc`), combined with the other hash keys as `race=orc&faction=horde&slot=...`; the searched race writes no key, and an unknown or ineligible race in the hash is ignored.
    - Choosing a race shows that race's entry from the page's race comparison: the header metric with its error, its change from the spec's BiS, and its "Open in wowsims" link; in the gear table, every slot whose enchant differs from the searched-race set shows the race's enchant, marked "Re-optimized for <race>". Items stay the same, because gear is searched only on the searched race. The faction switch is set to the race's faction and locked while a race is chosen ("Horde (Orc)"), so the faction rules of item 7 apply; choosing the searched race unlocks it and restores Any. Alternatives panels keep the rows measured on the searched race and say "Measured on <searched race>".
    - On the spec page, choosing the challenger race (item 11) shows its own BiS from `other_race_bis` in the gear table: slots whose item or enchant differs are marked "<race> BiS", and their panels say alternatives were measured for the <searched race> BiS instead of listing rows.
@@ -787,7 +813,8 @@ Tests prove two things: the code does what this spec says, and the published BiS
 | Relevance filter check (nightly workflow) | Real pools, every DPS spec, pruning with the relevance filters against the reference results: #136's full fast DPS run, logical run [49516683886](https://github.com/safetybelt/forever-bis/actions/runs/49516683886) at dec4d90 (the code merged as main 5d236b8), pin 9c28cd2. A pin bump replaces it with the bump's publish run | Pruning runs twice at the reference build's saved weights and gear: once with the filters and once with the pre-filter rules (exhaustive mode's pruning). The check fails if the pre-filter rules keep a reference BiS item and the filters drop it. If the pre-filter rules keep a top-5 row and the filters drop it, the row is listed with its replacement. The replacement is the best candidate from the filtered pool that isn't already among the surviving rows, measured as a paired swap into the reference BiS. Its gap is compared with the dropped row's gap within the error margin. Rows that the pre-filter rules also drop at those weights are counted and listed, but they don't fail the check: the check runs at the final weights only, and a real run can still find them in pruning round 1. Reference rows whose item is no longer in the pool are skipped and counted. Every DPS spec runs, whatever an earlier spec found. The full fast DPS run (M17) is the check that every BiS holds |
 | Fast vs exhaustive | Fast full search vs exhaustive mode (an exhaustive-mode run with `reference_run`; the retired `baseline-pr83` is not used), every DPS and tank spec, once before launch and after search-rule changes. Both winners are simmed again with the same code, seed and precision | Each target's gap is recorded and published; a gap over `exhaustive.alert_pct` opens exactly one issue per target, and a later run with the same gap comments on that open issue instead of opening another |
 | Unit: nightly budget | Planner downgrades on fixture estimates | Downgrades follow the stated order, stop once the estimate fits, and a target downgraded 7 nights in a row opens one issue |
-| Unit: build screening | Screening on a synthetic scoring function | Builds within the threshold get the full search; a screened build that beats them triggers its own full search |
+| Unit: build screening | Screening on a synthetic scoring function with three screen groups: a group whose second build is more than the threshold behind its leader, a group whose only build is far behind the other group's leader, and a group of two builds within the threshold | Only the first group's second build is screened; the lone build and both builds of the third group get the full search; the screened build's local search starts from its own group's winner (`screened_from`), not the spec's best build; a screened build that beats its group's best full result by more than the error margin triggers its own full search; `run.json` records each build's group, screen result and mode |
+| Unit: screen group config | Every scenario in `config/scenarios/` | Every build has a `screen_group` that matches Talent build screening's table; a build without one fails validation |
 | Unit: fingerprints | Fingerprints on fixture upstream trees, databases and configs | A change under another class's `sim/` directory leaves a class's sim fingerprint unchanged; a change under `sim/core` or an unknown `sim/` directory changes every class's; a changed item record changes only the pool fingerprints of targets with that item |
 | Unit: run planner | Mode and reason for fixture states | Every row of the Run modes table, including a stricter tank floor the incumbent meets (incremental) and fails (full), and a removed incumbent item (full) |
 | Unit: challengers | Challenger generation on fixture pools | A new set piece yields combinations reaching each reachable threshold; new weapons yield the pairings listed; unique conflicts and profession pairs are handled |
