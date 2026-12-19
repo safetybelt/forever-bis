@@ -19,8 +19,9 @@ import { fixtureIcons } from "./icons.js";
 import { build } from "./build.js";
 import { renderList } from "./gear.js";
 import { specs, upstream } from "./html.js";
+import settings from "../config/settings.json" with { type: "json" };
 import { source } from "./items.js";
-import { provenance, rankings } from "./pages.js";
+import { mainTrees, provenance, rankings } from "./pages.js";
 import { PAGE_LIMIT_BYTES } from "./page-limit.js";
 
 const site = import.meta.dirname;
@@ -469,8 +470,14 @@ test("Tier lanes retain published ranks and ties in best-tier order without a ti
 test("Tier chips name each ranked build and open its built page on the ranked race", async (t) => {
   const output = scratch(t);
   const archive = join(site, "../results/runs/49049353616");
+  // Serve a file for every spec icon so each card keeps its data-i name.
+  const iconSource = scratch(t);
+  cpSync(fixtureIcons, iconSource, { recursive: true });
+  const treeIconNames = Object.values(settings.tree_icons.value).flatMap(Object.values);
+  for (const icon of [...Object.values(settings.spec_icons.value), ...treeIconNames])
+    cpSync(join(fixtureIcons, "inv_helmet_41.jpg"), join(iconSource, icon + ".jpg"));
   for (const results of [fixture("with-tanks"), fixture("dps-only"), archive]) {
-    await build({ results, output, iconSource: fixtureIcons });
+    await build({ results, output, iconSource });
     const html = read(join(output, "index.html"));
     assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
     const { document } = parseHTML(html);
@@ -483,6 +490,22 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
     for (const card of document.querySelectorAll(".chip"))
       assert.doesNotMatch(card.textContent, /±/);
     const tiers = json(join(results, "tierlist.json"));
+    // Expected card icon: the build's main tree icon for tree_icons scenarios, else
+    // upstream's spec icon (#301).
+    const expectedIcon = (e) => {
+      const path = join(results, "specs", e.spec, "dps.json");
+      const build =
+        settings.tree_icons.value[e.spec] && existsSync(path)
+          ? json(path).talent_comparison?.find((b) => b.id === e.build)
+          : undefined;
+      const points = build?.talents.trees ?? [];
+      const most = Math.max(...points.map((t) => t.points));
+      const main = points.filter((t) => t.points === most);
+      return (
+        (main.length === 1 && settings.tree_icons.value[e.spec][main[0].name]) ||
+        settings.spec_icons.value[e.spec]
+      );
+    };
     for (const [index, role] of ["dps", "tank"].entries()) {
       const { entries, status } = tiers[role];
       const section = document.querySelectorAll("main > section:not(.hero)")[index];
@@ -493,9 +516,18 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
       if (results === archive) assert.equal(chips.length, new Set(entries.map((e) => e.spec)).size);
       for (const [i, e] of entries.entries()) {
         const chip = chips[i];
-        const [name, color] = specs[e.spec];
+        const [fullName, color] = specs[e.spec];
+        // DPS rankings drop a leading "DPS "; the tank ranking keeps full names (#301).
+        const name = role === "dps" ? fullName.replace(/^DPS /, "") : fullName;
         assert.ok(chip.matches(`a.${color}`));
         assert.equal(chip.querySelector(".spec").textContent, name);
+        if (role === "dps") assert.doesNotMatch(name, /^DPS/);
+        // A decorative spec icon sits between the rank and the name.
+        const specIcon = chip.querySelector(".rank + i.spec-icon");
+        assert.ok(specIcon, chip.outerHTML);
+        assert.equal(specIcon.getAttribute("aria-hidden"), "true");
+        assert.equal(specIcon.textContent, "");
+        assert.equal(specIcon.getAttribute("data-i"), expectedIcon(e));
         assert.equal(chip.closest(".lane").querySelector(".tier").textContent, e.tier);
         const variant =
           entries.filter((row) => row.spec === e.spec).length > 1 ? " · " + e.build_name : "";
@@ -543,6 +575,83 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
       assert.equal(Boolean(section.querySelector(".legend .screened[aria-hidden]")), screened);
     }
   }
+});
+
+test("Merged-DPS classes show their build's main talent tree icon; other specs keep the spec icon", () => {
+  const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
+  const trees = (assassination, combat, subtlety) => ({
+    talents: {
+      trees: [
+        { name: "Assassination", points: assassination },
+        { name: "Combat", points: combat },
+        { name: "Subtlety", points: subtlety },
+      ],
+    },
+  });
+  const results = {
+    rogue: {
+      talent_comparison: [
+        { id: "combat", ...trees(16, 35, 0) },
+        { id: "sub", ...trees(14, 6, 31) },
+        { id: "tied", ...trees(20, 20, 11) },
+      ],
+    },
+    // Upstream gives Priest a spec icon, so its builds never use tree icons.
+    dps_priest: { talent_comparison: [{ id: "shadow", ...trees(14, 3, 34) }] },
+  };
+  const entry = (spec, build, rank) => ({
+    spec,
+    build,
+    build_name: build,
+    rank,
+    tier: "A",
+    value: 1,
+    race: "RaceHuman",
+    searched_race: "RaceHuman",
+  });
+  tiers.dps.entries = [
+    entry("rogue", "combat", 1),
+    entry("rogue", "sub", 2),
+    entry("rogue", "tied", 3),
+    entry("rogue", "unpublished", 4),
+    entry("dps_priest", "shadow", 5),
+  ];
+  const { document } = parseHTML(
+    `<main>${rankings(tiers, { specs: {} }, undefined, tiers.dps, undefined, mainTrees(results))}</main>`,
+  );
+  const icons = Array.from(
+    document.querySelectorAll("main > section")[0].querySelectorAll(".chip i.spec-icon"),
+    (i) => i.dataset.i,
+  );
+  assert.deepEqual(icons, [
+    "ability_backstab",
+    "ability_stealth",
+    "classicon_rogue",
+    "classicon_rogue",
+    "spell_shadow_shadowwordpain",
+  ]);
+});
+
+test("Every DPS duration drops the DPS prefix and missing spec icons show the placeholder", async (t) => {
+  const output = scratch(t);
+  await build({ results: fixture("with-tanks"), output, iconSource: fixtureIcons });
+  for (const route of ["", "duration/180/", "duration/420/"]) {
+    const { document } = parseHTML(read(join(output, route, "index.html")));
+    const [dps, tank] = document.querySelectorAll("main > section:not(.hero)");
+    const names = (section) =>
+      Array.from(section.querySelectorAll(".chip .spec"), (s) => s.textContent);
+    assert.ok(names(dps).includes("Warrior") && names(dps).includes("Priest"), route);
+    assert.ok(
+      names(dps).every((name) => !name.startsWith("DPS")),
+      route,
+    );
+    assert.ok(names(tank).includes("Protection Warrior"), route);
+    // The fixture icons hold no spec icons, so every card keeps the bare placeholder.
+    const chips = document.querySelectorAll(".chip");
+    assert.equal(document.querySelectorAll(".chip i.spec-icon:not([data-i])").length, chips.length);
+  }
+  // Spec pages keep the full name.
+  contains(read(join(output, "specs/dps_warrior/index.html")), "DPS Warrior");
 });
 
 test("Build pages, comparison links and the no-script picker follow available results", async (t) => {

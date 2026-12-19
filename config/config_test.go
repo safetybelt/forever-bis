@@ -192,6 +192,100 @@ func TestPinnedCatalog(t *testing.T) {
 			t.Fatalf("Load with a missing faction: %v", err)
 		}
 	})
+	if got := settings.SpecIcons.Commit; got != wantCommit {
+		t.Errorf("spec_icons commit = %s, want %s", got, wantCommit)
+	}
+	t.Run("spec icons", func(t *testing.T) {
+		// Each case edits a fresh copy of the checked-in settings.
+		loadWith := func(t *testing.T, edit func(*projectSettings)) (*Catalog, error) {
+			t.Helper()
+			var fresh projectSettings
+			if err := readJSON(os.DirFS("."), "settings.json", &fresh); err != nil {
+				t.Fatal(err)
+			}
+			edit(&fresh)
+			dir := t.TempDir()
+			if err := os.CopyFS(dir, os.DirFS(".")); err != nil {
+				t.Fatal(err)
+			}
+			if err := writeJSON(filepath.Join(dir, "settings.json"), fresh); err != nil {
+				t.Fatal(err)
+			}
+			return Load(os.DirFS(dir), upstream)
+		}
+		icons := func(edit func(*specIconConfig)) func(*projectSettings) {
+			return func(s *projectSettings) { edit(&s.SpecIcons) }
+		}
+		trees := func(edit func(*treeIconConfig)) func(*projectSettings) {
+			return func(s *projectSettings) { edit(&s.TreeIcons) }
+		}
+		for name, tc := range map[string]struct {
+			edit func(*projectSettings)
+			want string
+		}{
+			"missing scenario":        {icons(func(c *specIconConfig) { delete(c.Value, "warlock") }), "spec_icons: scenario warlock has no icon"},
+			"invalid name":            {icons(func(c *specIconConfig) { c.Value["mage"] = "Classicon Mage" }), `spec_icons: invalid icon name "Classicon Mage" for mage`},
+			"not in class file":       {icons(func(c *specIconConfig) { c.Value["dps_warrior"] = "classicon_mage" }), "spec_icons: ui/sim/player/specs/warrior.ts does not contain wowheadIconUrl('classicon_mage'"},
+			"unknown scenario":        {icons(func(c *specIconConfig) { c.Value["holy_paladin"] = "spell_holy_holybolt" }), `spec_icons: unknown scenario "holy_paladin"`},
+			"wrong path":              {icons(func(c *specIconConfig) { c.Path = "ui/sim/player/" }), "spec_icons: expected the upstream getIcon path"},
+			"short commit":            {icons(func(c *specIconConfig) { c.Commit = c.Commit[:12] }), "spec_icons: expected the upstream getIcon path and full commit"},
+			"tree icon scenario":      {trees(func(c *treeIconConfig) { c.Value["balance_druidx"] = map[string]string{} }), `tree_icons: unknown scenario "balance_druidx"`},
+			"tree not upstream":       {trees(func(c *treeIconConfig) { c.Value["mage"]["Frostfire"] = "spell_frost_frostbolt02" }), `tree_icons: mage: "Frostfire" is not a talent tree in ui/sim/talents/trees/mage.json`},
+			"tree icon name":          {trees(func(c *treeIconConfig) { c.Value["rogue"]["Combat"] = "Ability Backstab" }), `tree_icons: rogue: invalid icon name "Ability Backstab" for Combat`},
+			"build tree without icon": {trees(func(c *treeIconConfig) { delete(c.Value["dps_warrior"], "Arms") }), "tree_icons: dps_warrior build arms: main tree Arms has no icon"},
+			"tree icon source":        {trees(func(c *treeIconConfig) { c.Source = "" }), "tree_icons: expected an https source citation"},
+		} {
+			t.Run(name, func(t *testing.T) {
+				if _, err := loadWith(t, tc.edit); err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Fatalf("Load = %v, want error containing %q", err, tc.want)
+				}
+			})
+		}
+		// Another valid icon from the same class file changes no loaded value, so
+		// no scenario, policy or fingerprint input depends on spec_icons.
+		changed, err := loadWith(t, func(s *projectSettings) {
+			s.SpecIcons.Value["dps_warrior"] = "ability_warrior_defensivestance"
+			s.TreeIcons.Value["rogue"]["Combat"] = "ability_stealth"
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		original, err := Load(os.DirFS("."), upstream)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(changed, original) {
+			t.Fatal("spec_icons or tree_icons changed the loaded catalog")
+		}
+		// Every configured build of a tree-icon scenario has an icon for its main tree.
+		var shipped projectSettings
+		if err := readJSON(os.DirFS("."), "settings.json", &shipped); err != nil {
+			t.Fatal(err)
+		}
+		for _, scenario := range original.Scenarios {
+			trees, ok := shipped.TreeIcons.Value[scenario.Spec]
+			for _, build := range scenario.Builds {
+				if !ok {
+					continue
+				}
+				tree, err := MainTree(build.Talents.Trees)
+				if err != nil || trees[tree] == "" {
+					t.Errorf("%s/%s: main tree %q (%v) has no icon", scenario.Spec, build.ID, tree, err)
+				}
+			}
+		}
+	})
+	t.Run("main tree", func(t *testing.T) {
+		if got, err := MainTree([]TalentTree{{"Arms", 18}, {"Fury", 33}, {"Protection", 0}}); got != "Fury" || err != nil {
+			t.Fatalf("MainTree = %q, %v", got, err)
+		}
+		if _, err := MainTree([]TalentTree{{"Arms", 20}, {"Fury", 20}, {"Protection", 11}}); err == nil || !strings.Contains(err.Error(), "tied main tree Arms and Fury") {
+			t.Fatalf("tie: %v", err)
+		}
+		if _, err := MainTree(nil); err == nil {
+			t.Fatal("no trees accepted")
+		}
+	})
 	dir := t.TempDir()
 	if err := catalog.WriteMetadata(dir); err != nil {
 		t.Fatal(err)

@@ -42,6 +42,55 @@
       "RaceWindshaperSkyborne": "Horde"
     }
   },
+  "spec_icons": {
+    "path": "ui/sim/player/specs/",
+    "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd",
+    "value": {
+      "balance_druid": "spell_nature_starfall",
+      "feral_cat_druid": "ability_druid_catform",
+      "feral_bear_druid": "ability_racial_bearform",
+      "hunter": "classicon_hunter",
+      "mage": "classicon_mage",
+      "protection_paladin": "ability_paladin_shieldofthetemplar",
+      "retribution_paladin": "spell_holy_auraoflight",
+      "dps_priest": "spell_shadow_shadowwordpain",
+      "rogue": "classicon_rogue",
+      "elemental_shaman": "spell_nature_lightning",
+      "enhancement_shaman": "spell_nature_lightningshield",
+      "warlock": "classicon_warlock",
+      "dps_warrior": "ability_warrior_innerrage",
+      "protection_warrior": "ability_warrior_defensivestance"
+    }
+  },
+  "tree_icons": {
+    "source": "https://www.wowhead.com/tbc/talent-calc/ (tree header icons; Arms uses ability_warrior_savageblow because Wowhead gives it Rogue Assassination's icon)",
+    "value": {
+      "hunter": {
+        "Beast Mastery": "ability_hunter_beasttaming",
+        "Marksmanship": "ability_marksmanship",
+        "Survival": "ability_hunter_swiftstrike"
+      },
+      "mage": {
+        "Arcane": "spell_holy_magicalsentry",
+        "Fire": "spell_fire_firebolt02",
+        "Frost": "spell_frost_frostbolt02"
+      },
+      "rogue": {
+        "Assassination": "ability_rogue_eviscerate",
+        "Combat": "ability_backstab",
+        "Subtlety": "ability_stealth"
+      },
+      "warlock": {
+        "Affliction": "spell_shadow_deathcoil",
+        "Demonology": "spell_shadow_metamorphosis",
+        "Destruction": "spell_shadow_rainoffire"
+      },
+      "dps_warrior": {
+        "Arms": "ability_warrior_savageblow",
+        "Fury": "ability_warrior_innerrage"
+      }
+    }
+  },
   "eligible_races": {
     "ClassWarrior": [
       "RaceHuman",

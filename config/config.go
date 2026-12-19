@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -154,6 +155,8 @@ type projectSettings struct {
 	Ranking          Ranking             `json:"ranking"`
 	EligibleRaces    map[string][]string `json:"eligible_races"`
 	RaceToFaction    raceFactionConfig   `json:"race_to_faction"`
+	SpecIcons        specIconConfig      `json:"spec_icons"`
+	TreeIcons        treeIconConfig      `json:"tree_icons"`
 }
 
 type raceFactionConfig struct {
@@ -203,6 +206,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, fmt.Errorf("settings.json: race_to_faction: %w", err)
 	}
+	if err := settings.SpecIcons.validate(upstream); err != nil {
+		return nil, fmt.Errorf("settings.json: spec_icons: %w", err)
+	}
 	var overrides []ItemOverride
 	if err := readJSON(files, "item_overrides.json", &overrides); err != nil {
 		return nil, err
@@ -238,7 +244,127 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		scenario.Alternatives = settings.Alternatives
 		catalog.Scenarios = append(catalog.Scenarios, scenario)
 	}
+	if err := settings.TreeIcons.validate(upstream, catalog.Scenarios); err != nil {
+		return nil, fmt.Errorf("settings.json: tree_icons: %w", err)
+	}
 	return catalog, nil
+}
+
+// specIconConfig cites upstream's per-spec getIcon names. The icons are display
+// only (the site reads them from settings.json), so they stay out of every fingerprint.
+type specIconConfig struct {
+	Path   string            `json:"path"`
+	Commit string            `json:"commit"`
+	Value  map[string]string `json:"value"`
+}
+
+var iconName = regexp.MustCompile(`^[a-z0-9_-]+$`)
+
+func (cfg specIconConfig) validate(upstream adapter.Presets) error {
+	if cfg.Path != "ui/sim/player/specs/" || !commitID.MatchString(cfg.Commit) {
+		return fmt.Errorf("expected the upstream getIcon path and full commit")
+	}
+	for name := range cfg.Value {
+		if !slices.ContainsFunc(specs, func(def specDefinition) bool { return def.id == name }) {
+			return fmt.Errorf("unknown scenario %q", name)
+		}
+	}
+	for _, def := range specs {
+		icon, ok := cfg.Value[def.id]
+		if !ok {
+			return fmt.Errorf("scenario %s has no icon", def.id)
+		}
+		if !iconName.MatchString(icon) {
+			return fmt.Errorf("invalid icon name %q for %s", icon, def.id)
+		}
+		file := path.Join(cfg.Path, strings.ToLower(strings.TrimPrefix(def.class, "Class"))+".ts")
+		source, err := fs.ReadFile(upstream, file)
+		if err != nil {
+			return fmt.Errorf("upstream citation: %w", err)
+		}
+		if !bytes.Contains(source, []byte("wowheadIconUrl('"+icon+"'")) {
+			return fmt.Errorf("%s does not contain wowheadIconUrl('%s'", file, icon)
+		}
+	}
+	return nil
+}
+
+// treeIconConfig maps each talent tree a build of a merged-DPS scenario can have
+// as its main tree to an icon. Upstream has no per-tree icon, so this table is
+// hand-kept (cited in Source); only the tree names are checked against upstream.
+// Display only: like spec_icons it stays out of the Catalog and every fingerprint.
+type treeIconConfig struct {
+	Source string                       `json:"source"`
+	Value  map[string]map[string]string `json:"value"`
+}
+
+func (cfg treeIconConfig) validate(upstream adapter.Presets, scenarios []Scenario) error {
+	if !strings.HasPrefix(cfg.Source, "https://") {
+		return fmt.Errorf("expected an https source citation")
+	}
+	for id, trees := range cfg.Value {
+		i := slices.IndexFunc(specs, func(def specDefinition) bool { return def.id == id })
+		if i < 0 {
+			return fmt.Errorf("unknown scenario %q", id)
+		}
+		file := path.Join("ui/sim/talents/trees", strings.ToLower(strings.TrimPrefix(specs[i].class, "Class"))+".json")
+		data, err := fs.ReadFile(upstream, file)
+		if err != nil {
+			return fmt.Errorf("upstream tree names: %w", err)
+		}
+		var upstreamTrees []struct {
+			Name string `json:"name"`
+		}
+		if err := json.Unmarshal(data, &upstreamTrees); err != nil {
+			return fmt.Errorf("upstream tree names: %w", err)
+		}
+		names := make([]string, len(upstreamTrees))
+		for i, t := range upstreamTrees {
+			names[i] = t.Name
+		}
+		for tree, icon := range trees {
+			if !slices.Contains(names, tree) {
+				return fmt.Errorf("%s: %q is not a talent tree in %s", id, tree, file)
+			}
+			if !iconName.MatchString(icon) {
+				return fmt.Errorf("%s: invalid icon name %q for %s", id, icon, tree)
+			}
+		}
+		for _, scenario := range scenarios {
+			if scenario.Spec != id {
+				continue
+			}
+			for _, build := range scenario.Builds {
+				tree, err := MainTree(build.Talents.Trees)
+				if err != nil {
+					return fmt.Errorf("%s build %s: %w", id, build.ID, err)
+				}
+				if _, ok := trees[tree]; !ok {
+					return fmt.Errorf("%s build %s: main tree %s has no icon", id, build.ID, tree)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// MainTree is the talent tree with the most points. A tie has no main tree.
+func MainTree(trees []TalentTree) (string, error) {
+	best := -1
+	for i, tree := range trees {
+		if best < 0 || tree.Points > trees[best].Points {
+			best = i
+		}
+	}
+	if best < 0 {
+		return "", fmt.Errorf("no talent trees")
+	}
+	for i, tree := range trees {
+		if i != best && tree.Points == trees[best].Points {
+			return "", fmt.Errorf("tied main tree %s and %s", trees[best].Name, tree.Name)
+		}
+	}
+	return trees[best].Name, nil
 }
 
 func (cfg raceFactionConfig) resolve(upstream adapter.Presets) (map[adapter.Race]adapter.Faction, error) {

@@ -23,7 +23,15 @@ import {
   specLink,
   specs,
 } from "./html.js";
-import { changes, methodology, provenance, rankings, recordedProfile, warnings } from "./pages.js";
+import {
+  changes,
+  mainTrees,
+  methodology,
+  provenance,
+  rankings,
+  recordedProfile,
+  warnings,
+} from "./pages.js";
 
 const site = import.meta.dirname;
 const fixtures = join(site, "fixtures", "with-tanks");
@@ -96,12 +104,21 @@ export async function build({
     const tiers = read("tierlist.json");
     const boundaries = json(join(config, "tierlist.json"));
     const dpsFight = recordedProfile(run, profiles, "fight", "raid");
-    page("", "Tier list", rankings(tiers, run, boundaries, tiers.dps, dpsFight));
+    // Each build's main talent tree picks its card icon for scenarios in tree_icons.
+    const trees = mainTrees(
+      Object.fromEntries(
+        Object.keys(run.specs)
+          .map((id) => [id, join(root, "specs", id, "dps.json")])
+          .filter(([, path]) => existsSync(path))
+          .map(([id, path]) => [id, json(path)]),
+      ),
+    );
+    page("", "Tier list", rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees));
     for (const view of tiers.fixed_dps ?? []) {
       page(
         "duration/" + view.duration_seconds,
         "Tier list",
-        rankings(tiers, run, boundaries, view),
+        rankings(tiers, run, boundaries, view, undefined, trees),
       );
     }
     page("changes", "Changes", changes(read("changes.json")));

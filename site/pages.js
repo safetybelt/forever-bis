@@ -18,14 +18,42 @@ import {
 } from "./html.js";
 
 import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
+import projectSettings from "../config/settings.json" with { type: "json" };
 import { itemLink } from "./items.js";
 
+const specIcons = projectSettings.spec_icons.value;
+const treeIcons = projectSettings.tree_icons.value;
+
+// Main talent tree (most points, no tie) of each published DPS build, keyed
+// "<spec>/<build>", for the scenarios whose cards use tree icons.
+export function mainTrees(results) {
+  const trees = {};
+  for (const [spec, result] of Object.entries(results)) {
+    if (!treeIcons[spec]) continue;
+    for (const build of result.talent_comparison ?? []) {
+      const points = build.talents?.trees ?? [];
+      const most = Math.max(...points.map((t) => t.points));
+      const main = points.filter((t) => t.points === most);
+      if (main.length === 1) trees[`${spec}/${build.id}`] = main[0].name;
+    }
+  }
+  return trees;
+}
+
+// Upstream's spec icon, or for merged-DPS scenarios the build's main tree icon.
+function cardIcon(entry, trees) {
+  return treeIcons[entry.spec]?.[trees[`${entry.spec}/${entry.build}`]] ?? specIcons[entry.spec];
+}
 // The screened mark is a CSS-drawn icon (a part-filled circle: a partial search); its
 // meaning is in its label, its title and the ranking's legend.
 const screenedMeaning = "Screened: gear found by a shorter search; may be slightly low";
 
-function tierChip(entry, list, showBuild) {
-  const [name, color] = specs[entry.spec];
+function tierChip(entry, list, showBuild, trees) {
+  const [fullName, color] = specs[entry.spec];
+  // DPS is implied on the DPS rankings; tank rankings and other pages keep full names.
+  const name = list === "dps" ? fullName.replace(/^DPS /, "") : fullName;
+  // Decorative: the spec name follows. Filled by loadIcons, like item icons.
+  const icon = `<i class="spec-icon" aria-hidden="true" data-i="${escapeHtml(cardIcon(entry, trees) ?? "")}"></i>`;
   const path = listPath(
     entry.spec,
     entry.build ? list : "dps",
@@ -37,13 +65,13 @@ function tierChip(entry, list, showBuild) {
     ? `<span class="screened" role="img" aria-label="${screenedMeaning}" title="${screenedMeaning}"></span>`
     : "";
   const preset = entry.gear_source === "pinned_preset" ? badge("Upstream preset") : "";
-  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span><span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
+  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span>${icon}<span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
   return entry.wowsims_link
     ? `<div class="tier-entry">${chip}${externalLink(entry.wowsims_link, "Wowsims")}</div>`
     : chip;
 }
 
-function tierLanes(ranking, boundaries, list) {
+function tierLanes(ranking, boundaries, list, trees) {
   const ranked = ranking.entries.toSorted((a, b) => a.rank - b.rank);
   const bySpec = Object.groupBy(ranked, (e) => e.spec);
   const perBuild = ranked.some((e) => e.build);
@@ -60,7 +88,7 @@ function tierLanes(ranking, boundaries, list) {
     }</p>` +
     rows(labels, (tier) => {
       const entries = ranked.filter((e) => e.tier === tier);
-      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
+      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1, trees)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
     })
   );
 }
@@ -70,6 +98,7 @@ export function rankings(
   boundaries = defaultBoundaries,
   selected = tiers.dps,
   legacyFight,
+  trees = {},
 ) {
   const fixed = tiers.fixed_dps ?? [];
   const views = [tiers.dps, ...fixed].sort((a, b) => a.duration_seconds - b.duration_seconds);
@@ -102,7 +131,7 @@ export function rankings(
       return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${role === "dps" ? picker + description + explanation : ""}${
         ranking.status === "pending"
           ? soon
-          : tierLanes(ranking, boundaries, role === "dps" ? "dps" : "tank-threat")
+          : tierLanes(ranking, boundaries, role === "dps" ? "dps" : "tank-threat", trees)
       }
       ${unranked.length ? `<ul class="directory">${rows(unranked, ([id, s]) => `<li>${specLink(id)}${s.status === "pending" ? " · Coming soon" : ""}</li>`)}</ul>` : ""}</section>`;
     })
