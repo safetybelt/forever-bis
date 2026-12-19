@@ -550,6 +550,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 	}
 	leaders := map[pool.ItemKey]contender{}
+	var advancing []loadout
 	for _, name := range slices.Sorted(maps.Keys(groups)) {
 		rows, err := e.screenGroup(slot, groups[name], e.measured[winner].metrics.DPS.Mean)
 		if err != nil {
@@ -560,11 +561,22 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			if prev, ok := leaders[key]; !ok || row.score > prev.score {
 				leaders[key] = row
 			}
+			if e.challenger != nil && e.challenger.checkingHands {
+				advancing = append(advancing, row.gear)
+			}
 		}
 	}
 	for key, row := range leaders {
 		if _, retained := candidates[key]; !retained {
 			candidates[key] = []loadout{row.gear}
+		}
+	}
+	// Keep the ordinary variant first on equal precise means. Policy B also
+	// needs the exact enchant advanced by each other group on this hand pass.
+	for _, g := range advancing {
+		key := g[slot].ItemKey
+		if !slices.Contains(candidates[key], g) {
+			candidates[key] = append(candidates[key], g)
 		}
 	}
 	// Pool order is also the tie-breaker for equal measured scores.

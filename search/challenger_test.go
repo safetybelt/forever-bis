@@ -13,10 +13,17 @@ import (
 
 type savedChallenger struct {
 	weaponRanking
+	groupScore       *savedGroupScore
 	answers          map[loadout]adapter.DPSMeasurement
 	shortOffHandWith piece
 	// Number of bulk requests already issued when each precise answer was read.
 	reads map[loadout]int
+}
+
+// A bulk screen can rank the same enchants differently in different groups.
+type savedGroupScore struct {
+	batch []loadout
+	row   contender
 }
 
 func (*savedChallenger) weights(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error) {
@@ -24,6 +31,18 @@ func (*savedChallenger) weights(string, *adapter.Settings, int32, []adapter.Gear
 }
 
 func (s *savedChallenger) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+	if group := s.groupScore; group != nil && slices.EqualFunc(gear, group.batch, func(spec *adapter.EquipmentSpec, g loadout) bool {
+		return fromProto(spec) == g
+	}) {
+		ordinary := s.score
+		s.score = func(g loadout) float64 {
+			if g == group.row.gear {
+				return group.row.score
+			}
+			return ordinary(g)
+		}
+		defer func() { s.score = ordinary }()
+	}
 	rows, err := s.weaponRanking.bulk(r, gear)
 	if s.shortOffHandWith.ID != 0 && len(rows) > 1 {
 		batch := s.batches[len(s.batches)-1]
@@ -51,6 +70,7 @@ func (s *savedChallenger) loadout(_ string, settings *adapter.Settings, _ config
 }
 
 type challengerFixture struct {
+	groupScore                                               *savedGroupScore
 	shortOffHandWith                                         piece
 	all                                                      catalog
 	scenario                                                 config.Scenario
@@ -97,7 +117,7 @@ func (f challengerFixture) run(t *testing.T, width float64, answers map[loadout]
 		Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1}}
 	// The staff and opening pair fill the overall and both faction cutoffs.
 	// Only the quest screen selects the proc on the second main hand.
-	sim := &savedChallenger{shortOffHandWith: f.shortOffHandWith, answers: answers, reads: map[loadout]int{}, weaponRanking: weaponRanking{score: func(g loadout) float64 {
+	sim := &savedChallenger{groupScore: f.groupScore, shortOffHandWith: f.shortOffHandWith, answers: answers, reads: map[loadout]int{}, weaponRanking: weaponRanking{score: func(g loadout) float64 {
 		switch g {
 		case f.winner:
 			return 1000
@@ -215,27 +235,81 @@ func TestChallengerPartnerReruns(t *testing.T) {
 				t.Fatalf("fixture missed equality: %+v", s)
 			}
 			for _, run := range []*buildRun{ordinary, policy} {
-				report := run.report.challenger()
-				winner, err := loadoutFromSet(report.Best)
-				if err != nil || winner != f.winner || report.Best.Metrics.DPS.Mean != 1000 {
-					t.Fatalf("incumbent changed: %+v, %v", report.Best, err)
-				}
 				want := map[loadout]float64{f.staffTie: 999.5}
 				if tc.later == 999 {
 					want[f.later] = 999
 				}
-				for _, tie := range report.Ties {
-					g, err := loadoutFromSet(tie)
-					if expected, ok := want[g]; err != nil || !ok || expected != tie.Metrics.DPS.Mean {
-						t.Fatalf("unexpected tied loadout %v at %g DPS, %v", g, tie.Metrics.DPS.Mean, err)
-					}
-					delete(want, g)
-				}
-				if len(want) != 0 {
-					t.Fatalf("missing exact tied loadouts (item, suffix, enchant): %v", want)
-				}
+				checkChallengerTies(t, run, f.winner, want)
 			}
 		})
+	}
+}
+
+func TestChallengerConfirmsDistinctGroupEnchants(t *testing.T) {
+	f := newChallengerFixture(t)
+	const mh = adapter.MainHand
+	bare := f.first
+	bare[mh].enchant = 0
+	vendor := adapter.ItemSource{Category: adapter.SourceVendor}
+	item := f.all.items[mh][bare[mh].ItemKey]
+	item.Sources = append(item.Sources, vendor)
+	f.all.items[mh][f.staffTie[mh].ItemKey].Sources = []adapter.ItemSource{vendor}
+	// The quest group advances the proc at 930 bulk DPS. The vendor group
+	// advances the same item and suffix bare at a higher bulk score.
+	f.groupScore = &savedGroupScore{[]loadout{f.staffTie, bare, f.first}, contender{bare, 950}}
+	run, sim := f.run(t, 1, map[loadout]adapter.DPSMeasurement{
+		f.winner: savedDPS(1000, 0), f.opening: savedDPS(920, 0),
+		bare: savedDPS(925, .2), f.first: savedDPS(999, .2),
+	})
+	rerun := f.firstRerun(sim)
+	for _, g := range []loadout{bare, f.first} {
+		if n, ok := sim.reads[g]; !ok || n > rerun {
+			t.Errorf("advancing enchant %d: precise read %d (present %t), first rerun %d", g[mh].enchant, n, ok, rerun)
+		}
+	}
+	s := run.challenger.decision
+	if s == nil || !s.complete || s.stop() || math.Abs(s.upper-.1) > 1e-9 || math.Abs(s.buffer-17.8) > 1e-9 {
+		t.Errorf("quest tie should force CONTINUE, got %+v", s)
+	}
+	checkChallengerTies(t, run, f.winner, map[loadout]float64{f.first: 999})
+}
+
+func TestChallengerStopKeepsRefinementEnchantTie(t *testing.T) {
+	f := newChallengerFixture(t)
+	const mh = adapter.MainHand
+	alternate := f.winner
+	alternate[mh].enchant = 1900
+	f.all.enchants[mh][alternate[mh].ID] = []*adapter.Enchant{{EffectId: 1900, ProcKind: 1}}
+	f.groupScore = &savedGroupScore{[]loadout{f.winner, alternate}, contender{alternate, 1005}}
+	run, sim := f.run(t, 1, map[loadout]adapter.DPSMeasurement{
+		f.winner: savedDPS(1000, 0), alternate: savedDPS(999.5, .2),
+		f.opening: savedDPS(920, 0), f.first: savedDPS(925, .2),
+	})
+	if n := sim.reads[alternate]; n == 0 || !slices.Equal(sim.batches[n-1], f.groupScore.batch) {
+		t.Fatal("refinement did not precisely confirm the alternate enchant")
+	}
+	if s := run.challenger.decision; s == nil || !s.stop() || f.firstRerun(sim) >= 0 {
+		t.Fatalf("expected a decisive STOP after the enchant check, got %+v", s)
+	}
+	checkChallengerTies(t, run, f.winner, map[loadout]float64{alternate: 999.5})
+}
+
+func checkChallengerTies(t *testing.T, run *buildRun, incumbent loadout, want map[loadout]float64) {
+	t.Helper()
+	report := run.report.challenger()
+	winner, err := loadoutFromSet(report.Best)
+	if err != nil || winner != incumbent || report.Best.Metrics.DPS.Mean != 1000 {
+		t.Fatalf("incumbent changed: %+v, %v", report.Best, err)
+	}
+	for _, tie := range report.Ties {
+		g, err := loadoutFromSet(tie)
+		if expected, ok := want[g]; err != nil || !ok || expected != tie.Metrics.DPS.Mean {
+			t.Fatalf("unexpected tied loadout %v at %g DPS, %v", g, tie.Metrics.DPS.Mean, err)
+		}
+		delete(want, g)
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing exact tied loadouts (item, suffix, enchant): %v", want)
 	}
 }
 
