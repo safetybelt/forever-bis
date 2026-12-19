@@ -104,6 +104,7 @@ function setupGear() {
   const faction = document.querySelector("#faction");
   const chips = Array.from(document.querySelectorAll("[data-source]"));
   let hiddenSources = new Set();
+  const sourceSummary = document.querySelector(".source-summary");
   const gear = document.querySelector(".gear");
   const panels = gear.querySelectorAll(".slot-panel");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
@@ -149,6 +150,11 @@ function setupGear() {
     const includesSource = (category) => !hiddenSources.has(category);
     for (const button of chips)
       button.setAttribute("aria-pressed", String(includesSource(button.dataset.source)));
+    if (sourceSummary)
+      sourceSummary.textContent =
+        sourcesOn.length < chips.length
+          ? `Showing ${sourcesOn.length} of ${chips.length} sources`
+          : "";
     for (const group of groups) {
       const { chip, fields, members } = group;
       const eligible = members.filter((m) => side === "Any" || !m.sides || m.sides.includes(side));

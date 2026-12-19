@@ -821,6 +821,51 @@ test("Source chips combine published group bounds and preserve the other hash ke
   assert.equal(location.hash, "#race=orc&faction=horde&slot=alt-ItemSlotHead");
 });
 
+test("Source summary counts the chips that are on and clears when all are on", () => {
+  const { document, window, location } = browser(fixture());
+  const summary = document.querySelector(".source-summary");
+  const chips = [...document.querySelectorAll("[data-source]")];
+  const total = chips.length;
+  assert.ok(total > 2);
+  assert.equal(summary.getAttribute("aria-live"), "polite");
+  assert.equal(summary.textContent, "");
+  for (const chip of chips) {
+    assert.ok(chip.querySelector("i"));
+    assert.equal(chip.querySelector(".check"), null);
+    assert.doesNotMatch(chip.textContent, /\u2713/);
+  }
+  assert.equal(document.querySelectorAll("[data-reset]").length, 0);
+  assert.ok(
+    ![...document.querySelectorAll(".sources button")].some((b) => /reset/i.test(b.textContent)),
+  );
+  chips[0].click();
+  assert.equal(summary.textContent, `Showing ${total - 1} of ${total} sources`);
+  assert.equal(chips[0].getAttribute("aria-pressed"), "false");
+  chips[0].click();
+  assert.equal(summary.textContent, "");
+  document.querySelector("[data-none]").click();
+  assert.equal(summary.textContent, `Showing 0 of ${total} sources`);
+  document.querySelector("[data-all]").click();
+  assert.equal(summary.textContent, "");
+  assert.equal(location.hash, "");
+  location.hash = "#hide=raid,pvp";
+  window.dispatchEvent(new window.Event("hashchange"));
+  assert.equal(summary.textContent, `Showing ${total - 2} of ${total} sources`);
+});
+
+test("A loaded hide hash shows the source summary", () => {
+  const { document } = browser(fixture(), "#hide=raid,pvp");
+  const total = document.querySelectorAll("[data-source]").length;
+  assert.equal(
+    document.querySelector(".source-summary").textContent,
+    `Showing ${total - 2} of ${total} sources`,
+  );
+  assert.equal(
+    document.querySelector('[data-source="raid"]').getAttribute("aria-pressed"),
+    "false",
+  );
+});
+
 test("Two clicks exclude Raid and PvP, including pinned rows only while a source is on", () => {
   const { document, location } = browser(fixture());
   for (const id of ["raid", "pvp"]) document.querySelector(`[data-source="${id}"]`).click();
