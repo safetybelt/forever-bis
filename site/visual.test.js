@@ -261,10 +261,10 @@ test("Armory text colors have at least 4.5:1 contrast on their surfaces", () => 
   }
   const variable = (name) => rgb(variables.get("--" + name));
   const blend = (fg, bg, p) => fg.map((c, i) => p * c + (1 - p) * bg[i]);
-  function check(fg, bg, label) {
+  function check(fg, bg, label, minimum = 4.5) {
     const a = luminance(fg) + 0.05,
       b = luminance(bg) + 0.05;
-    assert.ok(Math.max(a, b) / Math.min(a, b) >= 4.5, label);
+    assert.ok(Math.max(a, b) / Math.min(a, b) >= minimum, label);
   }
   function color(value) {
     return value.startsWith("#") ? rgb(value) : variable(value.match(/var\(--([\w-]+)\)/)[1]);
@@ -288,5 +288,35 @@ test("Armory text colors have at least 4.5:1 contrast on their surfaces", () => 
   )) {
     const fg = color(m[2].trim());
     check(fg, blend(fg, variable("ground"), 0.1), m[1]);
+    // An on source chip is tinted 18% with its tag color over the surface; its
+    // text and check mark are ink and its dot is the tag color (3:1 for graphics).
+    const chip = blend(fg, variable("surface"), 0.18);
+    check(variable("ink"), chip, "ink on " + m[1] + " chip");
+    check(fg, chip, m[1] + " dot", 3);
+    // An off chip has no fill: hollow dot on the page ground, muted text.
+    check(fg, variable("ground"), m[1] + " hollow dot", 3);
   }
+  check(variable("muted"), variable("ground"), "off chip text");
+});
+
+test("Source chips keep their width and show the check mark only when on", () => {
+  const css = read(join(site, "style.css"));
+  const rule = (selector) => {
+    const at = css.indexOf(selector + " {");
+    assert.ok(at >= 0, selector);
+    return css.slice(at, css.indexOf("}", at));
+  };
+  assert.match(rule(".sources .check"), /display:\s*inline-block/);
+  assert.match(rule(".sources .check"), /width:\s*[\d.]+rem/);
+  // Hidden with visibility, never display: none, so the reserved space stays.
+  assert.match(rule('.sources button[aria-pressed="false"] .check'), /visibility:\s*hidden/);
+  assert.doesNotMatch(css, /\.check[^{]*\{[^}]*display:\s*none/);
+  assert.match(rule('.sources button[aria-pressed="false"] i'), /background:\s*transparent/);
+  assert.match(
+    rule('.sources button[aria-pressed="false"] i'),
+    /box-shadow:\s*inset[^;]*var\(--tag\)/,
+  );
+  assert.match(rule('.sources button[aria-pressed="true"]'), /border-color:\s*var\(--tag\)/);
+  assert.match(rule('.sources button[aria-pressed="false"]'), /border-color:\s*var\(--line\)/);
+  assert.match(rule(".source-summary:empty"), /display:\s*none/);
 });

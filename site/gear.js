@@ -476,8 +476,8 @@ export function renderList(
     <div class="sources" role="group" aria-label="Sources"><strong>Sources</strong>${rows(
       sourceIds,
       (id) =>
-        `<button type="button" data-source="${id}" aria-pressed="true"><i class="${id}"></i>${id === "unknown" ? "Unknown" : categories[id]}</button>`,
-    )}<button type="button" data-all>All</button><button type="button" data-none>None</button></div>
+        `<button type="button" class="${id}" data-source="${id}" aria-pressed="true"><span class="check" aria-hidden="true">✓</span><i></i>${id === "unknown" ? "Unknown" : categories[id]}</button>`,
+    )}<button type="button" data-all>All</button><button type="button" data-none>None</button><span class="source-summary" aria-live="polite"></span></div>
     <div class="controls"><button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}

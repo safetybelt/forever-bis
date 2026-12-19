@@ -12,6 +12,14 @@
   --loss: #ff8181;
   --orange: #ffab5f;
   --class-color: var(--gold);
+  --raid: #d2a1fc;
+  --dungeon: #86d99d;
+  --crafted: #f0ab77;
+  --quest: #efcb77;
+  --vendor: #aac3e8;
+  --reputation: #9bd9cf;
+  --world-drop: #c4c78e;
+  --pvp: #ff9099;
   font:
     15px / 1.45 system-ui,
     sans-serif;
@@ -458,31 +466,40 @@ dd b {
   background: color-mix(in srgb, currentColor 10%, var(--ground));
 }
 .raid {
-  color: #d2a1fc;
+  color: var(--raid);
+  --tag: var(--raid);
 }
 .dungeon {
-  color: #86d99d;
+  color: var(--dungeon);
+  --tag: var(--dungeon);
 }
 .crafted {
-  color: #f0ab77;
+  color: var(--crafted);
+  --tag: var(--crafted);
 }
 .quest {
-  color: #efcb77;
+  color: var(--quest);
+  --tag: var(--quest);
 }
 .vendor {
-  color: #aac3e8;
+  color: var(--vendor);
+  --tag: var(--vendor);
 }
 .reputation {
-  color: #9bd9cf;
+  color: var(--reputation);
+  --tag: var(--reputation);
 }
 .world_drop {
-  color: #c4c78e;
+  color: var(--world-drop);
+  --tag: var(--world-drop);
 }
 .pvp {
-  color: #ff9099;
+  color: var(--pvp);
+  --tag: var(--pvp);
 }
 .unknown {
   color: var(--muted);
+  --tag: var(--muted);
 }
 .badge {
   display: inline-block;
@@ -819,16 +836,34 @@ tr[aria-current="page"] {
 .sources button {
   padding: 0.35rem 0.55rem;
   border-radius: 2rem;
-  background: var(--surface);
   font-size: 0.85rem;
 }
-.sources button[aria-pressed="false"],
-.sources button:not([aria-pressed]) {
-  color: var(--muted);
+.sources button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tag) 18%, var(--surface));
+  border-color: var(--tag);
+  color: var(--ink);
+}
+.sources button[aria-pressed="false"] {
   background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.sources button[aria-pressed="false"]:hover {
+  border-color: var(--muted);
 }
 .sources button:not([aria-pressed]) {
+  background: transparent;
   border-color: transparent;
+  color: var(--muted);
+}
+.sources .check {
+  display: inline-block;
+  width: 0.8rem;
+  margin-right: 0.15rem;
+  font-weight: 700;
+}
+.sources button[aria-pressed="false"] .check {
+  visibility: hidden;
 }
 .sources i {
   display: inline-block;
@@ -836,7 +871,19 @@ tr[aria-current="page"] {
   height: 0.5rem;
   border-radius: 50%;
   margin-right: 0.3rem;
-  background: currentColor;
+  background: var(--tag);
+}
+.sources button[aria-pressed="false"] i {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--tag);
+}
+.source-summary {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.source-summary:empty {
+  display: none;
 }
 @media (max-width: 639px) {
   .sources {
