@@ -97,8 +97,7 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
       chips.map((c) => c.href.split("/")[2]),
       ranks[role].entries.map((e) => e.spec),
     );
-    for (const chip of chips)
-      assert.match(chip.querySelector("small").textContent, /^[\d,]+\.\d ± [\d,]+\.\d$/);
+    for (const chip of chips) assert.match(chip.querySelector("small").textContent, /^[\d,]+\.\d$/);
   }
 });
 test("Published and fixture spec pages stay below the page size limit", async (t) => {

@@ -451,14 +451,17 @@ test("Scenario notes link the base files and each list's winning build files", a
   for (const file of tankBase.upstream_files) contains(index, href(file));
   assert.doesNotMatch(index, /balanced\.json|offensive\.json/);
 });
-test("Tier lanes retain published ranks and ties in best-tier order", () => {
+test("Tier lanes retain published ranks and ties in best-tier order without a tie marker", () => {
   const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
   tiers.dps.entries = [
     { spec: "mage", rank: 8, tier: "B", tie: true, value: 600, error_95: 1 },
     { spec: "rogue", rank: 2, tier: "A", tie: false, value: 900, error_95: 2 },
   ];
   const html = rankings(tiers, { specs: {} });
-  contains(html, 'class="rank">8 <span class="badge">Tie');
+  // Tied builds share a rank and tier; the card shows no "Tie" marker (#300).
+  contains(html, 'class="rank">8</span>');
+  assert.doesNotMatch(html, />Tie</);
+  contains(html, "Specs within each other's 95% error margin share a rank and tier.");
   contains(html, 'class="tier">B');
   assert.ok(html.indexOf("/specs/rogue/") < html.indexOf("/specs/mage/"));
 });
@@ -471,8 +474,14 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
     const html = read(join(output, "index.html"));
     assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
     const { document } = parseHTML(html);
-    const note = "Each row is a talent build on its best race; open a row to see the race.";
+    const note =
+      "Each tier is a row of cards. Each card is a talent build on its best race; open a card to see the race.";
     assert.equal(html.includes(note), results !== archive);
+    // No user-visible text calls a build card a "row" (#299), and no card shows ± (#303).
+    const main = document.querySelector("main");
+    assert.doesNotMatch(main.textContent.replace(note, ""), /\brows?\b/i);
+    for (const card of document.querySelectorAll(".chip"))
+      assert.doesNotMatch(card.textContent, /±/);
     const tiers = json(join(results, "tierlist.json"));
     for (const [index, role] of ["dps", "tank"].entries()) {
       const { entries, status } = tiers[role];
@@ -494,18 +503,20 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
         const metric = chip.querySelector("small").textContent;
         const decimal = (v) =>
           v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-        assert.equal(metric, decimal(e.value) + " ± " + decimal(e.error_95));
+        assert.equal(metric, decimal(e.value));
+        const icon = chip.querySelector(".screened");
         assert.equal(
           chip.textContent.replaceAll(/\s/g, ""),
-          `${e.rank}${e.tie ? "Tie" : ""}${name}${variant}${e.screened ? "Screened" : ""}${metric}`.replaceAll(
-            /\s/g,
-            "",
-          ),
+          `${e.rank}${name}${variant}${metric}`.replaceAll(/\s/g, ""),
         );
-        const pill = chip.querySelector("[title]");
+        // Screened is an icon with an accessible label and title, not a text pill (#302).
+        const meaning = "Screened: gear found by a shorter search; may be slightly low";
+        assert.equal(icon?.getAttribute("title") ?? null, e.screened ? meaning : null);
+        assert.equal(icon?.getAttribute("aria-label") ?? null, e.screened ? meaning : null);
+        if (icon) assert.equal(icon.getAttribute("role"), "img");
         assert.equal(
-          pill?.title ?? null,
-          e.screened ? "Gear found by a shorter search; may be slightly low" : null,
+          chip.querySelector(".badge")?.textContent ?? null,
+          e.gear_source === "pinned_preset" ? "Upstream preset" : null,
         );
         const base = `/specs/${e.spec}/${role === "tank" && e.build ? "tank-threat/" : ""}`;
         const path = e.build && !e.published_build ? `${base}builds/${e.build}/` : base;
@@ -516,6 +527,21 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
       }
     }
     if (results !== archive) contains(html, "No build in this tier");
+    // The legend states the error margin once per ranking, and the screened icon's
+    // meaning whenever a ranking has a screened card.
+    for (const [index, role] of ["dps", "tank"].entries()) {
+      const { entries, status } = tiers[role];
+      if (status === "pending") continue;
+      const section = document.querySelectorAll("main > section:not(.hero)")[index];
+      const legend = section.querySelector(".legend").textContent;
+      contains(legend, "within each other's 95% error margin share a rank and tier.");
+      const screened = entries.some((e) => e.screened);
+      assert.equal(
+        legend.includes("Screened: gear found by a shorter search; may be slightly low."),
+        screened,
+      );
+      assert.equal(Boolean(section.querySelector(".legend .screened[aria-hidden]")), screened);
+    }
   }
 });
 
@@ -624,7 +650,7 @@ test("Tier duration links open independent rankings, including the preset winner
     assert.equal(rows.length, view.entries.length);
     assert.equal(
       (
-        page.querySelector("main").textContent.match(/Rows without the Upstream preset label/g) ??
+        page.querySelector("main").textContent.match(/Cards without the Upstream preset label/g) ??
         []
       ).length,
       view === tiers.dps ? 0 : 1,
