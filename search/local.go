@@ -295,7 +295,7 @@ func (e *engine) localSearch(start loadout, focus pool.Pool, daggers *daggerPair
 	return finals, nil
 }
 
-func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadout, error) {
+func (e *engine) fastRefine(start loadout) (loadout, error) {
 	for {
 		adapter.SimulationStage("enchant check")
 		choices := []loadout{start}
@@ -308,25 +308,23 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 		}
 		enchants, err := e.rankWith(choices, int32(len(choices)))
 		if err != nil {
-			return start, nil, err
+			return start, err
 		}
 		next, err := e.firstConfirmedSwap(start, enchants)
 		if err != nil {
-			return start, nil, err
+			return start, err
 		}
 		adapter.SimulationStage("refine")
 		// Include coupled weapon moves alongside the single-slot challengers.
 		var leaders []contender
-		confirmed := map[adapter.ItemSlot]loadout{}
 		for i := range next {
 			slot := adapter.ItemSlot(i)
 			rows, err := e.screenSlot(next, slot)
 			if err != nil {
-				return start, nil, err
+				return start, err
 			}
 			if len(rows) > 0 && rows[0].gear != next {
 				leaders = append(leaders, rows[0])
-				confirmed[slot] = rows[0].gear
 			}
 		}
 		// Confirm the best remaining screened swap. A false positive in one
@@ -334,10 +332,10 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 		slices.SortStableFunc(leaders, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 		g, err := e.firstConfirmedSwap(next, leaders)
 		if err != nil {
-			return start, nil, err
+			return start, err
 		}
 		if g == start {
-			return g, confirmed, nil
+			return g, nil
 		}
 		start = g
 	}

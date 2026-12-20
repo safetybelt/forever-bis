@@ -191,6 +191,19 @@ func TestAllCandidatesProcSurvivesSourceRanking(t *testing.T) {
 
 func checkSubgroupEnchant(t *testing.T, seed uint64) {
 	t.Helper()
+	checkEnchantPromotion(t, seed, false, false)
+}
+
+func TestRejectedRefineLeaderKeepsProcVariant(t *testing.T) {
+	checkEnchantPromotion(t, 0, true, false)
+}
+
+func TestPromotionChecksSignificanceBeforeCollapsingEnchants(t *testing.T) {
+	checkEnchantPromotion(t, 0, false, true)
+}
+
+func checkEnchantPromotion(t *testing.T, seed uint64, rejectLeader, higherMeanTies bool) {
+	t.Helper()
 	const slot = adapter.MainHand
 	ref := fixtureWeapon(t, 647, "TwoHand", "Staff")
 	target := fixtureWeapon(t, 15278, "TwoHand", "Staff")
@@ -216,8 +229,14 @@ func checkSubgroupEnchant(t *testing.T, seed uint64) {
 		case start:
 			return 100
 		case want:
+			if higherMeanTies {
+				return 100.12
+			}
 			return 100.55 + float64(seed%100)/1000
 		case stat:
+			if higherMeanTies {
+				return 100.14
+			}
 			return 99.4
 		}
 		if g[slot].ID == 0 {
@@ -225,16 +244,29 @@ func checkSubgroupEnchant(t *testing.T, seed uint64) {
 		}
 		return 91
 	}
-	run := func(fast bool) BuildSearch {
+	run := func(rounds int) BuildSearch {
 		e := fixtureEngine(t, full, nil)
 		e.weights = weights
 		s := &groupScreenSim{}
 		s.precise = precise
+		if higherMeanTies {
+			s.error95 = func(g loadout) float64 {
+				if g == stat {
+					return .2
+				}
+				return .01
+			}
+		}
 		s.estimate = func(batch []loadout, g loadout) float64 {
 			singleItem := !slices.ContainsFunc(batch, func(row loadout) bool { return row[slot].ID != target.Gear.Id })
 			switch {
 			case g == want:
 				return 99.9
+			case g == stat && slices.Contains(batch, start) && rejectLeader:
+				// The refine screen favors the stat enchant, but confirmation rejects it.
+				return 100.05
+			case g == stat && !singleItem:
+				return 99.8
 			case singleItem && g == stat:
 				return 100.05
 			default:
@@ -242,17 +274,27 @@ func checkSubgroupEnchant(t *testing.T, seed uint64) {
 			}
 		}
 		e.sims = s
-		if fast {
-			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1, RefineRounds: 3}}
+		if rounds > 0 {
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1, RefineRounds: rounds}}
 		}
 		if _, err := e.measure(start); err != nil {
 			t.Fatal(err)
 		}
 		best, rows, err := e.refine([]contender{{start, 100}})
-		if err != nil || best != want {
-			t.Fatalf("seed %d fast=%t: got %v want all-candidates proc %v: %v", seed, fast, best[slot], want[slot], err)
+		expected := want
+		if rounds == 1 {
+			expected = start
 		}
-		if !slices.Contains(s.calls, want) || !slices.Contains(s.calls, stat) {
+		if err != nil || best != expected {
+			t.Fatalf("seed %d rounds=%d: got %v want %v: %v", seed, rounds, best[slot], expected[slot], err)
+		}
+		statCalls := 0
+		for _, g := range s.calls {
+			if g == stat {
+				statCalls++
+			}
+		}
+		if statCalls != 1 || !slices.Contains(s.calls, want) {
 			t.Fatalf("seed %d: both distinct finalist variants must be measured", seed)
 		}
 		report, err := e.report("fixture", best, nil, rows, true)
@@ -261,7 +303,21 @@ func checkSubgroupEnchant(t *testing.T, seed uint64) {
 		}
 		return report
 	}
-	exhaustive, fast := run(false), run(true)
+	exhaustive, fast := run(0), run(3)
+	if higherMeanTies {
+		capped := run(1)
+		var targetRows []Alternative
+		for _, row := range capped.Alternatives[slot.String()] {
+			if row.Item.ID == target.Gear.Id {
+				targetRows = append(targetRows, row)
+			}
+		}
+		if len(targetRows) != 1 || targetRows[0].Item.Enchant != stat[slot].enchant || !slices.ContainsFunc(capped.checks, func(c Check) bool {
+			return c.Name == "local optimum" && !c.Passed && c.Numbers["alternative_dps"] == precise(want)
+		}) {
+			t.Fatalf("capped pass lost the measured upgrade or duplicated the published row: %+v, %+v", targetRows, capped.checks)
+		}
+	}
 	if !reflect.DeepEqual(fast.Alternatives, exhaustive.Alternatives) {
 		t.Fatalf("seed %d: published rows differ", seed)
 	}

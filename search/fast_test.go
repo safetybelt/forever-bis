@@ -115,7 +115,7 @@ func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
 	for g, score := range map[loadout]float64{incumbent: 100, falsePositive: 99, upgrade: 101} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score}}}
 	}
-	final, _, err := e.fastRefine(incumbent)
+	final, err := e.fastRefine(incumbent)
 	if err != nil || final != upgrade {
 		t.Fatalf("missed the winning ranged swap after the neck swap lost at high precision: %v, %v", final, err)
 	}

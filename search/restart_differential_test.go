@@ -16,13 +16,18 @@ type differentialSim struct {
 	weaponRanking
 	precise func(loadout) float64
 	calls   []loadout
+	error95 func(loadout) float64
 }
 
 func (s *differentialSim) loadout(_ string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
 	g := fromProto(settings.Player.Equipment)
 	s.calls = append(s.calls, g)
+	halfWidth := 0.2
+	if s.error95 != nil {
+		halfWidth = s.error95(g)
+	}
 	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{
-		Mean: s.precise(g), Error95: 0.2, Samples: 100,
+		Mean: s.precise(g), Error95: halfWidth, Samples: 100,
 	}}}, nil
 }
 

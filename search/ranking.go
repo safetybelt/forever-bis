@@ -20,6 +20,7 @@ type engine struct {
 	cooldownFloors  map[adapter.ItemSlot]Metrics
 	upstreamPin     string
 	refineFinalists *[]contender
+	limitCheck      *Check
 	directory       string
 	selection       config.Alternatives
 	screened        map[adapter.ItemSlot]map[pool.ItemKey]bool
@@ -160,6 +161,10 @@ func (e *engine) measure(g loadout) (measurement, error) {
 // Finalists keep their simulated proc enchants as a competing option because
 // the optimizer selects static enchants by weight.
 func (e *engine) optimize(g loadout, only []adapter.ItemSlot) (contender, error) {
+	return e.optimizeWithCheck(g, only, nil)
+}
+
+func (e *engine) optimizeWithCheck(g loadout, only []adapter.ItemSlot, consider func(loadout, Metrics)) (contender, error) {
 	opt, err := e.optimizedGear(g, only)
 	if err != nil {
 		return contender{}, err
@@ -171,6 +176,10 @@ func (e *engine) optimize(g loadout, only []adapter.ItemSlot) (contender, error)
 	m, err := e.measure(opt)
 	if err != nil {
 		return contender{}, err
+	}
+	if consider != nil {
+		consider(g, best.metrics)
+		consider(opt, m.metrics)
 	}
 	if m.metrics.DPS.Mean > best.metrics.DPS.Mean {
 		return contender{opt, m.metrics.DPS.Mean}, nil

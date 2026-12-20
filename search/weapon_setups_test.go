@@ -384,7 +384,7 @@ func TestMeasuredProcPairSetsBothTablesAndFloor(t *testing.T) {
 			e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g), Samples: 100}}}
 		}
 	}
-	if got, err := e.bestOneHandPair(winner); err != nil || got != screened {
+	if got, err := e.bestOneHandPair(winner, nil); err != nil || got != screened {
 		t.Fatalf("initial pair = %v, %v, want %v", got, err, screened)
 	}
 	swaps, err := e.alternatives(winner, nil)
@@ -567,7 +567,7 @@ func TestExhaustiveOneHandPairBatches(t *testing.T) {
 		ranker.batches = nil
 	}
 	t.Run("best pair", func(t *testing.T) {
-		got, err := e.bestOneHandPair(start)
+		got, err := e.bestOneHandPair(start, nil)
 		check(t, got, err)
 	})
 	t.Run("early batch", func(t *testing.T) {

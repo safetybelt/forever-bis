@@ -341,7 +341,7 @@ func (e *engine) rankWithOneHandPairs(winner loadout, before, after []loadout) (
 	return e.rankWith(finalists, 1)
 }
 
-func (e *engine) bestOneHandPair(winner loadout) (loadout, error) {
+func (e *engine) bestOneHandPair(winner loadout, promotion *promotionCheck) (loadout, error) {
 	if !e.twoHand(winner) {
 		return loadout{}, nil
 	}
@@ -349,7 +349,7 @@ func (e *engine) bestOneHandPair(winner loadout) (loadout, error) {
 	if err != nil || len(rows) == 0 {
 		return loadout{}, err
 	}
-	pair, err := e.optimize(rows[0].gear, []adapter.ItemSlot{adapter.MainHand, adapter.OffHand})
+	pair, err := e.optimizeWithCheck(rows[0].gear, []adapter.ItemSlot{adapter.MainHand, adapter.OffHand}, func(g loadout, m Metrics) { promotion.consider(adapter.MainHand, g, m) })
 	return pair.gear, err
 }
 
@@ -360,8 +360,8 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 	return winner
 }
 
-func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
-	pair, err := e.bestOneHandPair(winner)
+func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swapResult, error) {
+	pair, err := e.bestOneHandPair(winner, promotion)
 	if err != nil {
 		return nil, err
 	}
@@ -370,7 +370,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	bySlot := make([][]swapResult, len(winner))
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
-		bySlot[i], err = e.slotAlternatives(winner, slot, confirmed)
+		bySlot[i], err = e.slotAlternatives(winner, slot, promotion)
 		if err != nil {
 			return nil, err
 		}
@@ -399,7 +399,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		if !hadPair {
 			// No legal shortlisted pair. The provisional rows may have
 			// different partners, even within the table that supplied best.
-			bySlot[changed], err = e.slotAlternatives(winner, changed, confirmed)
+			bySlot[changed], err = e.slotAlternatives(winner, changed, promotion)
 			if err != nil {
 				return nil, err
 			}
@@ -408,13 +408,13 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		// Each extra round can re-screen each hand once. If the last round
 		// is still improving, finish its fixed finalists together.
 		if rebuilds[other] == 2 {
-			if err := e.finishPairFinalists(bySlot); err != nil {
+			if err := e.finishPairFinalists(bySlot, promotion); err != nil {
 				return nil, err
 			}
 			break
 		}
 		rebuilds[other]++
-		bySlot[other], err = e.slotAlternatives(winner, other, confirmed)
+		bySlot[other], err = e.slotAlternatives(winner, other, promotion)
 		if err != nil {
 			return nil, err
 		}
@@ -425,7 +425,7 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 // Once the two rounds of pool screening are spent, the finalist weapons and
 // their enchants are fixed. Compare their legal pairs at reporting precision
 // so the winning row and column can be published without another pool screen.
-func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
+func (e *engine) finishPairFinalists(bySlot [][]swapResult, promotion *promotionCheck) error {
 	const mh, oh = adapter.MainHand, adapter.OffHand
 	restore := adapter.StageScope("pair finalists")
 	defer restore()
@@ -455,6 +455,7 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 			if err != nil {
 				return err
 			}
+			promotion.consider(mh, g, m)
 			if m.DPS.Mean > best.score {
 				best = contender{g, m.DPS.Mean}
 			}
@@ -475,6 +476,7 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 				if err != nil {
 					return err
 				}
+				promotion.consider(hand, g, m.metrics)
 				row.contender = contender{g, m.metrics.DPS.Mean}
 			}
 			rows = append(rows, row)
@@ -493,7 +495,7 @@ func (e *engine) pairedItem(winner, gear loadout, slot adapter.ItemSlot) *pool.I
 	return e.all.items[other][gear[other].ItemKey]
 }
 
-func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
+func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promotion *promotionCheck) ([]swapResult, error) {
 	var results []swapResult
 	groups := make(map[string]*selectionGroup)
 	candidates := make(map[pool.ItemKey][]loadout)
@@ -505,24 +507,17 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			continue
 		}
 		base := e.alternativeBase(winner, slot, item)
-		var variants []loadout
-		if leader, ok := confirmed[slot]; ok && base == winner && leader[slot].ItemKey == item.Key() {
-			// Refine already screened every enchant on this candidate and confirmed its leader.
-			variants = []loadout{leader}
-		} else {
-			var err error
-			id := item.Key().ID
-			options := e.all.enchants[slot][id]
-			if e.policy != nil {
-				if _, ok := procOptions[id]; !ok {
-					procOptions[id] = remaining(options)
-				}
-				options = procOptions[id]
+		id := item.Key().ID
+		options := e.all.enchants[slot][id]
+		if e.policy != nil {
+			if _, ok := procOptions[id]; !ok {
+				procOptions[id] = remaining(options)
 			}
-			variants, err = e.alternativeVariants(base, slot, item, options)
-			if err != nil {
-				return nil, err
-			}
+			options = procOptions[id]
+		}
+		variants, err := e.alternativeVariants(base, slot, item, options)
+		if err != nil {
+			return nil, err
 		}
 		if len(variants) == 0 {
 			continue
@@ -586,6 +581,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			if err != nil {
 				return nil, err
 			}
+			promotion.consider(slot, variant, m.metrics)
 			if m.metrics.DPS.Mean > best.score {
 				best = contender{variant, m.metrics.DPS.Mean}
 			}
@@ -600,54 +596,60 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 // A late enchant change or an interaction across slots can improve a beam
 // finalist. Repeat around the improved winner until every legal swap ties or loses.
 func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
-	winner := finalists[0].gear
-	if e.policy != nil {
-		return e.refineWithAlternatives(winner)
+	return e.refineWithAlternatives(finalists[0].gear)
+}
+
+// Collect promotion evidence across the complete pass, including hand tables
+// that a later partner re-screen replaces. Published rows still use mean DPS.
+type promotionCheck struct {
+	base   Metrics
+	best   swapResult
+	change Change
+}
+
+func (p *promotionCheck) consider(slot adapter.ItemSlot, g loadout, m Metrics) {
+	if p == nil || m.DPS.Mean <= p.best.score {
+		return
 	}
-	for {
-		swaps, err := e.alternatives(winner, nil)
-		if err != nil {
-			return loadout{}, nil, err
-		}
-		base := e.measured[winner].metrics
-		best := winner
-		highest := base.DPS.Mean
-		for _, swap := range swaps {
-			change := difference(e.measured[swap.gear].metrics, base)
-			if change.DPSPct > change.ErrorPct && swap.score > highest {
-				best, highest = swap.gear, swap.score
-			}
-		}
-		if best == winner {
-			return winner, swaps, nil
-		}
-		winner = best
+	d := difference(m, p.base)
+	if d.DPSPct > d.ErrorPct {
+		p.best = swapResult{slot, contender{g, m.DPS.Mean}}
+		p.change = d
 	}
 }
 
 func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, error) {
+	e.limitCheck = nil
 	for round := 1; ; round++ {
-		winner, confirmed, err := e.fastRefine(start)
-		if err != nil {
-			return loadout{}, nil, err
-		}
-		adapter.SimulationStage("alternatives")
-		swaps, err := e.alternatives(winner, confirmed)
-		if err != nil {
-			return loadout{}, nil, err
-		}
-		// A screened slot leader can lose while its measured runner-up wins.
-		best := contender{gear: winner}
-		for _, swap := range swaps {
-			if e.beats(swap.gear, winner) && swap.score > best.score {
-				best = swap.contender
+		winner := start
+		if e.policy != nil {
+			var err error
+			winner, err = e.fastRefine(start)
+			if err != nil {
+				return loadout{}, nil, err
 			}
 		}
-		if best.gear == winner {
+		base, err := e.measure(winner)
+		if err != nil {
+			return loadout{}, nil, err
+		}
+		promotion := promotionCheck{base: base.metrics}
+		adapter.SimulationStage("alternatives")
+		swaps, err := e.alternatives(winner, &promotion)
+		if err != nil {
+			return loadout{}, nil, err
+		}
+		best := promotion.best
+		if best.score == 0 {
 			return winner, swaps, nil
 		}
-		if round >= e.policy.Search.RefineRounds {
+		if e.policy != nil && round >= e.policy.Search.RefineRounds {
 			log.Printf("%s: reached search.refine_rounds=%d with a measured alternative beating the winner", e.id, e.policy.Search.RefineRounds)
+			if !slices.Contains(swaps, best) {
+				item := e.all.entry(best.slot, best.gear[best.slot])
+				check := swapCheck(item, promotion.change, base.metrics.DPS.Mean, best.score)
+				e.limitCheck = &check
+			}
 			return winner, swaps, nil
 		}
 		start = best.gear
@@ -741,6 +743,9 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		m := e.measured[swap.gear].metrics
 		item := e.all.entry(swap.slot, swap.gear[swap.slot])
 		r.checks = append(r.checks, swapCheck(item, difference(m, best.Metrics), best.Metrics.DPS.Mean, m.DPS.Mean))
+	}
+	if e.limitCheck != nil {
+		r.checks = append(r.checks, *e.limitCheck)
 	}
 	if !publish {
 		return r, nil
@@ -1007,7 +1012,7 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 	if constrained.policy == nil {
 		g, _, err = constrained.refine(rows)
 	} else {
-		g, _, err = constrained.fastRefine(g)
+		g, err = constrained.fastRefine(g)
 	}
 	if err != nil {
 		return WithoutBonus{}, err

@@ -122,7 +122,7 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 
 func (e *engine) refineBuildTarget(mode buildSearchMode, finalists []contender) (loadout, []swapResult, error) {
 	if mode == challengerGearSearch {
-		winner, _, err := e.fastRefine(finalists[0].gear)
+		winner, err := e.fastRefine(finalists[0].gear)
 		return winner, nil, err
 	}
 	adapter.SimulationStage("alternatives")
