@@ -104,3 +104,49 @@ func TestArmsReplayReportsAllWeaponRowChanges(t *testing.T) {
 		t.Fatalf("identical selectors reported %+v", r)
 	}
 }
+func TestAuditPublishedEnchantAndPairedCutoff(t *testing.T) {
+	const slot = adapter.MainHand
+	var items []*pool.Item
+	for _, id := range []int32{647, 871, 15278, 22384} {
+		items = append(items, fixtureWeapon(t, id, "TwoHand", "Staff"))
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+	e.id = "fixture/paired-audit"
+	e.selection = config.Alternatives{Top: 2, PerSource: 2}
+	for _, en := range adapter.LoadItemDatabase().Enchants {
+		if en.EffectId == 1900 {
+			e.all.enchants[slot][15278] = []*adapter.Enchant{en}
+			break
+		}
+	}
+	var winner loadout
+	winner[slot].ID = 647
+	calls := map[piece]int{}
+	e.sims = fixedFixtureSim{load: func(_ string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+		p := fromProto(settings.Player.Equipment)[slot]
+		calls[p]++
+		mean := map[int32]float64{647: 100, 15278: 99, 871: 95, 22384: 95.1}[p.ID]
+		if p.enchant == 1900 {
+			mean = 90
+		}
+		return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: mean, Error95: 4, Samples: 4}}, Iterations: []float64{mean - 4, mean + 4, mean - 4, mean + 4}}, nil
+	}}
+	if _, err := e.measure(winner); err != nil {
+		t.Fatal(err)
+	}
+	row := func(id, enchant int32, mean float64) Alternative {
+		return Alternative{Item: e.all.entry(slot, piece{pool.ItemKey{ID: id}, enchant}), Metrics: Metrics{DPS: adapter.Estimate{Mean: mean, Error95: 4, Samples: 4}}}
+	}
+	old := BuildSearch{Best: Set{Gear: []Item{e.all.entry(slot, winner[slot])}}, Alternatives: map[string][]Alternative{slot.String(): {row(15278, 1900, 90), row(22384, 0, 95.1)}}}
+	current := BuildSearch{Alternatives: map[string][]Alternative{slot.String(): {row(15278, 0, 99), row(871, 0, 95)}}}
+	got, err := e.auditBuild("paired", old, current, winner)
+	if err != nil || len(got) != 3 {
+		t.Fatalf("audit %v: %+v", err, got)
+	}
+	if got[1].Original == nil || got[1].Optimized == nil || got[1].Miss || got[1].Original.DPS.Mean != 90 || got[1].Optimized.DPS.Mean != 99 {
+		t.Fatalf("published enchant flagged: %+v", got[1])
+	}
+	if !got[2].Miss || calls[piece{ItemKey: pool.ItemKey{ID: 871}}] != 1 {
+		t.Fatalf("paired cutoff miss %+v; calls %v", got[2], calls)
+	}
+}

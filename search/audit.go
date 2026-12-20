@@ -77,8 +77,8 @@ func (e *engine) auditGroups(winner, g loadout, slot adapter.ItemSlot) map[strin
 }
 
 // A published identical group's members can confer different sources and factions.
-func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winner loadout) map[string][]Metrics {
-	thresholds := map[string][]Metrics{}
+func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winner loadout) map[string][]loadout {
+	thresholds := map[string][]loadout{}
 	for _, row := range rows {
 		groups := map[string]bool{}
 		add := func(key pool.ItemKey, restrictions []pool.Restriction) {
@@ -93,11 +93,22 @@ func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winn
 		for _, it := range row.Item.Identical {
 			add(pool.ItemKey{ID: it.ID, SuffixID: it.SuffixID}, it.Restrictions)
 		}
+		gear := e.auditRowGear(winner, slot, row)
 		for name := range groups {
-			thresholds[name] = append(thresholds[name], row.Metrics)
+			thresholds[name] = append(thresholds[name], gear)
 		}
 	}
 	return thresholds
+}
+
+func (e *engine) auditRowGear(winner loadout, slot adapter.ItemSlot, row Alternative) loadout {
+	p := auditPiece(&row.Item)
+	g := e.all.swapItem(winner, slot, e.all.items[slot][p.ItemKey])
+	g[slot] = p
+	if row.PairedWith != nil {
+		g[otherHand(slot)] = auditPiece(row.PairedWith)
+	}
+	return g
 }
 
 func (e *engine) auditBuild(build string, old, current BuildSearch, winner loadout) ([]auditEntry, error) {
@@ -116,6 +127,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		bis.Miss = promotes(m, e.measured[winner].metrics)
 	}
 	entries := []auditEntry{bis}
+	cutoffMetrics := map[loadout]Metrics{}
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
 		name := slot.String()
@@ -126,6 +138,17 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		for _, it := range current.Best.Gear {
 			if it.Slot == name {
 				published = append(published, Alternative{Item: it})
+			}
+		}
+		// Rows without an explicit partner use the winner's other hand.
+		// Compare complete measured setups, including folded item identities.
+		represented := map[loadout]bool{winner: true}
+		for _, r := range published {
+			gear := e.auditRowGear(winner, slot, r)
+			represented[gear] = true
+			for _, member := range r.Item.Identical {
+				gear[slot].ItemKey = pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}
+				represented[gear] = true
 			}
 		}
 		var floor *Metrics
@@ -142,11 +165,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				entries = append(entries, entry)
 				continue
 			}
-			g := e.all.swapItem(winner, slot, it)
-			g[slot] = p
-			if row.PairedWith != nil {
-				g[otherHand(slot)] = auditPiece(row.PairedWith)
-			}
+			g := e.auditRowGear(winner, slot, row)
 			optimized := e.withPartner(e.all.swapItem(e.alternativeBase(winner, slot, it), slot, it), slot)
 			if e.unavailable(optimized) == "" {
 				optimized, err = e.optimizedGear(optimized, []adapter.ItemSlot{slot})
@@ -173,9 +192,21 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				} else {
 					entry.Optimized = &m
 				}
+				if represented[gear] {
+					continue
+				}
 				for group, size := range e.auditGroups(winner, gear, slot) {
 					if last := thresholds[group]; len(last) >= size {
-						entry.Miss = entry.Miss || promotes(m, last[size-1])
+						cutoff := last[size-1]
+						base, ok := cutoffMetrics[cutoff]
+						if !ok {
+							base, err = e.objectiveMetrics(cutoff)
+							if err != nil {
+								return nil, err
+							}
+							cutoffMetrics[cutoff] = base
+						}
+						entry.Miss = entry.Miss || promotes(m, base)
 						continue
 					}
 					if floor == nil {

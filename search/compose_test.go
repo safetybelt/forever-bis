@@ -204,6 +204,9 @@ func TestComposeParallelDPS(t *testing.T) {
 			}
 		}
 		b := s.Builds[slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == task.Build })]
+		if task.Kind == "race" {
+			b.PresetGear = nil
+		}
 		if err := executeTarget(&cfg, s, b, task, work, &all, sim, s.Policy, nil); err != nil {
 			t.Fatal(err)
 		}
@@ -242,6 +245,9 @@ func TestComposeParallelDPS(t *testing.T) {
 	// Only finished targets upload artifacts. A continuation can supply a
 	// missing race or bonus, whereas an incomplete downloaded artifact is an error.
 	raceID := fmt.Sprintf("warrior-promoted-race-%d", troll)
+	if err := readTarget(filepath.Join(root, raceID), "checks.json", &checks); err != nil || len(checks) != 1 || checks[0].Name != "beat the preset" || !checks[0].Passed || checks[0].Skipped != "missing preset gear" {
+		t.Fatalf("unexpected challenger checks: %+v, %v", checks, err)
+	}
 	for _, dependency := range []string{raceID, lastBonus} {
 		t.Run("await "+dependency, func(t *testing.T) {
 			work := t.TempDir()

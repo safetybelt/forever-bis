@@ -95,6 +95,9 @@ jobs:
         with:
           pattern: winner-${{ env.LOGICAL }}-${{ inputs.spec }}-*
           path: .build/acceptance/winners
+      - uses: actions/download-artifact@v4
+        if: fromJSON(inputs.context).reference
+        with: {name: comparison-input, path: .build/comparison}
       - id: pick
         env:
           BUILDS: ${{ needs.plan.outputs.full }}

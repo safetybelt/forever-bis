@@ -164,6 +164,18 @@ function select() {
   if (best.snap.challenger_race) {
     races.push({spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race});
   }
+  const auditPath = join(comparison,"audit.json");
+  if (env.PUBLISH !== "true" && existsSync(auditPath)) {
+    for (const ref of json(auditPath).targets) {
+      if (ref.kind !== "race") continue;
+      const build = tasks.find(t => taskID(t) === ref.input);
+      if (!build) continue;
+      const task = {spec,build:build.build,kind:"race",input:ref.input,referenceRace:ref.race};
+      if (!races.some(r => taskID(r) === taskID(task))) {
+        races.push(task);
+      }
+    }
+  }
   out("races",races);
 }
 

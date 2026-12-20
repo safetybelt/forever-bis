@@ -290,15 +290,17 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	}
 	snap := snapshotBuild(s, run)
 	snap.SearchFingerprint = fingerprint
-	if _, pair, eligible := all.eligiblePreset(b); eligible && (task.Kind == "build" || gap == nil) {
-		adapter.SimulationStage("preset check")
-		check, err := presetCheck(s, b, pair, snap.Race, run.report.Best.Metrics, c.Ranking, sims)
-		if err != nil {
-			return err
+	if task.Kind == "build" || gap == nil {
+		_, pair, reason := all.presetEligibility(b)
+		check := Check{Name: "beat the preset", Subject: b.ID, Passed: true, Skipped: reason}
+		if reason == "" {
+			adapter.SimulationStage("preset check")
+			check, err = presetCheck(s, b, pair, snap.Race, run.report.Best.Metrics, c.Ranking, sims)
+			if err != nil {
+				return err
+			}
 		}
 		checks = append(checks, check)
-	} else if reason := all.longCooldownReason(fromProto(b.PresetGear)); reason != "" && (task.Kind == "build" || gap == nil) {
-		checks = append(checks, Check{Name: "beat the preset", Subject: b.ID, Passed: true, Skipped: reason})
 	}
 	if err := saveTarget(dir, "checks.json", checks); err != nil {
 		return err

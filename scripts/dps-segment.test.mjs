@@ -520,7 +520,7 @@ test("only final selection schedules the best-mean build’s challenger", t => {
   writeFileSync(join(source,"done"), "");
   const comparison = join(dir,".build/comparison");
   mkdirSync(comparison,{recursive:true});
-  writeFileSync(join(comparison,"audit.json"), JSON.stringify({targets:[{kind:"race",input:taskID(builds[1]),race:9}]}));
+  writeFileSync(join(comparison,"audit.json"), JSON.stringify({policy:{},targets:[{...race,id:taskID(race),race:9}]}));
   for (const task of builds) {
     const snapshot = {build:task.build, metrics:{dps:{Mean:task.leader ? 100 : 100.01, Error95:0.1}}, challenger_race:9};
     writeFileSync(join(source,"snapshot.json"), JSON.stringify(snapshot));
@@ -537,7 +537,23 @@ test("only final selection schedules the best-mean build’s challenger", t => {
   const path = join(dir,".build/acceptance/winners/winner-1-mage-frost-build/snapshot.json");
   const snapshot = JSON.parse(readFileSync(path));
   writeFileSync(path,JSON.stringify({...snapshot,challenger_race:4}));
-  assert.deepEqual(selected(), [{...race,referenceRace:4}]);
+  const scheduled = selected();
+  assert.deepEqual(scheduled, [{...race,referenceRace:4}, race]);
+  const segments = scheduled.map(t=>({winner:{...t,id:taskID(t)},gap:t.referenceRace===9 ?
+    {fast_dps:99,reference_dps:100,gap_pct:1,margin_pct:0.1,samples:100} : null}));
+  cpSync("go.mod",join(dir,"go.mod"));
+  const moduleURL = new URL("./dps-segment.mjs",import.meta.url).href;
+  execFileSync(process.execPath,["--input-type=module","-e",
+    "import {gapReport} from "+JSON.stringify(moduleURL)+"; gapReport(JSON.parse(process.argv[1]),{reference:'1'},true)",JSON.stringify(segments)],
+    {cwd:dir,env:{...process.env,GITHUB_STEP_SUMMARY:join(dir,"summary")}});
+  const gaps=JSON.parse(readFileSync(join(dir,".build/acceptance/gaps.json"),"utf8"));
+  assert.equal(gaps.results.find(t=>t.id===taskID(race)).gap.samples,100);
+  writeFileSync(path,JSON.stringify({...snapshot,challenger_race:0}));
+  assert.deepEqual(selected(),[race]);
+  writeFileSync(path,JSON.stringify({...snapshot,metrics:{dps:{Mean:98}}}));
+  assert.deepEqual(selected(),[{...race,build:"fire",input:taskID(builds[0])},race]);
+  rmSync(join(comparison,"audit.json"));
+  assert.deepEqual(selected(),[{...race,build:"fire",input:taskID(builds[0])}]);
 });
 
 test("exhaustive audits match fast winners by build, race and bonus across continuations",()=>{

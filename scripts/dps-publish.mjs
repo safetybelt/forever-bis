@@ -59,6 +59,14 @@ export function measurements(report) {
   return targets;
 }
 
+export function targetChecks(path,id) {
+  const rows = json(join(path,"checks.json"));
+  if (!Array.isArray(rows) || !rows.length || rows.some(c=>typeof c.passed!=="boolean" || (!c.numbers && !c.skipped))) {
+    throw Error("Missing checks for "+id);
+  }
+  return rows.map(c=>({...c,id}));
+}
+
 function winners(report) {
   const records = new Map();
   for (const s of report.segments) if (s.winner) records.set(s.winner.id,s.winner);
@@ -73,9 +81,7 @@ function winners(report) {
     gh("run","download",run,"--name",name,"--dir",path);
     if (!report.targets.some(r=>r.target===id)) throw Error("Missing measurements for "+id);
     if (["build","race"].includes(row.kind)) {
-      const rows = json(join(path,"checks.json"));
-      if (!rows.length || rows.some(c=>typeof c.passed!=="boolean" || (!c.numbers && !c.skipped))) throw Error("Missing checks for "+id);
-      for (const c of rows) checks.push({...c,id});
+      checks.push(...targetChecks(path,id));
     }
   }
   return {directory,checks};

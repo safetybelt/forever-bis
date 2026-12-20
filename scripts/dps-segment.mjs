@@ -483,7 +483,7 @@ export function verifyTargetCoverage(targets) {
   }
 }
 
-function gapReport(segments,context,complete) {
+export function gapReport(segments,context,complete) {
   const targets = new Map();
   for (const s of segments) {
     if (s.winner) targets.set(s.winner.id,{...s.winner,gap:s.gap});

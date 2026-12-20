@@ -44,12 +44,29 @@ func canonicalFight(s config.Scenario) *FightView {
 }
 
 func (c *catalog) eligiblePreset(b config.TalentBuild) (loadout, professions, bool) {
+	gear, pair, reason := c.presetEligibility(b)
+	return gear, pair, reason == ""
+}
+
+func (c *catalog) presetEligibility(b config.TalentBuild) (loadout, professions, string) {
 	gear := fromProto(b.PresetGear)
-	if gear == (loadout{}) || len(b.PresetGear.GetItems()) > len(gear) || c.seed(gear, bonusLimit{}) != gear {
-		return gear, professions{}, false
+	if gear == (loadout{}) {
+		return gear, professions{}, "missing preset gear"
+	}
+	if len(b.PresetGear.GetItems()) > len(gear) {
+		return gear, professions{}, "preset has too many slots"
+	}
+	if reason := c.longCooldownReason(gear); reason != "" {
+		return gear, professions{}, reason
+	}
+	if c.seed(gear, bonusLimit{}) != gear {
+		return gear, professions{}, "preset contains unavailable or illegal gear"
 	}
 	pair, ok := c.professions(gear, professions{b.Settings.Player.Profession1, b.Settings.Player.Profession2})
-	return gear, pair, ok
+	if !ok {
+		return gear, professions{}, "preset profession requirements cannot be met"
+	}
+	return gear, pair, ""
 }
 
 type fixedSim func(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error)
