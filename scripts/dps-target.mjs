@@ -13,6 +13,7 @@ const winners = join(root, "winners");
 const cache = resolve(".build/simulations");
 const saved = join(root, "saved");
 const comparison = resolve(".build/comparison");
+const publishedResults = resolve(".build/main/results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
 const out = (key,value) => appendFileSync(env.GITHUB_OUTPUT,key+"="+JSON.stringify(value)+"\n");
@@ -51,6 +52,9 @@ export function run(simulate = spawnSync) {
     if (t.kind === "fixed" || t.kind === "audit") {
       const input = join(reports,"input");
       mkdirSync(input,{recursive:true});
+      if (t.kind === "audit") {
+        copyFileSync(join(publishedResults,"specs",t.spec,"dps.json"),join(input,"previous.json"));
+      }
       for (const name of readdirSync(winners)) {
         const prefix = outputName("");
         if (name.startsWith(prefix)) renameSync(join(winners,name),join(input,name.slice(prefix.length)));
@@ -124,8 +128,8 @@ function collect() {
 }
 
 function hasPublishedArmsReplay() {
-  return readdirSync("results/runs").some(run=>{
-    const path=join("results/runs",run,"audit.json");
+  return readdirSync(join(publishedResults,"runs")).some(run=>{
+    const path=join(publishedResults,"runs",run,"audit.json");
     return existsSync(path) && json(path).some(a=>a.weapon_replay);
   });
 }

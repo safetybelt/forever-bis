@@ -200,7 +200,13 @@ export function openResultsPR(pr, gitCommand = git, github = gh, summary = line 
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2]==="plan") baseline(JSON.parse(process.env.RUN_CONTEXT));
+  if (process.argv[2]==="plan") {
+    const context=JSON.parse(process.env.RUN_CONTEXT);
+    baseline(context);
+    const sha=git("rev-parse","HEAD");
+    if (context.published_baseline && context.published_baseline!==sha) throw Error("Published baseline checkout differs from the original plan");
+    appendFileSync(process.env.GITHUB_OUTPUT,"context="+JSON.stringify({...context,published_baseline:sha})+"\n");
+  }
   else if (process.argv[2]==="assemble") assemble();
   else if (process.argv[2]==="open") openResultsPR(json(join(root,"pull-request.json")));
   else throw Error("Expected plan, assemble or open");

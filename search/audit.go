@@ -127,7 +127,19 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		bis.Miss = promotes(m, e.measured[winner].metrics)
 	}
 	entries := []auditEntry{bis}
-	cutoffMetrics := map[loadout]Metrics{}
+	comparisons := map[loadout]Metrics{}
+	beats := func(m Metrics, reference loadout) (bool, error) {
+		base, ok := comparisons[reference]
+		if !ok {
+			var err error
+			base, err = e.objectiveMetrics(reference)
+			if err != nil {
+				return false, err
+			}
+			comparisons[reference] = base
+		}
+		return promotes(m, base), nil
+	}
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
 		name := slot.String()
@@ -142,13 +154,25 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		}
 		// Rows without an explicit partner use the winner's other hand.
 		// Compare complete measured setups, including folded item identities.
-		represented := map[loadout]bool{winner: true}
+		represented := map[loadout]bool{}
+		// Published rows are ordered by mean. Keep the best measured variant
+		// for each item/suffix in the same setup, including its partner.
+		occupants := map[loadout]loadout{}
+		record := func(alias, measured loadout) {
+			represented[alias] = true
+			alias[slot].enchant = 0
+			if _, ok := occupants[alias]; !ok {
+				occupants[alias] = measured
+			}
+		}
+		record(winner, winner)
 		for _, r := range published {
 			gear := e.auditRowGear(winner, slot, r)
-			represented[gear] = true
+			record(gear, gear)
 			for _, member := range r.Item.Identical {
-				gear[slot].ItemKey = pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}
-				represented[gear] = true
+				alias := gear
+				alias[slot].ItemKey = pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}
+				record(alias, gear)
 			}
 		}
 		var floor *Metrics
@@ -195,18 +219,23 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				if represented[gear] {
 					continue
 				}
+				key := gear
+				key[slot].enchant = 0
+				if occupant, ok := occupants[key]; ok {
+					miss, err := beats(m, occupant)
+					if err != nil {
+						return nil, err
+					}
+					entry.Miss = entry.Miss || miss
+					continue
+				}
 				for group, size := range e.auditGroups(winner, gear, slot) {
 					if last := thresholds[group]; len(last) >= size {
-						cutoff := last[size-1]
-						base, ok := cutoffMetrics[cutoff]
-						if !ok {
-							base, err = e.objectiveMetrics(cutoff)
-							if err != nil {
-								return nil, err
-							}
-							cutoffMetrics[cutoff] = base
+						miss, err := beats(m, last[size-1])
+						if err != nil {
+							return nil, err
 						}
-						entry.Miss = entry.Miss || promotes(m, base)
+						entry.Miss = entry.Miss || miss
 						continue
 					}
 					if floor == nil {
@@ -231,7 +260,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 
 func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations, replay bool) error {
 	var previous Result
-	if err := readTarget(filepath.Join("results", "specs", s.Spec), "dps.json", &previous); err != nil {
+	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil {
 		return err
 	}
 	report := auditReport{Spec: s.Spec}

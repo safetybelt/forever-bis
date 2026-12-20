@@ -172,7 +172,7 @@ export function resumeContext(request, report, requestedRevision) {
   }
   if (request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (!request.previous && (!report.pending.length || report.publish && report.status==="failure")) return request;
-  return { ...request, ...(report.publish ? {as_of:report.as_of} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
+  return { ...request, ...(report.publish ? {as_of:report.as_of,published_baseline:report.published_baseline} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
     pending: report.pending };
 }
@@ -458,7 +458,7 @@ export function finish(github = gh) {
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
-    publish:context.publish, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
+    publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),

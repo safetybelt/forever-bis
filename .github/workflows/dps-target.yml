@@ -43,6 +43,14 @@ jobs:
         run: node scripts/dps-target.mjs identify
       - id: state
         run: node scripts/dps-target.mjs restore
+      - name: Check out the planned results for the search audit
+        uses: actions/checkout@v4
+        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).kind == 'audit'
+        with:
+          ref: ${{ fromJSON(inputs.context).published_baseline }}
+          path: .build/main
+          sparse-checkout: results
+          persist-credentials: false
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
