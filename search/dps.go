@@ -66,9 +66,6 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
-	if mode == challengerGearSearch && race != s.DefaultRace && s.Role == config.DPS {
-		run.challenger = &challengerSearch{}
-	}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
 	round := 0
@@ -109,18 +106,27 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 			finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
 		}
 	}
-	adapter.SimulationStage("alternatives")
-	g, swaps, err := run.refine(finalists)
+	if mode == challengerGearSearch {
+		run.refineFinalists = &finalists
+	}
+	g, swaps, err := run.refineBuildTarget(mode, finalists)
+	run.refineFinalists = nil
 	if err != nil {
 		return nil, err
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
-	if run.challenger != nil {
-		finalists = append(finalists, run.challenger.finalists...)
-	}
 	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
 	return run, err
+}
+
+func (e *engine) refineBuildTarget(mode buildSearchMode, finalists []contender) (loadout, []swapResult, error) {
+	if mode == challengerGearSearch {
+		winner, _, err := e.fastRefine(finalists[0].gear)
+		return winner, nil, err
+	}
+	adapter.SimulationStage("alternatives")
+	return e.refine(finalists)
 }
 
 // RefreshDPS searches from a previous winner with fresh stat weights and every

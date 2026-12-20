@@ -17,28 +17,28 @@ type contender struct {
 }
 
 type engine struct {
-	cooldownFloors map[adapter.ItemSlot]Metrics
-	upstreamPin    string
-	challenger     *challengerSearch
-	directory      string
-	selection      config.Alternatives
-	screened       map[adapter.ItemSlot]map[pool.ItemKey]bool
-	policy         *config.SearchPolicy
-	effects        map[adapter.ItemSlot][]int32
-	variants       map[adapter.ItemSlot]map[int32][]int32
-	partners       map[adapter.ItemSlot][]piece
-	handEnchants   map[adapter.ItemSlot]map[pool.ItemKey]int32
-	bestPair       loadout
-	hands          map[adapter.ItemSlot][]*pool.Item
-	id             string
-	base           *adapter.Settings
-	all            *catalog
-	cfg            config.Ranking
-	weights        adapter.GearWeights
-	selected       pool.Pool
-	limit          bonusLimit
-	measured       map[loadout]measurement
-	sims           simulations
+	cooldownFloors  map[adapter.ItemSlot]Metrics
+	upstreamPin     string
+	refineFinalists *[]contender
+	directory       string
+	selection       config.Alternatives
+	screened        map[adapter.ItemSlot]map[pool.ItemKey]bool
+	policy          *config.SearchPolicy
+	effects         map[adapter.ItemSlot][]int32
+	variants        map[adapter.ItemSlot]map[int32][]int32
+	partners        map[adapter.ItemSlot][]piece
+	handEnchants    map[adapter.ItemSlot]map[pool.ItemKey]int32
+	bestPair        loadout
+	hands           map[adapter.ItemSlot][]*pool.Item
+	id              string
+	base            *adapter.Settings
+	all             *catalog
+	cfg             config.Ranking
+	weights         adapter.GearWeights
+	selected        pool.Pool
+	limit           bonusLimit
+	measured        map[loadout]measurement
+	sims            simulations
 }
 
 type simulations interface {
@@ -113,9 +113,6 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 		rows, err := e.sims.bulk(r, input)
 		if err != nil {
 			return nil, err
-		}
-		if len(rows) < min(len(candidates), int(count)) {
-			e.challenger.shortRanking()
 		}
 		for _, row := range rows {
 			results = append(results, contender{candidates[row.Index], row.Metrics.DPS.Mean})

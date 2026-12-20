@@ -294,7 +294,9 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		return err
 	}
 	checks := run.report.checks
-	checks = append(checks, coverageChecks(run)...)
+	if task.Kind == "build" {
+		checks = append(checks, coverageChecks(run)...)
+	}
 	snap := snapshotBuild(s, run)
 	snap.SearchFingerprint = fingerprint
 	if _, pair, eligible := all.eligiblePreset(b); eligible && (task.Kind == "build" || gap == nil) {

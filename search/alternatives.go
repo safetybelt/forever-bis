@@ -190,9 +190,6 @@ func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis f
 		if err != nil {
 			return nil, err
 		}
-		if len(rows) < n {
-			e.challenger.shortRanking()
-		}
 		distinct := 0
 		var previous uint64
 		for i, row := range rows {
@@ -364,13 +361,6 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 }
 
 func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loadout) ([]swapResult, error) {
-	c := e.challenger
-	checkPartners := e.eligibleForPartnerScreen(winner) && c.decision == nil
-	first := 0
-	if checkPartners {
-		first = len(c.finalists)
-		c.checkingHands, c.incomplete = true, false
-	}
 	pair, err := e.bestOneHandPair(winner)
 	if err != nil {
 		return nil, err
@@ -380,16 +370,10 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 	bySlot := make([][]swapResult, len(winner))
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
-		if checkPartners {
-			c.checkingHands = slot == adapter.MainHand || slot == adapter.OffHand
-		}
 		bySlot[i], err = e.slotAlternatives(winner, slot, confirmed)
 		if err != nil {
 			return nil, err
 		}
-	}
-	if checkPartners {
-		c.checkingHands = false
 	}
 	// A proc or a weapon outside the shortlist can beat the bulk winner.
 	// Only the opposite hand's rows were measured with an obsolete partner.
@@ -410,16 +394,6 @@ func (e *engine) alternatives(winner loadout, confirmed map[adapter.ItemSlot]loa
 		}
 		if best.gear == e.bestPair {
 			break
-		}
-		if checkPartners && c.decision == nil {
-			screen := partnerScreen{}
-			if hadPair && !c.incomplete && e.handCoverageComplete(winner) {
-				screen = e.partnerScreen(winner, pair, c.finalists[first:])
-			}
-			c.decision = &screen
-			if screen.stop() {
-				break
-			}
 		}
 		e.bestPair = best.gear
 		if !hadPair {
@@ -502,7 +476,6 @@ func (e *engine) finishPairFinalists(bySlot [][]swapResult) error {
 					return err
 				}
 				row.contender = contender{g, m.metrics.DPS.Mean}
-				e.challenger.retain(row.contender)
 			}
 			rows = append(rows, row)
 		}
@@ -581,8 +554,9 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 			g.candidates++
 		}
 	}
-	leaders := map[pool.ItemKey]contender{}
-	advancing := map[pool.ItemKey][]loadout{}
+
+	// Each group can advance a different enchant on the same item. Compare
+	// their measured scores, even when the bulk estimates disagree.
 	for _, name := range slices.Sorted(maps.Keys(groups)) {
 		rows, err := e.screenGroup(slot, groups[name], e.measured[winner].metrics.DPS.Mean)
 		if err != nil {
@@ -590,17 +564,9 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 		}
 		for _, row := range rows {
 			key := row.gear[slot].ItemKey
-			if prev, ok := leaders[key]; !ok || row.score > prev.score {
-				leaders[key] = row
+			if !slices.Contains(candidates[key], row.gear) {
+				candidates[key] = append(candidates[key], row.gear)
 			}
-			if e.challenger != nil && e.challenger.checkingHands {
-				advancing[key] = append(advancing[key], row.gear)
-			}
-		}
-	}
-	for key, row := range leaders {
-		if _, retained := candidates[key]; !retained {
-			candidates[key] = []loadout{row.gear}
 		}
 	}
 	// Pool order is also the tie-breaker for equal measured scores.
@@ -614,27 +580,17 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, confirm
 	}
 	for _, item := range e.selected.BySlot[slot] {
 		key := item.Key()
-		ordinary := candidates[key]
-		variants := ordinary
-		for _, g := range advancing[key] {
-			if !slices.Contains(variants, g) {
-				variants = append(variants, g)
-			}
-		}
 		var best contender
-		for i, variant := range variants {
+		for _, variant := range candidates[key] {
 			m, err := twins.measure(e, slot, item, variant)
 			if err != nil {
 				return nil, err
 			}
-			e.challenger.retain(contender{variant, m.metrics.DPS.Mean})
-			// All variants are finalists. Only the ordinary candidates choose
-			// the partner for the next hand pass.
-			if i < len(ordinary) && m.metrics.DPS.Mean > best.score {
+			if m.metrics.DPS.Mean > best.score {
 				best = contender{variant, m.metrics.DPS.Mean}
 			}
 		}
-		if len(ordinary) > 0 && best.gear != winner {
+		if len(candidates[key]) > 0 && best.gear != winner {
 			results = append(results, swapResult{slot, best})
 		}
 	}
@@ -676,31 +632,15 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 			return loadout{}, nil, err
 		}
 		adapter.SimulationStage("alternatives")
-		compareFinalists := e.eligibleForPartnerScreen(winner)
-		first := 0
-		if compareFinalists {
-			first = len(e.challenger.finalists)
-		}
 		swaps, err := e.alternatives(winner, confirmed)
 		if err != nil {
 			return loadout{}, nil, err
 		}
 		// A screened slot leader can lose while its measured runner-up wins.
 		best := contender{gear: winner}
-		consider := func(row contender) {
-			if e.beats(row.gear, winner) && row.score > best.score {
-				best = row
-			}
-		}
 		for _, swap := range swaps {
-			consider(swap.contender)
-		}
-		// A higher-mean enchant can tie while a more precise variant wins.
-		// Include this round's measured finalists even if a rerun replaced
-		// their hand table. Ordinary rows keep precedence on equal means.
-		if compareFinalists {
-			for _, row := range e.challenger.finalists[first:] {
-				consider(row)
+			if e.beats(swap.gear, winner) && swap.score > best.score {
+				best = swap.contender
 			}
 		}
 		if best.gear == winner {
@@ -708,16 +648,6 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 		}
 		if round >= e.policy.Search.RefineRounds {
 			log.Printf("%s: reached search.refine_rounds=%d with a measured alternative beating the winner", e.id, e.policy.Search.RefineRounds)
-			// The local-optimum check needs the exact improving loadout even
-			// when a different enchant or partner occupies its ordinary row.
-			if !slices.ContainsFunc(swaps, func(s swapResult) bool { return s.gear == best.gear }) {
-				for slot, p := range best.gear {
-					if p != winner[slot] {
-						swaps = append(swaps, swapResult{adapter.ItemSlot(slot), best})
-						break
-					}
-				}
-			}
 			return winner, swaps, nil
 		}
 		start = best.gear

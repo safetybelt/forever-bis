@@ -42,10 +42,10 @@ func checkCompleteRefinePasses(t *testing.T, seed uint64) {
 	first[0].ItemKey, later[1].ItemKey = head.Key(), neck.Key()
 	both[0], both[1] = first[0], later[1]
 	spareNeck[1].ItemKey = spare.Key()
-	screen := map[loadout]float64{start: 100, first: 99, later: 98, both: 95, spareNeck: 85}
+	screen := map[loadout]float64{start: 100, first: 99.95, later: 99.94, both: 95, spareNeck: 85}
 	rng := rand.New(rand.NewPCG(seed, 325))
-	firstScore := 101 + rng.Float64()
-	means := map[loadout]float64{start: 100, first: firstScore, later: firstScore + 1 + rng.Float64(), both: 95, spareNeck: 85}
+	firstScore := 100.4 + 0.07*rng.Float64()
+	means := map[loadout]float64{start: 100, first: firstScore, later: firstScore + 0.37 + 0.02*rng.Float64(), both: 95, spareNeck: 85}
 	run := func(rounds int) []swapResult {
 		sim := &differentialSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return screen[g] }},
 			precise: func(g loadout) float64 { return means[g] }}
@@ -105,81 +105,87 @@ func TestSpeedupsAgainstExhaustiveSelection(t *testing.T) {
 	}
 	for seed := uint64(0); seed < 200; seed++ {
 		checkCompleteRefinePasses(t, seed)
-		hand, kind := "OneHand", "Axe"
-		refID, altID := int32(871), int32(22384)
-		if seed%2 == 0 {
-			hand, kind = "TwoHand", "Staff"
-			refID, altID = 647, 15278
-		}
-		ref := fixtureWeapon(t, refID, hand, kind)
-		alt := fixtureWeapon(t, altID, hand, kind)
-		alt.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}
-		slot := adapter.MainHand
-		full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {ref, alt}},
-			Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}}
-		var start loadout
-		if seed%2 != 0 {
-			off := fixtureWeapon(t, 19366, "OffHand", "Dagger")
-			full.BySlot[adapter.OffHand] = []*pool.Item{off}
-			start[adapter.OffHand].ItemKey = off.Key()
-		}
-		start[slot] = piece{ref.Key(), retained}
-		want := start
-		want[slot] = piece{alt.Key(), proc}
-		rng := rand.New(rand.NewPCG(seed, 110))
-		refProcScore := 98.5 + 0.49*rng.Float64()
-		altScreen := 99.85 + 0.1*rng.Float64()
-		altMean := 100.5 + 0.25*rng.Float64()
-		score := func(g loadout) float64 {
-			if g == want {
-				return altMean
+		checkFactionGroup(t, seed, false)
+		checkFactionGroup(t, seed, true)
+		checkPairRescreen(t, seed)
+		checkSubgroupEnchant(t, seed)
+		for _, twoHanded := range []bool{true, false} {
+			hand, kind := "OneHand", "Axe"
+			refID, altID := int32(871), int32(22384)
+			if twoHanded {
+				hand, kind = "TwoHand", "Staff"
+				refID, altID = 647, 15278
 			}
-			if g == start {
-				return 100
+			ref := fixtureWeapon(t, refID, hand, kind)
+			alt := fixtureWeapon(t, altID, hand, kind)
+			alt.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}
+			slot := adapter.MainHand
+			full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {ref, alt}},
+				Enchants: map[adapter.ItemSlot][]*adapter.Enchant{slot: enchants}}
+			var start loadout
+			if !twoHanded {
+				off := fixtureWeapon(t, 19366, "OffHand", "Dagger")
+				full.BySlot[adapter.OffHand] = []*pool.Item{off}
+				start[adapter.OffHand].ItemKey = off.Key()
 			}
-			if g[slot] == (piece{ref.Key(), proc}) {
-				return refProcScore
-			}
-			if g[slot].ID == 0 {
-				return 70
-			}
-			return 90
-		}
-		run := func(fast bool) BuildSearch {
-			e := fixtureEngine(t, full, nil)
-			e.weights = weights
-			e.sims = &differentialSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+			start[slot] = piece{ref.Key(), retained}
+			want := start
+			want[slot] = piece{alt.Key(), proc}
+			rng := rand.New(rand.NewPCG(seed, 110))
+			refProcScore := 98.5 + 0.49*rng.Float64()
+			altScreen := 99.85 + 0.1*rng.Float64()
+			altMean := 100.5 + 0.25*rng.Float64()
+			score := func(g loadout) float64 {
 				if g == want {
-					return altScreen
+					return altMean
 				}
-				return score(g)
-			}}, precise: score}
-			if fast {
-				e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 2, ScreenErrorPct: 1, WeaponsPerHand: 2}}
+				if g == start {
+					return 100
+				}
+				if g[slot] == (piece{ref.Key(), proc}) {
+					return refProcScore
+				}
+				if g[slot].ID == 0 {
+					return 70
+				}
+				return 90
 			}
-			if _, err := e.measure(start); err != nil {
-				t.Fatal(err)
+			run := func(fast bool) BuildSearch {
+				e := fixtureEngine(t, full, nil)
+				e.weights = weights
+				e.sims = &differentialSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+					if g == want {
+						return altScreen
+					}
+					return score(g)
+				}}, precise: score}
+				if fast {
+					e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 2, ScreenErrorPct: 1, WeaponsPerHand: 2}}
+				}
+				if _, err := e.measure(start); err != nil {
+					t.Fatal(err)
+				}
+				opt, err := e.optimizedGear(e.all.swapItem(start, slot, alt), []adapter.ItemSlot{slot})
+				if err != nil || opt[slot].enchant == proc {
+					t.Fatalf("seed %d: fixture needs a non-proc optimizer choice, got %v, %v", seed, opt[slot], err)
+				}
+				best, rows, err := e.refine([]contender{{start, 100}})
+				if err != nil || best != want {
+					t.Fatalf("seed %d fast=%t: got %v, want %v; reference proc %.3f, challenger screen %.3f, measured %.3f, error %v", seed, fast, best[slot], want[slot], refProcScore, altScreen, altMean, err)
+				}
+				report, err := e.report("fixture", best, nil, rows, true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return report
 			}
-			opt, err := e.optimizedGear(e.all.swapItem(start, slot, alt), []adapter.ItemSlot{slot})
-			if err != nil || opt[slot].enchant == proc {
-				t.Fatalf("seed %d: fixture needs a non-proc optimizer choice, got %v, %v", seed, opt[slot], err)
+			exhaustive, fast := run(false), run(true)
+			if len(exhaustive.Alternatives[slot.String()]) == 0 {
+				t.Fatalf("seed %d: missing published main-hand comparison", seed)
 			}
-			best, rows, err := e.refine([]contender{{start, 100}})
-			if err != nil || best != want {
-				t.Fatalf("seed %d fast=%t: got %v, want %v; reference proc %.3f, challenger screen %.3f, measured %.3f, error %v", seed, fast, best[slot], want[slot], refProcScore, altScreen, altMean, err)
+			if !reflect.DeepEqual(fast.Alternatives, exhaustive.Alternatives) {
+				t.Fatalf("seed %d: published alternatives differ: fast %+v, exhaustive %+v", seed, fast.Alternatives, exhaustive.Alternatives)
 			}
-			report, err := e.report("fixture", best, nil, rows, true)
-			if err != nil {
-				t.Fatal(err)
-			}
-			return report
-		}
-		exhaustive, fast := run(false), run(true)
-		if len(exhaustive.Alternatives[slot.String()]) == 0 {
-			t.Fatalf("seed %d: missing published main-hand comparison", seed)
-		}
-		if !reflect.DeepEqual(fast.Alternatives, exhaustive.Alternatives) {
-			t.Fatalf("seed %d: published alternatives differ: fast %+v, exhaustive %+v", seed, fast.Alternatives, exhaustive.Alternatives)
 		}
 	}
 }
