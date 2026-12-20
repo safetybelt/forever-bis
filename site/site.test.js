@@ -867,16 +867,26 @@ for (const [name, canonical, firstFixed, gear] of [
     );
   });
 
-test("A fractional canonical minute stops the build", async (t) => {
+test("A 210-second canonical fight builds its alias and labels both fixed views", async (t) => {
   const root = scratch(t);
   const results = join(root, "results");
   cpSync(fixture("dps-only"), results, { recursive: true });
   const path = join(results, "tierlist.json");
   const tiers = json(path);
-  tiers.dps.duration_seconds = 181;
+  tiers.dps.duration_seconds = 210;
+  writeFileSync(path, JSON.stringify(tiers));
+  const output = join(root, "dist");
+  await build({ results, output, iconSource: fixtureIcons });
+  const home = read(join(output, "index.html"));
+  contains(home, "210 ± 15 seconds");
+  assert.equal(read(join(output, "duration/210/index.html")), home);
+  for (const duration of [300, 420])
+    contains(read(join(output, "duration", String(duration), "index.html")), "210-second BiS gear");
+
+  tiers.dps.duration_seconds = 0;
   writeFileSync(path, JSON.stringify(tiers));
   await assert.rejects(
-    build({ results, output: join(root, "dist"), iconSource: fixtureIcons }),
-    /whole number of minutes/,
+    build({ results, output, iconSource: fixtureIcons }),
+    /duration must be positive/,
   );
 });

@@ -119,9 +119,12 @@ export function rankings(
   const minuteWord =
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][minutes] ??
     minutes;
+  const gearDuration = Number.isInteger(minutes)
+    ? `${minuteWord}-minute`
+    : `${canonicalSeconds}-second`;
   const explanation =
     selected !== tiers.dps
-      ? `<p>Each build compares its ${minuteWord}-minute BiS gear with its eligible upstream preset at this fight length. Cards without the Upstream preset label use ${minuteWord}-minute BiS gear.</p>`
+      ? `<p>Each build compares its ${gearDuration} BiS gear with its eligible upstream preset at this fight length. Cards without the Upstream preset label use ${gearDuration} BiS gear.</p>`
       : "";
   const note = [tiers.dps, tiers.tank].some((ranking) => ranking.entries.some((e) => e.build))
     ? '<p class="note">Each tier is a row of cards. Each card is a talent build on its best race; open a card to see the race.</p>'

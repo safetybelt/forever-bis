@@ -106,10 +106,8 @@ export async function build({
     const boundaries = json(join(config, "tierlist.json"));
     const dpsFight = recordedProfile(run, profiles, "fight", "raid");
     const canonicalSeconds = tiers.dps.duration_seconds ?? dpsFight.duration_seconds;
-    if (!Number.isInteger(canonicalSeconds / 60) || canonicalSeconds <= 0)
-      throw new Error(
-        `Canonical DPS duration must be a positive whole number of minutes: ${canonicalSeconds}s`,
-      );
+    if (!Number.isFinite(canonicalSeconds) || canonicalSeconds <= 0)
+      throw new Error(`Canonical DPS duration must be positive: ${canonicalSeconds}s`);
     // Each build's main talent tree picks its card icon for scenarios in tree_icons.
     const trees = mainTrees(
       Object.fromEntries(
