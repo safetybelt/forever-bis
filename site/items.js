@@ -220,11 +220,13 @@ export function statChanges(items, references, weights, objective = "dps", metri
   }
   for (const [stat, delta] of totals) {
     if (!delta) continue;
-    const percent = stat.endsWith("Percent");
-    const label = words(stat.replace(/^(?:PseudoStat|Stat)/, "").replace(/Percent$/, "")).replace(
-      / Rating$/,
-      "",
-    );
+    // School hit names carry the percent unit before the school (e.g. PercentFire).
+    const name = stat.replace(/^(?:PseudoStat|Stat)/, "");
+    const unitless = name
+      .replace(/^SchoolHitPercent(?=[A-Z])/, "SchoolHit")
+      .replace(/Percent$/, "");
+    const percent = unitless !== name;
+    const label = words(unitless).replace(/ Rating$/, "");
     const number = Number(Math.abs(delta).toFixed(2)) + (percent ? "%" : "");
     add(stat, delta, chip(delta, number, label), statOrder.get(stat) ?? Infinity);
   }

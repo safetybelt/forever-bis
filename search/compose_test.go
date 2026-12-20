@@ -327,7 +327,16 @@ func TestComposePerBuildResults(t *testing.T) {
 }
 
 func TestRaceComparisonReplaysSearchedWeights(t *testing.T) {
-	e := fixtureEngine(t, pool.Pool{}, func(loadout) float64 { return 100 })
+	// The Eluding suffix supplies flat dodge, which the adapter weighs via rating.
+	suffixes := adapter.LoadItemDatabase().GetRandomSuffixes()
+	index := slices.IndexFunc(suffixes, func(s *adapter.RandomSuffix) bool { return s.GetId() == 12739 })
+	if index < 0 {
+		t.Fatal("missing of Eluding suffix")
+	}
+	ring := &pool.Item{Gear: &adapter.GearItem{Id: 11945}, Stats: adapter.GearStats{PseudoStats: suffixes[index].GetUnitStats().GetPseudoStats()}}
+	const finger1 adapter.ItemSlot = 10
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{finger1: {ring}}}
+	e := fixtureEngine(t, full, func(loadout) float64 { return 100 })
 	e.directory = "ui/specs/warrior/dps"
 	e.id = "warrior/fixture"
 	e.sims = &composeSim{weaponRanking: weaponRanking{score: func(loadout) float64 { return 100 }}}
@@ -351,8 +360,9 @@ func TestRaceComparisonReplaysSearchedWeights(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(run.report.StatWeights["dps"]) != 3 {
-			t.Fatalf("expected exactly the three requested hand weights, got %v", run.report.StatWeights)
+		weights := run.report.StatWeights["dps"]
+		if _, ok := weights["PseudoStatDodgePercent"]; !ok || len(weights) != 5 {
+			t.Fatalf("expected three hand weights, dodge rating and derived flat dodge, got %v", weights)
 		}
 		data, err := json.Marshal(run.report)
 		if err != nil {

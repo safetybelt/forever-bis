@@ -16,6 +16,7 @@ test("DPS chips use the strict helpful bound, signed shortened labels and effect
     StatStrength: 12,
     StatCritRating: -6,
     PseudoStatMeleeCritPercent: 1,
+    PseudoStatSchoolHitPercentFire: 1,
     StatHitRating: 9,
     StatArmor: 10,
     StatStamina: 3,
@@ -24,6 +25,7 @@ test("DPS chips use the strict helpful bound, signed shortened labels and effect
     StatStrength: w(1),
     StatCritRating: w(4),
     PseudoStatMeleeCritPercent: w(15),
+    PseudoStatSchoolHitPercentFire: w(10),
     StatHitRating: w(1.96, 1),
     StatArmor: w(-1),
   };
@@ -31,12 +33,21 @@ test("DPS chips use the strict helpful bound, signed shortened labels and effect
     ["down", "−6 Crit"],
     ["up", "+1% Melee Crit"],
     ["up", "+12 Strength"],
+    ["up", "+1% School Hit Fire"],
   ]);
   assert.equal(compare({ StatHitRating: 9 }, { dps }), "No change in stats that matter");
   assert.equal(compare({}, { dps }), "Same stats");
   assert.deepEqual(
     chips(compare(stats)).map((c) => c[1]),
-    ["+12 Strength", "+3 Stamina", "+9 Hit", "−6 Crit", "+10 Armor", "+1% Melee Crit"],
+    [
+      "+12 Strength",
+      "+3 Stamina",
+      "+9 Hit",
+      "−6 Crit",
+      "+10 Armor",
+      "+1% School Hit Fire",
+      "+1% Melee Crit",
+    ],
   );
   assert.ok(!compare({ "Stat<em>": 1 }).includes("<em>"));
 });

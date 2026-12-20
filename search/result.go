@@ -247,7 +247,7 @@ func buildStatWeights(w adapter.MetricWeights, role config.Role) StatWeights {
 		for _, stat := range w.StatsToWeigh {
 			out[stat.String()] = StatWeight{values.Stats[stat], errors.Stats[stat]}
 		}
-		for _, stat := range w.PseudoStatsToWeigh {
+		for _, stat := range w.WeightedPseudoStats() {
 			out[stat.String()] = StatWeight{values.PseudoStats[stat], errors.PseudoStats[stat]}
 		}
 		return out

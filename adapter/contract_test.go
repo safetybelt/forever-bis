@@ -326,6 +326,9 @@ func TestTankAdapterContract(t *testing.T) {
 					if !slices.Equal(hits, []bool{false, true}) || !slices.Equal(got.StatsToWeigh, req.StatsToWeigh) || !slices.Equal(got.PseudoStatsToWeigh, req.PseudoStatsToWeigh) {
 						t.Fatal("expected exactly one cached weights read", hits)
 					}
+					if slices.Contains(req.PseudoStatsToWeigh, dodge) || !slices.Contains(got.WeightedPseudoStats(), dodge) {
+						t.Fatal("converted flat dodge must be available for publication")
+					}
 					for i, stdev := range []GearWeights{got.DPSStdev, got.TPSStdev, got.TMIStdev} {
 						want := float64(i + 1)
 						if stdev.Stats[rating] != want || stdev.PseudoStats[dodge] != want/factor {
