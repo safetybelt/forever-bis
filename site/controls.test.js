@@ -438,9 +438,8 @@ test("Gear, header and build panels use published identities, ranks and pinned f
     "Vault Sword",
     "Vault Tome",
     "+12 Strength",
-    "−1 speed",
-    "−10 min damage",
-    "−10 max damage",
+    "+3.4 Weapon DPS",
+    "\u22121.00 Speed",
     "Tied with BiS",
   ])
     assert.ok(row.textContent.includes(expected), expected);
@@ -547,6 +546,9 @@ test("Identical members expand in place and follow source and faction selection"
     Array.from(head().querySelectorAll("td:first-child [data-choice]")).find((v) => !v.hidden)
       .textContent;
   assert.match(shown(), /Scout Cap/);
+  assert.equal(head().querySelector(".stats li").textContent, "+6 Stamina");
+  pick("faction", "Horde");
+  assert.equal(head().querySelector(".stats li").textContent, "+4 Stamina");
   pick("faction", "Alliance");
   assert.equal(visible("Head").length, 0);
   pick("source", "");
@@ -555,6 +557,7 @@ test("Identical members expand in place and follow source and faction selection"
   assert.doesNotMatch(displayedText(head()), /Scout Cap/);
   pick("faction", "Horde");
   assert.match(displayedText(gearRow), /Outrider Crown.*Identical/);
+  assert.equal(gearRow.querySelector(".stats"), null);
   assert.doesNotMatch(displayedText(gearRow), /%|Crown of the Owl/);
   assert.equal(panel("Head").querySelector(".reference"), null);
 });
@@ -1106,4 +1109,18 @@ test("The page script fills tier list spec icons like item icons", () => {
     assert.ok(icon.classList.contains("loaded"));
     assert.equal(icon.style.backgroundImage, `url("/icons/${icon.dataset.i}.jpg")`);
   }
+});
+
+test("Older identical members clear the representative's chips and restore them on return", () => {
+  const r = fixture("rogue");
+  const row = r.alternatives.ItemSlotHead[0];
+  row.item.stats = { StatStamina: 15 };
+  delete row.item.identical[0].stats;
+  const { pick, visible } = browser(r);
+  const cell = () => visible("Head")[0].lastElementChild;
+  assert.equal(cell().textContent, "+3 Stamina");
+  pick("source", "quest");
+  assert.equal(cell().textContent, "");
+  pick("source", "");
+  assert.equal(cell().textContent, "+3 Stamina");
 });

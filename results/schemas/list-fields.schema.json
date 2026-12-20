@@ -3,7 +3,8 @@
   "$id": "https://bis.safetybelt.dev/schemas/list-fields.schema.json",
   "type": "object",
   "properties": {
-    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7]},
+    "stat_weights": {"$ref": "#/$defs/statWeights"},
+    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7, 8]},
     "fight":{"$ref":"#/$defs/fight"},
     "fixed_tiers":{"type":"array","items":{"$ref":"#/$defs/fight","required":["rows"],"properties":{
       "rows":{"type":"array","items":{"type":"object","required":["build","race","dps","gear_source","wowsims_link"],
@@ -194,10 +195,18 @@
       "required": ["build", "race", "best"],
       "additionalProperties": false
     },
+    "statWeights": {
+      "type": "object", "minProperties": 1, "propertyNames": {"enum": ["dps", "tps", "tmi"]},
+      "additionalProperties": {"type": "object", "additionalProperties": {
+        "type": "object", "required": ["weight", "error"], "additionalProperties": false,
+        "properties": {"weight": {"type": "number"}, "error": {"type": "number", "minimum": 0}}
+      }}
+    },
     "talent": {
       "$dynamicRef": "#buildDetails",
       "type": "object",
       "properties": {
+        "stat_weights": {"$ref": "#/$defs/statWeights"},
         "alternatives": {"$ref": "#/properties/alternatives"},
         "alternative_slots": {"$ref": "#/properties/alternative_slots"},
         "restricted_alternatives": {"$ref": "#/properties/restricted_alternatives"},

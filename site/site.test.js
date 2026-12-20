@@ -695,6 +695,19 @@ test("Build pages, comparison links and the no-script picker follow available re
       }
     }
     assert.deepEqual(buildPages.sort(), pathsExpected.sort());
+    for (const [route, chip] of [
+      ["specs/mage", "+3 Stamina"],
+      ["specs/mage/builds/frost", "+8 Crit"],
+    ]) {
+      const { document } = parseHTML(read(join(output, route, "index.html")));
+      const row = Array.from(document.querySelectorAll("#alt-ItemSlotHead [data-sources]")).find(
+        (el) => el.firstElementChild.textContent.includes("Runesilk Hood"),
+      );
+      assert.deepEqual(
+        Array.from(row.querySelectorAll(".stats li"), (el) => el.textContent),
+        [chip],
+      );
+    }
     for (const path of [...buildPages, "specs/mage/index.html"]) {
       const { document } = parseHTML(read(join(output, path)));
       const build = document.querySelector("#build");

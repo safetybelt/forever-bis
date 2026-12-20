@@ -180,6 +180,7 @@ func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 		if len(snap.Races) == 0 || len(snap.Races) != len(s.EligibleRaces) {
 			return nil, fmt.Errorf("%s/%s: unexpected race comparison size %d", s.Spec, build, len(snap.Races))
 		}
+		report.StatWeights = snap.StatWeights
 		races[build] = snap.Races
 		reports[build] = report
 		if winner.Build == "" || report.Best.Metrics.DPS.Mean > reports[winner.Build].Best.Metrics.DPS.Mean {

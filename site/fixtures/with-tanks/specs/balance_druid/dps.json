@@ -239,7 +239,7 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/balance/defaults.siml"
   },
-  "schema_version": 7,
+  "schema_version": 8,
   "spec": "balance_druid",
   "talent_comparison": [
     {

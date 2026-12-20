@@ -15,6 +15,9 @@
             {
               "quality": "rare",
               "icon": "inv_helmet_03",
+              "stats": {
+                "StatStamina": 18
+              },
               "id": 24,
               "name": "Scout Cap",
               "armor_type": "ArmorTypeLeather",
@@ -88,6 +91,9 @@
           {
             "quality": "rare",
             "icon": "inv_helmet_03",
+            "stats": {
+              "StatStamina": 14
+            },
             "id": 23,
             "name": "Outrider Crown",
             "armor_type": "ArmorTypeLeather",
@@ -260,6 +266,9 @@
               {
                 "quality": "rare",
                 "icon": "inv_helmet_03",
+                "stats": {
+                  "StatStamina": 14
+                },
                 "id": 23,
                 "name": "Outrider Crown",
                 "armor_type": "ArmorTypeLeather",
@@ -396,10 +405,74 @@
   "rotation": {
     "upstream_file": "ui/specs/rogue/dps/apls/default.apl.json"
   },
-  "schema_version": 7,
+  "schema_version": 8,
   "spec": "rogue",
+  "stat_weights": {
+    "dps": {
+      "PseudoStatMainHandDps": {
+        "weight": 3,
+        "error": 0
+      },
+      "PseudoStatOffHandDps": {
+        "weight": 1,
+        "error": 0
+      },
+      "PseudoStatRangedDps": {
+        "weight": 0.5,
+        "error": 0
+      },
+      "StatArmor": {
+        "weight": -1,
+        "error": 0
+      },
+      "StatCritRating": {
+        "weight": 1,
+        "error": 1
+      },
+      "StatStamina": {
+        "weight": 2,
+        "error": 0.1
+      },
+      "StatStrength": {
+        "weight": 1,
+        "error": 0
+      }
+    }
+  },
   "talent_comparison": [
     {
+      "stat_weights": {
+        "dps": {
+          "PseudoStatMainHandDps": {
+            "weight": 3,
+            "error": 0
+          },
+          "PseudoStatOffHandDps": {
+            "weight": 1,
+            "error": 0
+          },
+          "PseudoStatRangedDps": {
+            "weight": 0.5,
+            "error": 0
+          },
+          "StatArmor": {
+            "weight": -1,
+            "error": 0
+          },
+          "StatCritRating": {
+            "weight": 1,
+            "error": 1
+          },
+          "StatStamina": {
+            "weight": 2,
+            "error": 0.1
+          },
+          "StatStrength": {
+            "weight": 1,
+            "error": 0
+          }
+        }
+      },
       "talents": {
         "string": "00530320201-3200132202012321551",
         "trees": [
@@ -582,6 +655,9 @@
               {
                 "quality": "rare",
                 "icon": "inv_helmet_03",
+                "stats": {
+                  "StatStamina": 14
+                },
                 "id": 23,
                 "name": "Outrider Crown",
                 "armor_type": "ArmorTypeLeather",
@@ -655,6 +731,38 @@
       }
     },
     {
+      "stat_weights": {
+        "dps": {
+          "PseudoStatMainHandDps": {
+            "weight": 3,
+            "error": 0
+          },
+          "PseudoStatOffHandDps": {
+            "weight": 1,
+            "error": 0
+          },
+          "PseudoStatRangedDps": {
+            "weight": 0.5,
+            "error": 0
+          },
+          "StatArmor": {
+            "weight": -1,
+            "error": 0
+          },
+          "StatCritRating": {
+            "weight": 1,
+            "error": 1
+          },
+          "StatStamina": {
+            "weight": 2,
+            "error": 0.1
+          },
+          "StatStrength": {
+            "weight": 1,
+            "error": 0
+          }
+        }
+      },
       "alternatives": {
         "ItemSlotHead": [
           {
@@ -665,6 +773,9 @@
                 {
                   "quality": "rare",
                   "icon": "inv_helmet_03",
+                  "stats": {
+                    "StatStamina": 18
+                  },
                   "id": 24,
                   "name": "Scout Cap",
                   "armor_type": "ArmorTypeLeather",
@@ -804,6 +915,9 @@
                 {
                   "quality": "rare",
                   "icon": "inv_helmet_03",
+                  "stats": {
+                    "StatStamina": 14
+                  },
                   "id": 23,
                   "name": "Outrider Crown",
                   "armor_type": "ArmorTypeLeather",
@@ -889,6 +1003,9 @@
                   {
                     "quality": "rare",
                     "icon": "inv_helmet_03",
+                    "stats": {
+                      "StatStamina": 14
+                    },
                     "id": 23,
                     "name": "Outrider Crown",
                     "armor_type": "ArmorTypeLeather",
@@ -1159,6 +1276,9 @@
               {
                 "quality": "rare",
                 "icon": "inv_helmet_03",
+                "stats": {
+                  "StatStamina": 14
+                },
                 "id": 23,
                 "name": "Outrider Crown",
                 "armor_type": "ArmorTypeLeather",
@@ -1232,6 +1352,38 @@
       }
     },
     {
+      "stat_weights": {
+        "dps": {
+          "PseudoStatMainHandDps": {
+            "weight": 3,
+            "error": 0
+          },
+          "PseudoStatOffHandDps": {
+            "weight": 1,
+            "error": 0
+          },
+          "PseudoStatRangedDps": {
+            "weight": 0.5,
+            "error": 0
+          },
+          "StatArmor": {
+            "weight": -1,
+            "error": 0
+          },
+          "StatCritRating": {
+            "weight": 1,
+            "error": 1
+          },
+          "StatStamina": {
+            "weight": 2,
+            "error": 0.1
+          },
+          "StatStrength": {
+            "weight": 1,
+            "error": 0
+          }
+        }
+      },
       "alternatives": {
         "ItemSlotHead": [
           {
@@ -1242,6 +1394,9 @@
                 {
                   "quality": "rare",
                   "icon": "inv_helmet_03",
+                  "stats": {
+                    "StatStamina": 18
+                  },
                   "id": 24,
                   "name": "Scout Cap",
                   "armor_type": "ArmorTypeLeather",
@@ -1381,6 +1536,9 @@
                 {
                   "quality": "rare",
                   "icon": "inv_helmet_03",
+                  "stats": {
+                    "StatStamina": 14
+                  },
                   "id": 23,
                   "name": "Outrider Crown",
                   "armor_type": "ArmorTypeLeather",
@@ -1466,6 +1624,9 @@
                   {
                     "quality": "rare",
                     "icon": "inv_helmet_03",
+                    "stats": {
+                      "StatStamina": 14
+                    },
                     "id": 23,
                     "name": "Outrider Crown",
                     "armor_type": "ArmorTypeLeather",
@@ -1730,6 +1891,9 @@
               {
                 "quality": "rare",
                 "icon": "inv_helmet_03",
+                "stats": {
+                  "StatStamina": 14
+                },
                 "id": 23,
                 "name": "Outrider Crown",
                 "armor_type": "ArmorTypeLeather",

@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -95,6 +96,12 @@ func TestAdapterContract(t *testing.T) {
 				result := StatWeights(tc.spec, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
+				}
+				for _, metric := range []*proto.StatWeightValues{result.GetDps(), result.GetTps(), result.GetTmi()} {
+					stdev := metric.GetWeightsStdev()
+					if len(stdev.GetStats()) != len(proto.Stat_name) || len(stdev.GetPseudoStats()) != len(proto.PseudoStat_name) {
+						t.Fatal("incomplete stat weight stdev vectors")
+					}
 				}
 				samples := result.GetSampleCounts().GetStats()
 				if len(samples) <= int(tc.weight) || samples[tc.weight] <= 0 || result.GetDps().GetWeights() == nil {
@@ -272,6 +279,62 @@ func TestTankAdapterContract(t *testing.T) {
 				})
 			}
 
+			if tc.scenario == "protectionWarrior" {
+				t.Run("cached dodge weights", func(t *testing.T) {
+					settings := &Settings{Player: player, Encounter: base.Encounter, Tanks: base.Raid.Tanks}
+					raid := SoloRaidRequest(settings, 32)
+					req := &StatWeightsRequest{Player: player, Raid: raid.Raid, Tanks: raid.Raid.Tanks, Encounter: raid.Encounter, SimOptions: seededOptions(tc.scenario, raid.SimOptions)}
+					dodge := proto.PseudoStat_PseudoStatDodgePercent
+					rating := proto.Stat_StatDodgeRating
+					gear := []GearStats{{PseudoStats: make([]float64, len(proto.PseudoStat_name))}}
+					gear[0].PseudoStats[dodge] = 1
+					if _, err := selectGearStats(req, gear); err != nil {
+						t.Fatal(err)
+					}
+					metric := func(value float64) *proto.StatWeightValues {
+						vector := func(v float64) *proto.UnitStats {
+							u := &proto.UnitStats{Stats: make([]float64, len(proto.Stat_name)), PseudoStats: make([]float64, len(proto.PseudoStat_name))}
+							u.Stats[rating] = v
+							return u
+						}
+						return &proto.StatWeightValues{Weights: vector(value), WeightsStdev: vector(value / 4)}
+					}
+					answer := &StatWeightsResult{Dps: metric(4), Tps: metric(8), Tmi: metric(12)}
+					var hits []bool
+					session := SimulationSession{Identity: &SimIdentity{}, Directory: t.TempDir(), RunID: "replay", MaxCall: time.Minute, Observe: func(e CallEvent) {
+						if e.Kind == "weights" {
+							hits = append(hits, e.Hit)
+						}
+					}}
+					restore, err := session.Install()
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer restore()
+					_, err = cachedCall("weights", req, &StatWeightsResult{}, 0, func(*StatWeightsRequest) *StatWeightsResult { return answer }, func(*StatWeightsResult) int64 { return 32 })
+					if err != nil {
+						t.Fatal(err)
+					}
+					got, err := MeasureGearWeights(tc.scenario, settings, 32, gear)
+					if err != nil {
+						t.Fatal(err)
+					}
+					factor, err := measureDodgeConversion(raid)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !slices.Equal(hits, []bool{false, true}) || !slices.Equal(got.StatsToWeigh, req.StatsToWeigh) || !slices.Equal(got.PseudoStatsToWeigh, req.PseudoStatsToWeigh) {
+						t.Fatal("expected exactly one cached weights read", hits)
+					}
+					for i, stdev := range []GearWeights{got.DPSStdev, got.TPSStdev, got.TMIStdev} {
+						want := float64(i + 1)
+						if stdev.Stats[rating] != want || stdev.PseudoStats[dodge] != want/factor {
+							t.Fatalf("metric %d: rating %g, dodge %g", i, stdev.Stats[rating], stdev.PseudoStats[dodge])
+						}
+					}
+				})
+			}
+
 			t.Run("weights", func(t *testing.T) {
 				const attackPower, armor = proto.Stat_StatAttackPower, proto.Stat_StatArmor
 				request := &StatWeightsRequest{
@@ -283,6 +346,12 @@ func TestTankAdapterContract(t *testing.T) {
 				result := StatWeights(tc.scenario, request)
 				if err := result.GetError(); err != nil {
 					t.Fatal(err)
+				}
+				for _, metric := range []*proto.StatWeightValues{result.GetDps(), result.GetTps(), result.GetTmi()} {
+					stdev := metric.GetWeightsStdev()
+					if len(stdev.GetStats()) != len(proto.Stat_name) || len(stdev.GetPseudoStats()) != len(proto.PseudoStat_name) {
+						t.Fatal("incomplete stat weight stdev vectors")
+					}
 				}
 				samples := result.GetSampleCounts().GetStats()
 				// Pruning uses weights as changes in the raw metric per stat point.

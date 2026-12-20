@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "source": "presets",
   "upstream_files": [
     "ui/specs/rogue/dps/gear_sets/sinister/sinister_ar.gear.json",

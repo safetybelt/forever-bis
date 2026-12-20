@@ -14,7 +14,10 @@ type GearWeights struct {
 }
 
 type MetricWeights struct {
-	DPS, TPS, TMI GearWeights
+	DPS, TPS, TMI                GearWeights
+	DPSStdev, TPSStdev, TMIStdev GearWeights
+	StatsToWeigh                 []proto.Stat
+	PseudoStatsToWeigh           []proto.PseudoStat
 }
 
 // MeasureGearWeights scores the supplied stat space at the player's current
@@ -43,16 +46,19 @@ func MeasureGearWeights(scenarioID string, settings *Settings, iterations int32,
 			return MetricWeights{}, err
 		}
 	}
-	var weights MetricWeights
+	weights := MetricWeights{StatsToWeigh: req.StatsToWeigh, PseudoStatsToWeigh: req.PseudoStatsToWeigh}
 	for _, metric := range []struct {
 		target *GearWeights
 		values *proto.UnitStats
 	}{
 		{&weights.DPS, result.GetDps().GetWeights()},
+		{&weights.DPSStdev, result.GetDps().GetWeightsStdev()},
 		{&weights.TPS, result.GetTps().GetWeights()},
+		{&weights.TPSStdev, result.GetTps().GetWeightsStdev()},
 		{&weights.TMI, result.GetTmi().GetWeights()},
+		{&weights.TMIStdev, result.GetTmi().GetWeightsStdev()},
 	} {
-		if metric.values == nil {
+		if len(metric.values.GetStats()) != len(proto.Stat_name) || len(metric.values.GetPseudoStats()) != len(proto.PseudoStat_name) {
 			return MetricWeights{}, fmt.Errorf("stat weights: incomplete result")
 		}
 		*metric.target = GearWeights{Stats: metric.values.GetStats(), PseudoStats: metric.values.GetPseudoStats()}

@@ -31,6 +31,7 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	StatWeights       StatWeights                         `json:"stat_weights,omitempty"`
 	Fight             *FightView                          `json:"fight,omitempty"`
 	EffectWeights     *adapter.GearWeights                `json:"effect_screen_weights,omitempty"`
 	Pruning           []prune.Counts                      `json:"pruning,omitempty"`
@@ -55,7 +56,7 @@ type targetSnapshot struct {
 }
 
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
-	out := targetSnapshot{Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
+	out := targetSnapshot{StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
 	for _, round := range r.pruning {
 		out.Pruning = append(out.Pruning, round.Counts)
@@ -310,6 +311,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		if err != nil {
 			return err
 		}
+		snap.StatWeights = run.report.StatWeights
 		snap.Races = races
 		if len(races) != len(s.EligibleRaces) {
 			return fmt.Errorf("race comparison incomplete")

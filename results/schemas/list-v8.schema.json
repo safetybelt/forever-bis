@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/list-v8.schema.json",
+  "$ref": "list-v6.schema.json",
+  "if": {"properties": {"best": {"required": ["constraints"]}}},
+  "then": {"$ref": "#/$defs/tankBuild", "properties": {"talent_comparison": {"items": {"$ref": "#/$defs/tankBuild"}}}},
+  "else": {"$ref": "#/$defs/dpsBuild", "properties": {"talent_comparison": {"items": {"$ref": "#/$defs/dpsBuild"}}}},
+  "$defs": {
+    "tankBuild": {"properties": {"stat_weights": {"required": ["tps", "tmi"], "maxProperties": 2}}},
+    "dpsBuild": {"properties": {"stat_weights": {"required": ["dps"], "maxProperties": 1}}}
+  }
+}

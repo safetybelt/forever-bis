@@ -2,6 +2,7 @@
   color-scheme: dark;
   --ground: #0f1117;
   --surface: #161a23;
+  --border: #444958;
   --line: #232733;
   --ink: #e7e7ec;
   --muted: #9a9db0;
@@ -595,6 +596,31 @@ dd b {
 .slot-panel td:nth-child(4) {
   grid-area: 1 / 3 / 3 / 4;
   align-self: center;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stats li {
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.stats .up {
+  color: #86d99d;
+}
+.stats .down {
+  color: var(--loss);
+}
+.stats .muted {
+  color: var(--muted);
 }
 .slot-panel td.tied {
   color: var(--muted);

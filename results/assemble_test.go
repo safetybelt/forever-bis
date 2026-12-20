@@ -281,6 +281,14 @@ func TestAlternativeListVersions(t *testing.T) {
 		}
 	}
 	validate(true)
+	weights := doc["stat_weights"]
+	doc["stat_weights"] = map[string]any{"dps": map[string]any{"StatStrength": map[string]any{"weight": 1}}}
+	validate(false)
+	doc["stat_weights"] = map[string]any{"tmi": map[string]any{}}
+	validate(false)
+	delete(doc, "stat_weights")
+	validate(true) // A resumed build can lack the measurement.
+	doc["stat_weights"] = weights
 	notes := doc["page_notes"]
 	delete(doc, "page_notes")
 	validate(false)
