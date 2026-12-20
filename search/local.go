@@ -295,6 +295,20 @@ func (e *engine) localSearch(start loadout, focus pool.Pool, daggers *daggerPair
 	return finals, nil
 }
 
+// A truncated ranking can hide the first real improvement behind noisy leaders.
+func (e *engine) checkEnchants(start loadout, choices []loadout) (loadout, error) {
+	for n := min(len(choices), max(1, int(e.cfg.Finalists))); ; n = min(len(choices), n*2) {
+		rows, err := e.rankWith(choices, int32(n))
+		if err != nil {
+			return start, err
+		}
+		next, err := e.firstConfirmedSwap(start, rows)
+		if err != nil || next != start || n == len(choices) || len(rows) < n || slices.ContainsFunc(rows, func(r contender) bool { return r.gear == start }) {
+			return next, err
+		}
+	}
+}
+
 func (e *engine) fastRefine(start loadout) (loadout, error) {
 	for {
 		adapter.SimulationStage("enchant check")
@@ -306,11 +320,7 @@ func (e *engine) fastRefine(start loadout) (loadout, error) {
 				choices = append(choices, g)
 			}
 		}
-		enchants, err := e.rankWith(choices, int32(len(choices)))
-		if err != nil {
-			return start, err
-		}
-		next, err := e.firstConfirmedSwap(start, enchants)
+		next, err := e.checkEnchants(start, choices)
 		if err != nil {
 			return start, err
 		}

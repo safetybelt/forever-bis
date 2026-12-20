@@ -352,9 +352,14 @@ export function journalMeasurements(path, targetID, snapshotFor) {
   const targets = totals(stages.values(), "target");
   for (const row of targets) {
     const snapshot = snapshots.get(row.target);
-    if (snapshot && existsSync(snapshot)) row.pruning = json(snapshot).pruning;
+    if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
   return {targets, stages: [...stages.values()]};
+}
+
+function searchMeasurements(snapshot) {
+  const {pruning, alternatives_passes} = snapshot;
+  return {...(pruning && {pruning}), ...(alternatives_passes && {alternatives_passes})};
 }
 
 export function measure() {
@@ -367,7 +372,7 @@ export function measure() {
   };
   const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
   const snapshot = join(reports, "output", "snapshot.json");
-  if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) report.pruning = json(snapshot).pruning;
+  if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));
   save(join(reports, "run.json"), report);
   const lines = ["### " + env.SPEC + " segment " + env.SEGMENT + " (" + status + ")",
     "| Target and stage | Wall s | Runner s | Sims run | Iterations | Cache hits | Prior-run hits |", "|---|---:|---:|---:|---:|---:|---:|"];
@@ -439,15 +444,15 @@ export function finish(github = gh) {
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
   const targets = totals(rows, "target");
-  const pruning = new Map();
+  const measurements = new Map();
   for (const segment of segments) {
     // Parallel segments have one target, including restorations with no new journal.
-    if (segment.pruning) pruning.set(segment.target_id, segment.pruning);
+    if (segment.pruning || segment.alternatives_passes) measurements.set(segment.target_id, searchMeasurements(segment));
     for (const row of segment.targets ?? []) {
-      if (row.pruning) pruning.set(row.target, row.pruning);
+      if (row.pruning || row.alternatives_passes) measurements.set(row.target, searchMeasurements(row));
     }
   }
-  for (const row of targets) row.pruning = pruning.get(row.target);
+  for (const row of targets) Object.assign(row, measurements.get(row.target));
   const slowest = totals(rows, "target_stage");
   mkdirSync(root, { recursive: true });
   save(join(root,"run.json"), {

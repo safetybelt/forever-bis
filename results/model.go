@@ -6,6 +6,7 @@ import (
 
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/prune"
+	"github.com/safetybelt/forever-bis/search"
 	"github.com/safetybelt/forever-bis/tierlist"
 )
 
@@ -43,7 +44,8 @@ type Work struct {
 }
 
 type Target struct {
-	Pruning []prune.Counts `json:"pruning,omitempty"`
+	AlternativesPasses []search.AlternativesPassCounts `json:"alternatives_passes,omitempty"`
+	Pruning            []prune.Counts                  `json:"pruning,omitempty"`
 	Work
 	Stages       map[string]Work `json:"stages"`
 	Mode         string          `json:"mode,omitempty"`

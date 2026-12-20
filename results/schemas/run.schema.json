@@ -87,6 +87,18 @@
           "sims_run": {"type": "integer", "minimum": 0},
           "iterations": {"type": "integer", "minimum": 0},
           "cache_hits": {"type": "integer", "minimum": 0},
+          "alternatives_passes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["cutoff_variants", "reused_factions"],
+              "properties": {
+                "cutoff_variants": {"type": "integer", "minimum": 0},
+                "reused_factions": {"type": "integer", "minimum": 0}
+              }
+            }
+          },
           "pruning": {
             "type": "array",
             "items": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {

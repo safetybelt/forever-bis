@@ -109,6 +109,7 @@ func TestSpeedupsAgainstExhaustiveSelection(t *testing.T) {
 		}
 	}
 	for seed := uint64(0); seed < 200; seed++ {
+		checkSelectionWindow(t, selectionWindows[int(seed)%len(selectionWindows)])
 		checkCompleteRefinePasses(t, seed)
 		checkFactionGroup(t, seed, false)
 		checkFactionGroup(t, seed, true)

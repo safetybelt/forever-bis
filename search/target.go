@@ -31,32 +31,33 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
-	StatWeights       StatWeights                         `json:"stat_weights,omitempty"`
-	Fight             *FightView                          `json:"fight,omitempty"`
-	EffectWeights     *adapter.GearWeights                `json:"effect_screen_weights,omitempty"`
-	Pruning           []prune.Counts                      `json:"pruning,omitempty"`
-	EffectGear        *adapter.EquipmentSpec              `json:"effect_screen_gear,omitempty"`
-	EffectFloors      map[adapter.ItemSlot][]prune.Floor  `json:"effect_screen_floors,omitempty"`
-	EffectPass        map[adapter.ItemSlot]map[int32]bool `json:"effect_pass,omitempty"`
-	SearchFingerprint string                              `json:"search_fingerprint,omitempty"`
-	Screened          bool                                `json:"screened,omitempty"`
-	Races             []RaceResult                        `json:"races,omitempty"`
-	Iterations        []float64                           `json:"dps_iterations"`
-	Breaking          map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
-	Spec              string                              `json:"spec"`
-	Build             string                              `json:"build"`
-	Race              adapter.Race                        `json:"race"`
-	Metrics           Metrics                             `json:"metrics"`
-	Bonuses           []string                            `json:"bonuses"`
-	Gear              *adapter.EquipmentSpec              `json:"gear"`
-	Weights           adapter.GearWeights                 `json:"weights"`
-	Candidates        map[adapter.ItemSlot][]pool.ItemKey `json:"candidates"`
-	ChallengerRace    adapter.Race                        `json:"challenger_race,omitempty"`
-	ChallengerGear    *adapter.EquipmentSpec              `json:"challenger_gear,omitempty"`
+	AlternativesPasses []AlternativesPassCounts            `json:"alternatives_passes,omitempty"`
+	StatWeights        StatWeights                         `json:"stat_weights,omitempty"`
+	Fight              *FightView                          `json:"fight,omitempty"`
+	EffectWeights      *adapter.GearWeights                `json:"effect_screen_weights,omitempty"`
+	Pruning            []prune.Counts                      `json:"pruning,omitempty"`
+	EffectGear         *adapter.EquipmentSpec              `json:"effect_screen_gear,omitempty"`
+	EffectFloors       map[adapter.ItemSlot][]prune.Floor  `json:"effect_screen_floors,omitempty"`
+	EffectPass         map[adapter.ItemSlot]map[int32]bool `json:"effect_pass,omitempty"`
+	SearchFingerprint  string                              `json:"search_fingerprint,omitempty"`
+	Screened           bool                                `json:"screened,omitempty"`
+	Races              []RaceResult                        `json:"races,omitempty"`
+	Iterations         []float64                           `json:"dps_iterations"`
+	Breaking           map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
+	Spec               string                              `json:"spec"`
+	Build              string                              `json:"build"`
+	Race               adapter.Race                        `json:"race"`
+	Metrics            Metrics                             `json:"metrics"`
+	Bonuses            []string                            `json:"bonuses"`
+	Gear               *adapter.EquipmentSpec              `json:"gear"`
+	Weights            adapter.GearWeights                 `json:"weights"`
+	Candidates         map[adapter.ItemSlot][]pool.ItemKey `json:"candidates"`
+	ChallengerRace     adapter.Race                        `json:"challenger_race,omitempty"`
+	ChallengerGear     *adapter.EquipmentSpec              `json:"challenger_gear,omitempty"`
 }
 
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
-	out := targetSnapshot{StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
+	out := targetSnapshot{AlternativesPasses: r.passCounts, StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
 	for _, round := range r.pruning {
 		out.Pruning = append(out.Pruning, round.Counts)

@@ -332,3 +332,50 @@ func TestExhaustiveRefineRequiresIncreasingFullSampleMean(t *testing.T) {
 	e.selected = full
 	refine(a, c)
 }
+
+func TestShortEnchantCheckWidensOnlyAfterRejections(t *testing.T) {
+	const slot = adapter.MainHand
+	item := fixtureWeapon(t, 871, "OneHand", "Axe")
+	for _, tc := range []struct {
+		name        string
+		leader      float64
+		wantEnchant int32
+		counts      []int32
+	}{
+		{"accepted leader", 103, 1900, []int32{1}},
+		{"rejected leader", 99, 2563, []int32{1, 2}},
+		{"incumbent leads", 90, 0, []int32{1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item}}}, nil)
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+			e.cfg.Finalists = 1
+			var start loadout
+			start[slot].ItemKey = item.Key()
+			first, second := start, start
+			first[slot].enchant, second[slot].enchant = 1900, 2563
+			scores := map[loadout]float64{start: 100, first: 103, second: 102}
+			if tc.wantEnchant == 0 {
+				scores[start] = 104
+			}
+			s := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return scores[g] }}}
+			e.sims = s
+			for g, m := range map[loadout]float64{start: 100, first: tc.leader, second: 101} {
+				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: m}}}
+			}
+			choices := []loadout{start, first, second}
+			got, err := e.checkEnchants(start, choices)
+			if err != nil || got[slot].enchant != tc.wantEnchant || !slices.Equal(s.finalists, tc.counts) {
+				t.Fatalf("enchant %d, requested %v, error %v", got[slot].enchant, s.finalists, err)
+			}
+			rows, err := e.rankWith(choices, int32(len(choices)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := e.firstConfirmedSwap(start, rows)
+			if err != nil || got != want {
+				t.Fatal("differs from full ranking", err)
+			}
+		})
+	}
+}

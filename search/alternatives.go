@@ -361,6 +361,7 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 }
 
 func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swapResult, error) {
+	e.passCounts = append(e.passCounts, AlternativesPassCounts{})
 	pair, err := e.bestOneHandPair(winner, promotion)
 	if err != nil {
 		return nil, err
@@ -550,20 +551,6 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		}
 	}
 
-	// Each group can advance a different enchant on the same item. Compare
-	// their measured scores, even when the bulk estimates disagree.
-	for _, name := range slices.Sorted(maps.Keys(groups)) {
-		rows, err := e.screenGroup(slot, groups[name], e.measured[winner].metrics.DPS.Mean)
-		if err != nil {
-			return nil, err
-		}
-		for _, row := range rows {
-			key := row.gear[slot].ItemKey
-			if !slices.Contains(candidates[key], row.gear) {
-				candidates[key] = append(candidates[key], row.gear)
-			}
-		}
-	}
 	// Pool order is also the tie-breaker for equal measured scores.
 	twins := newTwinMeasurements()
 	if item := e.all.items[slot][winner[slot].ItemKey]; item != nil {
@@ -571,6 +558,23 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 			if _, err := twins.measure(e, slot, item, winner); err != nil {
 				return nil, err
 			}
+		}
+	}
+	if e.policy != nil {
+		base := e.measured[winner].metrics
+		window := slotWindow{e: e, slot: slot, winner: winner, base: base, twins: twins, candidates: candidates}
+		window.counts = &AlternativesPassCounts{}
+		if n := len(e.passCounts); n > 0 {
+			window.counts = &e.passCounts[n-1]
+		}
+		relativeMargin := math.Hypot(e.cfg.TargetErrorPct/100, base.DPS.Error95/base.DPS.Mean)
+		if len(base.iterations) >= 2 {
+			// Residuals on shared seeds can be negatively correlated.
+			relativeMargin = e.cfg.TargetErrorPct/100 + base.DPS.Error95/base.DPS.Mean
+		}
+		window.tieEdge = base.DPS.Mean / (1 + relativeMargin)
+		if err := window.screen(groups, eq); err != nil {
+			return nil, err
 		}
 	}
 	for _, item := range e.selected.BySlot[slot] {

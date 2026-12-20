@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	passCounts      []AlternativesPassCounts
 	cooldownFloors  map[adapter.ItemSlot]Metrics
 	upstreamPin     string
 	refineFinalists *[]contender

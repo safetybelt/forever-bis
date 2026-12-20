@@ -56,7 +56,7 @@ func checkFactionGroup(t *testing.T, seed uint64, promotion bool) {
 	start[slot].ID = ids[0]
 	// The first two all-candidates finalists qualify for Alliance. All
 	// three Alliance candidates are well below BiS in the reuse case.
-	truth := map[int32]float64{0: 50, ids[0]: 100, ids[1]: 95, ids[2]: 94.9, ids[3]: 95.5, ids[4]: 80}
+	truth := map[int32]float64{0: 50, ids[0]: 100, ids[1]: 95, ids[2]: 94.9, ids[3]: 95.5, ids[4]: 92}
 	if promotion {
 		truth[ids[1]], truth[ids[2]], truth[ids[3]] = 99.92, 99.85, 100.5
 	}
@@ -90,6 +90,13 @@ func checkFactionGroup(t *testing.T, seed uint64, promotion bool) {
 		}
 		if err != nil || best != want {
 			t.Fatalf("seed %d promotion=%t fast=%t got %v want %v: %v", seed, promotion, fast, best[slot], want[slot], err)
+		}
+		if fast && !promotion {
+			for _, batch := range s.batches {
+				if len(batch) == 3 && batch[0][slot].ID == ids[1] && batch[1][slot].ID == ids[2] && batch[2][slot].ID == ids[3] {
+					t.Fatal("covered Alliance group issued an independent bulk call")
+				}
+			}
 		}
 		report, err := e.report("fixture", best, nil, rows, true)
 		if err != nil {
