@@ -54,7 +54,7 @@ func TestComposeParallelDPS(t *testing.T) {
 		full.BySlot[slot] = []*pool.Item{{Gear: item, DisplayName: item.Name}}
 	}
 	base := fixtureEngine(t, full, nil).base
-	base.Encounter.Duration, base.Encounter.DurationVariation = 300, 15
+	base.Encounter.Duration, base.Encounter.DurationVariation = 180, 15
 	for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
 		for _, id := range []int32{11815, 13968, 22321} {
 			full.BySlot[slot] = append(full.BySlot[slot], &pool.Item{Gear: &adapter.GearItem{Id: id, Unique: true}, DisplayName: fmt.Sprint(id)})
@@ -70,7 +70,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	troll, _ := adapter.ParseRace("RaceTroll")
 	s := config.Scenario{UpstreamDirectory: "ui/specs/warrior/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
 		Policy: &config.SearchPolicy{Search: config.Search{BuildScreenPct: 3, ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
-	s.FightProfileVersion, s.FixedTierSeconds = "raid-v3", []int{180, 420}
+	s.FightProfileVersion, s.FixedTierSeconds = "raid-v4", []int{300, 420}
 	for _, id := range []string{"screened", "promoted", "leader"} {
 		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
 	}
@@ -288,7 +288,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sim.fixedCalls[300] != 0 || sim.fixedCalls[180] != 6 || sim.fixedCalls[420] != 6 || len(sim.batches) != bulkCalls {
+	if !reflect.DeepEqual(sim.fixedCalls, map[int]int{300: 6, 420: 6}) || len(sim.batches) != bulkCalls {
 		t.Fatalf("fixed-only targets added calls %v or bulk searches", sim.fixedCalls)
 	}
 	checkPublishedLinks(t, got, s)

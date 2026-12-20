@@ -28,7 +28,7 @@
   },
   "current_phase": 1,
   "fight_profile_versions": {
-    "raid": "raid-v3",
+    "raid": "raid-v4",
     "tank-raid": "raid-v2"
   },
   "fight_profile_provenance": {

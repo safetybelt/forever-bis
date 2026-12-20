@@ -105,6 +105,11 @@ export async function build({
     const tiers = read("tierlist.json");
     const boundaries = json(join(config, "tierlist.json"));
     const dpsFight = recordedProfile(run, profiles, "fight", "raid");
+    const canonicalSeconds = tiers.dps.duration_seconds ?? dpsFight.duration_seconds;
+    if (!Number.isInteger(canonicalSeconds / 60) || canonicalSeconds <= 0)
+      throw new Error(
+        `Canonical DPS duration must be a positive whole number of minutes: ${canonicalSeconds}s`,
+      );
     // Each build's main talent tree picks its card icon for scenarios in tree_icons.
     const trees = mainTrees(
       Object.fromEntries(
@@ -115,11 +120,12 @@ export async function build({
       ),
     );
     page("", "Tier list", rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees));
+    pages.set(`duration/${canonicalSeconds}`, pages.get(""));
     for (const view of tiers.fixed_dps ?? []) {
       page(
         "duration/" + view.duration_seconds,
         "Tier list",
-        rankings(tiers, run, boundaries, view, undefined, trees),
+        rankings(tiers, run, boundaries, view, dpsFight, trees),
       );
     }
     page("changes", "Changes", changes(read("changes.json")));

@@ -101,21 +101,27 @@ export function rankings(
   trees = {},
 ) {
   const fixed = tiers.fixed_dps ?? [];
-  const views = [tiers.dps, ...fixed].sort((a, b) => a.duration_seconds - b.duration_seconds);
+  const canonicalSeconds = tiers.dps.duration_seconds ?? legacyFight?.duration_seconds;
+  const seconds = (view) => view.duration_seconds ?? canonicalSeconds;
+  const views = [tiers.dps, ...fixed].sort((a, b) => seconds(a) - seconds(b));
   const picker = fixed.length
     ? `<nav class="duration-picker" aria-label="DPS fight length">${rows(
         views,
         (v) =>
-          `<a href="${v === tiers.dps ? "/" : "/duration/" + v.duration_seconds + "/"}" ${v === selected ? 'aria-current="page"' : ""}>${v.duration_seconds / 60} min</a>`,
+          `<a href="${v === tiers.dps ? "/" : "/duration/" + v.duration_seconds + "/"}" ${v === selected ? 'aria-current="page"' : ""}>${seconds(v) / 60} min</a>`,
       )}</nav>`
     : "";
   const fight = selected.duration_seconds ? selected : legacyFight;
   const description = fight
     ? `<p>${fight.duration_seconds} ± ${fight.variation_seconds} seconds · ${escapeHtml(fight.profile_version ?? fight.version)}</p>`
     : "";
+  const minutes = canonicalSeconds / 60;
+  const minuteWord =
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][minutes] ??
+    minutes;
   const explanation =
     selected !== tiers.dps
-      ? "<p>Each build compares its five-minute BiS gear with its eligible upstream preset at this fight length. Cards without the Upstream preset label use five-minute BiS gear.</p>"
+      ? `<p>Each build compares its ${minuteWord}-minute BiS gear with its eligible upstream preset at this fight length. Cards without the Upstream preset label use ${minuteWord}-minute BiS gear.</p>`
       : "";
   const note = [tiers.dps, tiers.tank].some((ranking) => ranking.entries.some((e) => e.build))
     ? '<p class="note">Each tier is a row of cards. Each card is a talent build on its best race; open a card to see the race.</p>'

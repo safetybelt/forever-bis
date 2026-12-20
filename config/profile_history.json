@@ -1,6 +1,14 @@
 {
   "fight": {
     "raid": {
+      "raid-v3": {
+        "version": "raid-v3",
+        "duration_seconds": 300,
+        "variation_seconds": 15,
+        "targets": 1,
+        "encounter_and_healing_source": "ui/specs/paladin/retribution/defaults.siml",
+        "boss_and_healing_preset": "Default/Raid Target"
+      },
       "raid-v2": {
         "version": "raid-v2",
         "duration_seconds": 180,

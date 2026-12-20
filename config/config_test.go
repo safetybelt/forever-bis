@@ -55,10 +55,23 @@ func TestPinnedCatalog(t *testing.T) {
 			t.Fatal(err)
 		}
 		archive := history.Fight["raid"]["raid-v2"]
-		if archive.Version != "raid-v2" || archive.Duration != 180 || archive.Variation != 15 || !reflect.DeepEqual(archive, fights["tank-raid"]) || !slices.Equal(fights["raid"].FixedTierSeconds, []int{180, 420}) {
+		if archive.Version != "raid-v2" || archive.Duration != 180 || archive.Variation != 15 || !reflect.DeepEqual(archive, fights["tank-raid"]) {
 			t.Fatal("archived, tank or fixed profile mismatch")
 		}
 		cfg := fights["raid"]
+		if cfg.Version != "raid-v4" || cfg.Duration != 180 || cfg.Variation != 15 || !slices.Equal(cfg.FixedTierSeconds, []int{300, 420}) {
+			t.Fatalf("unexpected canonical DPS profile: %+v", cfg)
+		}
+		previous := cfg
+		previous.Version, previous.Duration, previous.FixedTierSeconds = "raid-v3", 300, nil
+		if !reflect.DeepEqual(history.Fight["raid"]["raid-v3"], previous) {
+			t.Fatal("archived raid-v3 encounter differs")
+		}
+		invalid := cfg
+		invalid.FixedTierSeconds = []int{int(cfg.Duration)}
+		if _, err := loadFight(upstream, invalid); err == nil {
+			t.Fatal("accepted canonical duration as a fixed view")
+		}
 		cfg.Duration, cfg.Variation, cfg.Targets = 90, 0, 2
 		damage, spread, swing := 3000.0, 0.0, 1.8
 		cfg.BossDamage, cfg.DamageSpread, cfg.SwingSeconds = &damage, &spread, &swing
@@ -293,7 +306,7 @@ func TestPinnedCatalog(t *testing.T) {
 	if err := readJSON(os.DirFS(dir), "run.json", &run); err != nil {
 		t.Fatal(err)
 	}
-	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v3" || run.FightProfileVersions["tank-raid"] != "raid-v2" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v2" {
+	if run.CurrentPhase != 1 || run.FightProfileVersions["raid"] != "raid-v4" || run.FightProfileVersions["tank-raid"] != "raid-v2" || run.BuffProfileVersions["standard-raid"] != "standard-raid-v2" {
 		t.Fatalf("unexpected run metadata: %+v", run)
 	}
 	for profile, provenance := range run.FightProfileProvenance {
@@ -349,11 +362,7 @@ func TestPinnedCatalog(t *testing.T) {
 					}
 					checkPublishedBuild(t, upstream, build)
 					settings := build.Settings
-					duration := 300.0
-					if scenario.Role == Tank {
-						duration = 180
-					}
-					if settings.Encounter.Duration != duration || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
+					if settings.Encounter.Duration != 180 || settings.Encounter.DurationVariation != 15 || len(settings.Encounter.Targets) != 1 ||
 						settings.Player.Race != scenario.DefaultRace || settings.Player.Rotation.GetType().String() != "TypeAPL" {
 						t.Fatal("resolved build does not have the shared encounter, base race and an APL")
 					}
