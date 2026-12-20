@@ -161,6 +161,11 @@ func checkSelectionWindow(t *testing.T, tc windowCase) {
 // Only the dedicated two-hander group publishes either staff. All ordinary
 // selection groups publish the 98 DPS one-hander. Screen scores are exact.
 func TestDedicatedTwoHandRowMatchesExhaustive(t *testing.T) {
+	checkDedicatedTwoHandRow(t)
+}
+
+func checkDedicatedTwoHandRow(t *testing.T) {
+	t.Helper()
 	const mh, oh = adapter.MainHand, adapter.OffHand
 	main := fixtureWeapon(t, 22384, "MainHand", "Dagger")
 	off := fixtureWeapon(t, 19366, "OffHand", "OffHand")
@@ -209,7 +214,8 @@ func TestDedicatedTwoHandRowMatchesExhaustive(t *testing.T) {
 				}
 			}
 		}
-		e.sims = &differentialSim{weaponRanking: weaponRanking{score: score}, precise: score}
+		sim := &differentialSim{weaponRanking: weaponRanking{score: score}, precise: score}
+		e.sims = sim
 		e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
 		if fast {
 			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
@@ -224,6 +230,28 @@ func TestDedicatedTwoHandRowMatchesExhaustive(t *testing.T) {
 		report, err := e.report("fixture", winner, nil, rows, true)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if fast {
+			var reference, full, source int
+			for _, batch := range sim.batches {
+				hasTarget, hasProc, hasOneHand := false, false, false
+				for _, g := range batch {
+					hasTarget = hasTarget || g[mh].ID == target.Key().ID
+					hasProc = hasProc || g[mh] == (piece{target.Key(), 1900})
+					hasOneHand = hasOneHand || g[mh].ID == 871
+				}
+				switch {
+				case len(batch) == 2 && batch[0][mh].ID == ref.Key().ID && batch[1][mh].ID == ref.Key().ID && batch[0][mh].enchant != batch[1][mh].enchant:
+					reference++
+				case hasTarget && hasProc && !hasOneHand:
+					full++
+				case hasTarget && !hasProc && hasOneHand:
+					source++
+				}
+			}
+			if reference != 1 || full == 0 || source == 0 {
+				t.Fatalf("two-hander reference calls=%d, full dedicated calls=%d, reduced source calls=%d", reference, full, source)
+			}
 		}
 		published := report.Alternatives[mh.String()]
 		if len(published) != 2 || published[0].Item.ID != 871 || published[0].Metrics.DPS.Mean != 98 {

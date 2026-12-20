@@ -365,3 +365,82 @@ func TestChallengerTargetRefinesWithoutAlternatives(t *testing.T) {
 		t.Fatalf("got %d precise and %d bulk calls, alternatives selected %t", len(s.calls), len(s.batches), e.screened != nil)
 	}
 }
+
+// A source finalist can change the retained pair even when it loses to BiS.
+// That change is what lets the opposite hand compete next to the new partner.
+func TestSourceProcUnlocksOppositeHandPromotion(t *testing.T) {
+	checkSourceProcPair(t)
+}
+
+func checkSourceProcPair(t *testing.T) {
+	t.Helper()
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	ref := fixtureWeapon(t, 871, "OneHand", "Axe")
+	target := fixtureWeapon(t, 22384, "OneHand", "Mace")
+	target.Sources = []adapter.ItemSource{{Category: adapter.SourceRaid}}
+	off := fixtureWeapon(t, 15805, "OffHand", "OffHand")
+	other := fixtureWeapon(t, 19366, "OffHand", "OffHand")
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, ref, fixtureWeapon(t, 15278, "TwoHand", "Staff"), fixtureWeapon(t, 17182, "TwoHand", "Mace"), target}, oh: {off, other}}}
+	var start, pair, bridge, want loadout
+	start[mh].ItemKey = staff.Key()
+	pair[mh].ItemKey, pair[oh].ItemKey = ref.Key(), off.Key()
+	bridge = pair
+	bridge[mh] = piece{target.Key(), 1900}
+	want = bridge
+	want[oh].ItemKey = other.Key()
+	score := func(g loadout) float64 {
+		switch g {
+		case start:
+			return 100
+		case bridge:
+			return 85
+		case want:
+			return 101
+		}
+		switch g[mh].ID {
+		case 15278:
+			return 98
+		case 17182:
+			return 97
+		case 871:
+			if g[mh].enchant == 1900 {
+				return 70
+			}
+			if g[oh].ID == off.Key().ID {
+				return 80
+			}
+		case 22384:
+			return 75
+		}
+		return 50
+	}
+	for _, fast := range []bool{false, true} {
+		e := fixtureEngine(t, full, nil)
+		for _, en := range adapter.LoadItemDatabase().Enchants {
+			if en.EffectId == 1900 || en.EffectId == 2563 {
+				for _, it := range []*pool.Item{ref, target} {
+					e.all.enchants[mh][it.Key().ID] = append(e.all.enchants[mh][it.Key().ID], en)
+				}
+				if en.EffectId == 2563 {
+					e.weights.Stats = adapter.StatsForEnchant(en).Stats
+				}
+			}
+		}
+		sim := &differentialSim{weaponRanking: weaponRanking{score: score}, precise: score}
+		e.sims = sim
+		if fast {
+			e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+			e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 3, ScreenErrorPct: 1}}
+			e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {ref}, oh: {off}}
+			e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {ref.Key(): 0}, oh: {off.Key(): 0}}
+		}
+		best, _, err := e.refine([]contender{{start, 100}})
+		if fast && (!slices.Contains(sim.calls, bridge) || !slices.Contains(sim.calls, want)) {
+			t.Fatalf("measured source pair=%t, measured winning pair=%t, final BiS=%v/%v at %.0f", slices.Contains(sim.calls, bridge), slices.Contains(sim.calls, want), best[mh], best[oh], score(best))
+		}
+		if err != nil || best != want {
+			t.Fatalf("fast=%t BiS %v/%v at %.0f DPS; want %v/%v at 101 DPS; %v", fast, best[mh], best[oh], score(best), want[mh], want[oh], err)
+		}
+	}
+}

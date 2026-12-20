@@ -266,3 +266,66 @@ func (e *engine) prepareScreens(start loadout) error {
 	}
 	return nil
 }
+
+type procGroup struct {
+	slot    adapter.ItemSlot
+	twoHand bool
+}
+
+func (e *engine) alternativeProcScreen(winner loadout, slot adapter.ItemSlot, candidate *pool.Item) (map[int32]bool, error) {
+	group := procGroup{slot, adapter.IsTwoHanded(candidate.Gear)}
+	if e.procRejections == nil {
+		e.procRejections = make(map[procGroup]map[int32]bool)
+	}
+	if rejected, ok := e.procRejections[group]; ok {
+		return rejected, nil
+	}
+	matches := func(it *pool.Item) bool { return it != nil && adapter.IsTwoHanded(it.Gear) == group.twoHand }
+	ref := winner
+	if !matches(e.all.items[slot][ref[slot].ItemKey]) {
+		ref = e.bestPair
+	}
+	if !matches(e.all.items[slot][ref[slot].ItemKey]) {
+		var best *pool.Item
+		var score float64
+		for _, it := range e.selected.BySlot[slot] {
+			if !matches(it) {
+				continue
+			}
+			s := e.weights.Score(slot, it.Gear, it.Stats)
+			if best == nil || s > score {
+				best, score = it, s
+			}
+		}
+		ref = e.withPartner(e.all.swapItem(winner, slot, best), slot)
+	}
+	choices := []loadout{ref}
+	for _, en := range remaining(e.all.enchants[slot][ref[slot].ID]) {
+		if en.GetProcKind() == 0 && en.GetProcRate() == nil {
+			continue
+		}
+		v := ref
+		v[slot].enchant = en.EffectId
+		if _, ok := e.pair(v); ok && !slices.Contains(choices, v) {
+			choices = append(choices, v)
+		}
+	}
+	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
+	distinct := eq.distinct(choices)
+	rows, err := e.rankAlternativeScreen(distinct, int32(len(distinct)))
+	if err != nil {
+		return nil, err
+	}
+	rejectedKeys := make(map[loadout]bool)
+	for _, row := range rows {
+		if row.score < rows[0].score*(1-e.policy.Search.ScreenErrorPct/100) {
+			rejectedKeys[eq.key(row.gear)] = true
+		}
+	}
+	rejected := make(map[int32]bool)
+	for _, v := range choices {
+		rejected[v[slot].enchant] = rejectedKeys[eq.key(v)]
+	}
+	e.procRejections[group] = rejected
+	return rejected, nil
+}

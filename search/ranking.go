@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	procRejections  map[procGroup]map[int32]bool
 	passCounts      []AlternativesPassCounts
 	cooldownFloors  map[adapter.ItemSlot]Metrics
 	upstreamPin     string

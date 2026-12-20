@@ -23,28 +23,29 @@ type swapResult struct {
 
 // Offer the retained enchant, the optimizer's choice for the changed slot,
 // and each compatible proc. Preserve that order to break equal scores.
-func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, enchants []*adapter.Enchant) ([]loadout, error) {
+func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item *pool.Item, enchants []*adapter.Enchant) ([]loadout, int, error) {
 	g := e.withPartner(e.all.swapItem(winner, slot, item), slot)
 	if !e.all.legal(g, e.limit) {
-		return nil, nil
+		return nil, 0, nil
 	}
 	if _, ok := e.pair(g); !ok {
 		g[slot].enchant = 0
 		if _, ok = e.pair(g); !ok {
-			return nil, nil
+			return nil, 0, nil
 		}
 	}
 	variants := []loadout{g}
 	if len(enchants) == 0 {
-		return variants, nil
+		return variants, len(variants), nil
 	}
 	opt, err := e.optimizedGear(g, []adapter.ItemSlot{slot})
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	if opt != g {
 		variants = append(variants, opt)
 	}
+	mandatory := len(variants)
 	for _, enchant := range enchants {
 		if enchant.GetProcKind() == 0 && enchant.GetProcRate() == nil {
 			continue
@@ -55,7 +56,7 @@ func (e *engine) alternativeVariants(winner loadout, slot adapter.ItemSlot, item
 			variants = append(variants, variant)
 		}
 	}
-	return variants, nil
+	return variants, mandatory, nil
 }
 
 // Screen every legal replacement together before confirming a slot leader.
@@ -65,7 +66,7 @@ func (e *engine) screenSlot(winner loadout, slot adapter.ItemSlot) ([]contender,
 		if item.Key() == winner[slot].ItemKey {
 			continue
 		}
-		variants, err := e.alternativeVariants(winner, slot, item, e.all.enchants[slot][item.Key().ID])
+		variants, _, err := e.alternativeVariants(winner, slot, item, e.all.enchants[slot][item.Key().ID])
 		if err != nil {
 			return nil, err
 		}
@@ -367,6 +368,7 @@ func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swap
 		return nil, err
 	}
 	e.bestPair = pair
+	e.procRejections = nil
 	e.screened = make(map[adapter.ItemSlot]map[pool.ItemKey]bool)
 	bySlot := make([][]swapResult, len(winner))
 	for i := range winner {
@@ -516,7 +518,7 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 			}
 			options = procOptions[id]
 		}
-		variants, err := e.alternativeVariants(base, slot, item, options)
+		variants, mandatory, err := e.alternativeVariants(base, slot, item, options)
 		if err != nil {
 			return nil, err
 		}
@@ -540,13 +542,33 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) {
 			sizes["two-hand"] = 1
 		}
+		subgroupVariants := variants
+		// Under a two-hander, a subgroup finalist can establish a new partner
+		// and unlock a BiS upgrade in the opposite hand (#325).
+		pairMayChange := e.twoHand(winner) && (slot == adapter.OffHand || slot == adapter.MainHand && !adapter.IsTwoHanded(item.Gear))
+		if mandatory < len(variants) && !pairMayChange {
+			rejected, err := e.alternativeProcScreen(winner, slot, item)
+			if err != nil {
+				return nil, err
+			}
+			subgroupVariants = slices.Clone(variants[:mandatory])
+			for _, v := range variants[mandatory:] {
+				if !rejected[v[slot].enchant] {
+					subgroupVariants = append(subgroupVariants, v)
+				}
+			}
+		}
 		for name, size := range sizes {
 			g := groups[name]
 			if g == nil {
 				g = &selectionGroup{size: size}
 				groups[name] = g
 			}
-			g.variants = append(g.variants, variants...)
+			choices := subgroupVariants
+			if name == "all" || name == "two-hand" {
+				choices = variants
+			}
+			g.variants = append(g.variants, choices...)
 			g.candidates++
 		}
 	}

@@ -96,6 +96,8 @@ func checkCompleteRefinePasses(t *testing.T, seed uint64) {
 // Refine screens the slot with every enchant, but only confirms the leader.
 // A near-tie that loses that screen can still win a complete alternatives pass.
 func TestSpeedupsAgainstExhaustiveSelection(t *testing.T) {
+	checkDedicatedTwoHandRow(t)
+	checkSourceProcPair(t)
 	db := adapter.LoadItemDatabase()
 	const retained, proc = 2563, 1900
 	var enchants []*adapter.Enchant
