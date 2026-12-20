@@ -56,6 +56,25 @@ func TestSiteFixtures(t *testing.T) {
 	input.Metadata.UpstreamCommit = input.Catalog.Scenarios[0].FightProfileProvenance.UpstreamCommit
 	input.KnownIssues = map[string][]string{"mage": {"This sim is in ALPHA and its results may change.", "Spell resistance is not fully modeled."}}
 	for _, name := range []string{"dps-only", "with-tanks"} {
+		if name == "with-tanks" {
+			// This recorded fixture predates the canonical fight-length change.
+			archived := *input.Catalog
+			archived.Scenarios = slices.Clone(archived.Scenarios)
+			for i := range archived.Scenarios {
+				s := &archived.Scenarios[i]
+				if s.Role != config.DPS {
+					continue
+				}
+				s.FightProfileVersion, s.FixedTierSeconds = "raid-v3", []int{180, 420}
+				s.Builds = slices.Clone(s.Builds)
+				for j := range s.Builds {
+					b := &s.Builds[j]
+					b.Settings = pb.CloneOf(b.Settings)
+					b.Settings.Encounter.Duration = 300
+				}
+			}
+			input.Catalog = &archived
+		}
 		lists := map[listKey]search.Result{}
 		for index, scenario := range input.Catalog.Scenarios {
 			if scenario.Role == config.Tank && name == "dps-only" {
@@ -177,7 +196,7 @@ func addDurationFixture(t *testing.T, r *search.Result, s config.Scenario) {
 				src.Source, src.PresetPath, src.PresetPin = "pinned_preset", b.PresetPath, s.FightProfileProvenance.UpstreamCommit
 				set.Metrics.DPS.Mean += 20
 			} else {
-				if build.BuildComparison != nil && duration == 180 && len(build.Races) > 1 {
+				if build.BuildComparison != nil && duration == s.FixedTierSeconds[0] && len(build.Races) > 1 {
 					row := build.Races[1]
 					set, race = row.Gear, row.Race
 				}

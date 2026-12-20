@@ -26,12 +26,12 @@ func TestFixedTierRequests(t *testing.T) {
 	e := fixtureEngine(t, full, nil)
 	e.all.enchants[slot][22] = []*adapter.Enchant{{EffectId: 333}}
 	base := e.base
-	if err := protojson.Unmarshal([]byte(`{"player":{"race":"RaceGnome","class":"ClassMage","talentsString":"--3","mage":{"options":{"classOptions":{}}},"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":300,"durationVariation":15,"targets":[{"level":63}]},"raidBuffs":{"arcaneIntellect":true},"debuffs":{"sunderArmor":true}}`), base); err != nil {
+	if err := protojson.Unmarshal([]byte(`{"player":{"race":"RaceGnome","class":"ClassMage","talentsString":"--3","mage":{"options":{"classOptions":{}}},"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":180,"durationVariation":15,"targets":[{"level":63}]},"raidBuffs":{"arcaneIntellect":true},"debuffs":{"sunderArmor":true}}`), base); err != nil {
 		t.Fatal(err)
 	}
 	base.Player.Profession1 = ench
 	other, _ := adapter.ParseRace("RaceTroll")
-	s := config.Scenario{Spec: "mage", DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{other, base.Player.Race}, UpstreamDirectory: "ui/specs/mage/dps", FightProfileVersion: "raid-v3", FixedTierSeconds: []int{180, 420}, FightProfileProvenance: config.FightProfileProvenance{UpstreamCommit: strings.Repeat("a", 40)}}
+	s := config.Scenario{Spec: "mage", DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{other, base.Player.Race}, UpstreamDirectory: "ui/specs/mage/dps", FightProfileVersion: "raid-v4", FixedTierSeconds: []int{300, 420}, FightProfileProvenance: config.FightProfileProvenance{UpstreamCommit: strings.Repeat("a", 40)}}
 	set := func(id, suffix, enchant int32) Set {
 		return Set{Gear: []Item{{Slot: slot.String(), ID: id, SuffixID: suffix, Enchant: enchant}}, Metrics: Metrics{DPS: adapter.Estimate{Mean: 100, Error95: 1, Samples: 20}}}
 	}
@@ -69,7 +69,7 @@ func TestFixedTierRequests(t *testing.T) {
 		result.Builds = append(result.Builds, r)
 	}
 	cfg := config.Ranking{MaxIterations: 40000, TargetErrorPct: .2}
-	for _, duration := range []int{180, 420} {
+	for _, duration := range []int{300, 420} {
 		calls := 0
 		var presetRequest *adapter.Settings
 		simulate := func(id string, settings *adapter.Settings, ranking config.Ranking) (adapter.DPSMeasurement, error) {
@@ -106,7 +106,7 @@ func TestFixedTierRequests(t *testing.T) {
 				t.Fatalf("%s: unexpected effective settings or precision: %v", id, settings)
 			}
 			score := 100.
-			if duration == 180 && p.Race == other {
+			if duration == 300 && p.Race == other {
 				score += 10
 			}
 			if isPreset && duration == 420 {
@@ -116,7 +116,7 @@ func TestFixedTierRequests(t *testing.T) {
 				}
 			}
 			// A small independent-error lead stays on canonical gear / searched race.
-			if duration == 180 && isPreset || duration == 420 && p.Race == other {
+			if duration == 300 && isPreset || duration == 420 && p.Race == other {
 				score += 0.1
 			}
 			return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: score, Error95: 1, Samples: 20}}}, nil
@@ -130,7 +130,7 @@ func TestFixedTierRequests(t *testing.T) {
 		}
 		for _, row := range tier.Rows {
 			race, source, mean := s.DefaultRace, "searched", 100.
-			if duration == 180 {
+			if duration == 300 {
 				race, mean = other, 110
 			}
 			if duration == 420 && row.Build == "screened" {
@@ -147,15 +147,15 @@ func TestFixedTierRequests(t *testing.T) {
 			}
 		}
 	}
-	// The recorded five-minute result beat the same screened build's pinned preset.
+	// The recorded canonical result beat the same screened build's pinned preset.
 	check, err := presetCheck(s, s.Builds[1], professions{ench, eng}, s.DefaultRace, canonical.Metrics, cfg, fixedFixtureSim{load: func(id string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
-		if id != "mage/screened" || settings.Encounter.Duration != 300 || settings.Player.Equipment.Items[slot].Id != 22 {
+		if id != "mage/screened" || settings.Encounter.Duration != 180 || settings.Player.Equipment.Items[slot].Id != 22 {
 			t.Fatal("wrong canonical preset request")
 		}
 		return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: 85, Error95: 1, Samples: 20}}}, nil
 	}})
 	if err != nil || !check.Passed || check.Numbers["change_pct"] <= check.Numbers["margin_pct"] {
-		t.Fatal("expected five-minute preset loss", check, err)
+		t.Fatal("expected canonical preset loss", check, err)
 	}
 }
 
@@ -170,15 +170,15 @@ func (f fixedFixtureSim) loadout(id string, s *adapter.Settings, c config.Rankin
 
 func TestFixedTierCheckpointReplay(t *testing.T) {
 	base := new(adapter.Settings)
-	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassMage","talentsString":"--3","race":"RaceGnome","mage":{"options":{"classOptions":{}}},"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":300,"durationVariation":15,"targets":[{"level":63}]}}`), base); err != nil {
+	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassMage","talentsString":"--3","race":"RaceGnome","mage":{"options":{"classOptions":{}}},"distanceFromTarget":20,"rotation":{"type":"TypeAPL","priorityList":[{"action":{"castSpell":{"spellId":{"spellId":10181}}}}]}},"encounter":{"duration":180,"durationVariation":15,"targets":[{"level":63}]}}`), base); err != nil {
 		t.Fatal(err)
 	}
 	other, _ := adapter.ParseRace("RaceTroll")
-	s := config.Scenario{Spec: "mage", UpstreamDirectory: "ui/specs/mage/dps", FightProfileVersion: "raid-v3", DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, other}, FixedTierSeconds: []int{180, 420}, Builds: []config.TalentBuild{{ID: "build", Settings: base}}}
+	s := config.Scenario{Spec: "mage", UpstreamDirectory: "ui/specs/mage/dps", FightProfileVersion: "raid-v4", DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, other}, FixedTierSeconds: []int{300, 420}, Builds: []config.TalentBuild{{ID: "build", Settings: base}}}
 	r := Result{BuildSearch: BuildSearch{Build: "build"}, Builds: []BuildResult{{ID: "build"}}, Races: []RaceResult{{Race: other.String()}}}
 	c := indexPool(pool.Pool{})
 	run := func(dir string, duration int, interrupt bool) (FixedTier, []bool, error) {
-		session := adapter.SimulationSession{Directory: dir, RunID: "test", Identity: &adapter.SimIdentity{Fingerprint: "fixture/raid-v3"}, MaxCall: time.Minute}
+		session := adapter.SimulationSession{Directory: dir, RunID: "test", Identity: &adapter.SimIdentity{Fingerprint: "fixture/raid-v4"}, MaxCall: time.Minute}
 		var hits []bool
 		session.Observe = func(e adapter.CallEvent) {
 			if e.Kind != "raid" {
@@ -198,14 +198,14 @@ func TestFixedTierCheckpointReplay(t *testing.T) {
 		return out, hits, err
 	}
 	dir := t.TempDir()
-	if _, hits, err := run(dir, 180, true); err == nil || !slices.Equal(hits, []bool{false}) {
+	if _, hits, err := run(dir, 300, true); err == nil || !slices.Equal(hits, []bool{false}) {
 		t.Fatal("expected interruption after first measurement", hits, err)
 	}
-	resumed, hits, err := run(dir, 180, false)
+	resumed, hits, err := run(dir, 300, false)
 	if err != nil || !slices.Equal(hits, []bool{true, false}) {
 		t.Fatal("expected one remaining measurement", hits, err)
 	}
-	fresh, hits, err := run(t.TempDir(), 180, false)
+	fresh, hits, err := run(t.TempDir(), 300, false)
 	if err != nil || !reflect.DeepEqual(fresh, resumed) || !slices.Equal(hits, []bool{false, false}) {
 		t.Fatal("resumed ranking differs", hits, err)
 	}

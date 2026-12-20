@@ -51,7 +51,7 @@ for (const name of ["dps-only", "with-tanks"])
     const tankIDs = Object.keys(run.specs).filter((id) => run.specs[id].role === "tank");
     assert.equal(
       pages.filter((p) => !p.split(/[\\\\/]/).includes("builds")).length,
-      5 + Object.keys(run.specs).length + 2 * tankIDs.length,
+      6 + Object.keys(run.specs).length + 2 * tankIDs.length,
     );
     for (const p of pages) {
       const html = read(join(output, p));
@@ -191,7 +191,7 @@ for (const name of ["dps-only", "with-tanks"])
     if (method.includes("Arcanite Dragonling") !== (name === "with-tanks"))
       throw new Error("unexpected methodology trinkets");
     for (const text of [
-      "300 ± 15 seconds · 1 target",
+      name === "with-tanks" ? "300 ± 15 seconds · 1 target" : "raid-v4",
       "180 ± 15 seconds · 1 target",
       "Arcane Intellect",
       "standard-raid-v2",
@@ -361,7 +361,7 @@ test("Profile mismatch stops the build for either profile kind", async (t) => {
       () =>
         build({
           iconSource: fixtureIcons,
-          results: fixture("with-tanks"),
+          results: fixture("dps-only"),
           output: join(root, "dist"),
           config: profiles,
         }),
@@ -779,62 +779,114 @@ test("Archived tier pages expose only the recorded duration and row destinations
     await build({ results: join(site, "../results/runs", id), output, iconSource: fixtureIcons });
     const html = read(join(output, "index.html"));
     contains(html, "180 ± 15 seconds");
-    assert.equal(existsSync(join(output, "duration")), false);
+    assert.deepEqual(readdirSync(join(output, "duration")), ["180"]);
+    assert.equal(read(join(output, "duration/180/index.html")), html);
     const { document } = parseHTML(html);
     assert.equal(document.querySelector(".duration-picker, .tier-entry"), null);
     assert.ok(document.querySelector(".chip[href]"));
   }
 });
 
-test("Tier duration links open independent rankings, including the preset winner", async (t) => {
-  const output = join(scratch(t), "duration-site");
-  await build({ iconSource: fixtureIcons, results: fixture("with-tanks"), output });
-  const tiers = json(join(fixture("with-tanks"), "tierlist.json"));
-  const open = (href) => {
-    const html = read(join(output, href, "index.html"));
-    assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
-    return parseHTML(html).document;
-  };
-  const home = open("/");
-  for (const view of [tiers.dps, ...tiers.fixed_dps]) {
-    const label = view.duration_seconds / 60 + " min";
-    const target = [...home.querySelectorAll(".duration-picker a")].find(
-      (a) => a.textContent === label,
-    );
-    const page = open(target.getAttribute("href"));
-    assert.equal(page.querySelector(".duration-picker [aria-current]").textContent, label);
-    const rows = [...page.querySelectorAll(".tier-entry")];
-    assert.equal(rows.length, view.entries.length);
+for (const [name, canonical, firstFixed, gear] of [
+  ["dps-only", 180, 300, "three-minute BiS gear"],
+  ["with-tanks", 300, 180, "five-minute BiS gear"],
+])
+  test(`Tier duration links and gear labels match the recorded ${name} rankings`, async (t) => {
+    const output = join(scratch(t), "duration-site");
+    await build({ iconSource: fixtureIcons, results: fixture(name), output });
+    const tiers = json(join(fixture(name), "tierlist.json"));
+    const open = (href) => {
+      const html = read(join(output, href, "index.html"));
+      assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
+      return parseHTML(html).document;
+    };
+    const home = open("/");
+    assert.equal(tiers.dps.duration_seconds, canonical);
     assert.equal(
-      (
-        page.querySelector("main").textContent.match(/Cards without the Upstream preset label/g) ??
-        []
-      ).length,
-      view === tiers.dps ? 0 : 1,
+      read(join(output, "duration", String(canonical), "index.html")),
+      read(join(output, "index.html")),
     );
-    for (const [i, e] of view.entries.entries()) {
-      assert.equal(rows[i].querySelector(".rank").textContent.trim().split(" ")[0], String(e.rank));
-      assert.equal(rows[i].querySelector("a:last-child").getAttribute("href"), e.wowsims_link);
-      assert.equal(
-        rows[i].textContent.includes("Upstream preset"),
-        e.gear_source === "pinned_preset",
+    assert.deepEqual(
+      Array.from(home.querySelectorAll(".duration-picker a"), (a) => a.textContent),
+      ["3 min", "5 min", "7 min"],
+    );
+    const explanation = `Each build compares its ${gear} with its eligible upstream preset at this fight length. Cards without the Upstream preset label use ${gear}.`;
+    for (const view of [tiers.dps, ...tiers.fixed_dps]) {
+      const label = view.duration_seconds / 60 + " min";
+      const target = [...home.querySelectorAll(".duration-picker a")].find(
+        (a) => a.textContent === label,
       );
-      const path = e.published_build ? `/specs/${e.spec}/` : `/specs/${e.spec}/builds/${e.build}/`;
+      const href = view === tiers.dps ? "/" : `/duration/${view.duration_seconds}/`;
+      assert.equal(target.getAttribute("href"), href);
+      const page = open(href);
+      const paragraphs = Array.from(page.querySelectorAll("main p"), (p) => p.textContent);
       assert.equal(
-        rows[i].querySelector(".chip").getAttribute("href"),
-        path + (e.race === e.searched_race ? "" : "#race=" + e.race.slice(4).toLowerCase()),
+        paragraphs.filter((text) => text === explanation).length,
+        view === tiers.dps ? 0 : 1,
       );
+      assert.equal(page.querySelector(".duration-picker [aria-current]").textContent, label);
+      const rows = [...page.querySelectorAll(".tier-entry")];
+      assert.equal(rows.length, view.entries.length);
+      assert.equal(
+        (
+          page
+            .querySelector("main")
+            .textContent.match(/Cards without the Upstream preset label/g) ?? []
+        ).length,
+        view === tiers.dps ? 0 : 1,
+      );
+      for (const [i, e] of view.entries.entries()) {
+        assert.equal(
+          rows[i].querySelector(".rank").textContent.trim().split(" ")[0],
+          String(e.rank),
+        );
+        assert.equal(rows[i].querySelector("a:last-child").getAttribute("href"), e.wowsims_link);
+        assert.equal(
+          rows[i].textContent.includes("Upstream preset"),
+          e.gear_source === "pinned_preset",
+        );
+        const path = e.published_build
+          ? `/specs/${e.spec}/`
+          : `/specs/${e.spec}/builds/${e.build}/`;
+        assert.equal(
+          rows[i].querySelector(".chip").getAttribute("href"),
+          path + (e.race === e.searched_race ? "" : "#race=" + e.race.slice(4).toLowerCase()),
+        );
+      }
     }
-  }
-  assert.ok(
-    tiers.fixed_dps
-      .find((v) => v.duration_seconds === 420)
-      .entries.some((e) => e.gear_source === "pinned_preset"),
-  );
-  assert.equal(
-    tiers.fixed_dps
-      .find((v) => v.duration_seconds === 180)
-      .entries.filter((e) => e.gear_source === "pinned_preset").length,
-    0,
+    assert.ok(
+      tiers.fixed_dps
+        .find((v) => v.duration_seconds === 420)
+        .entries.some((e) => e.gear_source === "pinned_preset"),
+    );
+    assert.equal(
+      tiers.fixed_dps
+        .find((v) => v.duration_seconds === firstFixed)
+        .entries.filter((e) => e.gear_source === "pinned_preset").length,
+      0,
+    );
+  });
+
+test("A 210-second canonical fight builds its alias and labels both fixed views", async (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  cpSync(fixture("dps-only"), results, { recursive: true });
+  const path = join(results, "tierlist.json");
+  const tiers = json(path);
+  tiers.dps.duration_seconds = 210;
+  writeFileSync(path, JSON.stringify(tiers));
+  const output = join(root, "dist");
+  await build({ results, output, iconSource: fixtureIcons });
+  const home = read(join(output, "index.html"));
+  contains(home, "210 ± 15 seconds");
+  assert.equal(read(join(output, "duration/210/index.html")), home);
+  for (const duration of [300, 420])
+    contains(read(join(output, "duration", String(duration), "index.html")), "210-second BiS gear");
+
+  tiers.dps.duration_seconds = 0;
+  writeFileSync(path, JSON.stringify(tiers));
+  await assert.rejects(
+    build({ results, output, iconSource: fixtureIcons }),
+    /duration must be positive/,
   );
 });

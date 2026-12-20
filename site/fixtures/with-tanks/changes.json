@@ -6,7 +6,7 @@
     {
       "spec": "feral_bear_druid",
       "list": "tank-survival",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 40,
@@ -17,7 +17,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -33,7 +33,7 @@
     {
       "spec": "feral_bear_druid",
       "list": "tank-threat",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 160,
@@ -44,7 +44,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -60,7 +60,7 @@
     {
       "spec": "mage",
       "list": "dps",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": {
         "Mean": 100,
         "Error95": 0.5,
@@ -75,7 +75,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": {
             "quality": "heirloom",
             "icon": "inv_helmet_41",
@@ -97,7 +97,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": {
             "quality": "epic",
             "icon": "inv_helmet_41",
@@ -120,7 +120,7 @@
         {
           "slot": "ItemSlotMainHand",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -134,7 +134,7 @@
         {
           "slot": "ItemSlotMainHand",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": {
             "quality": "epic",
             "icon": "inv_helmet_41",
@@ -148,7 +148,7 @@
         {
           "slot": "ItemSlotMainHand",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": {
             "quality": "epic",
             "icon": "inv_helmet_41",
@@ -169,7 +169,7 @@
         {
           "slot": "ItemSlotOffHand",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": {
             "quality": "epic",
             "icon": "inv_helmet_41",
@@ -183,7 +183,7 @@
         {
           "slot": "ItemSlotOffHand",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -197,7 +197,7 @@
         {
           "slot": "ItemSlotTrinket1",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -211,7 +211,7 @@
         {
           "slot": "ItemSlotTrinket1",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -225,7 +225,7 @@
         {
           "slot": "ItemSlotTrinket1",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -239,7 +239,7 @@
         {
           "slot": "ItemSlotTrinket1",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -253,7 +253,7 @@
         {
           "slot": "ItemSlotTrinket2",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -267,7 +267,7 @@
         {
           "slot": "ItemSlotTrinket2",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -281,7 +281,7 @@
         {
           "slot": "ItemSlotTrinket2",
           "kind": "alternative",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -295,7 +295,7 @@
         {
           "slot": "ItemSlotTrinket2",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -311,7 +311,7 @@
     {
       "spec": "protection_paladin",
       "list": "tank-survival",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 40,
@@ -322,7 +322,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -338,7 +338,7 @@
     {
       "spec": "protection_paladin",
       "list": "tank-threat",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 160,
@@ -349,7 +349,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -365,7 +365,7 @@
     {
       "spec": "protection_warrior",
       "list": "tank-survival",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 40,
@@ -376,7 +376,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
@@ -392,7 +392,7 @@
     {
       "spec": "protection_warrior",
       "list": "tank-threat",
-      "reason": "result_change",
+      "reason": "config_change",
       "before_metric": null,
       "after_metric": {
         "Mean": 160,
@@ -403,7 +403,7 @@
         {
           "slot": "ItemSlotHead",
           "kind": "bis",
-          "reason": "result_change",
+          "reason": "config_change",
           "before": null,
           "after": {
             "quality": "epic",
