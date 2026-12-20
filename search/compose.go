@@ -200,7 +200,7 @@ func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 			row.ChangeFromBiS = &change
 		}
 		result.Builds[len(result.Builds)-1].BuildComparison = &BuildComparison{
-			Alternatives: report.Alternatives, AlternativeSlots: report.AlternativeSlots,
+			Alternatives: report.Alternatives, LongCooldownAlternatives: report.LongCooldownAlternatives, AlternativeSlots: report.AlternativeSlots,
 			Restricted: report.Restricted, Ties: report.Ties, Races: races[b.ID],
 		}
 	}

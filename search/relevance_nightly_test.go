@@ -67,6 +67,10 @@ func TestRelevanceFilter(t *testing.T) {
 			current.Player.Race = snap.Race
 			all := indexPool(pools[s.Spec])
 			start := fromProto(snap.Gear)
+			if reason := all.longCooldownReason(start); reason != "" {
+				t.Logf("relevance comparison skipped: %s", reason)
+				return
+			}
 			pair, ok := all.professions(start, professions{current.Player.Profession1, current.Player.Profession2})
 			if !ok {
 				t.Fatal("invalid reference professions")
@@ -112,7 +116,13 @@ func auditReference(t *testing.T, e *engine, start loadout, old pool.Pool, alter
 				item := e.all.items[sl][key]
 				if item == nil {
 					skipped++
-					t.Logf("unavailable %s %+v", sl, key)
+					swap := start
+					swap[sl] = piece{ItemKey: key}
+					if reason := e.all.longCooldownReason(swap); reason != "" {
+						t.Logf("reference swap skipped: %s", reason)
+					} else {
+						t.Logf("unavailable %s %+v", sl, key)
+					}
 					return
 				}
 				description += fmt.Sprintf(" %s (%d/%d)", item.DisplayName, key.ID, key.SuffixID)

@@ -60,6 +60,9 @@ func TestDPSAcceptance(t *testing.T) {
 				all := indexPool(pools[s.Spec])
 				_, pair, ok := all.eligiblePreset(b)
 				if !ok {
+					if reason := all.longCooldownReason(fromProto(b.PresetGear)); reason != "" {
+						t.Logf("%s beat the preset skipped: %s", b.ID, reason)
+					}
 					continue
 				}
 				check, err := presetCheck(s, b, pair, s.DefaultRace, r.Builds[i].Best.Metrics, c.Ranking, liveSimulations{})

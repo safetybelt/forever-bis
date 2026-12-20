@@ -74,7 +74,7 @@ function winners(report) {
     if (!report.targets.some(r=>r.target===id)) throw Error("Missing measurements for "+id);
     if (["build","race"].includes(row.kind)) {
       const rows = json(join(path,"checks.json"));
-      if (!rows.length || rows.some(c=>typeof c.passed!=="boolean" || !c.numbers)) throw Error("Missing checks for "+id);
+      if (!rows.length || rows.some(c=>typeof c.passed!=="boolean" || (!c.numbers && !c.skipped))) throw Error("Missing checks for "+id);
       for (const c of rows) checks.push({...c,id});
     }
   }
@@ -148,7 +148,8 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
     body.push("");
   }
   for (const name of new Set(checks.map(c=>c.name))) {
-    const rows = checks.filter(c=>c.name===name);
+    const rows = checks.filter(c=>c.name===name && !c.skipped);
+    for (const c of checks.filter(c=>c.name===name && c.skipped)) body.push(`- ${c.id} � ${name} skipped: ${c.skipped}.`);
     body.push(`- ${name} passed ${rows.filter(c=>c.passed).length} of ${rows.length} comparisons.`);
   }
   body.push("",`Wall hours ${(run.wall_seconds/3600).toFixed(2)} · Runner hours ${(run.runner_seconds/3600).toFixed(2)} · Continuations ${report.continuation}`,"");

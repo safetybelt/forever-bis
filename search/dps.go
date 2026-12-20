@@ -136,6 +136,9 @@ func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incu
 	if err != nil {
 		return BuildSearch{}, err
 	}
+	if err := result.publishLongCooldown(); err != nil {
+		return BuildSearch{}, err
+	}
 	return result.report, nil
 }
 
@@ -155,7 +158,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	all := indexPool(full)
 	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec}
-	screen, err := screenBuilds(s, rc, sims)
+	screen, err := screenBuilds(s, &all, rc, sims)
 	if err != nil {
 		return nil, err
 	}
@@ -201,7 +204,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 				races[j].ChangeFromBiS = &change
 			}
 			result.Builds[i].StatWeights = run.report.StatWeights
-			result.Builds[i].BuildComparison = &BuildComparison{Alternatives: run.report.Alternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
+			result.Builds[i].BuildComparison = &BuildComparison{Alternatives: run.report.Alternatives, LongCooldownAlternatives: run.report.LongCooldownAlternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
 		}
 		for _, duration := range s.FixedTierSeconds {
 			tier, err := measureFixed(s, result, duration, &all, rc, sims.loadout)
@@ -228,6 +231,9 @@ func searchTalentBuilds(builds []config.TalentBuild, screen buildScreen, search 
 			run, err = search(b, false)
 		}
 		if err != nil {
+			return nil, 0, err
+		}
+		if err := run.publishLongCooldown(); err != nil {
 			return nil, 0, err
 		}
 		if err := run.withoutBonuses(&run.report, run.best); err != nil {

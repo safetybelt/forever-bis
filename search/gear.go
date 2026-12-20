@@ -2,6 +2,7 @@
 package search
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -40,17 +41,34 @@ type catalog struct {
 
 func indexPool(full pool.Pool) catalog {
 	c := catalog{Pool: full}
-	for slot, choices := range full.BySlot {
-		c.items[slot] = make(map[pool.ItemKey]*pool.Item, len(choices))
-		c.enchants[slot] = make(map[int32][]*adapter.Enchant)
-		for _, item := range choices {
-			c.items[slot][item.Key()] = item
-			if _, ok := c.enchants[slot][item.Key().ID]; !ok {
-				c.enchants[slot][item.Key().ID] = full.EnchantsFor(slot, item)
+	for slot := range full.BySlot {
+		c.indexSlot(slot)
+	}
+	return c
+}
+
+func (c *catalog) indexSlot(slot adapter.ItemSlot) {
+	choices := c.BySlot[slot]
+	c.items[slot] = make(map[pool.ItemKey]*pool.Item, len(choices))
+	c.enchants[slot] = map[int32][]*adapter.Enchant{}
+	for _, item := range choices {
+		key := item.Key()
+		c.items[slot][key] = item
+		if _, ok := c.enchants[slot][key.ID]; !ok {
+			c.enchants[slot][key.ID] = c.EnchantsFor(slot, item)
+		}
+	}
+}
+
+func (c *catalog) longCooldownReason(g loadout) string {
+	for slot, p := range g {
+		for _, item := range c.LongCooldown[adapter.ItemSlot(slot)] {
+			if item.Key().ID == p.ID {
+				return fmt.Sprintf("long-cooldown trinket %s (%d) in %s", item.DisplayName, p.ID, adapter.ItemSlot(slot))
 			}
 		}
 	}
-	return c
+	return ""
 }
 
 type professions [2]adapter.Profession

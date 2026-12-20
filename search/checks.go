@@ -12,6 +12,7 @@ import (
 
 // Check records the inputs to a quality gate, including on failure.
 type Check struct {
+	Skipped string             `json:"skipped,omitempty"`
 	Name    string             `json:"name"`
 	Subject string             `json:"subject"`
 	Passed  bool               `json:"passed"`
@@ -30,11 +31,11 @@ func presetCheck(s config.Scenario, b config.TalentBuild, pair professions, race
 		return Check{}, fmt.Errorf("%s preset has no samples", id)
 	}
 	change := difference(best, Metrics{DPS: preset.DPS, scenario: id, iterations: preset.Iterations})
-	return Check{"beat the preset", b.ID, change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": best.DPS.Mean, "preset_dps": preset.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}, nil
+	return Check{"", "beat the preset", b.ID, change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": best.DPS.Mean, "preset_dps": preset.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}, nil
 }
 
 func swapCheck(item Item, change Change, winner, alternative float64) Check {
-	return Check{"local optimum", item.Slot + " " + item.Name, change.DPSPct <= change.ErrorPct, map[string]float64{"winner_dps": winner, "alternative_dps": alternative, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
+	return Check{"", "local optimum", item.Slot + " " + item.Name, change.DPSPct <= change.ErrorPct, map[string]float64{"winner_dps": winner, "alternative_dps": alternative, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
 }
 
 // Independently count every wearable item/suffix in the retained pool.
@@ -46,11 +47,11 @@ func coverageChecks(run *buildRun) []Check {
 			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
 			seen[key]++
 			if seen[key] > 1 || run.policy != nil && key == run.best[slot].ItemKey {
-				checks = append(checks, Check{"swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[key])}})
+				checks = append(checks, Check{"", "swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[key])}})
 			}
 		}
 		required, screened := run.slotCoverage(run.best, slot)
-		checks = append(checks, Check{"swap coverage", slot.String(), required == screened, map[string]float64{"required": float64(required), "screened": float64(screened)}})
+		checks = append(checks, Check{"", "swap coverage", slot.String(), required == screened, map[string]float64{"required": float64(required), "screened": float64(screened)}})
 	}
 	return checks
 }

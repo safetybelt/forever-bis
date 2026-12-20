@@ -28,10 +28,15 @@ type Alternatives struct {
 	PerSource    int `json:"per_source"`
 	ScreenMargin int `json:"screen_margin"`
 }
+type LongCooldownTrinkets struct {
+	MinCooldownSeconds int32 `json:"min_cooldown_seconds"`
+}
+
 type SearchPolicy struct {
-	Search     Search      `json:"search"`
-	Local      LocalSearch `json:"local_search"`
-	Exhaustive struct {
+	LongCooldownTrinkets LongCooldownTrinkets `json:"long_cooldown_trinkets"`
+	Search               Search               `json:"search"`
+	Local                LocalSearch          `json:"local_search"`
+	Exhaustive           struct {
 		TargetErrorPct float64 `json:"target_error_pct"`
 		AlertPct       float64 `json:"alert_pct"`
 	} `json:"exhaustive"`
@@ -45,6 +50,9 @@ func (a Alternatives) Validate() error {
 }
 
 func (p SearchPolicy) Validate() error {
+	if p.LongCooldownTrinkets.MinCooldownSeconds <= 0 {
+		return fmt.Errorf("long_cooldown_trinkets.min_cooldown_seconds must be positive")
+	}
 	s := p.Search
 	if s.RefineRounds < 1 {
 		return fmt.Errorf("search.refine_rounds must be positive")

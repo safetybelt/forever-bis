@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"io/fs"
+	"maps"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -9,6 +10,46 @@ import (
 	"github.com/wowsims/forever/sim/core/proto"
 	pb "google.golang.org/protobuf/proto"
 )
+
+func TestTrinketCooldownSeconds(t *testing.T) {
+	effect := func(own, shared int32) *proto.ItemEffect {
+		return &proto.ItemEffect{Effect: &proto.ItemEffect_OnUse{OnUse: &proto.OnUseEffect{CooldownMs: own, CategoryCooldownMs: shared}}}
+	}
+	for _, tc := range []struct {
+		own, shared, want int32
+		slot              proto.ItemType
+	}{
+		{900000, 0, 900, proto.ItemType_ItemTypeTrinket}, {1200000, 0, 1200, proto.ItemType_ItemTypeTrinket},
+		{1800000, 0, 1800, proto.ItemType_ItemTypeTrinket}, {14400000, 0, 14400, proto.ItemType_ItemTypeTrinket},
+		{0, 1800000, 0, proto.ItemType_ItemTypeTrinket}, {3600000, 0, 0, proto.ItemType_ItemTypeBack},
+	} {
+		item := &GearItem{Type: tc.slot, ItemEffects: []*proto.ItemEffect{effect(tc.own, tc.shared), effect(tc.own/2, 0)}}
+		if got := TrinketCooldownSeconds(item); got != tc.want {
+			t.Errorf("%+v got %d", tc, got)
+		}
+	}
+}
+
+func TestLongCooldownTrinketsAtPin(t *testing.T) {
+	up, err := PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := up.readDatabase("db.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[int32]int32{}
+	for _, item := range db.Items {
+		if seconds := TrinketCooldownSeconds(item); seconds >= 1200 {
+			got[item.Id] = seconds
+		}
+	}
+	want := map[int32]int32{7734: 1800, 10725: 1800, 13164: 1800, 16022: 3600, 260819: 14400, 260820: 14400, 260821: 14400}
+	if !maps.Equal(got, want) {
+		t.Fatalf("long-cooldown trinkets at %s: %v, want %v", up.Commit, got, want)
+	}
+}
 
 func TestPoolDatabaseRejectsInvalidSplit(t *testing.T) {
 	pin, err := PinnedPresets()

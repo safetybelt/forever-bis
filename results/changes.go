@@ -122,9 +122,11 @@ func placements(result search.Result) map[placement]search.Item {
 	for _, item := range result.Best.Gear {
 		items[placement{slot: item.Slot, kind: "bis"}] = item
 	}
-	for slot, alternatives := range result.Alternatives {
-		for _, candidate := range alternatives {
-			items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(candidate.Item)}] = candidate.Item
+	for _, groups := range []map[string][]search.Alternative{result.Alternatives, result.LongCooldownAlternatives} {
+		for slot, alternatives := range groups {
+			for _, candidate := range alternatives {
+				items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(candidate.Item)}] = candidate.Item
+			}
 		}
 	}
 	return items

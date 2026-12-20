@@ -4,10 +4,6 @@
     {
       "text": "Enhancement compares two-handers with a one-hander and either a shield or a held off-hand item. This version of wowsims does not simulate dual wield for Enhancement.",
       "reason": "Enhancement is absent from SPEC_CAN_DUAL_WIELD at upstream pin 289d6db."
-    },
-    {
-      "text": "Gnomish Battle Chicken is left out of these lists. Engineers usually summon it before the pull and swap to another trinket; its Battle Squawk (+5% melee attack speed for 4 min) is a bonus on top of this gear.",
-      "reason": "Force-excluded in item_overrides.json (#272); the sim can only wear it all fight."
     }
   ],
   "role": "dps",

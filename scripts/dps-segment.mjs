@@ -490,7 +490,7 @@ function gapReport(segments,context,complete) {
     for (const t of json(".build/comparison/audit.json").targets) if (!targets.get(t.id)?.gap) throw Error("Missing audit comparison for "+t.id);
   }
   const reference=context.reference ? "fast workflow "+context.reference+" and exhaustive winners" : null;
-  const policy = Object.fromEntries(["pruning","ranking","search","local_search","exhaustive","resume","nightly"].map(name=>[name,settings[name]]));
+  const policy = Object.fromEntries(["pruning","ranking","long_cooldown_trinkets","search","local_search","exhaustive","resume","nightly"].map(name=>[name,settings[name]]));
   const fastPolicy=context.reference ? json(".build/comparison/audit.json").policy : policy;
   save(join(root,"gaps.json"),{reference,pin:readPin(),revision:context.revision,policy:fastPolicy,results});
   // Keep the winner manifest for a later exhaustive audit at this pin.

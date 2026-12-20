@@ -9,6 +9,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/rank"
 )
 
 func TestAlternativesSelection(t *testing.T) {
@@ -245,4 +246,92 @@ func TestGroupScreenPublishesEveryBiSTie(t *testing.T) {
 		}
 	}
 
+}
+
+func TestLongCooldownFloorAndIdenticalGroups(t *testing.T) {
+	const slot = adapter.Trinket1
+	const ordinaryID = 11815
+	scores := map[int32]float64{0: 100, ordinaryID: 130, 7734: 130, 10725: 145, 13164: 145, 16022: 85, 260819: 100}
+	for _, exhaustive := range []bool{false, true} {
+		full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {{Gear: &adapter.GearItem{Id: ordinaryID}}}}, LongCooldown: map[adapter.ItemSlot][]*pool.Item{}}
+		for _, id := range []int32{7734, 10725, 13164, 16022, 260819} {
+			item := &pool.Item{Gear: &adapter.GearItem{Id: id}, OnUseCooldownSeconds: 1800}
+			full.LongCooldown[slot] = append(full.LongCooldown[slot], item)
+		}
+		e := fixtureEngine(t, full, nil)
+		e.id = "warrior/cooldown"
+		if !exhaustive {
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+		}
+		sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return scores[g[slot].ID] }}}
+		e.sims = sim
+		var winner loadout
+		winner[slot] = piece{ItemKey: pool.ItemKey{ID: ordinaryID}}
+		best := Set{Metrics: Metrics{scenario: e.id, DPS: adapter.Estimate{Mean: 130, Samples: 100}}}
+		rows, err := e.longCooldownRows(winner, best, slot, full.LongCooldown[slot], Metrics{DPS: adapter.Estimate{Mean: 100}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(rows) != 2 || rows[0].Item.ID != 10725 || !rows[0].BetterThanBiS || len(rows[0].Item.Identical) != 1 || rows[0].Item.Identical[0].ID != 13164 || rows[0].Item.Identical[0].LongCooldownSeconds != 1800 || rows[1].Item.ID != 7734 || !rows[1].Change.Tie || rows[1].BetterThanBiS {
+			t.Fatalf("exhaustive=%t: %+v", exhaustive, rows)
+		}
+		if exhaustive {
+			if len(sim.batches) != 0 || len(sim.measured) != 5 {
+				t.Errorf("exhaustive screen/measure counts: %d/%d", len(sim.batches), len(sim.measured))
+			}
+		} else if len(sim.batches) != 1 || len(sim.batches[0]) != 5 || len(sim.measured) != 4 || slices.ContainsFunc(sim.measured, func(g loadout) bool { return g[slot].ID == 16022 }) {
+			t.Error("screen must measure candidates at the floor but drop those clearly below it")
+		}
+	}
+}
+
+type cooldownProfessionSim struct {
+	alternativeSim
+	bulkPair professions
+}
+
+func (s *cooldownProfessionSim) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+	player := r.Settings.Player
+	s.bulkPair = professions{player.Profession1, player.Profession2}
+	return s.alternativeSim.bulk(r, gear)
+}
+
+func (s *cooldownProfessionSim) loadout(_ string, settings *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+	g := fromProto(settings.Player.Equipment)
+	s.measured = append(s.measured, g)
+	score := 80.0
+	tailoring, _ := adapter.ParseProfession("Tailoring")
+	if settings.Player.Profession2 == tailoring {
+		score = 150
+	}
+	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: score, Samples: 100}}}, nil
+}
+
+func TestLongCooldownScreenUsesEffectiveProfessions(t *testing.T) {
+	const slot = adapter.Trinket1
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{}}, nil)
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+	e.base.Player.Profession1, _ = adapter.ParseProfession("Enchanting")
+	e.base.Player.Profession2, _ = adapter.ParseProfession("Tailoring")
+	engineering, _ := adapter.ParseProfession("Engineering")
+	var items []*pool.Item
+	for _, id := range []int32{7734, 10725, 16022} {
+		item := &pool.Item{Gear: &adapter.GearItem{Id: id}, OnUseCooldownSeconds: 1800}
+		if id != 7734 {
+			item.Restrictions = []pool.Restriction{{Kind: pool.ProfessionRestriction, Profession: "Engineering"}}
+		}
+		items = append(items, item)
+	}
+	sim := &cooldownProfessionSim{alternativeSim: alternativeSim{weaponRanking: weaponRanking{score: func(loadout) float64 { return 80 }}}}
+	e.sims = sim
+	rows, err := e.longCooldownRows(loadout{}, Set{Metrics: Metrics{DPS: adapter.Estimate{Mean: 120, Samples: 100}}}, slot, items, Metrics{DPS: adapter.Estimate{Mean: 100}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sim.batches) != 1 || len(sim.batches[0]) != 2 || !slices.Contains(sim.bulkPair[:], engineering) {
+		t.Fatalf("unexpected bulk screen: pair %v, batches %v", sim.bulkPair, sim.batches)
+	}
+	if len(sim.measured) != 1 || sim.measured[0][slot].ID != 7734 || len(rows) != 1 || rows[0].Item.ID != 7734 || !rows[0].BetterThanBiS {
+		t.Fatalf("expected the Tailoring swap to advance directly and beat BiS: %+v", rows)
+	}
 }

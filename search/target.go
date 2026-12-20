@@ -191,7 +191,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	}
 	fingerprint = fmt.Sprintf("%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "screen" {
-		screen, err := screenBuilds(s, c.Ranking, sims)
+		screen, err := screenBuilds(s, all, c.Ranking, sims)
 		if err != nil {
 			return err
 		}
@@ -290,6 +290,9 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if err != nil {
 		return err
 	}
+	if err := run.publishLongCooldown(); err != nil {
+		return err
+	}
 	checks := run.report.checks
 	checks = append(checks, coverageChecks(run)...)
 	snap := snapshotBuild(s, run)
@@ -301,6 +304,8 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 			return err
 		}
 		checks = append(checks, check)
+	} else if reason := all.longCooldownReason(fromProto(b.PresetGear)); reason != "" && (task.Kind == "build" || gap == nil) {
+		checks = append(checks, Check{Name: "beat the preset", Subject: b.ID, Passed: true, Skipped: reason})
 	}
 	if err := saveTarget(dir, "checks.json", checks); err != nil {
 		return err

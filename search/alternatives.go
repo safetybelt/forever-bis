@@ -13,6 +13,7 @@ import (
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/rank"
 )
 
 type swapResult struct {
@@ -814,9 +815,10 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 	if !publish {
 		return r, nil
 	}
+	r.LongCooldownAlternatives = map[string][]Alternative{adapter.Trinket1.String(): {}, adapter.Trinket2.String(): {}}
 	for i, p := range winner {
 		slot := adapter.ItemSlot(i)
-		if len(e.selected.BySlot[slot]) == 0 && p.ID == 0 {
+		if len(e.selected.BySlot[slot]) == 0 && p.ID == 0 && len(e.all.LongCooldown[slot]) == 0 {
 			continue
 		}
 		floorBase := winner
@@ -828,6 +830,12 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 			return BuildSearch{}, err
 		}
 		name := slot.String()
+		if len(e.all.LongCooldown[slot]) != 0 {
+			if e.cooldownFloors == nil {
+				e.cooldownFloors = map[adapter.ItemSlot]Metrics{}
+			}
+			e.cooldownFloors[slot] = floor
+		}
 		r.AlternativeSlots[name] = AlternativeSlot{Candidates: len(e.selected.BySlot[slot]), FloorPct: difference(floor, best.Metrics).DPSPct}
 		if slot == adapter.OffHand && len(e.selected.BySlot[slot]) > 0 {
 			r.Alternatives[name] = []Alternative{}
@@ -860,6 +868,116 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		e.publishSlot(&r, slot, e.all.items[i][p.ItemKey], options, required[slot])
 	}
 	return r, nil
+}
+
+// A screened build can run both local and full searches. Measure its swaps
+// only after choosing which winner will actually be published.
+func (r *buildRun) publishLongCooldown() error {
+	for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+		floor, ok := r.cooldownFloors[slot]
+		if !ok {
+			continue
+		}
+		rows, err := r.longCooldownRows(r.best, r.report.Best, slot, r.all.LongCooldown[slot], floor)
+		if err != nil {
+			return err
+		}
+		r.report.LongCooldownAlternatives[slot.String()] = rows
+	}
+	return nil
+}
+
+// Only the reporting engine can equip these candidates, and only in this slot.
+func (e engine) longCooldownRows(winner loadout, best Set, slot adapter.ItemSlot, items []*pool.Item, floor Metrics) ([]Alternative, error) {
+	catalog := *e.all
+	catalog.BySlot = maps.Clone(catalog.BySlot)
+	catalog.BySlot[slot] = items
+	catalog.indexSlot(slot)
+	e.all = &catalog
+	e.measured = map[loadout]measurement{}
+	var candidates []loadout
+	for _, item := range items {
+		g := catalog.swapItem(winner, slot, item)
+		if _, ok := e.pair(g); ok && catalog.legal(g, bonusLimit{}) {
+			candidates = append(candidates, g)
+		}
+	}
+	if e.policy != nil && len(candidates) > 0 {
+		var err error
+		candidates, err = e.screenLongCooldown(candidates, floor)
+		if err != nil {
+			return nil, err
+		}
+	}
+	var options []Alternative
+	for _, gear := range candidates {
+		m, err := e.measure(gear)
+		if err != nil {
+			return nil, err
+		}
+		if !aboveFloor(m.metrics, floor) {
+			continue
+		}
+		item := catalog.entry(slot, gear[slot])
+		item.LongCooldownSeconds = catalog.items[slot][gear[slot].ItemKey].OnUseCooldownSeconds
+		change := difference(m.metrics, best.Metrics)
+		row := Alternative{Item: item, Metrics: m.metrics, Change: change, Lost: lost(best.Bonuses, m.sets), BetterThanBiS: change.DPSPct > 0 && !change.Tie}
+		options = append(options, row)
+	}
+	result := []Alternative{}
+	for _, group := range identicalGroups(options) {
+		result = append(result, groupRepresentative(group))
+	}
+	slices.SortStableFunc(result, func(a, b Alternative) int {
+		return cmp.Or(cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean), compareID(a.Item, b.Item))
+	})
+	return result, nil
+}
+
+func (e *engine) screenLongCooldown(gear []loadout, floor Metrics) ([]loadout, error) {
+	// Use the most frequent effective pair so a single batch covers as many
+	// swaps as possible with exactly their final simulation settings.
+	pairs := make([]professions, len(gear))
+	counts := map[professions]int{}
+	var shared professions
+	for i, g := range gear {
+		pairs[i], _ = e.pair(g) // longCooldownRows already checked feasibility.
+		counts[pairs[i]]++
+		if counts[pairs[i]] > counts[shared] {
+			shared = pairs[i]
+		}
+	}
+	var inputs []*adapter.EquipmentSpec
+	var screened []loadout
+	var finalists []loadout
+	for i, g := range gear {
+		if pairs[i] != shared {
+			// A score with different professions cannot rule out this swap.
+			finalists = append(finalists, g)
+			continue
+		}
+		inputs = append(inputs, g.equipment())
+		screened = append(screened, g)
+	}
+	cfg := e.cfg
+	cfg.Finalists = int32(len(inputs))
+	cfg.TargetErrorPct = e.policy.Search.ScreenErrorPct
+	rows, err := e.sims.bulk(rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, screened[0], shared), Config: cfg}, inputs)
+	if err != nil {
+		return nil, err
+	}
+	// A missing bulk result cannot establish that the candidate is below the floor.
+	below := map[int]bool{}
+	for _, r := range rows {
+		d := r.Metrics.DPS
+		below[r.Index] = floor.DPS.Mean-d.Mean > math.Hypot(d.Error95, floor.DPS.Error95)
+	}
+	for i, g := range screened {
+		if !below[i] {
+			finalists = append(finalists, g)
+		}
+	}
+	return finalists, nil
 }
 
 // Use the common seed prefix for the confidence interval on (swap - floor).
