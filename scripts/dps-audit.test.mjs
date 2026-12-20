@@ -41,21 +41,32 @@ test("audit reads gear and replay history from the planned publish baseline",t=>
   put("config/scenarios/dps_warrior.json",{builds:[{id:"arms"}]});
   cpSync("config/settings.json",join(dir,"config/settings.json"));
   put("results/specs/dps_warrior/dps.json",{build:"stale"});
-  put(".build/main/results/specs/dps_warrior/dps.json",{build:"published"});
   const root=join(dir,".build/acceptance");
   for (const path of ["winners","reports/output","state"]) mkdirSync(join(root,path),{recursive:true});
   const target=new URL("./dps-target.mjs",import.meta.url).href;
-  const fixture='import {run} from '+JSON.stringify(target)+'; import {readFileSync} from "node:fs"; run((_,args)=>{console.log(JSON.stringify({args,previous:JSON.parse(readFileSync(".build/acceptance/reports/input/previous.json"))}));return {status:0}})';
-  for (const replayed of [true,false]) {
-    for (const [base,hasReplay] of [["results",!replayed],[".build/main/results",replayed]]) {
-      put(base+"/runs/123/audit.json",[{weapon_replay:hasReplay?{}:null}]);
+  const fixture='import {run} from '+JSON.stringify(target)+'; import {existsSync,readFileSync} from "node:fs"; run((_,args)=>{const path=".build/acceptance/reports/input/previous.json"; console.log(JSON.stringify({args,previous:existsSync(path)?JSON.parse(readFileSync(path)):null}));return {status:0}})';
+  for (const replayed of [undefined,true,false]) {
+    if (replayed !== undefined) {
+      put(".build/main/results/specs/dps_warrior/dps.json",{build:"published"});
+      for (const [base,hasReplay] of [["results",!replayed],[".build/main/results",replayed]]) {
+        put(base+"/runs/123/audit.json",[{weapon_replay:hasReplay?{}:null}]);
+      }
     }
     rmSync(join(root,"reports/output/done"),{force:true});
     const result=JSON.parse(execFileSync(process.execPath,["--input-type=module","-e",fixture],{cwd:dir,env:{
       ...process.env, PUBLISH:"true", MINUTES:"15", SEGMENT_STARTED_MS:String(Date.now()),
       GITHUB_OUTPUT:join(dir,"outputs"),TASK:JSON.stringify({kind:"audit",spec:"dps_warrior"})
     }}));
-    assert.equal(result.previous.build,"published");
+    assert.equal(result.previous?.build,replayed===undefined?undefined:"published");
     assert.equal(result.args.includes("-replay-arms-weapons"),!replayed);
+  }
+});
+
+test("a spec with no matching historical builds contributes zero misses to the results PR",()=>{
+  for (const entries of [[],null]) {
+    const audits=[{spec:"mage",entries}];
+    assert.equal(auditSummary(audits).misses,0);
+    const pr=resultsPullRequest({run_id:"1",specs:{},wall_seconds:1,runner_seconds:1},{segments:[]},{},[],[],{},"owner/repo",{},audits);
+    assert.equal(pr.draft,false);
   }
 });

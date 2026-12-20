@@ -1,7 +1,9 @@
 package search
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"slices"
 	"time"
@@ -260,22 +262,15 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 
 func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations, replay bool) error {
 	var previous Result
-	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil {
+	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	report := auditReport{Spec: s.Spec}
+	report := auditReport{Spec: s.Spec, Entries: []auditEntry{}}
 	for _, b := range s.Builds {
 		index := slices.IndexFunc(previous.Builds, func(p BuildResult) bool { return p.ID == b.ID })
-		if index < 0 {
+		replayBuild := replay && s.Spec == "dps_warrior" && b.ID == "arms"
+		if index < 0 && !replayBuild {
 			continue
-		}
-		old := previous.BuildSearch
-		if previous.Build != b.ID {
-			p := previous.Builds[index]
-			if p.BuildComparison == nil {
-				return fmt.Errorf("missing historical rows for %s", b.ID)
-			}
-			old.Best, old.Alternatives = p.Best, p.Alternatives
 		}
 		path := filepath.Join(dir, "input", s.Spec+"-"+b.ID+"-build")
 		var snap targetSnapshot
@@ -304,12 +299,22 @@ func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir str
 		e.bestPair = fromProto(snap.BestPair)
 		snap.Metrics.scenario, snap.Metrics.iterations = e.id, snap.Iterations
 		e.measured[winner] = measurement{metrics: snap.Metrics}
-		rows, err := e.auditBuild(b.ID, old, current, winner)
-		if err != nil {
-			return err
+		if index >= 0 {
+			old := previous.BuildSearch
+			if previous.Build != b.ID {
+				p := previous.Builds[index]
+				if p.BuildComparison == nil {
+					return fmt.Errorf("missing historical rows for %s", b.ID)
+				}
+				old.Best, old.Alternatives = p.Best, p.Alternatives
+			}
+			rows, err := e.auditBuild(b.ID, old, current, winner)
+			if err != nil {
+				return err
+			}
+			report.Entries = append(report.Entries, rows...)
 		}
-		report.Entries = append(report.Entries, rows...)
-		if replay && s.Spec == "dps_warrior" && b.ID == "arms" {
+		if replayBuild {
 			start := time.Now()
 			r, err := e.replayWeapons(winner, fromProto(snap.OpeningPair), current)
 			if err != nil {

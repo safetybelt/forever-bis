@@ -53,7 +53,8 @@ export function run(simulate = spawnSync) {
       const input = join(reports,"input");
       mkdirSync(input,{recursive:true});
       if (t.kind === "audit") {
-        copyFileSync(join(publishedResults,"specs",t.spec,"dps.json"),join(input,"previous.json"));
+        const previous = join(publishedResults,"specs",t.spec,"dps.json");
+        if (existsSync(previous)) copyFileSync(previous,join(input,"previous.json"));
       }
       for (const name of readdirSync(winners)) {
         const prefix = outputName("");
@@ -128,8 +129,10 @@ function collect() {
 }
 
 function hasPublishedArmsReplay() {
-  return readdirSync(join(publishedResults,"runs")).some(run=>{
-    const path=join(publishedResults,"runs",run,"audit.json");
+  const runs = join(publishedResults,"runs");
+  if (!existsSync(runs)) return false;
+  return readdirSync(runs).some(run=>{
+    const path=join(runs,run,"audit.json");
     return existsSync(path) && json(path).some(a=>a.weapon_replay);
   });
 }
@@ -142,7 +145,8 @@ export function buildTasks(scenario, targets) {
 
 function plan() {
   const scenario = json("config/scenarios/"+env.SPEC+".json");
-  out("full", buildTasks(scenario, json("results/run.json").targets ?? {}));
+  const history = existsSync("results/run.json") ? json("results/run.json").targets : undefined;
+  out("full", buildTasks(scenario, history ?? {}));
 }
 
 function select() {

@@ -221,7 +221,7 @@ function replayRow(row) {
 }
 export function auditSummary(audits) {
   const body=[];
-  const misses=audits.flatMap(a=>a.entries.filter(e=>e.miss).map(e=>({spec:a.spec,...e})));
+  const misses=audits.flatMap(a=>(a.entries ?? []).filter(e=>e.miss).map(e=>({spec:a.spec,...e})));
   if (misses.length) {
     body.push("## Search audit misses ("+misses.length+")","");
     for (const e of misses) {
