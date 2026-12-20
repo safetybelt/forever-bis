@@ -935,32 +935,24 @@ func (e engine) longCooldownRows(winner loadout, best Set, slot adapter.ItemSlot
 }
 
 func (e *engine) screenLongCooldown(gear []loadout, floor Metrics) ([]loadout, error) {
-	// One bulk request has one player. Reconcile required professions first,
-	// filling free slots from the player defaults only after every swap fits.
-	var required []adapter.Profession
-	requirements := make([]professions, len(gear))
-	for i, g := range gear {
-		requirements[i], _ = e.all.professions(g, professions{})
-		for _, p := range requirements[i] {
-			if p != 0 && !slices.Contains(required, p) {
-				required = append(required, p)
-			}
-		}
-	}
-	for _, p := range []adapter.Profession{e.base.Player.Profession1, e.base.Player.Profession2} {
-		if p != 0 && !slices.Contains(required, p) {
-			required = append(required, p)
-		}
-	}
+	// Use the most frequent effective pair so a single batch covers as many
+	// swaps as possible with exactly their final simulation settings.
+	pairs := make([]professions, len(gear))
+	counts := map[professions]int{}
 	var shared professions
-	copy(shared[:], required)
+	for i, g := range gear {
+		pairs[i], _ = e.pair(g) // longCooldownRows already checked feasibility.
+		counts[pairs[i]]++
+		if counts[pairs[i]] > counts[shared] {
+			shared = pairs[i]
+		}
+	}
 	var inputs []*adapter.EquipmentSpec
 	var screened []loadout
 	var finalists []loadout
 	for i, g := range gear {
-		if slices.ContainsFunc(requirements[i][:], func(p adapter.Profession) bool { return p != 0 && !slices.Contains(shared[:], p) }) {
-			// A single bulk player cannot wear this swap. Keep it for the precise
-			// measurement with its own professions rather than discarding it.
+		if pairs[i] != shared {
+			// A score with different professions cannot rule out this swap.
 			finalists = append(finalists, g)
 			continue
 		}

@@ -124,6 +124,8 @@ export async function build({
     }
     page("changes", "Changes", changes(read("changes.json")));
     const longTrinkets = new Map();
+    let hasCooldownRule = false;
+    let hasLegacyLists = false;
     const notices = read("warnings.json");
     for (const [id, spec] of Object.entries(run.specs)) {
       const [name] = specs[id];
@@ -166,6 +168,10 @@ export async function build({
           profile = `${recorded.duration_seconds} ± ${recorded.variation_seconds} seconds · ${recorded.version}`;
         }
         function listPage(route, view, pageTitle) {
+          if (view) {
+            if (Object.hasOwn(view, "long_cooldown_alternatives")) hasCooldownRule = true;
+            else hasLegacyLists = true;
+          }
           for (const row of Object.values(view?.long_cooldown_alternatives ?? {}).flat()) {
             for (const item of [row.item, ...(row.item.identical ?? [])])
               longTrinkets.set(item.id, item);
@@ -209,11 +215,18 @@ export async function build({
     }
     const minutes =
       json(join(config, "settings.json")).long_cooldown_trinkets.min_cooldown_seconds / 60;
+    let cooldownPolicy =
+      "These results predate the long-cooldown rule and can recommend such trinkets as BiS.";
+    if (hasCooldownRule) {
+      cooldownPolicy = hasLegacyLists
+        ? "Lists produced with the long-cooldown rule measure these trinkets as alternatives and exclude them from BiS. Older lists in these results can still recommend them as BiS."
+        : "These lists measure such trinkets as alternatives and exclude them from BiS.";
+    }
     page(
       "methodology",
       "Methodology",
       profilePage +
-        `<h2 id="long-cooldown-trinkets">Long-cooldown trinkets</h2><p>The simulator can use a trinket on every pull. A trinket with an on-use cooldown of ${minutes} minutes or more cannot be used every fight, so we measure it as an alternative and exclude it from BiS.</p>` +
+        `<h2 id="long-cooldown-trinkets">Long-cooldown trinkets</h2><p>The simulator can use a trinket on every pull. A trinket with an on-use cooldown of ${minutes} minutes or more cannot be used every fight. ${cooldownPolicy}</p>` +
         (longTrinkets.size
           ? "<ul>" +
             rows(

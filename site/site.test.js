@@ -182,6 +182,12 @@ for (const name of ["dps-only", "with-tanks"])
     const method = page("methodology");
     contains(method, 'id="long-cooldown-trinkets"');
     contains(method, "20 minutes or more");
+    contains(
+      method,
+      name === "with-tanks"
+        ? "Older lists in these results"
+        : "These results predate the long-cooldown rule",
+    );
     if (method.includes("Arcanite Dragonling") !== (name === "with-tanks"))
       throw new Error("unexpected methodology trinkets");
     for (const text of [
@@ -194,6 +200,31 @@ for (const name of ["dps-only", "with-tanks"])
     ])
       contains(method, text);
   });
+test("Empty cooldown alternatives still identify lists that applied the rule", async (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  cpSync(fixture("dps-only"), results, { recursive: true });
+  for (const file of readdirSync(join(results, "specs"), { recursive: true }).filter((path) =>
+    path.endsWith("dps.json"),
+  )) {
+    const path = join(results, "specs", file);
+    const list = json(path);
+    for (const view of [
+      list,
+      ...list.talent_comparison.filter((b) => b.id !== list.build && b.race_comparison),
+    ]) {
+      view.long_cooldown_alternatives = { ItemSlotTrinket1: [], ItemSlotTrinket2: [] };
+    }
+    writeFileSync(path, JSON.stringify(list));
+  }
+  const output = join(root, "site");
+  await build({ results, output, iconSource: fixtureIcons });
+  contains(
+    read(join(output, "methodology/index.html")),
+    "These lists measure such trinkets as alternatives and exclude them from BiS.",
+  );
+});
+
 test("Off-site navigation on every page type uses markup or an unmodified primary click", async (t) => {
   const output = join(scratch(t), "dist");
   await build({ fixture: true, output });
