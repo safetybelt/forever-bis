@@ -29,6 +29,7 @@ func main() {
 	dir := flag.String("dir", "", "target checkpoint directory")
 	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
 	targets := flag.String("targets", "", "directory containing target artifacts by ID")
+	replayWeapons := flag.Bool("replay-arms-weapons", false, "compare the pre-325 Arms weapon selector in a publish audit")
 	flag.Parse()
 	log.SetFlags(0)
 	modes := 0
@@ -58,6 +59,10 @@ func main() {
 		if err := json.Unmarshal([]byte(*target), &job); err != nil {
 			log.Fatal(err)
 		}
+		if *replayWeapons && (job.Kind != "audit" || job.Spec != "dps_warrior") {
+			log.Fatal("-replay-arms-weapons requires an Arms audit")
+		}
+		job.ReplayWeapons = *replayWeapons
 		when, err := time.Parse(time.RFC3339, *asOf)
 		if err != nil {
 			log.Fatal(err)

@@ -108,6 +108,7 @@ type Scenario struct {
 	UpstreamDirectory      string
 	Alternatives           Alternatives
 	Policy                 *SearchPolicy
+	OpeningPolicy          *SearchPolicy // Weapon screen settings retained when the rest of the search is exhaustive.
 	Spec                   string
 	Role                   Role
 	DefaultRace            adapter.Race

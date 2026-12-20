@@ -245,6 +245,7 @@
     "upstream_file": "ui/specs/shaman/enhancement/defaults.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "enhancement_shaman",
   "talent_comparison": [
     {
@@ -410,6 +411,7 @@
       "rotation": {
         "upstream_file": "ui/specs/shaman/enhancement/defaults.siml"
       },
+      "screened": false,
       "id": "enhancement",
       "name": "Enhancement",
       "purpose": "Use the upstream melee and spell damage allocation.",

@@ -266,7 +266,7 @@ type BuildResult struct {
 	*BuildComparison
 	config.BuildDetails
 	Without  []WithoutBonus `json:"without_bonus,omitempty"`
-	Screened bool           `json:"screened,omitempty"`
+	Screened bool           `json:"screened"`
 	ID       string         `json:"id"`
 	Name     string         `json:"name"`
 	Purpose  string         `json:"purpose"`
@@ -292,7 +292,7 @@ type BuildSearch struct {
 	checks                   []Check
 	LongCooldownAlternatives map[string][]Alternative   `json:"long_cooldown_alternatives,omitempty"`
 	AlternativeSlots         map[string]AlternativeSlot `json:"alternative_slots"`
-	Screened                 bool                       `json:"screened,omitempty"`
+	Screened                 bool                       `json:"screened"`
 	Build                    string                     `json:"build"`
 	Race                     string                     `json:"race"`
 	Best                     Set                        `json:"best"`

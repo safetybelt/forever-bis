@@ -242,7 +242,9 @@ func (e *engine) firstConfirmedSwap(start loadout, rows []contender) (loadout, e
 		}
 		// A confirmed enchant on the incumbent's item will be skipped by
 		// the slot screen. Compare it with the final challenger winner too.
-		e.challenger.retain(contender{row.gear, e.measured[row.gear].metrics.DPS.Mean})
+		if e.refineFinalists != nil {
+			*e.refineFinalists = append(*e.refineFinalists, contender{row.gear, e.measured[row.gear].metrics.DPS.Mean})
+		}
 		if next != start {
 			return next, nil
 		}
@@ -293,7 +295,21 @@ func (e *engine) localSearch(start loadout, focus pool.Pool, daggers *daggerPair
 	return finals, nil
 }
 
-func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadout, error) {
+// A truncated ranking can hide the first real improvement behind noisy leaders.
+func (e *engine) checkEnchants(start loadout, choices []loadout) (loadout, error) {
+	for n := min(len(choices), max(1, int(e.cfg.Finalists))); ; n = min(len(choices), n*2) {
+		rows, err := e.rankWith(choices, int32(n))
+		if err != nil {
+			return start, err
+		}
+		next, err := e.firstConfirmedSwap(start, rows)
+		if err != nil || next != start || n == len(choices) || len(rows) < n || slices.ContainsFunc(rows, func(r contender) bool { return r.gear == start }) {
+			return next, err
+		}
+	}
+}
+
+func (e *engine) fastRefine(start loadout) (loadout, error) {
 	for {
 		adapter.SimulationStage("enchant check")
 		choices := []loadout{start}
@@ -304,27 +320,21 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 				choices = append(choices, g)
 			}
 		}
-		enchants, err := e.rankWith(choices, int32(len(choices)))
+		next, err := e.checkEnchants(start, choices)
 		if err != nil {
-			return start, nil, err
-		}
-		next, err := e.firstConfirmedSwap(start, enchants)
-		if err != nil {
-			return start, nil, err
+			return start, err
 		}
 		adapter.SimulationStage("refine")
 		// Include coupled weapon moves alongside the single-slot challengers.
 		var leaders []contender
-		confirmed := map[adapter.ItemSlot]loadout{}
 		for i := range next {
 			slot := adapter.ItemSlot(i)
 			rows, err := e.screenSlot(next, slot)
 			if err != nil {
-				return start, nil, err
+				return start, err
 			}
 			if len(rows) > 0 && rows[0].gear != next {
 				leaders = append(leaders, rows[0])
-				confirmed[slot] = rows[0].gear
 			}
 		}
 		// Confirm the best remaining screened swap. A false positive in one
@@ -332,10 +342,10 @@ func (e *engine) fastRefine(start loadout) (loadout, map[adapter.ItemSlot]loadou
 		slices.SortStableFunc(leaders, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 		g, err := e.firstConfirmedSwap(next, leaders)
 		if err != nil {
-			return start, nil, err
+			return start, err
 		}
 		if g == start {
-			return g, confirmed, nil
+			return g, nil
 		}
 		start = g
 	}

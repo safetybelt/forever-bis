@@ -98,7 +98,7 @@ jobs:
     outputs:
       specs: ${{ steps.plan.outputs.specs }}
       segments: ${{ steps.plan.outputs.segments }}
-      context: ${{ steps.context.outputs.context }}
+      context: ${{ steps.published.outputs.context || steps.context.outputs.context }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,8 +118,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         if: fromJSON(steps.context.outputs.context).publish
-        with: {ref: main, path: .build/main, fetch-depth: 0, persist-credentials: false}
-      - name: Check published baseline for subset
+        with: {ref: "${{ fromJSON(steps.context.outputs.context).published_baseline || 'main' }}", path: .build/main, fetch-depth: 0, persist-credentials: false}
+      - name: Pin and check published baseline
+        id: published
         if: fromJSON(steps.context.outputs.context).publish
         env: {RUN_CONTEXT: "${{ steps.context.outputs.context }}"}
         run: node scripts/dps-publish.mjs plan
@@ -280,7 +281,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: run-measurements, path: .build/acceptance}
       - uses: actions/checkout@v4
-        with: {ref: main, path: .build/main, fetch-depth: 0}
+        with: {ref: "${{ fromJSON(needs.plan.outputs.context).published_baseline }}", path: .build/main, fetch-depth: 0}
       - run: node scripts/dps-publish.mjs assemble
       - name: Open the results pull request
         env:

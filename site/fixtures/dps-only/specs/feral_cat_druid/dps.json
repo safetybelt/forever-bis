@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "feral_cat_druid",
   "talent_comparison": [
     {
@@ -398,6 +399,7 @@
       "rotation": {
         "upstream_file": "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
       },
+      "screened": false,
       "id": "cat",
       "name": "Cat",
       "purpose": "Maximize sustained Cat Form damage.",

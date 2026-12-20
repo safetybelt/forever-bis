@@ -38,19 +38,15 @@ export function replaySpec(root, scenario, timestamp, commit, bis) {
       return output;
     }
     const spec = scenario.spec;
-    const screen = json(join(run({spec,kind:"screen"}),"screen.json"));
     function search(task) {
       const snap = json(join(run(task),"snapshot.json"));
       for (const bonus of snap.bonuses ?? []) run({spec,kind:"bonus",build:task.build,input:taskID(task),bonus});
       return {task,snap};
     }
     const best = rows => rows.reduce((a,b) => b.snap.metrics.dps.Mean > a.snap.metrics.dps.Mean ? b : a);
-    const builds = screen.full.map(build=>search({spec,build,kind:"build"}));
-    const input = taskID(best(builds).task);
-    for (const build of screen.local ?? []) builds.push(search({spec,build,kind:"build",local:true,input}));
-    for (const {task,snap} of new Set([builds.find(b=>b.task.build === screen.leader),best(builds)])) {
-      if (snap.challenger_race) search({spec,kind:"race",build:task.build,input:taskID(task),referenceRace:snap.challenger_race});
-    }
+    const builds = scenario.builds.map(({id:build})=>search({spec,build,kind:"build"}));
+    const {task,snap}=best(builds);
+    if (snap.challenger_race) search({spec,kind:"race",build:task.build,input:taskID(task),referenceRace:snap.challenger_race});
     for (const duration of profile.fixed_tier_seconds) run({spec,kind:"fixed",duration});
     const lists = join(dir,"lists"), metadata = join(dir,"metadata.json"), results = join(dir,"results");
     bis("-compose",spec,"-targets",targets,"-output",lists);

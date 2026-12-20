@@ -143,16 +143,23 @@ func Compose(s config.Scenario, dir string) (*Result, error) {
 func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 	f := targetFiles{dir, map[string]bool{}}
 	id := s.Spec + "-screen"
-	if err := f.require(id); err != nil {
-		return nil, err
-	}
-	var screen struct{ Full, Local []string }
-	if err := readTarget(filepath.Join(dir, id), "screen.json", &screen); err != nil {
-		return nil, err
-	}
-	order := append(screen.Full, screen.Local...)
-	if len(order) != len(s.Builds) || len(screen.Full) == 0 {
-		return nil, fmt.Errorf("%s: incomplete build screen", id)
+	var order []string
+	if _, err := os.Stat(filepath.Join(dir, id)); errors.Is(err, os.ErrNotExist) {
+		for _, b := range s.Builds {
+			order = append(order, b.ID)
+		}
+	} else {
+		if err := f.require(id); err != nil {
+			return nil, err
+		}
+		var screen struct{ Full, Local []string }
+		if err := readTarget(filepath.Join(dir, id), "screen.json", &screen); err != nil {
+			return nil, err
+		}
+		order = append(screen.Full, screen.Local...)
+		if len(order) != len(s.Builds) || len(screen.Full) == 0 {
+			return nil, fmt.Errorf("%s: incomplete build screen", id)
+		}
 	}
 	reports := make(map[string]BuildSearch)
 	races := make(map[string][]RaceResult)

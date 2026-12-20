@@ -86,12 +86,26 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
   cpSync("go.mod",join(dir,"go.mod"));
   cpSync("config",join(dir,"config"),{recursive:true});
   const published = JSON.parse(readFileSync("site/fixtures/with-tanks/run.json"));
-  const plan = specs => execFileSync(process.execPath,[resolve("scripts/dps-publish.mjs"),"plan"],{cwd:dir,stdio:"pipe",
-    env:{...process.env,RUN_CONTEXT:JSON.stringify({specs,revision:"unreachable"})}});
+  const main=join(dir,".build/main");
+  const git=(...args)=>execFileSync("git",["-C",main,...args],{encoding:"utf8"}).trim();
+  git("init","-q");
+  git("-c","user.name=Fixture","-c","user.email=fixture@example.com","commit","--allow-empty","-qm","published baseline");
+  const sha=git("rev-parse","HEAD");
+  const output=join(dir,"plan-output");
+  const plan = (specs, extra={}) => execFileSync(process.execPath,[resolve("scripts/dps-publish.mjs"),"plan"],{cwd:dir,stdio:"pipe",
+    env:{...process.env,GITHUB_OUTPUT:output,RUN_CONTEXT:JSON.stringify({specs,publish:true,revision:"unreachable",...extra})}});
   writeFileSync(join(results,"run.json"),JSON.stringify({...published,schema_version:0}));
   assert.throws(()=>plan(["mage"]),/schema version.*Dispatch all specs/);
   const all = Object.keys(published.specs).filter(spec=>published.specs[spec].role==="dps");
   plan(all);
+  const context=JSON.parse(readFileSync(output,"utf8").trim().slice("context=".length));
+  assert.equal(context.published_baseline,sha);
+  const handoff={publish:true,pending:all,specs:all,revision:"unreachable",run_id:"42",workflow_run:"100",published_baseline:sha};
+  assert.equal(resumeContext({specs:all,publish:true,logical:"42",previous:"100"},handoff).published_baseline,sha);
+  git("-c","user.name=Fixture","-c","user.email=fixture@example.com","commit","--allow-empty","-qm","newer main");
+  assert.throws(()=>plan(all,{published_baseline:sha}),/differs from the original plan/);
+  git("checkout","--detach",sha);
+  plan(all,{published_baseline:sha});
   published.upstream_commit = readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
   writeFileSync(join(results,"run.json"),JSON.stringify(published));
   assert.throws(()=>plan(["mage"]),/Dispatch the subset from main/);

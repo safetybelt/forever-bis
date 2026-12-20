@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/warrior/dps/apls/fury.apl.json"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "dps_warrior",
   "talent_comparison": [
     {
@@ -405,6 +406,7 @@
       "rotation": {
         "upstream_file": "ui/specs/warrior/dps/apls/fury.apl.json"
       },
+      "screened": false,
       "id": "fury",
       "name": "Fury",
       "purpose": "Maximize sustained dual-wield Fury damage.",

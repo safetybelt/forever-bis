@@ -49,7 +49,7 @@ export function measurements(report) {
     if (!Number.isFinite(row[key])) throw Error("Missing "+key+" for "+(row.target_stage ?? row.target));
     return [key,row[key]];
   }));
-  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),...(row.pruning && {pruning:row.pruning}),stages:{}}]));
+  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),...(row.pruning && {pruning:row.pruning}),...(row.alternatives_passes && {alternatives_passes:row.alternatives_passes}),stages:{}}]));
   for (const row of report.stages) {
     const split = row.target_stage.indexOf(" / ");
     const id = row.target_stage.slice(0,split);
@@ -57,6 +57,14 @@ export function measurements(report) {
     targets[id].stages[row.target_stage.slice(split+3)] = work(row);
   }
   return targets;
+}
+
+export function targetChecks(path,id) {
+  const rows = json(join(path,"checks.json"));
+  if (!Array.isArray(rows) || !rows.length || rows.some(c=>typeof c.passed!=="boolean" || (!c.numbers && !c.skipped))) {
+    throw Error("Missing checks for "+id);
+  }
+  return rows.map(c=>({...c,id}));
 }
 
 function winners(report) {
@@ -73,9 +81,7 @@ function winners(report) {
     gh("run","download",run,"--name",name,"--dir",path);
     if (!report.targets.some(r=>r.target===id)) throw Error("Missing measurements for "+id);
     if (["build","race"].includes(row.kind)) {
-      const rows = json(join(path,"checks.json"));
-      if (!rows.length || rows.some(c=>typeof c.passed!=="boolean" || (!c.numbers && !c.skipped))) throw Error("Missing checks for "+id);
-      for (const c of rows) checks.push({...c,id});
+      checks.push(...targetChecks(path,id));
     }
   }
   return {directory,checks};
@@ -108,21 +114,23 @@ function assemble() {
   const tiers = json(join(output,"tierlist.json")).dps.entries;
   const lists = Object.fromEntries(Object.entries(run.specs).filter(([,s]) => s.status !== "pending")
     .map(([spec]) => [spec,json(join(output,"specs",spec,"dps.json"))]));
+  const audits=report.specs.map(spec=>json(join(directory,spec+"-audit","audit.json")));
+  save(join(output,"runs",run.run_id,"audit.json"),audits);
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
     const lines = failed.map(failureLine);
     writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
   }
-  save(join(root,"pull-request.json"),resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous));
+  save(join(root,"pull-request.json"),resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits));
 }
 
 function failureLine(c) {
   return `- ${c.id} · ${c.name} · ${c.subject} · ${JSON.stringify(c.numbers)}`;
 }
 
-export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository,previous = {}) {
+export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository,previous = {},audits = []) {
   const failed = checks.filter(c=>!c.passed);
-  const body = [];
+  const {body,misses}=auditSummary(audits);
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {
     const severity = c => Math.abs(c.numbers.change_pct ?? 0);
@@ -165,7 +173,7 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   for (const id of runs) body.push(`[Workflow run ${id}](${runURL}${id})`);
   body.push("","Merging publishes to bis.safetybelt.dev through Vercel.");
   return {title:(failed.length?"[checks failed] ":"")+"DPS results for run "+run.run_id,
-    head:"results/"+run.run_id,base:"main",draft:failed.length>0,body:body.join("\n")};
+    head:"results/"+run.run_id,base:"main",draft:failed.length>0 || misses>0,body:body.join("\n")};
 }
 
 export function openResultsPR(pr, gitCommand = git, github = gh, summary = line => appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n"), owner = process.env.GITHUB_REPOSITORY_OWNER) {
@@ -192,8 +200,49 @@ export function openResultsPR(pr, gitCommand = git, github = gh, summary = line 
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2]==="plan") baseline(JSON.parse(process.env.RUN_CONTEXT));
+  if (process.argv[2]==="plan") {
+    const context=JSON.parse(process.env.RUN_CONTEXT);
+    baseline(context);
+    const sha=git("rev-parse","HEAD");
+    if (context.published_baseline && context.published_baseline!==sha) throw Error("Published baseline checkout differs from the original plan");
+    appendFileSync(process.env.GITHUB_OUTPUT,"context="+JSON.stringify({...context,published_baseline:sha})+"\n");
+  }
   else if (process.argv[2]==="assemble") assemble();
   else if (process.argv[2]==="open") openResultsPR(json(join(root,"pull-request.json")));
   else throw Error("Expected plan, assemble or open");
+}
+function auditItem(it) {
+  return [it.id,it.random_suffix_id ?? 0,it.enchant].join("/");
+}
+function replayRow(row) {
+  if (!row) return "absent";
+  return auditItem(row.item)+(row.paired_with?" + "+auditItem(row.paired_with):"")+
+    ", "+row.change.dps_pct+"%"+(row.change.tie_with_bis?" (tie)":"");
+}
+export function auditSummary(audits) {
+  const body=[];
+  const misses=audits.flatMap(a=>(a.entries ?? []).filter(e=>e.miss).map(e=>({spec:a.spec,...e})));
+  if (misses.length) {
+    body.push("## Search audit misses ("+misses.length+")","");
+    for (const e of misses) {
+      const item=e.item?" "+auditItem(e.item):"";
+      const partner=e.partner?" with "+auditItem(e.partner):"";
+      body.push("- "+e.spec+" / "+e.build+" / "+e.slot+item+partner+(e.left_pool?" (left_pool)":"")+
+        ": original "+(e.original?.dps.Mean ?? "unavailable")+", optimized "+(e.optimized?.dps.Mean ?? "unavailable")+" DPS");
+    }
+    body.push("");
+  }
+  for (const {weapon_replay:replay} of audits) {
+    if (!replay) continue;
+    if (!replay.differences.length) {
+      body.push("Arms weapon replay agreed on every row ("+replay.runner_seconds.toFixed(1)+" extra runner seconds).","");
+      continue;
+    }
+    body.push("## Arms weapon replay","");
+    for (const d of replay.differences) {
+      body.push("- "+(d.promotion?"**Beats new BiS** - ":"")+d.slot+" / "+d.group+" #"+d.rank+": "+replayRow(d.old)+" to "+replayRow(d.new));
+    }
+    body.push("Extra runner seconds: "+replay.runner_seconds.toFixed(1)+".","");
+  }
+  return {body,misses:misses.length};
 }

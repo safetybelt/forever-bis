@@ -197,12 +197,12 @@
   "alternatives": {
     "top": 5,
     "per_source": 3,
+    "max_pair_steps": 8,
     "screen_margin": 2
   },
   "search": {
     "effect_enchants_per_slot": 3,
     "weapons_per_hand": 12,
-    "build_screen_pct": 3,
     "screen_error_pct": 1,
     "refine_rounds": 4,
     "weapon_beam_width": 1,
@@ -212,7 +212,7 @@
     "seeds": 1,
     "rounds": 1,
     "set_combos": 8,
-    "pruning_retries": 2
+    "pruning_retries": 1
   },
   "exhaustive": {
     "target_error_pct": 0.1,

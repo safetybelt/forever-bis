@@ -7,9 +7,6 @@ on:
     outputs:
       id: {value: "${{ jobs.target.outputs.id }}"}
       done: {value: "${{ jobs.target.outputs.done }}"}
-      full: {value: "${{ jobs.target.outputs.full }}"}
-      local: {value: "${{ jobs.target.outputs.local }}"}
-      leader: {value: "${{ jobs.target.outputs.leader }}"}
       children: {value: "${{ jobs.target.outputs.children }}"}
       bonuses: {value: "${{ jobs.target.outputs.bonuses }}"}
 
@@ -34,9 +31,6 @@ jobs:
     outputs:
       id: ${{ steps.name.outputs.id }}
       done: ${{ steps.sim.outputs.done }}
-      full: ${{ steps.sim.outputs.full }}
-      local: ${{ steps.sim.outputs.local }}
-      leader: ${{ steps.sim.outputs.leader }}
       children: ${{ steps.sim.outputs.children }}
       bonuses: ${{ steps.sim.outputs.bonuses }}
       entries: ${{ steps.collect.outputs.entries }}
@@ -49,6 +43,14 @@ jobs:
         run: node scripts/dps-target.mjs identify
       - id: state
         run: node scripts/dps-target.mjs restore
+      - name: Check out the planned results for the search audit
+        uses: actions/checkout@v4
+        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).kind == 'audit'
+        with:
+          ref: ${{ fromJSON(inputs.context).published_baseline }}
+          path: .build/main
+          sparse-checkout: results
+          persist-credentials: false
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
@@ -77,7 +79,7 @@ jobs:
           name: winner-${{ env.LOGICAL }}-${{ fromJSON(inputs.task).input }}
           path: .build/acceptance/reports/input
       - uses: actions/download-artifact@v4
-        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).kind == 'fixed'
+        if: steps.state.outputs.restored != 'true' && (fromJSON(inputs.task).kind == 'fixed' || fromJSON(inputs.task).kind == 'audit')
         with:
           pattern: winner-${{ env.LOGICAL }}-${{ env.SPEC }}-*
           path: .build/acceptance/winners
@@ -91,8 +93,6 @@ jobs:
       - id: collect
         if: always() && steps.state.outcome == 'success'
         env:
-          FULL_BUILDS: ${{ steps.sim.outputs.full }}
-          LOCAL_BUILDS: ${{ steps.sim.outputs.local }}
           CHILD_TARGETS: ${{ steps.sim.outputs.children }}
         run: node scripts/dps-target.mjs collect
       - uses: actions/upload-artifact@v4

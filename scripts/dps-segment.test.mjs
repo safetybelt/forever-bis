@@ -500,12 +500,14 @@ test("parallel finish uses the latest attempt per target and counts all costs", 
   assert.equal(report.targets.find(row => row.target === "mage").iterations, 1000);
 });
 
-test("winner selection skips a challenger already scheduled by a build before its race finishes", t => {
+test("only final selection schedules the best-mean build’s challenger", t => {
   const dir = mkdtempSync(join(tmpdir(), "bis-races-"));
   t.after(() => rmSync(dir, {recursive:true, force:true}));
   mkdirSync(join(dir,"config"));
   cpSync("config/settings.json", join(dir,"config/settings.json"));
   const builds = [{spec:"mage", build:"fire", kind:"build", leader:true}, {spec:"mage", build:"frost", kind:"build"}];
+  mkdirSync(join(dir,"config/scenarios"));
+  writeFileSync(join(dir,"config/scenarios/mage.json"),JSON.stringify({builds:builds.map(task=>({id:task.build}))}));
   const race = {spec:"mage", build:"frost", kind:"race", input:taskID(builds[1]), referenceRace:9};
   const script = resolve("scripts/dps-target.mjs");
   const output = join(dir,"outputs");
@@ -518,11 +520,12 @@ test("winner selection skips a challenger already scheduled by a build before it
   writeFileSync(join(source,"done"), "");
   const comparison = join(dir,".build/comparison");
   mkdirSync(comparison,{recursive:true});
-  writeFileSync(join(comparison,"audit.json"), JSON.stringify({targets:[{kind:"race",input:taskID(builds[1]),race:9}]}));
+  writeFileSync(join(comparison,"audit.json"), JSON.stringify({policy:{},targets:[{...race,id:taskID(race),race:9}]}));
   for (const task of builds) {
     const snapshot = {build:task.build, metrics:{dps:{Mean:task.leader ? 100 : 100.01, Error95:0.1}}, challenger_race:9};
     writeFileSync(join(source,"snapshot.json"), JSON.stringify(snapshot));
     run("run", {TASK:JSON.stringify(task)});
+    assert.deepEqual(JSON.parse(readFileSync(join(source,"children.json"))),[]);
     cpSync(source,join(dir,".build/acceptance/winners/winner-1-"+taskID(task)),{recursive:true});
   }
   function selected() {
@@ -530,11 +533,27 @@ test("winner selection skips a challenger already scheduled by a build before it
     run("select", {BUILDS:JSON.stringify(builds)});
     return JSON.parse(readFileSync(output,"utf8").match(/^races=(.*)$/m)[1]);
   }
-  assert.deepEqual(selected(), []);
+  assert.deepEqual(selected(), [race]);
   const path = join(dir,".build/acceptance/winners/winner-1-mage-frost-build/snapshot.json");
   const snapshot = JSON.parse(readFileSync(path));
   writeFileSync(path,JSON.stringify({...snapshot,challenger_race:4}));
-  assert.deepEqual(selected(), [{...race,referenceRace:4}]);
+  const scheduled = selected();
+  assert.deepEqual(scheduled, [{...race,referenceRace:4}, race]);
+  const segments = scheduled.map(t=>({winner:{...t,id:taskID(t)},gap:t.referenceRace===9 ?
+    {fast_dps:99,reference_dps:100,gap_pct:1,margin_pct:0.1,samples:100} : null}));
+  cpSync("go.mod",join(dir,"go.mod"));
+  const moduleURL = new URL("./dps-segment.mjs",import.meta.url).href;
+  execFileSync(process.execPath,["--input-type=module","-e",
+    "import {gapReport} from "+JSON.stringify(moduleURL)+"; gapReport(JSON.parse(process.argv[1]),{reference:'1'},true)",JSON.stringify(segments)],
+    {cwd:dir,env:{...process.env,GITHUB_STEP_SUMMARY:join(dir,"summary")}});
+  const gaps=JSON.parse(readFileSync(join(dir,".build/acceptance/gaps.json"),"utf8"));
+  assert.equal(gaps.results.find(t=>t.id===taskID(race)).gap.samples,100);
+  writeFileSync(path,JSON.stringify({...snapshot,challenger_race:0}));
+  assert.deepEqual(selected(),[race]);
+  writeFileSync(path,JSON.stringify({...snapshot,metrics:{dps:{Mean:98}}}));
+  assert.deepEqual(selected(),[{...race,build:"fire",input:taskID(builds[0])},race]);
+  rmSync(join(comparison,"audit.json"));
+  assert.deepEqual(selected(),[{...race,build:"fire",input:taskID(builds[0])}]);
 });
 
 test("exhaustive audits match fast winners by build, race and bonus across continuations",()=>{
@@ -555,15 +574,12 @@ test("exhaustive audits match fast winners by build, race and bonus across conti
   assert.throws(()=>referenceTargets({...report,segments:[]},gaps,"pin","warlock"));
 });
 
-test("screened builds can run after unused full-build branches are skipped", () => {
-  const workflow = readFileSync(".github/workflows/dps-fast-spec.yml", "utf8").replaceAll("\r\n", "\n");
-  for (const job of ["local-0", "local-1", "local-2", "local-0-children",
-    "local-1-children", "local-2-children", "final-race"]) {
-    const gate = workflow.split("  " + job + ":\n")[1].match(/    if: (.*)/)[1];
-    assert.match(gate, /always\(\)/, job + " must override GitHub's implicit success()");
-    assert.match(gate, /!cancelled\(\)/);
-    assert.match(gate, /needs\.[\w-]+\.result == 'success'/);
-  }
+test("all full slots depend only on planning and the final race waits for their winner", () => {
+  const workflow = readFileSync(".github/workflows/dps-fast-spec.yml","utf8").replaceAll("\r\n","\n");
+  for (let i=0;i<4;i++) assert.ok(workflow.includes("  full-"+i+":\n    needs: plan"));
+  assert.ok(workflow.includes("needs: [plan,full-0,full-1,full-2,full-3]"));
+  assert.ok(workflow.includes("  final-race:\n    needs: winner"));
+  assert.doesNotMatch(workflow,/^  (screen|best-full|local-\d+):/m);
 });
 
 test("completion requires screened builds and every scheduled race and bonus winner", () => {

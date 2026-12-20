@@ -224,8 +224,8 @@ func TestGroupScreenPublishesEveryBiSTie(t *testing.T) {
 		}
 	}
 	// Even the lowest finalist is exactly one screen error below BiS.
-	if !slices.Equal(sim.finalists, []int32{3, 5, 3, 5, 3, 5, 3, 5}) {
-		t.Fatalf("group screen sizes = %v, want 3, 5 per group", sim.finalists)
+	if !slices.Equal(sim.finalists, []int32{2, 4, 5, 2, 4, 5}) {
+		t.Fatalf("group screen sizes = %v, want 2, 4, 5 for all and source, with both factions reusing all", sim.finalists)
 	}
 	// The same widening must work when all five finalists cannot fit in
 	// one bulk call. The initial two finalists still fit normally.

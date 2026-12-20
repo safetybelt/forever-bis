@@ -25,79 +25,6 @@ func TestEnchantDominance(t *testing.T) {
 	}
 }
 
-func TestBuildScreenAndPromotion(t *testing.T) {
-	r := classifyBuilds([]float64{96, 100, 97}, 3)
-	if !slices.Equal(r.order, []int{1, 2, 0}) || !slices.Equal(r.screened, []bool{true, false, false}) {
-		t.Fatal(r)
-	}
-	full := Metrics{DPS: adapter.Estimate{Mean: 100, Error95: .1}}
-	local := full
-	local.DPS.Mean = 100.01
-	if promotes(local, full) {
-		t.Fatal("promoted a tie")
-	}
-	local.DPS.Mean = 101
-	if !promotes(local, full) {
-		t.Fatal("missed a winning screened build")
-	}
-}
-
-func TestScreenedBuildsUseBestFullSearch(t *testing.T) {
-	base := fixtureEngine(t, pool.Pool{}, nil).base
-	builds := []config.TalentBuild{{ID: "full", Settings: base}, {ID: "narrow", Settings: base}, {ID: "significant", Settings: base}}
-	screen := classifyBuilds([]float64{100, 90, 80}, 3)
-	var calls []string
-	runs, winner, err := searchTalentBuilds(builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
-		calls = append(calls, b.ID)
-		score, item := 100.0, int32(1)
-		if local {
-			if seed := fromProto(b.Settings.Player.Equipment)[0].ID; seed != 1 {
-				t.Errorf("%s started from item %d, want the full winner's item 1", b.ID, seed)
-			}
-			score, item = 100.1, 2
-			if b.ID == "significant" {
-				score = 100.2 // Significant against 100, within the margin against 100.1.
-			}
-		}
-		run := &buildRun{}
-		run.best[0].ID = item
-		run.report.Best.Metrics.DPS = adapter.Estimate{Mean: score, Error95: .1}
-		return run, nil
-	})
-	if err != nil || !slices.Equal(calls, []string{"full", "narrow", "significant", "significant"}) {
-		t.Fatalf("searches %v, error %v", calls, err)
-	}
-	if winner != 2 || runs[2].report.Best.Metrics.DPS.Mean != 100.2 || runs[2].best[0].ID != 2 || !runs[1].report.Screened || runs[2].report.Screened {
-		t.Fatalf("published build %d, screened flags %v, %v", winner, runs[1].report.Screened, runs[2].report.Screened)
-	}
-}
-
-func TestPromotionsUseOriginalBestFullWinner(t *testing.T) {
-	base := fixtureEngine(t, pool.Pool{}, nil).base
-	builds := []config.TalentBuild{{ID: "leader", Settings: base}, {ID: "best-full", Settings: base}, {ID: "first", Settings: base}, {ID: "second", Settings: base}}
-	screen := classifyBuilds([]float64{100, 99, 80, 70}, 3)
-	var promoted []string
-	runs, winner, err := searchTalentBuilds(builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
-		scores := map[string]float64{"leader": 100, "best-full": 110, "first": 130, "second": 120}
-		score := scores[b.ID]
-		if local {
-			if seed := fromProto(b.Settings.Player.Equipment)[0].ID; seed != 110 {
-				t.Errorf("%s started from %d, want best-full item 110", b.ID, seed)
-			}
-		} else if b.ID == "first" || b.ID == "second" {
-			promoted = append(promoted, b.ID)
-			score++
-		}
-		run := &buildRun{}
-		run.best[0].ID = int32(score)
-		run.report.Best.Metrics.DPS = adapter.Estimate{Mean: score}
-		return run, nil
-	})
-	if err != nil || !slices.Equal(promoted, []string{"first", "second"}) || winner != 2 || runs[winner].best[0].ID != 131 {
-		t.Fatalf("promoted %v, winner %d, error %v", promoted, winner, err)
-	}
-}
-
 func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
 	head := &pool.Item{Gear: &adapter.GearItem{Id: 12640}}
 	neck := &pool.Item{Gear: &adapter.GearItem{Id: 15411}}
@@ -115,7 +42,7 @@ func TestRefineTriesNextScreenedLeaderAfterFalsePositive(t *testing.T) {
 	for g, score := range map[loadout]float64{incumbent: 100, falsePositive: 99, upgrade: 101} {
 		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score}}}
 	}
-	final, _, err := e.fastRefine(incumbent)
+	final, err := e.fastRefine(incumbent)
 	if err != nil || final != upgrade {
 		t.Fatalf("missed the winning ranged swap after the neck swap lost at high precision: %v, %v", final, err)
 	}
@@ -282,5 +209,134 @@ func TestLocalSearchFindsKnockOnSwap(t *testing.T) {
 	rows, err := e.localSearch(start, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: {hood}}}, nil)
 	if err != nil || len(rows) == 0 || rows[0].gear != want {
 		t.Fatalf("knock-on swap missed: %v, %v", rows, err)
+	}
+}
+
+func TestExhaustiveRefineRequiresIncreasingFullSampleMean(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	items := []*pool.Item{
+		{Gear: &adapter.GearItem{Id: 11729, Name: "A"}},
+		{Gear: &adapter.GearItem{Id: 12427, Name: "B"}},
+		{Gear: &adapter.GearItem{Id: 12640, Name: "C"}},
+	}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}
+	e := fixtureEngine(t, full, nil)
+	setSamples := func(item *pool.Item, blocks ...float64) loadout {
+		var g loadout
+		g[slot].ItemKey = item.Key()
+		var samples []float64
+		var sum float64
+		for _, value := range blocks {
+			samples = append(samples, slices.Repeat([]float64{value}, 500)...)
+			sum += 500 * value
+		}
+		e.measured[g] = measurement{metrics: Metrics{
+			scenario: "cycle", iterations: samples,
+			DPS: adapter.Estimate{Mean: sum / float64(len(samples)), Samples: int32(len(samples))},
+		}}
+		return g
+	}
+	refine := func(start, want loadout) {
+		t.Helper()
+		got, _, err := e.refine([]contender{{start, e.measured[start].metrics.DPS.Mean}})
+		if err != nil || got != want {
+			t.Fatalf("from %v got %v, want %v: %v", start[slot], got[slot], want[slot], err)
+		}
+	}
+
+	a := setSamples(items[0], 100, 100)
+	b := setSamples(items[1], 104, 104, 98)
+	c := setSamples(items[2], 99, 99, 120, 82)
+	// Check the closing edge on its own first, so a regression fails
+	// immediately instead of hanging the test in the three-item loop.
+	e.selected.BySlot = map[adapter.ItemSlot][]*pool.Item{slot: {items[0], items[2]}}
+	refine(c, c) // A wins the shared prefix but ties C's full mean.
+	setSamples(items[2], 99, 99, 120, 100)
+	refine(c, c) // A's full mean is now lower.
+	if !e.beats(b, a) || !e.beats(c, b) || !e.beats(a, c) {
+		t.Fatal("expected significant paired wins B over A, C over B and A over C")
+	}
+	e.selected = full
+	refine(a, c)
+}
+
+func TestShortEnchantCheckWidensOnlyAfterRejections(t *testing.T) {
+	const slot = adapter.MainHand
+	item := fixtureWeapon(t, 871, "OneHand", "Axe")
+	for _, tc := range []struct {
+		name        string
+		leader      float64
+		wantEnchant int32
+		counts      []int32
+	}{
+		{"accepted leader", 103, 1900, []int32{1}},
+		{"rejected leader", 99, 2563, []int32{1, 2}},
+		{"incumbent leads", 90, 0, []int32{1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {item}}}, nil)
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+			e.cfg.Finalists = 1
+			var start loadout
+			start[slot].ItemKey = item.Key()
+			first, second := start, start
+			first[slot].enchant, second[slot].enchant = 1900, 2563
+			scores := map[loadout]float64{start: 100, first: 103, second: 102}
+			if tc.wantEnchant == 0 {
+				scores[start] = 104
+			}
+			s := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return scores[g] }}}
+			e.sims = s
+			for g, m := range map[loadout]float64{start: 100, first: tc.leader, second: 101} {
+				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: m}}}
+			}
+			choices := []loadout{start, first, second}
+			got, err := e.checkEnchants(start, choices)
+			if err != nil || got[slot].enchant != tc.wantEnchant || !slices.Equal(s.finalists, tc.counts) {
+				t.Fatalf("enchant %d, requested %v, error %v", got[slot].enchant, s.finalists, err)
+			}
+			rows, err := e.rankWith(choices, int32(len(choices)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := e.firstConfirmedSwap(start, rows)
+			if err != nil || got != want {
+				t.Fatal("differs from full ranking", err)
+			}
+		})
+	}
+}
+func TestPruningRetryKeepsRoundThreeCandidates(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	initial := &pool.Item{Gear: &adapter.GearItem{Id: 11729}}
+	added := &pool.Item{Gear: &adapter.GearItem{Id: 11735}}
+	old := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {initial}}}
+	newPool := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {initial, added}}}
+	var start, upgrade loadout
+	start[slot].ItemKey = initial.Key()
+	upgrade[slot].ItemKey = added.Key()
+	score := func(g loadout) float64 {
+		if g == upgrade {
+			return 105
+		}
+		if g == start {
+			return 100
+		}
+		return 50
+	}
+	e := fixtureEngine(t, newPool, nil)
+	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1, RefineRounds: 3}, Local: config.LocalSearch{PruningRetries: 1}}
+	sim := &differentialSim{weaponRanking: weaponRanking{score: score}, precise: score}
+	e.sims = sim
+	if _, err := e.measure(start); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := e.searchRound(start, old, 3, fullGearSearch, nil)
+	if err != nil || len(rows) != 1 || rows[0].gear != start || len(sim.batches) != 0 {
+		t.Fatalf("last pruning pool requested %d searches, rows %v: %v", len(sim.batches), rows, err)
+	}
+	best, _, err := e.refine(rows)
+	if err != nil || best != upgrade || !slices.Contains(sim.calls, upgrade) {
+		t.Fatalf("round-three candidate missing: %v %v", best, err)
 	}
 }

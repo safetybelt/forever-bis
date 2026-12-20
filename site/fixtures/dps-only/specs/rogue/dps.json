@@ -401,6 +401,7 @@
     "upstream_file": "ui/specs/rogue/dps/apls/default.apl.json"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "rogue",
   "stat_weights": {
     "dps": {
@@ -637,6 +638,7 @@
       "rotation": {
         "upstream_file": "ui/specs/rogue/dps/apls/default.apl.json"
       },
+      "screened": false,
       "id": "combat-sinister",
       "name": "Combat Sinister Strike",
       "purpose": "Use the default Combat build for sustained weapon damage.",
@@ -1258,6 +1260,7 @@
       "rotation": {
         "upstream_file": "ui/specs/rogue/dps/apls/default.apl.json"
       },
+      "screened": false,
       "id": "subtlety-death-mark",
       "name": "Subtlety Death Mark",
       "purpose": "Use Death Mark with Slice and Dice for sustained damage.",

@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "warlock",
   "talent_comparison": [
     {
@@ -391,6 +392,7 @@
       "rotation": {
         "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
       },
+      "screened": false,
       "id": "demo-fire-brand",
       "name": "Demonology Fire Brand",
       "purpose": "Use the default Demonology build with Fire Brand.",

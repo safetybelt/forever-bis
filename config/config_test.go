@@ -156,7 +156,10 @@ func TestPinnedCatalog(t *testing.T) {
 		t.Fatal(err)
 	}
 	policy := settings.SearchPolicy
-	if settings.Alternatives != (Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}) {
+	if policy.Local.PruningRetries != 1 {
+		t.Fatalf("pruning retries=%d, want one", policy.Local.PruningRetries)
+	}
+	if settings.Alternatives != (Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2, MaxPairSteps: 8}) {
 		t.Fatalf("alternatives selection: %+v", settings.Alternatives)
 	}
 	fingerprint, err := policy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking, adapter.EffectTags{})
@@ -183,7 +186,7 @@ func TestPinnedCatalog(t *testing.T) {
 			t.Fatalf("unchanged search fingerprint for %+v: %v", changed, err)
 		}
 	}
-	for _, invalid := range []Alternatives{{Top: 0, PerSource: 1}, {Top: 1, PerSource: 0}, {Top: 1, PerSource: 1, ScreenMargin: -1}} {
+	for _, invalid := range []Alternatives{{Top: 1, PerSource: 1, MaxPairSteps: 1}, {Top: 0, PerSource: 1, MaxPairSteps: 8}, {Top: 1, PerSource: 0, MaxPairSteps: 8}, {Top: 1, PerSource: 1, ScreenMargin: -1, MaxPairSteps: 8}} {
 		if invalid.Validate() == nil {
 			t.Fatalf("accepted invalid alternatives %+v", invalid)
 		}

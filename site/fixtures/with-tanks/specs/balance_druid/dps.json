@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/druid/balance/defaults.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "balance_druid",
   "talent_comparison": [
     {
@@ -384,6 +385,7 @@
       "rotation": {
         "upstream_file": "ui/specs/druid/balance/defaults.siml"
       },
+      "screened": false,
       "id": "moonkin",
       "name": "Moonkin",
       "purpose": "Use the upstream Moonkin allocation for sustained caster damage.",

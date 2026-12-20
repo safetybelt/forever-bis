@@ -105,15 +105,12 @@ func TestFinalistKeepsHigherSimulatedEnchant(t *testing.T) {
 		if len(rows) != 1 || rows[0].gear[slot] != (piece{replacement.Key(), 66}) || rows[0].score != 100 {
 			t.Fatalf("expected one 100 DPS replacement with retained enchant 66, got %+v", rows)
 		}
-		// The refinement screen can select a different variant on a close
-		// bulk score. Its high-precision measurement is the published row.
-		confirmed := rows[0].gear
-		confirmed[slot].enchant = 929
-		sim := &weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}
+		// A cached, rejected leader does not narrow the replacement's variants.
+		sim := &alternativeSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return e.measured[g].metrics.DPS.Mean }}}
 		e.sims = sim
-		rows, err = e.alternatives(searched, map[adapter.ItemSlot]loadout{slot: confirmed})
-		if err != nil || len(rows) != 1 || rows[0].gear != confirmed || rows[0].score != 90 || len(sim.batches) != 0 {
-			t.Fatalf("already measured slot leader was screened again: %+v, %v", rows, err)
+		rows, err = e.alternatives(searched, nil)
+		if err != nil || len(rows) != 1 || rows[0].gear[slot].enchant != 66 || len(sim.batches) == 0 || len(sim.measured) != 0 {
+			t.Fatalf("expected a complete screen and cached precise measurements: %+v, %v", rows, err)
 		}
 	})
 }
@@ -169,7 +166,7 @@ func TestReplacementKeepsItsBestProcEnchant(t *testing.T) {
 	}
 	// The beam kept only stat enchants. Refinement must still screen the proc.
 	e.variants = map[adapter.ItemSlot]map[int32][]int32{slot: {871: {2563}, 22384: {2563}}}
-	final, _, err := e.fastRefine(winner)
+	final, err := e.fastRefine(winner)
 	if err != nil || final != swaps[0].gear {
 		t.Fatalf("fast refinement missed the replacement's proc upgrade: %v, %v", final, err)
 	}

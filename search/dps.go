@@ -24,25 +24,17 @@ type buildSearchMode int
 
 const (
 	fullGearSearch buildSearchMode = iota
-	screenedGearSearch
 	refreshGearSearch
 	challengerGearSearch
 )
 
-func talentSearchMode(screened bool) buildSearchMode {
-	if screened {
-		return screenedGearSearch
-	}
-	return fullGearSearch
-}
-
 func (e *engine) searchRound(start loadout, previous pool.Pool, round int, mode buildSearchMode, daggers *daggerPair) ([]contender, error) {
+	if e.policy != nil && round > e.policy.Local.PruningRetries+1 {
+		return []contender{{start, e.measured[start].metrics.DPS.Mean}}, nil
+	}
 	if e.policy != nil && (round == 1 && mode != fullGearSearch || round > 1 && round <= e.policy.Local.PruningRetries+1) {
 		adapter.SimulationStage(fmt.Sprintf("local search round %d", round))
-		if round != 1 || mode != screenedGearSearch {
-			daggers = nil
-		}
-		return e.localSearch(start, addedCandidates(previous, e.selected), daggers)
+		return e.localSearch(start, addedCandidates(previous, e.selected), nil)
 	}
 	return e.search(start, daggers)
 }
@@ -66,8 +58,9 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
-	if mode == challengerGearSearch && race != s.DefaultRace && s.Role == config.DPS {
-		run.challenger = &challengerSearch{}
+	run.openingPolicy = s.Policy
+	if run.openingPolicy == nil {
+		run.openingPolicy = s.OpeningPolicy
 	}
 	adapter.SimulationStage("pruning weights")
 	daggers := full.mutilateDaggers(s.Spec, b)
@@ -109,18 +102,27 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 			finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
 		}
 	}
-	adapter.SimulationStage("alternatives")
-	g, swaps, err := run.refine(finalists)
+	if mode == challengerGearSearch {
+		run.refineFinalists = &finalists
+	}
+	g, swaps, err := run.refineBuildTarget(mode, finalists)
+	run.refineFinalists = nil
 	if err != nil {
 		return nil, err
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
-	if run.challenger != nil {
-		finalists = append(finalists, run.challenger.finalists...)
-	}
 	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
 	return run, err
+}
+
+func (e *engine) refineBuildTarget(mode buildSearchMode, finalists []contender) (loadout, []swapResult, error) {
+	if mode == challengerGearSearch {
+		winner, err := e.fastRefine(finalists[0].gear)
+		return winner, nil, err
+	}
+	adapter.SimulationStage("alternatives")
+	return e.refine(finalists)
 }
 
 // RefreshDPS searches from a previous winner with fresh stat weights and every
@@ -158,15 +160,23 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	}
 	all := indexPool(full)
 	result := &Result{PageNotes: append([]config.PageNote{}, s.PageNotes...), Spec: s.Spec}
-	screen, err := screenBuilds(s, &all, rc, sims)
-	if err != nil {
-		return nil, err
-	}
-	searches, bestIndex, err := searchTalentBuilds(s.Builds, screen, func(b config.TalentBuild, local bool) (*buildRun, error) {
-		return searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, talentSearchMode(local))
-	})
-	if err != nil {
-		return nil, err
+	searches := make([]*buildRun, len(s.Builds))
+	bestIndex := 0
+	for i, b := range s.Builds {
+		run, err := searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch)
+		if err != nil {
+			return nil, err
+		}
+		if err = run.publishLongCooldown(); err != nil {
+			return nil, err
+		}
+		if err = run.withoutBonuses(&run.report, run.best); err != nil {
+			return nil, err
+		}
+		searches[i] = run
+		if run.report.Best.Metrics.DPS.Mean > searches[bestIndex].report.Best.Metrics.DPS.Mean {
+			bestIndex = i
+		}
 	}
 	winner, bestBuild := searches[bestIndex], s.Builds[bestIndex]
 	races, bestRace, challenger, err := winner.compareRaces(s, pc)
@@ -215,63 +225,6 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		}
 	}
 	return result, nil
-}
-
-func searchTalentBuilds(builds []config.TalentBuild, screen buildScreen, search func(config.TalentBuild, bool) (*buildRun, error)) ([]*buildRun, int, error) {
-	var bestFull *buildRun
-	bestIndex := screen.order[0]
-	searches := make([]*buildRun, len(builds))
-	for _, i := range screen.order {
-		b := builds[i]
-		var run *buildRun
-		var err error
-		if screen.screened[i] {
-			run, err = searchScreenedBuild(b, bestFull.best.equipment(), bestFull.report.Best.Metrics, search)
-		} else {
-			run, err = search(b, false)
-		}
-		if err != nil {
-			return nil, 0, err
-		}
-		if err := run.publishLongCooldown(); err != nil {
-			return nil, 0, err
-		}
-		if err := run.withoutBonuses(&run.report, run.best); err != nil {
-			return nil, 0, err
-		}
-		searches[i] = run
-		if !screen.screened[i] && (bestFull == nil || run.report.Best.Metrics.DPS.Mean > bestFull.report.Best.Metrics.DPS.Mean) {
-			bestFull = run
-		}
-		if run.report.Best.Metrics.DPS.Mean > searches[bestIndex].report.Best.Metrics.DPS.Mean {
-			bestIndex = i
-		}
-	}
-	return searches, bestIndex, nil
-}
-
-// Every screened build uses the same best full-search snapshot. On promotion
-// both results have the build's own seed and final precision.
-func searchScreenedBuild(b config.TalentBuild, gear *adapter.EquipmentSpec, baseline Metrics, search func(config.TalentBuild, bool) (*buildRun, error)) (*buildRun, error) {
-	localBuild := b
-	localBuild.Settings = pb.CloneOf(b.Settings)
-	localBuild.Settings.Player.Equipment = gear
-	local, err := search(localBuild, true)
-	if err != nil {
-		return nil, err
-	}
-	if !promotes(local.report.Best.Metrics, baseline) {
-		local.report.Screened = true
-		return local, nil
-	}
-	full, err := search(b, false)
-	if err != nil {
-		return nil, err
-	}
-	if local.report.Best.Metrics.DPS.Mean > full.report.Best.Metrics.DPS.Mean {
-		return local, nil
-	}
-	return full, nil
 }
 
 func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, gear loadout, all *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations) (*buildRun, error) {

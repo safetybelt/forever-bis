@@ -117,7 +117,7 @@ func groupRepresentative(group []Alternative) Alternative {
 	return row
 }
 
-func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *pool.Item, options []Alternative, required piece) {
+func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *pool.Item, options []Alternative, required loadout) {
 	name := slot.String()
 	var best *Item
 	var bisKey measurementKey
@@ -141,7 +141,7 @@ func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *po
 		keep := row.Change.Tie
 		for _, alt := range group {
 			id := pool.ItemKey{ID: alt.Item.ID, SuffixID: alt.Item.SuffixID}
-			keep = keep || id == required.ItemKey
+			keep = keep || auditPiece(&alt.Item) == required[slot] && (alt.PairedWith == nil || auditPiece(alt.PairedWith) == required[otherHand(slot)])
 			for name, size := range e.selectionGroups(e.all.items[slot][id], equipped, alt.restrictions()) {
 				selection[name] = size
 			}
