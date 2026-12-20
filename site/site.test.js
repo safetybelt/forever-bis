@@ -180,6 +180,10 @@ for (const name of ["dps-only", "with-tanks"])
       contains(mage, 'class="item q4 new"');
     }
     const method = page("methodology");
+    contains(method, 'id="long-cooldown-trinkets"');
+    contains(method, "20 minutes or more");
+    if (method.includes("Arcanite Dragonling") !== (name === "with-tanks"))
+      throw new Error("unexpected methodology trinkets");
     for (const text of [
       "300 ± 15 seconds · 1 target",
       "180 ± 15 seconds · 1 target",

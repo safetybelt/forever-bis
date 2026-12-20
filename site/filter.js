@@ -192,6 +192,7 @@ function setupGear() {
       const limit = Number(gear.dataset.top);
       for (const row of panel.querySelectorAll("[data-sources]")) {
         const pinned = row.hasAttribute("data-pinned");
+        const cooldown = row.hasAttribute("data-cooldown");
         const group = row.querySelector(".identical");
         const matches = group
           ? group.dataset.matches === "true"
@@ -208,12 +209,15 @@ function setupGear() {
           sourcesOn.length === 0 ||
           row.dataset.equips?.split(" ").includes(view) ||
           (row.dataset.usable && !row.dataset.usable.split(" ").includes(side)) ||
-          (!pinned && (ranked >= limit || !matches || Number(row.dataset.rank) > bound));
+          (!pinned &&
+            (!matches || (!cooldown && (ranked >= limit || Number(row.dataset.rank) > bound))));
         if (!row.hidden) {
           count++;
-          if (!pinned) ranked++;
+          if (!pinned && !cooldown) ranked++;
         }
       }
+      const heading = panel.querySelector("[data-cooldown-heading]");
+      if (heading) heading.hidden = !panel.querySelector("[data-cooldown]:not([hidden])");
       const losses = Array.from(panel.querySelectorAll("[data-sources]:not([hidden]) > .loss"));
       const largest = Math.max(
         0,
@@ -259,6 +263,7 @@ function setupGear() {
     const row = entry ? document.querySelector(`[data-select-race="${key}"]`) : null;
     const name = row?.querySelector(".race-choice")?.textContent ?? searchedName;
     raceName.textContent = name;
+    for (const note of document.querySelectorAll("[data-measured-on]")) note.hidden = !entry;
     faction.disabled = Boolean(entry);
     for (const button of segments.children) {
       button.disabled = faction.disabled;

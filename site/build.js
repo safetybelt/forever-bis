@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { copyIcons, fixtureIcons } from "./icons.js";
+import { itemLink } from "./items.js";
 import { renderList } from "./gear.js";
 import {
   buildPath,
@@ -122,7 +123,7 @@ export async function build({
       );
     }
     page("changes", "Changes", changes(read("changes.json")));
-    page("methodology", "Methodology", profilePage);
+    const longTrinkets = new Map();
     const notices = read("warnings.json");
     for (const [id, spec] of Object.entries(run.specs)) {
       const [name] = specs[id];
@@ -165,6 +166,10 @@ export async function build({
           profile = `${recorded.duration_seconds} ± ${recorded.variation_seconds} seconds · ${recorded.version}`;
         }
         function listPage(route, view, pageTitle) {
+          for (const row of Object.values(view?.long_cooldown_alternatives ?? {}).flat()) {
+            for (const item of [row.item, ...(row.item.identical ?? [])])
+              longTrinkets.set(item.id, item);
+          }
           const issues = notices.known_issues[id];
           const content = view
             ? renderList(view, list, {
@@ -202,6 +207,22 @@ export async function build({
         }
       }
     }
+    const minutes =
+      json(join(config, "settings.json")).long_cooldown_trinkets.min_cooldown_seconds / 60;
+    page(
+      "methodology",
+      "Methodology",
+      profilePage +
+        `<h2 id="long-cooldown-trinkets">Long-cooldown trinkets</h2><p>The simulator can use a trinket on every pull. A trinket with an on-use cooldown of ${minutes} minutes or more cannot be used every fight, so we measure it as an alternative and exclude it from BiS.</p>` +
+        (longTrinkets.size
+          ? "<ul>" +
+            rows(
+              [...longTrinkets.values()].sort((a, b) => a.name.localeCompare(b.name)),
+              (item) => `<li>${itemLink(item)}</li>`,
+            ) +
+            "</ul>"
+          : ""),
+    );
   }
   await copyIcons(pages, output, { iconSource, fetchIcon });
   // Omit optional HTML table end tags where the following tag closes the cell or row.

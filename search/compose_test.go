@@ -55,7 +55,17 @@ func TestComposeParallelDPS(t *testing.T) {
 	}
 	base := fixtureEngine(t, full, nil).base
 	base.Encounter.Duration, base.Encounter.DurationVariation = 300, 15
-	preset := loadout{}.equipment()
+	for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+		for _, id := range []int32{11815, 13968, 22321} {
+			full.BySlot[slot] = append(full.BySlot[slot], &pool.Item{Gear: &adapter.GearItem{Id: id, Unique: true}, DisplayName: fmt.Sprint(id)})
+		}
+	}
+	const longID = 16022
+	trinket := &pool.Item{Gear: &adapter.GearItem{Id: longID}, DisplayName: "Arcanite Dragonling", OnUseCooldownSeconds: 3600}
+	full.LongCooldown = map[adapter.ItemSlot][]*pool.Item{adapter.Trinket1: {trinket}, adapter.Trinket2: {trinket}}
+	var starting loadout
+	starting[adapter.Trinket1] = piece{ItemKey: trinket.Key()}
+	preset := starting.equipment()
 	base.Player.Equipment = preset
 	troll, _ := adapter.ParseRace("RaceTroll")
 	s := config.Scenario{UpstreamDirectory: "ui/specs/warrior/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
@@ -69,6 +79,15 @@ func TestComposeParallelDPS(t *testing.T) {
 		score := 100.0
 		for _, p := range g {
 			if p.ID != 0 {
+				if p.ID == 11815 {
+					score += 4
+				}
+				if p.ID == 13968 {
+					score += 2
+				}
+				if p.ID == longID {
+					score += 100
+				}
 				score += 5
 			}
 		}
@@ -82,8 +101,88 @@ func TestComposeParallelDPS(t *testing.T) {
 		t.Fatalf("fixture did not exercise promotion, screening, race and bonus targets: %+v", want)
 	}
 
+	screens := 0
+	for _, batch := range sim.batches {
+		if slices.ContainsFunc(batch, func(g loadout) bool { return g[adapter.Trinket1].ID == longID || g[adapter.Trinket2].ID == longID }) {
+			screens++
+		}
+	}
+	if screens != 2*len(s.Builds) {
+		t.Fatalf("got %d long cooldown screens for %d builds", screens, len(s.Builds))
+	}
+	ordinary := full
+	ordinary.LongCooldown = nil
+	ordinaryScenario := s
+	ordinaryScenario.Builds = slices.Clone(s.Builds)
+	for i := range ordinaryScenario.Builds {
+		ordinaryScenario.Builds[i].PresetGear = loadout{}.equipment()
+	}
+	baseline, err := dps(ordinaryScenario, ordinary, cfg.Pruning, cfg.Ranking, sim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(want.Alternatives, baseline.Alternatives) || !reflect.DeepEqual(want.AlternativeSlots, baseline.AlternativeSlots) {
+		t.Fatal("long cooldown rows changed ordinary alternatives")
+	}
+	for _, b := range want.Builds {
+		rows := want.LongCooldownAlternatives
+		if b.ID != want.Build {
+			rows = b.LongCooldownAlternatives
+		}
+		for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+			got := rows[slot.String()]
+			if len(got) != 1 || !got[0].BetterThanBiS || got[0].Change.Tie || got[0].Item.ID != longID || got[0].Item.LongCooldownSeconds != 3600 {
+				t.Fatalf("%s %s long cooldown rows %+v", b.ID, slot, got)
+			}
+		}
+	}
+	// Check every type of searched set before comparing the composed output.
+	checkSet := func(set Set) {
+		t.Helper()
+		for _, item := range set.Gear {
+			if item.ID == longID {
+				t.Fatalf("long-cooldown trinket in searched gear %+v", set.Gear)
+			}
+		}
+	}
+	checkSet(want.Best)
+	for _, set := range want.Ties {
+		checkSet(set)
+	}
+	for _, r := range want.Races {
+		checkSet(r.Gear)
+	}
+	checkSet(want.OtherRace.Best)
+	for _, r := range want.OtherRace.Without {
+		checkSet(r.Best)
+	}
+	for _, b := range want.Builds {
+		checkSet(b.Best)
+		for _, r := range b.Without {
+			checkSet(r.Best)
+		}
+		if b.BuildComparison != nil {
+			for _, r := range b.Races {
+				checkSet(r.Gear)
+			}
+			for _, set := range b.Ties {
+				checkSet(set)
+			}
+		}
+	}
 	root := t.TempDir()
 	all := indexPool(full)
+	start, err := all.pruningStart(base)
+	if err != nil || fromProto(start.Player.Equipment)[adapter.Trinket1] != (piece{}) {
+		t.Fatalf("pruning start retained long cooldown: %v", err)
+	}
+	if _, _, ok := all.eligiblePreset(s.Builds[0]); ok {
+		t.Fatal("ineligible long-cooldown preset accepted")
+	}
+	ref, err := comparePrevious(s, &all, loadout{}, want.Best.Metrics, targetSnapshot{Build: "leader", Gear: preset}, cfg.Ranking, nil)
+	if err != nil || !strings.Contains(ref.Skipped, "long-cooldown trinket") || ref.Check != nil {
+		t.Fatalf("historical comparison: %+v %v", ref, err)
+	}
 	run := func(task Target, id, input string) {
 		t.Helper()
 		work := t.TempDir()
@@ -131,6 +230,12 @@ func TestComposeParallelDPS(t *testing.T) {
 		}
 	}
 	build(Target{Spec: s.Spec, Kind: "build", Build: "leader"}, leader, "")
+	var checks []Check
+	if err := readTarget(filepath.Join(root, leader), "checks.json", &checks); err != nil || !slices.ContainsFunc(checks, func(c Check) bool {
+		return c.Name == "beat the preset" && strings.Contains(c.Skipped, "long-cooldown trinket")
+	}) {
+		t.Fatalf("missing preset skip in %+v: %v", checks, err)
+	}
 	for _, b := range s.Builds[:2] {
 		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID, Local: true}, "warrior-"+b.ID+"-build", leader)
 	}
@@ -244,7 +349,7 @@ func TestComposePerBuildResults(t *testing.T) {
 		other.Gear[0].Enchant = 7
 		other.Metrics.DPS.Mean++
 		report := BuildSearch{Build: id, Race: human.String(), Screened: id == "frost", Best: best, Ties: []Set{best},
-			Alternatives: map[string][]Alternative{item.Slot: {{Item: item}}}, AlternativeSlots: map[string]AlternativeSlot{item.Slot: {Candidates: i + 2, FloorPct: -10}},
+			LongCooldownAlternatives: map[string][]Alternative{adapter.Trinket1.String(): {{Item: Item{ID: int32(100 + i)}}}, adapter.Trinket2.String(): {}}, Alternatives: map[string][]Alternative{item.Slot: {{Item: item}}}, AlternativeSlots: map[string]AlternativeSlot{item.Slot: {Candidates: i + 2, FloorPct: -10}},
 			Restricted: []RestrictedOption{{Slot: item.Slot, Best: &Alternative{Item: item}}}}
 		snap := targetSnapshot{Spec: "mage", Build: id, Race: human, Iterations: []float64{best.Metrics.DPS.Mean - 1, best.Metrics.DPS.Mean + 1},
 			Races: []RaceResult{{Race: human.String(), Gear: best}, {Race: orc.String(), Gear: other, Change: difference(other.Metrics, best.Metrics)}}}
@@ -307,7 +412,7 @@ func TestComposePerBuildResults(t *testing.T) {
 			delta := difference(race.Gear.Metrics, fixtures["fire"].report.Best.Metrics)
 			race.ChangeFromBiS = &delta
 		}
-		want := BuildComparison{Alternatives: f.report.Alternatives, AlternativeSlots: f.report.AlternativeSlots, Restricted: f.report.Restricted, Ties: f.report.Ties, Races: f.snap.Races}
+		want := BuildComparison{LongCooldownAlternatives: f.report.LongCooldownAlternatives, Alternatives: f.report.Alternatives, AlternativeSlots: f.report.AlternativeSlots, Restricted: f.report.Restricted, Ties: f.report.Ties, Races: f.snap.Races}
 		if !reflect.DeepEqual(*row.BuildComparison, want) {
 			t.Errorf("%s: build comparison differs from target", row.ID)
 		}

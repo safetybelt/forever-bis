@@ -246,12 +246,7 @@
       ]
     }
   ],
-  "page_notes": [
-    {
-      "text": "Gnomish Battle Chicken is left out of these lists. Engineers usually summon it before the pull and swap to another trinket; its Battle Squawk (+5% melee attack speed for 4 min) is a bonus on top of this gear.",
-      "reason": "Force-excluded in item_overrides.json (#272); the sim can only wear it all fight."
-    }
-  ],
+  "page_notes": [],
   "race": "RaceHuman",
   "race_comparison": [
     {

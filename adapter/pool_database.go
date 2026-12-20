@@ -12,20 +12,26 @@ import (
 // included leftover items. Keep the simulator's full auxiliary tables for
 // resolving sources and suffixes, including those of an overridden item.
 func (p Presets) PoolDatabase(include map[int32]bool) (*ItemDatabase, error) {
+	db, _, err := p.PoolDatabaseWithCooldowns(include)
+	return db, err
+}
+
+// PoolDatabaseWithCooldowns returns cooldowns from main-database records only.
+func (p Presets) PoolDatabaseWithCooldowns(include map[int32]bool) (*ItemDatabase, map[int32]int32, error) {
 	mainDB, err := p.readDatabase("db.bin")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	leftover, err := p.readDatabase("leftover_db.bin")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	db := LoadItemDatabase()
 	if !sameRecords(db.Items, mainDB.Items, leftover.Items, (*GearItem).GetId) {
-		return nil, fmt.Errorf("db.bin and leftover_db.bin item records differ from upstream database.Load()")
+		return nil, nil, fmt.Errorf("db.bin and leftover_db.bin item records differ from upstream database.Load()")
 	}
 	if !sameRecords(db.Enchants, mainDB.Enchants, leftover.Enchants, (*Enchant).GetEffectId) {
-		return nil, fmt.Errorf("db.bin and leftover_db.bin enchant records differ from upstream database.Load()")
+		return nil, nil, fmt.Errorf("db.bin and leftover_db.bin enchant records differ from upstream database.Load()")
 	}
 	db.Items = mainDB.Items
 	for _, item := range leftover.Items {
@@ -38,7 +44,13 @@ func (p Presets) PoolDatabase(include map[int32]bool) (*ItemDatabase, error) {
 		item.Icon = art[item.GetId()].Icon
 	}
 	db.Enchants = mainDB.Enchants
-	return db, nil
+	cooldowns := map[int32]int32{}
+	for _, item := range mainDB.Items {
+		if seconds := TrinketCooldownSeconds(item); seconds > 0 {
+			cooldowns[item.Id] = seconds
+		}
+	}
+	return db, cooldowns, nil
 }
 
 // Compare complete records with multiplicity. Several distinct enchants can

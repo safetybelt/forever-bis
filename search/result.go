@@ -83,6 +83,7 @@ type Weapon struct {
 }
 
 type Item struct {
+	LongCooldownSeconds int32 `json:"long_cooldown_seconds,omitempty"`
 	adapter.ItemAppearance
 	Identical         []IdenticalItem      `json:"identical"`
 	Stats             map[string]float64   `json:"stats"`
@@ -183,6 +184,7 @@ func (e *engine) set(g loadout) (Set, error) {
 }
 
 type Alternative struct {
+	BetterThanBiS   bool     `json:"better_than_bis,omitempty"`
 	PairedWith      *Item    `json:"paired_with,omitempty"`
 	ReplacesOffHand bool     `json:"replaces_off_hand,omitempty"`
 	Item            Item     `json:"item"`
@@ -228,11 +230,12 @@ type WithoutBonus struct {
 
 // BuildComparison is present only for builds whose gear lives on a separate page.
 type BuildComparison struct {
-	Alternatives     map[string][]Alternative   `json:"alternatives"`
-	AlternativeSlots map[string]AlternativeSlot `json:"alternative_slots"`
-	Restricted       []RestrictedOption         `json:"restricted_alternatives,omitempty"`
-	Ties             []Set                      `json:"ties,omitempty"`
-	Races            []RaceResult               `json:"race_comparison"`
+	Alternatives             map[string][]Alternative   `json:"alternatives"`
+	LongCooldownAlternatives map[string][]Alternative   `json:"long_cooldown_alternatives,omitempty"`
+	AlternativeSlots         map[string]AlternativeSlot `json:"alternative_slots"`
+	Restricted               []RestrictedOption         `json:"restricted_alternatives,omitempty"`
+	Ties                     []Set                      `json:"ties,omitempty"`
+	Races                    []RaceResult               `json:"race_comparison"`
 }
 
 type StatWeight struct {
@@ -285,17 +288,18 @@ type AlternativeSlot struct {
 }
 
 type BuildSearch struct {
-	StatWeights      StatWeights `json:"stat_weights,omitempty"`
-	checks           []Check
-	AlternativeSlots map[string]AlternativeSlot `json:"alternative_slots"`
-	Screened         bool                       `json:"screened,omitempty"`
-	Build            string                     `json:"build"`
-	Race             string                     `json:"race"`
-	Best             Set                        `json:"best"`
-	Ties             []Set                      `json:"ties,omitempty"`
-	Alternatives     map[string][]Alternative   `json:"alternatives"`
-	Restricted       []RestrictedOption         `json:"restricted_alternatives,omitempty"`
-	Without          []WithoutBonus             `json:"without_bonus,omitempty"`
+	StatWeights              StatWeights `json:"stat_weights,omitempty"`
+	checks                   []Check
+	LongCooldownAlternatives map[string][]Alternative   `json:"long_cooldown_alternatives,omitempty"`
+	AlternativeSlots         map[string]AlternativeSlot `json:"alternative_slots"`
+	Screened                 bool                       `json:"screened,omitempty"`
+	Build                    string                     `json:"build"`
+	Race                     string                     `json:"race"`
+	Best                     Set                        `json:"best"`
+	Ties                     []Set                      `json:"ties,omitempty"`
+	Alternatives             map[string][]Alternative   `json:"alternatives"`
+	Restricted               []RestrictedOption         `json:"restricted_alternatives,omitempty"`
+	Without                  []WithoutBonus             `json:"without_bonus,omitempty"`
 }
 
 // Challenger keeps the race-specific gear comparison and set-bonus targets.

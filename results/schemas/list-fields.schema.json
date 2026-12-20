@@ -26,6 +26,11 @@
       "unevaluatedProperties": false
     },
     "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+    "long_cooldown_alternatives": {
+      "type":"object","propertyNames":{"enum":["ItemSlotTrinket1","ItemSlotTrinket2"]},
+      "required":["ItemSlotTrinket1","ItemSlotTrinket2"],
+      "additionalProperties":{"type":"array","items":{"$ref":"#/$defs/alternative","properties":{"item":{"required":["long_cooldown_seconds"]}}}}
+    },
     "alternative_slots": {
       "type": "object",
       "additionalProperties": {
@@ -145,6 +150,7 @@
         "metrics": {"$dynamicRef": "#listMetrics"},
         "change": {"$dynamicRef": "#listChange"},
         "paired_with": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"},
+        "better_than_bis": {"const": true},
         "replaces_off_hand": {"const": true},
         "set_bonuses_lost": {"type": "array", "items": {"type": "string", "minLength": 1}}
       },
@@ -208,6 +214,7 @@
       "properties": {
         "stat_weights": {"$ref": "#/$defs/statWeights"},
         "alternatives": {"$ref": "#/properties/alternatives"},
+        "long_cooldown_alternatives": {"$ref":"#/properties/long_cooldown_alternatives"},
         "alternative_slots": {"$ref": "#/properties/alternative_slots"},
         "restricted_alternatives": {"$ref": "#/properties/restricted_alternatives"},
         "ties": {"$ref": "#/properties/ties"},

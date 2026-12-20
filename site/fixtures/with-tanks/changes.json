@@ -193,6 +193,118 @@
             "name": "Vault Tome",
             "enchant": 0
           }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 7734,
+            "random_suffix_id": 0,
+            "name": "Six Demon Bag",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 16022,
+            "random_suffix_id": 0,
+            "name": "Arcanite Dragonling",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 260819,
+            "random_suffix_id": 0,
+            "name": "Transporter",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 600,
+            "random_suffix_id": 0,
+            "name": "Vilebranch Icon",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 7734,
+            "random_suffix_id": 0,
+            "name": "Six Demon Bag",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 16022,
+            "random_suffix_id": 0,
+            "name": "Arcanite Dragonling",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 260819,
+            "random_suffix_id": 0,
+            "name": "Transporter",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "bis",
+          "reason": "result_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "id": 601,
+            "random_suffix_id": 0,
+            "name": "Royal Seal",
+            "enchant": 0
+          }
         }
       ]
     },

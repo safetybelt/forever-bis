@@ -27,7 +27,7 @@ func classifyBuilds(scores []float64, pct float64) buildScreen {
 	return r
 }
 
-func screenBuilds(s config.Scenario, rc config.Ranking, sims simulations) (buildScreen, error) {
+func screenBuilds(s config.Scenario, all *catalog, rc config.Ranking, sims simulations) (buildScreen, error) {
 	scores := make([]float64, len(s.Builds))
 	if s.Policy == nil {
 		return classifyBuilds(scores, 0), nil
@@ -36,6 +36,10 @@ func screenBuilds(s config.Scenario, rc config.Ranking, sims simulations) (build
 	for i, b := range s.Builds {
 		settings := pb.CloneOf(b.Settings)
 		settings.Player.Equipment = s.Builds[0].PresetGear
+		gear := fromProto(settings.Player.Equipment)
+		if all.longCooldownReason(gear) != "" {
+			settings.Player.Equipment = all.seed(gear, bonusLimit{}).equipment()
+		}
 		settings.Player.Race = s.DefaultRace
 		m, err := sims.loadout(s.Spec+"/"+b.ID, settings, rc)
 		if err != nil {

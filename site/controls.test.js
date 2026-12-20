@@ -1124,3 +1124,61 @@ test("Older identical members clear the representative's chips and restore them 
   pick("source", "");
   assert.equal(cell().textContent, "+3 Stamina");
 });
+
+test("Long-cooldown trinkets have separate rows, counts and searched-race notes", () => {
+  const r = JSON.parse(read("fixtures/with-tanks/specs/mage/dps.json"));
+  const slot = "ItemSlotTrinket1";
+  const original = r.long_cooldown_alternatives[slot][0];
+  r.alternatives[slot] = Array.from({ length: 7 }, (_, i) => ({
+    ...original,
+    better_than_bis: false,
+    item: {
+      ...original.item,
+      long_cooldown_seconds: undefined,
+      id: 10000 + i,
+      name: "Regular " + i,
+    },
+    change: { ...original.change, dps_pct: -i - 1 },
+  }));
+  const { document, panel, pick, visible } = browser(r);
+  const notes = () =>
+    [...document.querySelectorAll("[data-measured-on]")]
+      .map((el) => el.closest("tr"))
+      .filter((el) => !el.hidden)
+      .map(displayedText);
+  assert.equal(visible("Trinket1").length, 8);
+  assert.equal(panel("Trinket1").querySelector("summary span").textContent, "8");
+  assert.equal(
+    panel("Trinket1").querySelector("[data-cooldown-heading]").textContent,
+    "Long cooldown, can't be used every fight",
+  );
+  const cooldownRows = visible("Trinket1").slice(5);
+  assert.match(cooldownRows[0].textContent, /Better than BiS/);
+  assert.match(cooldownRows[1].textContent, /Tied with BiS/);
+  assert.deepEqual(
+    cooldownRows.map(
+      (row) => row.querySelector('a[href="/methodology/#long-cooldown-trinkets"]').textContent,
+    ),
+    ["60 min cooldown", "30 min cooldown", "4 h cooldown"],
+  );
+  assert.equal(notes().length, 2);
+  assert.match(
+    notes()[0],
+    /Arcanite Dragonling is technically 1\.42% ± 0\.21% better than Vilebranch Icon, but its 60 min cooldown means it can't be used every fight, so it isn't listed as BiS\.$/,
+  );
+  assert.match(notes()[1], /Six Demon Bag ties with Vilebranch Icon/);
+  assert.ok(panel("Trinket2").closest("tr").nextElementSibling.querySelector("[data-measured-on]"));
+  pick("source", "vendor");
+  assert.equal(visible("Trinket1").length, 0);
+  assert.ok(panel("Trinket1").querySelector("[data-cooldown-heading]").hidden);
+  pick("faction", "Horde");
+  assert.equal(notes().length, 1);
+  pick("race", "troll");
+  assert.match(notes()[0], /Measured on Human$/);
+  delete r.long_cooldown_alternatives;
+  const old = browser(r);
+  assert.equal(
+    old.document.querySelector("[data-cooldown], [data-cooldown-heading], [data-measured-on]"),
+    null,
+  );
+});

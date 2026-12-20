@@ -85,10 +85,15 @@ func visitItems(result search.Result, each func(search.Item)) {
 			set(row.Best)
 		}
 	}
-	comparisons := func(alternatives map[string][]search.Alternative, restricted []search.RestrictedOption, races []search.RaceResult) {
+	comparisons := func(alternatives, cooldown map[string][]search.Alternative, restricted []search.RestrictedOption, races []search.RaceResult) {
 		for _, slot := range slices.Sorted(maps.Keys(alternatives)) {
 			for _, alternative := range alternatives[slot] {
 				alt(alternative)
+			}
+		}
+		for _, rows := range cooldown {
+			for _, row := range rows {
+				alt(row)
 			}
 		}
 		for _, option := range restricted {
@@ -104,14 +109,14 @@ func visitItems(result search.Result, each func(search.Item)) {
 		}
 	}
 	sets(result.Best, result.Ties, result.Without)
-	comparisons(result.Alternatives, result.Restricted, result.Races)
+	comparisons(result.Alternatives, result.LongCooldownAlternatives, result.Restricted, result.Races)
 	for _, build := range result.Builds {
 		if build.BuildComparison == nil {
 			sets(build.Best, nil, build.Without)
 			continue
 		}
 		sets(build.Best, build.Ties, build.Without)
-		comparisons(build.Alternatives, build.Restricted, build.Races)
+		comparisons(build.Alternatives, build.LongCooldownAlternatives, build.Restricted, build.Races)
 	}
 	if other := result.OtherRace; other != nil {
 		sets(other.Best, other.Ties, other.Without)

@@ -11,6 +11,7 @@ import (
 
 // IdenticalItem describes another way to obtain the measured result.
 type IdenticalItem struct {
+	LongCooldownSeconds int32 `json:"long_cooldown_seconds,omitempty"`
 	adapter.ItemAppearance
 	Stats             map[string]float64   `json:"stats,omitzero"`
 	Weapon            *Weapon              `json:"weapon,omitempty"`
@@ -27,7 +28,7 @@ type IdenticalItem struct {
 }
 
 func member(i Item) IdenticalItem {
-	return IdenticalItem{Stats: i.Stats, Weapon: i.Weapon, ItemAppearance: i.ItemAppearance, ID: i.ID, SuffixID: i.SuffixID, SuffixName: i.SuffixName, Name: i.Name,
+	return IdenticalItem{LongCooldownSeconds: i.LongCooldownSeconds, Stats: i.Stats, Weapon: i.Weapon, ItemAppearance: i.ItemAppearance, ID: i.ID, SuffixID: i.SuffixID, SuffixName: i.SuffixName, Name: i.Name,
 		WeaponType: i.WeaponType, ArmorType: i.ArmorType, Sources: i.Sources, Restrictions: i.Restrictions,
 		UnsimulatedEffect: i.UnsimulatedEffect, NewItem: i.NewItem}
 }
@@ -86,17 +87,38 @@ func representative(a, b Item) int {
 	return compareID(a, b)
 }
 
-func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *pool.Item, options []Alternative, required piece) {
-	name := slot.String()
-	groups := make(map[measurementKey][]Alternative)
-	var order []measurementKey
+// Keep metric order across groups and item-ID order within each group.
+func identicalGroups(options []Alternative) [][]Alternative {
+	groups := [][]Alternative{}
+	indices := map[measurementKey]int{}
 	for _, row := range options {
 		key := identicalKey(row)
-		if len(groups[key]) == 0 {
-			order = append(order, key)
+		idx, ok := indices[key]
+		if !ok {
+			idx = len(groups)
+			indices[key] = idx
+			groups = append(groups, nil)
 		}
-		groups[key] = append(groups[key], row)
+		groups[idx] = append(groups[idx], row)
 	}
+	for _, g := range groups {
+		slices.SortFunc(g, func(a, b Alternative) int { return compareID(a.Item, b.Item) })
+	}
+	return groups
+}
+
+func groupRepresentative(group []Alternative) Alternative {
+	row := slices.MinFunc(group, func(a, b Alternative) int { return representative(a.Item, b.Item) })
+	for _, alt := range group {
+		if compareID(alt.Item, row.Item) != 0 {
+			row.Item.Identical = append(row.Item.Identical, member(alt.Item))
+		}
+	}
+	return row
+}
+
+func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *pool.Item, options []Alternative, required piece) {
+	name := slot.String()
 	var best *Item
 	var bisKey measurementKey
 	for i := range r.Best.Gear {
@@ -107,23 +129,18 @@ func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *po
 		}
 	}
 	counts := map[string]int{}
-	for _, key := range order {
-		group := groups[key]
-		slices.SortFunc(group, func(a, b Alternative) int { return compareID(a.Item, b.Item) })
-		if best != nil && key == bisKey {
+	for _, group := range identicalGroups(options) {
+		if best != nil && identicalKey(group[0]) == bisKey {
 			for _, r := range group {
 				best.Identical = append(best.Identical, member(r.Item))
 			}
 			continue
 		}
-		row := slices.MinFunc(group, func(a, b Alternative) int { return representative(a.Item, b.Item) })
+		row := groupRepresentative(group)
 		selection := map[string]int{}
 		keep := row.Change.Tie
 		for _, alt := range group {
 			id := pool.ItemKey{ID: alt.Item.ID, SuffixID: alt.Item.SuffixID}
-			if id.ID != row.Item.ID || id.SuffixID != row.Item.SuffixID {
-				row.Item.Identical = append(row.Item.Identical, member(alt.Item))
-			}
 			keep = keep || id == required.ItemKey
 			for name, size := range e.selectionGroups(e.all.items[slot][id], equipped, alt.restrictions()) {
 				selection[name] = size

@@ -91,14 +91,15 @@ type Resume struct {
 }
 
 type Catalog struct {
-	Cache            Cache
-	Resume           Resume
-	ClassDirectories map[string]string
-	CurrentPhase     int
-	ItemOverrides    []ItemOverride
-	Pruning          Pruning
-	Ranking          Ranking
-	Scenarios        []Scenario
+	LongCooldownTrinkets LongCooldownTrinkets
+	Cache                Cache
+	Resume               Resume
+	ClassDirectories     map[string]string
+	CurrentPhase         int
+	ItemOverrides        []ItemOverride
+	Pruning              Pruning
+	Ranking              Ranking
+	Scenarios            []Scenario
 }
 
 type Scenario struct {
@@ -220,7 +221,7 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog := &Catalog{Cache: settings.Cache, Resume: settings.Resume, ClassDirectories: settings.ClassDirectories, CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning, Ranking: settings.Ranking}
+	catalog := &Catalog{LongCooldownTrinkets: settings.LongCooldownTrinkets, Cache: settings.Cache, Resume: settings.Resume, ClassDirectories: settings.ClassDirectories, CurrentPhase: settings.CurrentPhase, ItemOverrides: overrides, Pruning: settings.Pruning, Ranking: settings.Ranking}
 	entries, err := fs.ReadDir(files, "scenarios")
 	if err != nil {
 		return nil, err

@@ -125,30 +125,17 @@ func TestPinnedCatalog(t *testing.T) {
 			})
 		}
 	})
-	t.Run("battle chicken", func(t *testing.T) {
-		override := ItemOverride{ItemID: 10725, Action: "exclude", Reason: "Worn all fight in the sim but used pre-pull and swapped in game.", Date: "2026-12-17"}
-		if !slices.Contains(catalog.ItemOverrides, override) {
-			t.Errorf("missing override %+v", override)
+	t.Run("no Battle Chicken override or page notes", func(t *testing.T) {
+		if slices.ContainsFunc(catalog.ItemOverrides, func(o ItemOverride) bool { return o.ItemID == 10725 }) {
+			t.Error("Battle Chicken override remains")
 		}
-		note := PageNote{
-			Text:   "Gnomish Battle Chicken is left out of these lists. Engineers usually summon it before the pull and swap to another trinket; its Battle Squawk (+5% melee attack speed for 4 min) is a bonus on top of this gear.",
-			Reason: "Force-excluded in item_overrides.json (#272); the sim can only wear it all fight.",
-		}
-		var specsWithNote []string
-		for _, scenario := range catalog.Scenarios {
-			for i, got := range scenario.PageNotes {
-				if got == note {
-					specsWithNote = append(specsWithNote, scenario.Spec)
-					if scenario.Spec == "enhancement_shaman" && (i != 1 || !strings.Contains(scenario.PageNotes[0].Text, "dual wield")) {
-						t.Error("Enhancement's dual wield note must precede the Battle Chicken note")
-					}
-				}
+		for _, s := range catalog.Scenarios {
+			if slices.ContainsFunc(s.PageNotes, func(n PageNote) bool { return strings.Contains(n.Text+n.Reason, "Battle Chicken") }) {
+				t.Errorf("%s has Battle Chicken note", s.Spec)
 			}
-		}
-		slices.Sort(specsWithNote)
-		want := []string{"dps_warrior", "enhancement_shaman", "feral_cat_druid", "retribution_paladin", "rogue"}
-		if !slices.Equal(specsWithNote, want) {
-			t.Errorf("scenarios with the Battle Chicken note = %v, want %v", specsWithNote, want)
+			if s.Spec == "enhancement_shaman" && !slices.ContainsFunc(s.PageNotes, func(n PageNote) bool { return strings.Contains(n.Text, "dual wield") }) {
+				t.Error("missing Enhancement dual wield note")
+			}
 		}
 	})
 	var settings projectSettings
@@ -162,6 +149,18 @@ func TestPinnedCatalog(t *testing.T) {
 	fingerprint, err := policy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking, adapter.EffectTags{})
 	if err != nil {
 		t.Fatal(err)
+	}
+	changedPolicy := policy
+	if changedPolicy.LongCooldownTrinkets.MinCooldownSeconds != 1200 {
+		t.Fatal("unexpected long cooldown threshold")
+	}
+	changedPolicy.LongCooldownTrinkets.MinCooldownSeconds++
+	if changed, err := changedPolicy.Fingerprint(settings.Alternatives, settings.Pruning, settings.Ranking, adapter.EffectTags{}); err != nil || changed == fingerprint {
+		t.Fatalf("threshold fingerprint: %s, %v", changed, err)
+	}
+	changedPolicy.LongCooldownTrinkets.MinCooldownSeconds = 0
+	if changedPolicy.Validate() == nil {
+		t.Fatal("accepted zero cooldown threshold")
 	}
 	for _, change := range []func(*Alternatives){func(a *Alternatives) { a.Top++ }, func(a *Alternatives) { a.PerSource++ }, func(a *Alternatives) { a.ScreenMargin++ }} {
 		changed := settings.Alternatives

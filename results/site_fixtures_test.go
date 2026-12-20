@@ -250,6 +250,9 @@ func enrichMageFixture(r *search.Result, updated bool) {
 		}
 		r.Alternatives[slot] = append(r.Alternatives[slot], row)
 	}
+	if updated {
+		addLongCooldownFixture(r)
+	}
 	staff, sword, tome := fixtureItem(873, 0), fixtureItem(22384, 0), fixtureItem(19366, 0)
 	staff.Name, staff.Slot, staff.HandType = "Vault Staff", adapter.MainHand.String(), "HandTypeTwoHand"
 	sword.Name, sword.Slot, sword.HandType = "Vault Sword", adapter.MainHand.String(), "HandTypeOneHand"
@@ -275,6 +278,13 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	r.Without = []search.WithoutBonus{{Bonus: r.Best.Bonuses[0], Best: different, Change: alternative.Change}}
 	r.Builds[0].Best = r.Best
 	r.Builds = append(r.Builds, search.BuildResult{ID: "frost", Name: "Frost", Purpose: "Conserve mana", Screened: true, Best: different, Change: alternative.Change})
+	if updated {
+		for _, item := range r.Best.Gear {
+			if item.Slot == adapter.Trinket1.String() || item.Slot == adapter.Trinket2.String() {
+				r.Builds[len(r.Builds)-1].Best.Gear = append(r.Builds[len(r.Builds)-1].Best.Gear, item)
+			}
+		}
+	}
 	r.Races[0].Gear = r.Best
 	troll := r.Best
 	troll.Metrics.DPS.Mean = 103
@@ -284,6 +294,32 @@ func enrichMageFixture(r *search.Result, updated bool) {
 	r.AlternativeSlots[slot] = search.AlternativeSlot{Candidates: len(r.Alternatives[slot]) + 1, FloorPct: -10}
 	r.OtherRace = &search.Challenger{Build: r.Build, Race: "RaceTroll", Best: different}
 	r.OtherRace.Best.Metrics.DPS.Mean = 104
+}
+
+func addLongCooldownFixture(r *search.Result) {
+	r.LongCooldownAlternatives = map[string][]search.Alternative{}
+	for n, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+		i := fixtureItem(int32(600+n), 0)
+		i.Name, i.Slot = []string{"Vilebranch Icon", "Royal Seal"}[n], slot.String()
+		r.Best.Gear = append(r.Best.Gear, i)
+		for _, example := range []struct {
+			id, seconds int32
+			name        string
+			gain        float64
+		}{
+			{16022, 3600, "Arcanite Dragonling", 1.42 - float64(n)}, {7734, 1800, "Six Demon Bag", 0}, {260819, 14400, "Transporter", -3},
+		} {
+			item := i
+			item.Name, item.ID, item.LongCooldownSeconds = example.name, example.id, example.seconds
+			if item.ID == 7734 {
+				item.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Alliance}}
+			}
+			m := r.Best.Metrics
+			m.DPS.Mean *= 1 + example.gain/100
+			row := search.Alternative{Item: item, Metrics: m, BetterThanBiS: example.gain > 0, Change: search.Change{DPSPct: example.gain, ErrorPct: .21, Tie: example.gain == 0}}
+			r.LongCooldownAlternatives[i.Slot] = append(r.LongCooldownAlternatives[i.Slot], row)
+		}
+	}
 }
 
 // Keep the Troll challenger first among Horde rows for the gear comparison.
@@ -331,7 +367,7 @@ func addPickerFixture(r *search.Result, s config.Scenario) {
 	r.Builds = append(r.Builds, search.BuildResult{ID: build.ID, Name: build.Name, Purpose: build.Purpose, Best: best, Change: change})
 	for i := 1; i < len(r.Builds); i++ {
 		b := &r.Builds[i]
-		b.BuildComparison = &search.BuildComparison{Alternatives: r.Alternatives, AlternativeSlots: r.AlternativeSlots, Restricted: r.Restricted, Ties: []search.Set{b.Best}, Races: rows(b.Best, b.Change, nil)}
+		b.BuildComparison = &search.BuildComparison{LongCooldownAlternatives: r.LongCooldownAlternatives, Alternatives: r.Alternatives, AlternativeSlots: r.AlternativeSlots, Restricted: r.Restricted, Ties: []search.Set{b.Best}, Races: rows(b.Best, b.Change, nil)}
 		for j := range b.Races {
 			row := &b.Races[j]
 			delta := b.Change

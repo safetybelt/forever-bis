@@ -18,6 +18,15 @@ import (
 	pb "google.golang.org/protobuf/proto"
 )
 
+// Fixture databases contain only main-database items.
+func build(catalog *config.Catalog, upstream adapter.Presets, db *adapter.ItemDatabase, asOf time.Time) (map[string]Pool, error) {
+	cooldowns := map[int32]int32{}
+	for _, i := range db.Items {
+		cooldowns[i.Id] = adapter.TrinketCooldownSeconds(i)
+	}
+	return buildPools(catalog, upstream, db, cooldowns, asOf)
+}
+
 func TestBuildFixture(t *testing.T) {
 	db := fromJSON(t, &adapter.ItemDatabase{}, `{
 		"items": [
@@ -303,6 +312,14 @@ func TestPinnedPools(t *testing.T) {
 			}
 		}
 	})
+	t.Run("long cooldowns leave the search pool", func(t *testing.T) {
+		for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+			p := pools["mage"]
+			if !slices.ContainsFunc(p.LongCooldown[slot], func(i *Item) bool { return i.Gear.Id == 16022 }) || slices.ContainsFunc(p.BySlot[slot], func(i *Item) bool { return i.OnUseCooldownSeconds >= 1200 }) {
+				t.Fatalf("incorrect cooldown partition in %s", slot)
+			}
+		}
+	})
 	t.Run("pinned set bonus threshold", func(t *testing.T) {
 		// The pinned Embrace of the Viper table has bonuses at two and three pieces.
 		const viperSetID = 162
@@ -451,5 +468,21 @@ export const SPEC_CAN_DUAL_WIELD = new Set<Spec>([
 	Spec.SpecRogue,
 ]);
 `)},
+	}
+}
+
+func TestLongCooldownThreshold(t *testing.T) {
+	p := Pool{BySlot: map[adapter.ItemSlot][]*Item{}}
+	for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+		for _, seconds := range []int32{0, 900, 1200, 1800, 14400} {
+			p.BySlot[slot] = append(p.BySlot[slot], &Item{OnUseCooldownSeconds: seconds})
+		}
+	}
+	p.separateLongCooldown(1200)
+	for _, slot := range []adapter.ItemSlot{adapter.Trinket1, adapter.Trinket2} {
+		kept, side := p.BySlot[slot], p.LongCooldown[slot]
+		if len(kept) != 2 || kept[1].OnUseCooldownSeconds != 900 || len(side) != 3 || side[0].OnUseCooldownSeconds != 1200 {
+			t.Errorf("incorrect threshold in %s: %v, %v", slot, kept, side)
+		}
 	}
 }

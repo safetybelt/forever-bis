@@ -86,7 +86,19 @@ function memberSides(item) {
   const sides = factions.filter((f) => usable({ item }, f));
   return sides.length === factions.length ? "" : ` data-sides="${sides.join(" ")}"`;
 }
-const choiceFields = { name: itemName, link: itemLink, sources };
+function cooldown(item) {
+  const seconds = item.long_cooldown_seconds;
+  const duration =
+    seconds >= 7200 && seconds % 3600 === 0 ? `${seconds / 3600} h` : `${seconds / 60} min`;
+  return link("/methodology/#long-cooldown-trinkets", duration + " cooldown");
+}
+function cooldownName(item) {
+  return (
+    itemName(item) +
+    (item.long_cooldown_seconds ? ` <span class="badge">${cooldown(item)}</span>` : "")
+  );
+}
+const choiceFields = { name: cooldownName, link: itemLink, sources };
 function choice(item, field) {
   const html = choiceFields[field](item);
   return item.identical?.length ? `<span data-choice=${field}>${html}</span>` : html;
@@ -105,7 +117,7 @@ function identicalChip(item, statAttributes = () => "") {
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li${memberSides(m)}${statAttributes(m)}>${itemName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
+        `<li${memberSides(m)}${statAttributes(m)}>${cooldownName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
     )}</ul></details>`;
 }
 function objectiveLoss(row, objective) {
@@ -176,8 +188,8 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
   const sourceAttr = i.identical?.length
     ? "data-sources"
     : `data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}"`;
-  return `<tr data-rank=${rank} ${sourceAttr}${usableSides}${exclude}${pinned ? " data-pinned" : ""}${visible && !duplicates.includes("Any") ? "" : " hidden"}>
-    <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${c.tie_with_bis ? badge("Tied with BiS") : ""}
+  return `<tr ${i.long_cooldown_seconds ? "data-cooldown" : `data-rank=${rank}`} ${sourceAttr}${usableSides}${exclude}${pinned ? " data-pinned" : ""}${visible && !duplicates.includes("Any") ? "" : " hidden"}>
+    <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${row.better_than_bis ? badge("Better than BiS") : c.tie_with_bis ? badge("Tied with BiS") : ""}
     ${mana ? manaChange(c) : ""}</td><td><div${variants(i)}>${defaults.Any}</div>${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 // Earlier runs published thousands of rows. Only emit records reachable under
@@ -351,15 +363,32 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     references,
   );
   const initial = alternatives.filter((entry) => entry.visible);
-  const count = initial.length;
+  const longRows = r.long_cooldown_alternatives?.[slot] ?? [];
+  const count = initial.length + longRows.length;
   const largest = Math.max(0, ...initial.map((entry) => objectiveLoss(entry.row, objective)));
   const content = table(
     ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
-    rows(alternatives, (entry) => alternative(entry, references, objective, mana, r)),
+    rows(alternatives, (entry) => alternative(entry, references, objective, mana, r)) +
+      (longRows.length
+        ? `<tr data-cooldown-heading><th colspan="4">Long cooldown, can't be used every fight</th></tr>` +
+          rows(longRows, (row) =>
+            alternative(
+              {
+                row,
+                visible: true,
+                sides: ["Any", ...factions.filter((side) => matching(row, side).length)],
+              },
+              references,
+              objective,
+              mana,
+              r,
+            ),
+          )
+        : ""),
   );
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
     <details class="slot-panel" data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
-    ${content}<p data-empty${group.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
+    ${content}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
 function extraSet(set, objective) {
@@ -467,6 +496,9 @@ export function renderList(
   for (const item of [
     ...best.gear,
     ...(r.other_race_bis?.best.gear ?? []),
+    ...Object.values(r.long_cooldown_alternatives ?? {})
+      .flat()
+      .map((row) => row.item),
     ...Object.values(r.alternatives ?? {})
       .flat()
       .flatMap(handOrder),
@@ -475,10 +507,29 @@ export function renderList(
       for (const source of member.sources) present.add(source.category);
   }
   const sourceIds = Object.keys(categories).filter((category) => present.has(category));
+  const lastTrinket = slots.findLast((slot) => slot.startsWith("ItemSlotTrinket"));
+  const notes = new Map();
+  for (const [slot, group] of Object.entries(r.long_cooldown_alternatives ?? {})) {
+    for (const row of group) {
+      if (!row.better_than_bis && !row.change.tie_with_bis) continue;
+      const gain = row.change[objective + "_pct"] * (objective === "tmi" ? -1 : 1);
+      for (const item of members(row.item)) {
+        if (!notes.has(item.id) || gain > notes.get(item.id).gain)
+          notes.set(item.id, { item, slot, gain, row });
+      }
+    }
+  }
+  const noteRows = rows([...notes.values()], ({ item, slot, gain, row }) => {
+    const comparison = row.change.tie_with_bis
+      ? "ties with"
+      : `is technically ${percent(gain)} ± ${percent(row.change.error_pct)} better than`;
+    const sides = ["Any", ...factions.filter((side) => usable({ item }, side))].join(" ");
+    return `<tr data-view="${sides}"><td colspan="4"><small>${itemLink(item)} ${comparison} ${escapeHtml(gear.get(slot)?.name ?? "the empty trinket slot")}, but its ${cooldown(item)} means it can't be used every fight, so it isn't listed as BiS.<span data-measured-on hidden> Measured on ${escapeHtml(words(r.race))}</span></small></td></tr>`;
+  });
   const gearRows = rows(
     slots,
     (slot) =>
-      `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}</tbody>`,
+      `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}${slot === lastTrinket ? noteRows : ""}</tbody>`,
   );
   const constraints = c
     ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`

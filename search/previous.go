@@ -119,6 +119,9 @@ func comparePrevious(s config.Scenario, all *catalog, ours loadout, winner Metri
 			row.Slots = append(row.Slots, adapter.ItemSlot(i).String())
 		}
 	}
+	if row.Skipped = all.longCooldownReason(gear); row.Skipped != "" {
+		return row, nil
+	}
 	b := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == ref.Build })
 	if b < 0 {
 		row.Skipped = "unknown build " + ref.Build
@@ -156,6 +159,6 @@ func comparePrevious(s config.Scenario, all *catalog, ours loadout, winner Metri
 		return row, fmt.Errorf("%s historical set has no positive DPS measurement", id)
 	}
 	change := difference(winner, Metrics{DPS: m.DPS, scenario: id, iterations: m.Iterations})
-	row.Check = &Check{"previous BiS", ref.Build + " / " + ref.Race.String(), change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": winner.DPS.Mean, "reference_dps": m.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
+	row.Check = &Check{"", "previous BiS", ref.Build + " / " + ref.Race.String(), change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": winner.DPS.Mean, "reference_dps": m.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
 	return row, nil
 }

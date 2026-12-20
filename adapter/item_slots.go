@@ -17,7 +17,22 @@ const (
 	MainHand = proto.ItemSlot_ItemSlotMainHand
 	OffHand  = proto.ItemSlot_ItemSlotOffHand
 	Ranged   = proto.ItemSlot_ItemSlotRanged
+	Trinket1 = proto.ItemSlot_ItemSlotTrinket1
+	Trinket2 = proto.ItemSlot_ItemSlotTrinket2
 )
+
+// TrinketCooldownSeconds reads the longest own on-use cooldown. Shared
+// category timers do not determine whether an item is usable each fight.
+func TrinketCooldownSeconds(item *GearItem) int32 {
+	if item.GetType() != proto.ItemType_ItemTypeTrinket {
+		return 0
+	}
+	var ms int32
+	for _, effect := range item.GetItemEffects() {
+		ms = max(ms, effect.GetOnUse().GetCooldownMs())
+	}
+	return ms / 1000
+}
 
 func IsRingOrTrinketSlot(slot ItemSlot) bool {
 	switch slot {

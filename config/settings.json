@@ -1,5 +1,6 @@
 {
   "current_phase": 1,
+  "long_cooldown_trinkets": { "min_cooldown_seconds": 1200 },
   "pruning": {
     "items_per_slot": 8,
     "items_per_ring_or_trinket_slot": 16,
