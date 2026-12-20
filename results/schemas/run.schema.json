@@ -95,7 +95,10 @@
               "required": ["cutoff_variants", "reused_factions"],
               "properties": {
                 "cutoff_variants": {"type": "integer", "minimum": 0},
-                "reused_factions": {"type": "integer", "minimum": 0}
+                "reused_factions": {"type": "integer", "minimum": 0},
+                "pair_steps": {"type": "integer", "minimum": 0},
+                "pair_window_sims": {"type": "integer", "minimum": 0},
+                "warning": {"type": "string"}
               }
             }
           },

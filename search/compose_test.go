@@ -69,7 +69,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	base.Player.Equipment = preset
 	troll, _ := adapter.ParseRace("RaceTroll")
 	s := config.Scenario{UpstreamDirectory: "ui/specs/warrior/dps", Alternatives: config.Alternatives{Top: 5, PerSource: 3, ScreenMargin: 2}, Spec: "warrior", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, troll},
-		Policy: &config.SearchPolicy{Search: config.Search{BuildScreenPct: 3, ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
+		Policy: &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 5, WeaponsPerHand: 2, EffectEnchantsPerSlot: 1, RefineRounds: 4}, Local: config.LocalSearch{Seeds: 1, Rounds: 1, SetCombos: 1, PruningRetries: 1}}}
 	s.FightProfileVersion, s.FixedTierSeconds = "raid-v4", []int{300, 420}
 	for _, id := range []string{"screened", "promoted", "leader"} {
 		s.Builds = append(s.Builds, config.TalentBuild{ID: id, Name: id, Purpose: "fixture", Settings: base, PresetGear: preset})
@@ -97,8 +97,8 @@ func TestComposeParallelDPS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want.Build != "promoted" || !want.Builds[0].Screened || want.Builds[1].Screened || want.OtherRace == nil || len(want.OtherRace.Without) == 0 || len(want.Builds[0].Without) == 0 || len(want.Builds[1].Without) == 0 {
-		t.Fatalf("fixture did not exercise promotion, screening, race and bonus targets: %+v", want)
+	if want.Build != "promoted" || want.Builds[0].Screened || want.Builds[1].Screened || want.OtherRace == nil || len(want.OtherRace.Without) == 0 || len(want.Builds[0].Without) == 0 || len(want.Builds[1].Without) == 0 {
+		t.Fatalf("fixture did not exercise independent builds, race and bonus targets: %+v", want)
 	}
 
 	screens := 0
@@ -214,7 +214,6 @@ func TestComposeParallelDPS(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	run(Target{Kind: "screen", Spec: s.Spec, Build: "leader"}, "warrior-screen", "")
 	leader := "warrior-leader-build"
 	lastBonus := ""
 	build := func(task Target, id, input string) {
@@ -237,7 +236,7 @@ func TestComposeParallelDPS(t *testing.T) {
 		t.Fatalf("missing preset skip in %+v: %v", checks, err)
 	}
 	for _, b := range s.Builds[:2] {
-		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID, Local: true}, "warrior-"+b.ID+"-build", leader)
+		build(Target{Spec: s.Spec, Kind: "build", Build: b.ID}, "warrior-"+b.ID+"-build", "")
 	}
 	build(Target{Spec: s.Spec, Kind: "race", Build: "promoted", ReferenceRace: troll}, fmt.Sprintf("warrior-promoted-race-%d", troll), "warrior-promoted-build")
 	// Only finished targets upload artifacts. A continuation can supply a

@@ -157,10 +157,10 @@ func checkPairRescreen(t *testing.T, seed uint64) {
 		e.selection = config.Alternatives{Top: 1, PerSource: 1}
 		s := &differentialSim{weaponRanking: weaponRanking{score: precise}, precise: precise}
 		e.sims = s
+		e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {first}, oh: {tome}}
+		e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {first.Key(): 0}, oh: {tome.Key(): 0}}
 		if fast {
 			e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 3, ScreenErrorPct: 1, WeaponsPerHand: 1}}
-			e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {first}, oh: {tome}}
-			e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {first.Key(): 0}, oh: {tome.Key(): 0}}
 		}
 		if _, err := e.measure(start); err != nil {
 			t.Fatal(err)
@@ -369,10 +369,12 @@ func TestChallengerTargetRefinesWithoutAlternatives(t *testing.T) {
 // A source finalist can change the retained pair even when it loses to BiS.
 // That change is what lets the opposite hand compete next to the new partner.
 func TestSourceProcUnlocksOppositeHandPromotion(t *testing.T) {
-	checkSourceProcPair(t)
+	checkSourceProcPair(t, false)
 }
 
-func checkSourceProcPair(t *testing.T) {
+func TestCrowdedPairWindow(t *testing.T) { checkSourceProcPair(t, true) }
+
+func checkSourceProcPair(t *testing.T, crowded bool) {
 	t.Helper()
 	const mh, oh = adapter.MainHand, adapter.OffHand
 	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
@@ -382,6 +384,11 @@ func checkSourceProcPair(t *testing.T) {
 	off := fixtureWeapon(t, 15805, "OffHand", "OffHand")
 	other := fixtureWeapon(t, 19366, "OffHand", "OffHand")
 	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, ref, fixtureWeapon(t, 15278, "TwoHand", "Staff"), fixtureWeapon(t, 17182, "TwoHand", "Mace"), target}, oh: {off, other}}}
+	if crowded {
+		for _, it := range full.BySlot[mh] {
+			it.Sources = target.Sources
+		}
+	}
 	var start, pair, bridge, want loadout
 	start[mh].ItemKey = staff.Key()
 	pair[mh].ItemKey, pair[oh].ItemKey = ref.Key(), off.Key()
@@ -415,6 +422,7 @@ func checkSourceProcPair(t *testing.T) {
 		}
 		return 50
 	}
+	var reference BuildSearch
 	for _, fast := range []bool{false, true} {
 		e := fixtureEngine(t, full, nil)
 		for _, en := range adapter.LoadItemDatabase().Enchants {
@@ -429,18 +437,32 @@ func checkSourceProcPair(t *testing.T) {
 		}
 		sim := &differentialSim{weaponRanking: weaponRanking{score: score}, precise: score}
 		e.sims = sim
+		e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {ref}, oh: {off}}
+		e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {ref.Key(): 0}, oh: {off.Key(): 0}}
+		e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
 		if fast {
-			e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+
 			e.policy = &config.SearchPolicy{Search: config.Search{RefineRounds: 3, ScreenErrorPct: 1}}
-			e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {ref}, oh: {off}}
-			e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{mh: {ref.Key(): 0}, oh: {off.Key(): 0}}
 		}
-		best, _, err := e.refine([]contender{{start, 100}})
+		best, swaps, err := e.refine([]contender{{start, 100}})
 		if fast && (!slices.Contains(sim.calls, bridge) || !slices.Contains(sim.calls, want)) {
 			t.Fatalf("measured source pair=%t, measured winning pair=%t, final BiS=%v/%v at %.0f", slices.Contains(sim.calls, bridge), slices.Contains(sim.calls, want), best[mh], best[oh], score(best))
 		}
 		if err != nil || best != want {
 			t.Fatalf("fast=%t BiS %v/%v at %.0f DPS; want %v/%v at 101 DPS; %v", fast, best[mh], best[oh], score(best), want[mh], want[oh], err)
 		}
+		report, err := e.report("fixture", best, nil, swaps, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !fast {
+			reference = report
+		} else if !reflect.DeepEqual(reference.Alternatives, report.Alternatives) {
+			t.Fatal("published pair rows differ from exhaustive")
+		}
+		if fast && crowded && e.passCounts[0].PairWindowSims != 1 {
+			t.Fatalf("pair window measured %d extra variants, want just the improving one-hander", e.passCounts[0].PairWindowSims)
+		}
+
 	}
 }

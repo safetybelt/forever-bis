@@ -17,7 +17,12 @@ type contender struct {
 }
 
 type engine struct {
-	procRejections  map[procGroup]map[int32]bool
+	finishOffHand   func([]swapResult) ([]swapResult, error)
+	floors          map[floorKey]Metrics
+	openingPolicy   *config.SearchPolicy
+	openingScreen   *engine
+	openingPair     loadout
+	replaySelector  bool
 	passCounts      []AlternativesPassCounts
 	cooldownFloors  map[adapter.ItemSlot]Metrics
 	upstreamPin     string

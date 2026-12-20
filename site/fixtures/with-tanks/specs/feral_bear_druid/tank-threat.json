@@ -226,6 +226,7 @@
     "upstream_file": "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "feral_bear_druid",
   "stat_weights": {
     "tmi": {
@@ -412,6 +413,7 @@
       "rotation": {
         "upstream_file": "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
       },
+      "screened": false,
       "id": "bear",
       "name": "Bear",
       "purpose": "Invest in Bear Form survivability and sustained tanking.",

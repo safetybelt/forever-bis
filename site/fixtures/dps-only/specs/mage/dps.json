@@ -1565,6 +1565,7 @@
     "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "mage",
   "stat_weights": {
     "dps": {
@@ -1780,6 +1781,7 @@
       "rotation": {
         "upstream_file": "ui/specs/mage/dps/apls/arcane.apl.json"
       },
+      "screened": false,
       "id": "arcane",
       "name": "Arcane",
       "purpose": "Use the standard Arcane build and its mana management rotation.",
@@ -4857,6 +4859,7 @@
       "rotation": {
         "upstream_file": "ui/specs/mage/dps/apls/deepFire.apl.json"
       },
+      "screened": false,
       "id": "fire",
       "name": "Fire",
       "purpose": "Compare sustained Fire damage with the matching APL.",

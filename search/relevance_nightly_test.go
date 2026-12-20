@@ -209,7 +209,7 @@ func replacementGaps(t *testing.T, e *engine, start loadout, slot adapter.ItemSl
 		}
 		best := replacement{gap: Change{DPSPct: math.Inf(-1)}}
 		for _, g := range bases {
-			variants, _, err := e.alternativeVariants(g, slot, item, e.all.enchants[slot][item.Key().ID])
+			variants, err := e.alternativeVariants(g, slot, item, e.all.enchants[slot][item.Key().ID])
 			if err != nil {
 				t.Fatal(err)
 			}

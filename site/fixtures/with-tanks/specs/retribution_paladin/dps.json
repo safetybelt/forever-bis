@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/paladin/retribution/apls/default.apl.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "retribution_paladin",
   "talent_comparison": [
     {
@@ -391,6 +392,7 @@
       "rotation": {
         "upstream_file": "ui/specs/paladin/retribution/apls/default.apl.siml"
       },
+      "screened": false,
       "id": "unsealed-wrath",
       "name": "Unsealed Wrath",
       "purpose": "Use the default weapon and seal damage talents.",

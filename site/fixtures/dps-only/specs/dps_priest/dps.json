@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/priest/dps/defaults.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "dps_priest",
   "talent_comparison": [
     {
@@ -398,6 +399,7 @@
       "rotation": {
         "upstream_file": "ui/specs/priest/dps/defaults.siml"
       },
+      "screened": false,
       "id": "shadow",
       "name": "Shadow",
       "purpose": "Use the default Shadowform damage allocation.",

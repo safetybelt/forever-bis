@@ -226,6 +226,7 @@
     "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "protection_paladin",
   "stat_weights": {
     "tmi": {
@@ -412,6 +413,7 @@
       "rotation": {
         "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
       },
+      "screened": false,
       "id": "shieldsworn",
       "name": "Shieldsworn",
       "purpose": "Use the default threat and mitigation allocation.",

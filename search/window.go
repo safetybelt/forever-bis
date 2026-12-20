@@ -12,8 +12,11 @@ import (
 )
 
 type AlternativesPassCounts struct {
-	CutoffVariants int `json:"cutoff_variants"`
-	ReusedFactions int `json:"reused_factions"`
+	PairSteps      int    `json:"pair_steps,omitempty"`
+	PairWindowSims int    `json:"pair_window_sims,omitempty"`
+	Warning        string `json:"warning,omitempty"`
+	CutoffVariants int    `json:"cutoff_variants"`
+	ReusedFactions int    `json:"reused_factions"`
 }
 
 type variantRanking struct {
@@ -24,12 +27,17 @@ type variantRanking struct {
 // A slot shares precise measurements across its groups. Coverage is always
 // established from the global ranking, before filtering it for a faction.
 type slotWindow struct {
+	pair       loadout
+	rankings   map[*selectionGroup]variantRanking
+	reused     int
+	floor      *Metrics
 	e          *engine
 	slot       adapter.ItemSlot
 	winner     loadout
 	base       Metrics
 	twins      twinMeasurements
 	candidates map[pool.ItemKey][]loadout
+	pairGroup  *selectionGroup
 	counts     *AlternativesPassCounts
 	tieEdge    float64
 }
@@ -75,8 +83,19 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 		lowest = ranking.rows[len(ranking.rows)-1].score
 	}
 	measured := map[pool.ItemKey]contender{}
+	measuredVariants := map[loadout]bool{}
 	for {
 		distinctScores := map[float64]bool{}
+		// A group with qualified variants left can still need a lower anchor
+		// if high-precision measurement eliminates a leader at the slot floor.
+		unresolved := map[pool.ItemKey]bool{}
+		for _, r := range ranking.rows {
+			key := r.gear[w.slot].ItemKey
+			if (members == nil || members[key]) && !measuredVariants[r.gear] && r.score >= measured[key].score*(1-precision) {
+				unresolved[key] = true
+			}
+		}
+		unmeasured := !ranking.exhausted || len(unresolved) > 0
 		distinctMetrics := map[measurementKey]bool{w.foldKey(w.winner): true}
 		anchor := math.Inf(1)
 		for _, r := range leaders {
@@ -85,8 +104,24 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 				continue
 			}
 			if best, ok := measured[key]; ok {
+				if unmeasured {
+					if w.floor == nil {
+						base := w.winner
+						if w.slot == adapter.OffHand && w.pair[w.slot].ID != 0 {
+							base = w.pair
+						}
+						floor, err := w.e.slotFloor(base, w.slot)
+						if err != nil {
+							return false, err
+						}
+						w.floor = &floor
+					}
+					if !unresolved[key] && !aboveFloor(w.e.measured[best.gear].metrics, *w.floor) {
+						continue
+					}
+				}
 				k := w.foldKey(best.gear)
-				if distinctMetrics[k] {
+				if distinctMetrics[k] && !unresolved[key] {
 					continue
 				}
 				distinctMetrics[k] = true
@@ -99,17 +134,25 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 		}
 		cutoff := anchor * (1 - 2*precision)
 		edge := min(cutoff, w.tieEdge*(1-precision))
-		if !ranking.exhausted && (len(distinctScores) < group.size || lowest >= edge || (members == nil && (distinct < limit || len(leaders) > 0 && baseline[leaders[len(leaders)-1].gear] && leaders[len(leaders)-1].score == lowest))) {
+		pairEdge := math.Inf(1)
+		if group == w.pairGroup && members == nil {
+			pairEdge = w.e.measured[w.pair].metrics.DPS.Mean * (1 - precision)
+		}
+		if !ranking.exhausted && (len(distinctScores) < group.size || lowest >= min(edge, pairEdge) || (members == nil && (distinct < limit || len(leaders) > 0 && baseline[leaders[len(leaders)-1].gear] && leaders[len(leaders)-1].score == lowest))) {
 			return false, nil
 		}
 		changed := false
 		for _, r := range ranking.rows {
 			g := r.gear
 			k := g[w.slot].ItemKey
-			if members != nil && !members[k] || !baseline[g] && r.score < edge {
+			inPairWindow := r.score >= pairEdge && g[adapter.OffHand].ID != 0 && g[adapter.MainHand].ID != 0 && !w.e.twoHand(g)
+			if members != nil && !members[k] || !baseline[g] && r.score < edge && !inPairWindow {
 				continue
 			}
 			if !slices.Contains(w.candidates[k], g) {
+				if _, cached := w.e.measured[g]; inPairWindow && !cached && !baseline[g] && r.score < edge {
+					w.counts.PairWindowSims++
+				}
 				if !baseline[g] && r.score >= cutoff {
 					w.counts.CutoffVariants++
 				}
@@ -118,6 +161,10 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 			m, err := w.twins.measure(w.e, w.slot, w.e.all.items[w.slot][k], g)
 			if err != nil {
 				return false, err
+			}
+			if !measuredVariants[g] {
+				measuredVariants[g] = true
+				changed = true
 			}
 			if current, ok := measured[k]; !ok || m.metrics.DPS.Mean > current.score {
 				measured[k] = contender{g, m.metrics.DPS.Mean}
@@ -139,6 +186,14 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 
 func (w *slotWindow) rankGroup(g *selectionGroup, eq enchantEquivalence) (variantRanking, error) {
 	gear := eq.distinct(g.variants)
+	n := min(len(gear), g.size+w.e.selection.ScreenMargin)
+	if prior, ok := w.rankings[g]; ok {
+		covered, err := w.selectRows(prior, g, nil)
+		if err != nil || covered {
+			return prior, err
+		}
+		n = min(len(gear), 2*len(prior.rows))
+	}
 	if len(gear) == 1 {
 		only := gear[0]
 		m, err := w.twins.measure(w.e, w.slot, w.e.all.items[w.slot][only[w.slot].ItemKey], only)
@@ -149,7 +204,7 @@ func (w *slotWindow) rankGroup(g *selectionGroup, eq enchantEquivalence) (varian
 		_, err = w.selectRows(r, g, nil)
 		return r, err
 	}
-	for n := min(len(gear), g.size+w.e.selection.ScreenMargin); ; n = min(len(gear), 2*n) {
+	for ; ; n = min(len(gear), 2*n) {
 		rows, err := w.e.rankAlternativeScreen(gear, int32(n))
 		if err != nil {
 			return variantRanking{}, err
@@ -158,6 +213,9 @@ func (w *slotWindow) rankGroup(g *selectionGroup, eq enchantEquivalence) (varian
 			return variantRanking{}, fmt.Errorf("alternatives screen returned %d of %d requested variants", len(rows), n)
 		}
 		r := variantRanking{rows: rows, exhausted: n == len(gear)}
+		if w.rankings != nil {
+			w.rankings[g] = r
+		}
 		covered, err := w.selectRows(r, g, nil)
 		if err != nil || covered {
 			return r, err
@@ -169,6 +227,9 @@ func (w *slotWindow) screen(groups map[string]*selectionGroup, eq enchantEquival
 	allGroup := groups["all"]
 	if allGroup == nil {
 		return nil
+	}
+	if (w.slot == adapter.MainHand || w.slot == adapter.OffHand) && w.pair[adapter.OffHand].ID != 0 {
+		w.pairGroup = allGroup
 	}
 	all, err := w.rankGroup(allGroup, eq)
 	if err != nil {
@@ -195,6 +256,7 @@ func (w *slotWindow) screen(groups map[string]*selectionGroup, eq enchantEquival
 				return err
 			}
 			if covered {
+				w.reused++
 				w.counts.ReusedFactions++
 				continue
 			}

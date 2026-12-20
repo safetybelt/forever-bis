@@ -26,9 +26,11 @@ type windowCase struct {
 	enchant      int32
 	promote, tie bool
 	outside      int32
+	floor        float64
 }
 
 var selectionWindows = []windowCase{
+	{name: "floor leaves an unmeasured variant", floor: 95, items: []windowItem{{15278, 96.10, 95.18, 0, 0}, {17182, 94.10, 94.98, 94.09, 95.03}}, first: 17182, enchant: 2563},
 	{name: "folded anchor", items: []windowItem{{15278, 100, 100, 0, 0}, {17182, 95, 95, 0, 0}, {18531, 94.7, 95.5, 0, 0}}, first: 18531},
 	{name: "variant reversal", items: []windowItem{{15278, 95, 94.4, 94.8, 95.5}, {17182, 95.1, 95.1, 0, 0}}, first: 15278, enchant: 2563},
 	{name: "BiS variant reversal", items: []windowItem{{15278, 99.7, 99, 99.6, 100.6}}, first: 15278, enchant: 2563, promote: true},
@@ -52,6 +54,9 @@ func checkSelectionWindow(t *testing.T, tc windowCase) {
 	start[slot].ItemKey = ref.Key()
 	screen := map[loadout]float64{start: 100, {}: 50}
 	means := map[loadout]float64{start: 100, {}: 50}
+	if tc.floor != 0 {
+		screen[loadout{}], means[loadout{}] = tc.floor, tc.floor
+	}
 	var withEnchant []int32
 	for _, r := range tc.items {
 		it := fixtureWeapon(t, r.id, "TwoHand", "Staff")
@@ -85,6 +90,12 @@ func checkSelectionWindow(t *testing.T, tc windowCase) {
 			return 50
 		}
 		s.error95 = func(g loadout) float64 {
+			if tc.floor != 0 {
+				if g[slot].ID == 15278 {
+					return .19
+				}
+				return .001
+			}
 			if tc.tie && g[slot].ID == 15278 {
 				return .19
 			}
@@ -101,6 +112,9 @@ func checkSelectionWindow(t *testing.T, tc windowCase) {
 			return v
 		}
 		e.cfg.TargetErrorPct = .14142
+		if tc.floor != 0 {
+			e.cfg.TargetErrorPct = .2
+		}
 		if fast {
 			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1, RefineRounds: 3}}
 		}
@@ -232,7 +246,7 @@ func checkDedicatedTwoHandRow(t *testing.T) {
 			t.Fatal(err)
 		}
 		if fast {
-			var reference, full, source int
+			var reference, dedicated, wide, reduced int
 			for _, batch := range sim.batches {
 				hasTarget, hasProc, hasOneHand := false, false, false
 				for _, g := range batch {
@@ -244,13 +258,15 @@ func checkDedicatedTwoHandRow(t *testing.T) {
 				case len(batch) == 2 && batch[0][mh].ID == ref.Key().ID && batch[1][mh].ID == ref.Key().ID && batch[0][mh].enchant != batch[1][mh].enchant:
 					reference++
 				case hasTarget && hasProc && !hasOneHand:
-					full++
+					dedicated++
+				case hasTarget && hasProc && hasOneHand:
+					wide++
 				case hasTarget && !hasProc && hasOneHand:
-					source++
+					reduced++
 				}
 			}
-			if reference != 1 || full == 0 || source == 0 {
-				t.Fatalf("two-hander reference calls=%d, full dedicated calls=%d, reduced source calls=%d", reference, full, source)
+			if reference != 0 || dedicated == 0 || wide < 2 || reduced != 0 {
+				t.Fatalf("pre-screens=%d, full dedicated calls=%d, full ordinary calls=%d, reduced calls=%d", reference, dedicated, wide, reduced)
 			}
 		}
 		published := report.Alternatives[mh.String()]
@@ -268,5 +284,108 @@ func checkDedicatedTwoHandRow(t *testing.T) {
 	want, got := run(false), run(true)
 	if want.Item.ID != 15278 || want.Item.Enchant != 1900 || !reflect.DeepEqual(want, got) {
 		t.Fatalf("dedicated two-hander: exhaustive %d/%d at %.2f, fast %d/%d at %.2f", want.Item.ID, want.Item.Enchant, want.Metrics.DPS.Mean, got.Item.ID, got.Item.Enchant, got.Metrics.DPS.Mean)
+	}
+}
+func TestUncoveredFactionRunsIndependentScreen(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	ids := []int32{11729, 11735, 12427, 12587, 12640, 13404}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{}}
+	for i, id := range ids {
+		it := &pool.Item{Gear: &adapter.GearItem{Id: id}, UnsimulatedEffect: true}
+		if i != 0 {
+			f := adapter.Alliance
+			if i >= 3 {
+				f = adapter.Horde
+			}
+			it.Restrictions = []pool.Restriction{{Kind: pool.FactionRestriction, Faction: f}}
+		}
+		full.BySlot[slot] = append(full.BySlot[slot], it)
+	}
+	var start loadout
+	start[slot].ID = ids[0]
+	values := map[int32]float64{0: 40, ids[0]: 105, ids[1]: 100, ids[2]: 99, ids[3]: 92, ids[4]: 91.9, ids[5]: 91}
+	var control BuildSearch
+	for _, fast := range []bool{false, true} {
+		sim := &differentialSim{precise: func(g loadout) float64 { return values[g[slot].ID] }}
+		sim.score = sim.precise
+		e := fixtureEngine(t, full, nil)
+		e.sims = sim
+		e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+		if fast {
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+		}
+		if _, err := e.measure(start); err != nil {
+			t.Fatal(err)
+		}
+		swaps, err := e.alternatives(start, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := e.report("fixture", start, nil, swaps, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !fast {
+			control = report
+			continue
+		}
+		called := slices.ContainsFunc(sim.batches, func(batch []loadout) bool { return len(batch) == 3 && batch[0][slot].ID == ids[3] })
+		if !called || e.passCounts[0].ReusedFactions != 1 || !reflect.DeepEqual(control.Alternatives, report.Alternatives) {
+			t.Fatalf("independent Horde call=%t counters=%+v", called, e.passCounts)
+		}
+	}
+}
+func TestCutoffKeepsRowsAboveNoValueFloor(t *testing.T) { checkCutoffFloor(t) }
+
+func checkCutoffFloor(t *testing.T) {
+	t.Helper()
+	const slot adapter.ItemSlot = 0
+	values := map[int32]float64{0: 95, 11729: 100, 11735: 95.18, 12427: 95.16, 12587: 95.03}
+	estimates := map[int32]float64{0: 95, 11729: 100, 11735: 96.10, 12427: 96, 12587: 94.09}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{}}
+	for _, id := range []int32{11729, 11735, 12427, 12587} {
+		it := &pool.Item{Gear: &adapter.GearItem{Id: id}, UnsimulatedEffect: true, Sources: []adapter.ItemSource{{Category: adapter.SourceRaid}}}
+		full.BySlot[slot] = append(full.BySlot[slot], it)
+	}
+	var start loadout
+	start[slot].ID = 11729
+	for _, fast := range []bool{false, true} {
+		sim := &groupScreenSim{}
+		sim.precise = func(g loadout) float64 { return values[g[slot].ID] }
+		sim.error95 = func(g loadout) float64 {
+			if g[slot].ID == 11735 || g[slot].ID == 12427 {
+				return .19
+			}
+			return .001
+		}
+		sim.estimate = func(_ []loadout, g loadout) float64 {
+			estimate := estimates[g[slot].ID]
+			if math.Abs(estimate-sim.precise(g)) > sim.precise(g)*.01 || sim.error95(g) > sim.precise(g)*.002 {
+				t.Fatal("out-of-bounds scorer")
+			}
+			return estimate
+		}
+		e := fixtureEngine(t, full, nil)
+		e.sims = sim
+		e.cfg.TargetErrorPct = .2
+		e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}
+		if fast {
+			e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
+		}
+		if _, err := e.measure(start); err != nil {
+			t.Fatal(err)
+		}
+		swaps, err := e.alternatives(start, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := e.report("fixture", start, nil, swaps, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows := report.Alternatives[slot.String()]
+		if len(rows) != 1 || rows[0].Item.ID != 12587 {
+			t.Fatalf("fast=%t: got %d published rows, want 12587 at 95.03 above the 95 floor", fast, len(rows))
+		}
 	}
 }

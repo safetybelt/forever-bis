@@ -240,6 +240,7 @@
     "upstream_file": "ui/specs/shaman/elemental/defaults.siml"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "elemental_shaman",
   "talent_comparison": [
     {
@@ -398,6 +399,7 @@
       "rotation": {
         "upstream_file": "ui/specs/shaman/elemental/defaults.siml"
       },
+      "screened": false,
       "id": "elemental",
       "name": "Elemental",
       "purpose": "Use the default Elemental spell damage build.",

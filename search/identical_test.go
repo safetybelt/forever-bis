@@ -45,7 +45,7 @@ func TestIdenticalMemberSelection(t *testing.T) {
 	for i := range options {
 		options[i].Change = difference(options[i].Metrics, r.Best.Metrics)
 	}
-	e.publishSlot(&r, slot, items[0], options, piece{})
+	e.publishSlot(&r, slot, items[0], options, loadout{})
 	rows := r.Alternatives[slot.String()]
 	var ids []int32
 	for _, r := range rows {
@@ -261,7 +261,7 @@ func TestIdenticalGroupConsumesEveryEligibleQuota(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
 	e.selection = config.Alternatives{Top: 1, PerSource: 1}
 	r := BuildSearch{Alternatives: map[string][]Alternative{}}
-	e.publishSlot(&r, slot, nil, rows, piece{})
+	e.publishSlot(&r, slot, nil, rows, loadout{})
 	if got := r.Alternatives[slot.String()]; len(got) != 1 || got[0].Item.ID != 1 || len(got[0].Item.Identical) != 1 || got[0].Item.Identical[0].ID != 2 {
 		t.Fatalf("quota counted members separately: %+v", got)
 	}
@@ -278,7 +278,7 @@ func TestFiveDistinctAlternativesFillPanel(t *testing.T) {
 	}
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
 	r := BuildSearch{Alternatives: map[string][]Alternative{}}
-	e.publishSlot(&r, slot, nil, rows, piece{})
+	e.publishSlot(&r, slot, nil, rows, loadout{})
 	got := r.Alternatives[slot.String()]
 	if len(got) != 5 || len(got[0].Item.Identical) != 5 || got[4].Item.ID != 10 {
 		t.Fatalf("top five %+v", got)

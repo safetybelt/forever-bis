@@ -110,13 +110,13 @@ func newDaggerFixture(t *testing.T, tc daggerCase) daggerFixture {
 
 // Capture the comparison containing the ordinary main-hand-only candidate.
 // Neither individual hand screen on this dual-wield start includes it.
-func (f daggerFixture) search(t *testing.T, b config.TalentBuild, local bool) (*buildRun, []loadout) {
+func (f daggerFixture) search(t *testing.T, b config.TalentBuild) (*buildRun, []loadout) {
 	t.Helper()
 	e := f.e
 	sim := e.sims.(*alternativeSim)
 	sim.batches = nil
 	start := fromProto(b.Settings.Player.Equipment)
-	rows, err := e.searchRound(start, pool.Pool{}, 1, talentSearchMode(local), e.all.mutilateDaggers("rogue", b))
+	rows, err := e.searchRound(start, pool.Pool{}, 1, fullGearSearch, e.all.mutilateDaggers("rogue", b))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,52 +146,47 @@ func TestMutilateDaggerShortlist(t *testing.T) {
 		{name: "losing pair", pairScore: 90},
 		{name: "available outside pruning", pruned: true, pairScore: 120},
 	} {
-		for _, path := range []string{"full", "screened"} {
-			t.Run(tc.name+"/"+path, func(t *testing.T) {
-				f := newDaggerFixture(t, tc)
-				local := path == "screened"
-				combat := f.build
-				combat.ID, combat.Talents = "combat-sinister", config.Talents{}
-				control, ordinary := f.search(t, combat, local)
-				if slices.Contains(ordinary, f.weak) != tc.weak || slices.Contains(ordinary, f.preset) != tc.present {
-					t.Fatal("unexpected ordinary shortlist for preset or weaker pair")
-				}
-				if !tc.weak && !tc.present {
-					for _, g := range ordinary {
-						if g[adapter.MainHand].ID == f.preset[adapter.MainHand].ID && g[adapter.OffHand].ID == f.preset[adapter.OffHand].ID {
-							t.Fatal("ordinary comparison already contains two daggers")
-						}
+		t.Run(tc.name, func(t *testing.T) {
+			f := newDaggerFixture(t, tc)
+			combat := f.build
+			combat.ID, combat.Talents = "combat-sinister", config.Talents{}
+			control, ordinary := f.search(t, combat)
+			if slices.Contains(ordinary, f.weak) != tc.weak || slices.Contains(ordinary, f.preset) != tc.present {
+				t.Fatal("unexpected ordinary shortlist for preset or weaker pair")
+			}
+			if !tc.weak && !tc.present {
+				for _, g := range ordinary {
+					if g[adapter.MainHand].ID == f.preset[adapter.MainHand].ID && g[adapter.OffHand].ID == f.preset[adapter.OffHand].ID {
+						t.Fatal("ordinary comparison already contains two daggers")
 					}
 				}
-				want := slices.Clone(ordinary)
-				wantWinner := control.best
-				if !tc.illegal && !tc.unavailable {
-					if !tc.present {
-						want = append(want, f.preset)
-						if !local {
-							second := f.preset
-							second[0] = f.otherHead
-							want = append(want, second)
-						}
-					}
-					if tc.pairScore > 100 {
-						wantWinner = f.preset
-					}
+			}
+			want := slices.Clone(ordinary)
+			wantWinner := control.best
+			if !tc.illegal && !tc.unavailable {
+				if !tc.present {
+					want = append(want, f.preset)
+					second := f.preset
+					second[0] = f.otherHead
+					want = append(want, second)
 				}
-				run, batch := f.search(t, f.build, local)
-				if len(batch) != len(want) {
-					t.Errorf("ranked %d candidates, want %d (ordinary %d)", len(batch), len(want), len(ordinary))
+				if tc.pairScore > 100 {
+					wantWinner = f.preset
 				}
-				for _, g := range want {
-					if !slices.Contains(batch, g) {
-						t.Errorf("missing ranked MH %v OH %v on head %v", g[adapter.MainHand], g[adapter.OffHand], g[0])
-					}
+			}
+			run, batch := f.search(t, f.build)
+			if len(batch) != len(want) {
+				t.Errorf("ranked %d candidates, want %d (ordinary %d)", len(batch), len(want), len(ordinary))
+			}
+			for _, g := range want {
+				if !slices.Contains(batch, g) {
+					t.Errorf("missing ranked MH %v OH %v on head %v", g[adapter.MainHand], g[adapter.OffHand], g[0])
 				}
-				if run.best != wantWinner {
-					t.Errorf("winner %.0f DPS, want %.0f", run.report.Best.Metrics.DPS.Mean, f.e.sims.(*alternativeSim).score(wantWinner))
-				}
-			})
-		}
+			}
+			if run.best != wantWinner {
+				t.Errorf("winner %.0f DPS, want %.0f", run.report.Best.Metrics.DPS.Mean, f.e.sims.(*alternativeSim).score(wantWinner))
+			}
+		})
 	}
 }
 
@@ -354,18 +349,5 @@ func TestMutilateSingleHandConflictOnStart(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestMutilateScreenedPromotion(t *testing.T) {
-	f := newDaggerFixture(t, daggerCase{weak: true, pairScore: 120})
-	var calls []bool
-	run, err := searchScreenedBuild(f.build, f.start.equipment(), Metrics{DPS: adapter.Estimate{Mean: 115, Error95: .5}}, func(b config.TalentBuild, local bool) (*buildRun, error) {
-		calls = append(calls, local)
-		result, _ := f.search(t, b, local)
-		return result, nil
-	})
-	if err != nil || !slices.Equal(calls, []bool{true, false}) || run.report.Screened || run.best != f.preset {
-		t.Fatalf("promotion search calls %v, error %v", calls, err)
 	}
 }

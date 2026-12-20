@@ -24,11 +24,10 @@ test("one-spec replay compares independently assembled trees and checks every wa
         mkdirSync(output,{recursive:true});
         const hit = !work.startsWith(join(root,"initial")) && fault !== "miss";
         save(join(work,"calls.jsonl"),{stage:"search",hit,iterations:hit?0:100});
-        if (task.kind==="screen") save(join(output,"screen.json"),{leader:"fire",full:["fire"],local:["frost"]});
         if (task.kind==="build" || task.kind==="race") save(join(output,"snapshot.json"),{
-          metrics:{dps:{Mean:task.local?101:100}},bonuses:task.local?["test"]:[],challenger_race:task.local?9:0});
+          metrics:{dps:{Mean:(task.build==="frost" && task.kind==="build")?101:100}},bonuses:(task.build==="frost" && task.kind==="build")?["test"]:[],challenger_race:(task.build==="frost" && task.kind==="build")?9:0});
       } else if (command === "-compose") {
-        assert.ok(existsSync(join(arg("-targets"),"mage-screen/winner.json")));
+        assert.ok(existsSync(join(arg("-targets"),"mage-fire-build/winner.json")));
         assert.ok(existsSync(join(arg("-targets"),"mage-frost-race-9/winner.json")));
       } else {
         assert.equal(command,"-assemble");
@@ -40,9 +39,9 @@ test("one-spec replay compares independently assembled trees and checks every wa
       }
     }
     replaySpec(root,scenario,"frozen","commit",bis);
-    assert.deepEqual(jobs,Array(3).fill(["screen","build","build","bonus","race","fixed","fixed"]).flat());
+    assert.deepEqual(jobs,Array(3).fill(["build","build","bonus","race","fixed","fixed"]).flat());
   }
   replay("success");
-  assert.throws(()=>replay("miss"),/Expected a measured cache replay for mage-screen/);
+  assert.throws(()=>replay("miss"),/Expected a measured cache replay for mage-fire-build/);
   assert.throws(()=>replay("changed"),/Replay changed: dps.json/);
 });

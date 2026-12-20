@@ -1033,6 +1033,7 @@
     "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
   },
   "schema_version": 8,
+  "screened": false,
   "spec": "protection_warrior",
   "stat_weights": {
     "tmi": {
@@ -1198,6 +1199,7 @@
       "rotation": {
         "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
       },
+      "screened": false,
       "id": "balanced",
       "name": "Balanced",
       "purpose": "Balance threat generation with mitigation.",
@@ -2593,6 +2595,7 @@
       "rotation": {
         "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
       },
+      "screened": false,
       "id": "offensive",
       "name": "Offensive",
       "purpose": "Trade defensive talents for more threat.",

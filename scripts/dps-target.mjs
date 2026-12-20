@@ -48,7 +48,7 @@ export function run(simulate = spawnSync) {
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
   const expected=audit?.targets.find(row=>row.id===id);
   if (!existsSync(join(reports,"output","done"))) {
-    if (t.kind === "fixed") {
+    if (t.kind === "fixed" || t.kind === "audit") {
       const input = join(reports,"input");
       mkdirSync(input,{recursive:true});
       for (const name of readdirSync(winners)) {
@@ -72,6 +72,7 @@ export function run(simulate = spawnSync) {
     const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
     const args = publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
+    if (publish && t.kind==="audit" && t.spec==="dps_warrior" && !hasPublishedArmsReplay()) args.push("-replay-arms-weapons");
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
         SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
@@ -82,24 +83,12 @@ export function run(simulate = spawnSync) {
   }
   writeFileSync(join(state,"complete"),id);
   const dir = join(reports,"output");
-  if (t.kind === "screen") {
-    const screen = json(join(dir,"screen.json"));
-    out("full",screen.full.map(build=>({spec:t.spec,build,kind:"build",leader:build===screen.leader})));
-    out("local",(screen.local || []).map(build=>({spec:t.spec,build,kind:"build",local:true})));
-    out("leader",screen.leader);
-  }
   if (t.kind === "build" || t.kind === "race") {
     const snap = json(join(dir,"snapshot.json"));
     const active=new Set(snap.bonuses || []);
     for (const row of audit?.targets || []) if (row.kind==="bonus" && row.input===id) active.add(row.bonus);
     const children=[...active].map(bonus=>({spec:t.spec,build:t.build,kind:"bonus",input:id,bonus}));
     out("bonuses",children);
-    if (t.kind === "build") {
-      const races = new Set();
-      for (const row of audit?.targets || []) if (row.kind==="race" && row.input===id) races.add(row.race);
-      if (t.leader && snap.challenger_race) races.add(snap.challenger_race);
-      children.push(...[...races].map(referenceRace=>({spec:t.spec,build:t.build,kind:"race",input:id,referenceRace})));
-    }
     writeFileSync(join(dir,"children.json"), JSON.stringify(children.map(taskID)));
     out("children",children);
   }
@@ -134,6 +123,24 @@ function collect() {
   out("incomplete",existsSync(join(reports,"incomplete")));
 }
 
+function hasPublishedArmsReplay() {
+  return readdirSync("results/runs").some(run=>{
+    const path=join("results/runs",run,"audit.json");
+    return existsSync(path) && json(path).some(a=>a.weapon_replay);
+  });
+}
+
+export function buildTasks(scenario, targets) {
+  const tasks = scenario.builds.map(({id})=>({kind:"build",spec:scenario.spec,build:id}));
+  const seconds = task => targets[taskID(task)]?.runner_seconds ?? -1;
+  return tasks.sort((a,b)=>seconds(b)-seconds(a));
+}
+
+function plan() {
+  const scenario = json("config/scenarios/"+env.SPEC+".json");
+  out("full", buildTasks(scenario, json("results/run.json").targets ?? {}));
+}
+
 function select() {
   const spec = env.SPEC;
   const tasks = JSON.parse(env.BUILDS);
@@ -143,27 +150,24 @@ function select() {
     return existsSync(path) ? {task:t,snap:json(path),children:json(join(dir,"children.json"))} : null;
   });
   if (!rows.length || rows.some(r=>!r)) return;
-  rows.sort((a,b)=>b.snap.metrics.dps.Mean-a.snap.metrics.dps.Mean);
+  const scenario=json("config/scenarios/"+spec+".json");
+  const order=scenario.builds.map(b=>b.id);
+  rows.sort((a,b)=>b.snap.metrics.dps.Mean-a.snap.metrics.dps.Mean || order.indexOf(a.task.build)-order.indexOf(b.task.build));
   const best = rows[0];
   if (env.PUBLISH === "true") {
-    const scenario=json("config/scenarios/"+spec+".json");
     const profile=json("config/fight_profiles.json")[scenario.fight_profile];
     out("fixed",profile.fixed_tier_seconds.map(duration=>({spec,kind:"fixed",duration})));
   }
   out("best",taskID(best.task));
   out("complete",true);
-  const lead = rows.find(r=>r.task.leader);
   const races = [];
-  if (lead && best!==lead && best.snap.challenger_race) {
-    const id = {spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race};
-    const raceID = taskID(id);
-    const scheduled = rows.some(row => row.children.includes(raceID));
-    if (!scheduled && !existsSync(join(winners,outputName(raceID),"done"))) races.push(id);
+  if (best.snap.challenger_race) {
+    races.push({spec,build:best.snap.build,kind:"race",input:taskID(best.task),referenceRace:best.snap.challenger_race});
   }
   out("races",races);
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const commands = {restore,run,collect,select,measure,identify:()=>{out("id",taskID(task()));}};
+  const commands = {plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task()));}};
   commands[process.argv[2]]();
 }

@@ -18,6 +18,7 @@ import (
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
+	ReplayWeapons bool `json:"-"`
 	Duration      int
 	Kind          string
 	Spec          string
@@ -25,12 +26,13 @@ type Target struct {
 	Bonus         string
 	Checkpoint    string
 	ReferenceRace adapter.Race
-	Local         bool
 }
 
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	BestPair           *adapter.EquipmentSpec              `json:"best_pair,omitempty"`
+	OpeningPair        *adapter.EquipmentSpec              `json:"opening_pair,omitempty"`
 	AlternativesPasses []AlternativesPassCounts            `json:"alternatives_passes,omitempty"`
 	StatWeights        StatWeights                         `json:"stat_weights,omitempty"`
 	Fight              *FightView                          `json:"fight,omitempty"`
@@ -40,7 +42,7 @@ type targetSnapshot struct {
 	EffectFloors       map[adapter.ItemSlot][]prune.Floor  `json:"effect_screen_floors,omitempty"`
 	EffectPass         map[adapter.ItemSlot]map[int32]bool `json:"effect_pass,omitempty"`
 	SearchFingerprint  string                              `json:"search_fingerprint,omitempty"`
-	Screened           bool                                `json:"screened,omitempty"`
+	Screened           bool                                `json:"screened"`
 	Races              []RaceResult                        `json:"races,omitempty"`
 	Iterations         []float64                           `json:"dps_iterations"`
 	Breaking           map[string]*adapter.EquipmentSpec   `json:"breaking_swaps"`
@@ -59,6 +61,12 @@ type targetSnapshot struct {
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
 	out := targetSnapshot{AlternativesPasses: r.passCounts, StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
+	if r.bestPair[adapter.OffHand].ID != 0 {
+		out.BestPair = r.bestPair.equipment()
+	}
+	if r.openingPair[adapter.OffHand].ID != 0 {
+		out.OpeningPair = r.openingPair.equipment()
+	}
 	for _, round := range r.pruning {
 		out.Pruning = append(out.Pruning, round.Counts)
 		if round.Gear != nil {
@@ -149,6 +157,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 	policy := s.Policy
 	if exhaustive {
 		c.Ranking.TargetErrorPct = policy.Exhaustive.TargetErrorPct
+		s.OpeningPolicy = policy
 		s.Policy = nil
 	}
 	bi := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == task.Build })
@@ -171,6 +180,9 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
 	var run *buildRun
+	if task.Kind == "audit" {
+		return runSearchAudit(s, all, c.Ranking, dir, sims, task.ReplayWeapons)
+	}
 	if task.Kind == "fixed" {
 		adapter.SimulationStage(fmt.Sprintf("fixed %d seconds", task.Duration))
 		result, err := composeCanonical(s, filepath.Join(dir, "input"))
@@ -191,22 +203,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		return err
 	}
 	fingerprint = fmt.Sprintf("%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
-	if task.Kind == "screen" {
-		screen, err := screenBuilds(s, all, c.Ranking, sims)
-		if err != nil {
-			return err
-		}
-		var full, local []string
-		for _, idx := range screen.order {
-			if screen.screened[idx] {
-				local = append(local, s.Builds[idx].ID)
-			} else {
-				full = append(full, s.Builds[idx].ID)
-			}
-		}
-		return saveTarget(dir, "screen.json", map[string]any{"leader": s.Builds[screen.order[0]].ID, "full": full, "local": local})
-	}
-	if task.Kind == "build" && !task.Local {
+	if task.Kind == "build" {
 		run, err = searchBuild(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
@@ -220,17 +217,10 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 		if snap.SearchFingerprint != "" && snap.SearchFingerprint != fingerprint {
 			return fmt.Errorf("saved target has different search settings; run the full build again")
 		}
-		if snap.Spec != s.Spec || (snap.Build != b.ID && !task.Local) || snap.Gear == nil {
+		if snap.Spec != s.Spec || snap.Build != b.ID || snap.Gear == nil {
 			return fmt.Errorf("unexpected input snapshot for %+v", task)
 		}
 		switch task.Kind {
-		case "build":
-			run, err = searchScreenedBuild(b, snap.Gear, snap.Metrics, func(build config.TalentBuild, local bool) (*buildRun, error) {
-				return searchBuild(s, build, s.DefaultRace, all, c.Pruning, c.Ranking, sims, talentSearchMode(local))
-			})
-			if err != nil {
-				return err
-			}
 		case "bonus":
 			adapter.SimulationStage("set bonus")
 			base := pb.CloneOf(b.Settings)
