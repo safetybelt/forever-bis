@@ -284,3 +284,51 @@ func TestLocalSearchFindsKnockOnSwap(t *testing.T) {
 		t.Fatalf("knock-on swap missed: %v, %v", rows, err)
 	}
 }
+
+func TestExhaustiveRefineRequiresIncreasingFullSampleMean(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	items := []*pool.Item{
+		{Gear: &adapter.GearItem{Id: 11729, Name: "A"}},
+		{Gear: &adapter.GearItem{Id: 12427, Name: "B"}},
+		{Gear: &adapter.GearItem{Id: 12640, Name: "C"}},
+	}
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}
+	e := fixtureEngine(t, full, nil)
+	setSamples := func(item *pool.Item, blocks ...float64) loadout {
+		var g loadout
+		g[slot].ItemKey = item.Key()
+		var samples []float64
+		var sum float64
+		for _, value := range blocks {
+			samples = append(samples, slices.Repeat([]float64{value}, 500)...)
+			sum += 500 * value
+		}
+		e.measured[g] = measurement{metrics: Metrics{
+			scenario: "cycle", iterations: samples,
+			DPS: adapter.Estimate{Mean: sum / float64(len(samples)), Samples: int32(len(samples))},
+		}}
+		return g
+	}
+	refine := func(start, want loadout) {
+		t.Helper()
+		got, _, err := e.refine([]contender{{start, e.measured[start].metrics.DPS.Mean}})
+		if err != nil || got != want {
+			t.Fatalf("from %v got %v, want %v: %v", start[slot], got[slot], want[slot], err)
+		}
+	}
+
+	a := setSamples(items[0], 100, 100)
+	b := setSamples(items[1], 104, 104, 98)
+	c := setSamples(items[2], 99, 99, 120, 82)
+	// Check the closing edge on its own first, so a regression fails
+	// immediately instead of hanging the test in the three-item loop.
+	e.selected.BySlot = map[adapter.ItemSlot][]*pool.Item{slot: {items[0], items[2]}}
+	refine(c, c) // A wins the shared prefix but ties C's full mean.
+	setSamples(items[2], 99, 99, 120, 100)
+	refine(c, c) // A's full mean is now lower.
+	if !e.beats(b, a) || !e.beats(c, b) || !e.beats(a, c) {
+		t.Fatal("expected significant paired wins B over A, C over B and A over C")
+	}
+	e.selected = full
+	refine(a, c)
+}

@@ -640,7 +640,9 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 			return loadout{}, nil, err
 		}
 		best := promotion.best
-		if best.score == 0 {
+		// Paired wins on different sample prefixes can cycle. Exhaustive
+		// refine has no round cap, so its full-sample mean must rise.
+		if best.score == 0 || (e.policy == nil && best.score <= base.metrics.DPS.Mean) {
 			return winner, swaps, nil
 		}
 		if e.policy != nil && round >= e.policy.Search.RefineRounds {
