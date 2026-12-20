@@ -597,7 +597,7 @@
       ]
     }
   ],
-  "schema_version": 7,
+  "schema_version": 8,
   "dps": {
     "profile_version": "raid-v3",
     "duration_seconds": 300,

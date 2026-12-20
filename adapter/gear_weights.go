@@ -14,7 +14,20 @@ type GearWeights struct {
 }
 
 type MetricWeights struct {
-	DPS, TPS, TMI GearWeights
+	DPS, TPS, TMI                GearWeights
+	DPSStdev, TPSStdev, TMIStdev GearWeights
+	StatsToWeigh                 []proto.Stat
+	PseudoStatsToWeigh           []proto.PseudoStat
+	convertedDodge               bool
+}
+
+// WeightedPseudoStats includes the flat dodge weight derived from dodge rating
+// when gear supplies it, in addition to the pseudo-stats upstream weighed directly.
+func (w MetricWeights) WeightedPseudoStats() []proto.PseudoStat {
+	if w.convertedDodge {
+		return append(slices.Clip(w.PseudoStatsToWeigh), proto.PseudoStat_PseudoStatDodgePercent)
+	}
+	return w.PseudoStatsToWeigh
 }
 
 // MeasureGearWeights scores the supplied stat space at the player's current
@@ -43,16 +56,19 @@ func MeasureGearWeights(scenarioID string, settings *Settings, iterations int32,
 			return MetricWeights{}, err
 		}
 	}
-	var weights MetricWeights
+	weights := MetricWeights{StatsToWeigh: req.StatsToWeigh, PseudoStatsToWeigh: req.PseudoStatsToWeigh, convertedDodge: dodge}
 	for _, metric := range []struct {
 		target *GearWeights
 		values *proto.UnitStats
 	}{
 		{&weights.DPS, result.GetDps().GetWeights()},
+		{&weights.DPSStdev, result.GetDps().GetWeightsStdev()},
 		{&weights.TPS, result.GetTps().GetWeights()},
+		{&weights.TPSStdev, result.GetTps().GetWeightsStdev()},
 		{&weights.TMI, result.GetTmi().GetWeights()},
+		{&weights.TMIStdev, result.GetTmi().GetWeightsStdev()},
 	} {
-		if metric.values == nil {
+		if len(metric.values.GetStats()) != len(proto.Stat_name) || len(metric.values.GetPseudoStats()) != len(proto.PseudoStat_name) {
 			return MetricWeights{}, fmt.Errorf("stat weights: incomplete result")
 		}
 		*metric.target = GearWeights{Stats: metric.values.GetStats(), PseudoStats: metric.values.GetPseudoStats()}

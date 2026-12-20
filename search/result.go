@@ -235,7 +235,31 @@ type BuildComparison struct {
 	Races            []RaceResult               `json:"race_comparison"`
 }
 
+type StatWeight struct {
+	Weight float64 `json:"weight"`
+	Error  float64 `json:"error"`
+}
+type StatWeights map[string]map[string]StatWeight
+
+func buildStatWeights(w adapter.MetricWeights, role config.Role) StatWeights {
+	metric := func(values, errors adapter.GearWeights) map[string]StatWeight {
+		out := make(map[string]StatWeight)
+		for _, stat := range w.StatsToWeigh {
+			out[stat.String()] = StatWeight{values.Stats[stat], errors.Stats[stat]}
+		}
+		for _, stat := range w.WeightedPseudoStats() {
+			out[stat.String()] = StatWeight{values.PseudoStats[stat], errors.PseudoStats[stat]}
+		}
+		return out
+	}
+	if role == config.Tank {
+		return StatWeights{"tps": metric(w.TPS, w.TPSStdev), "tmi": metric(w.TMI, w.TMIStdev)}
+	}
+	return StatWeights{"dps": metric(w.DPS, w.DPSStdev)}
+}
+
 type BuildResult struct {
+	StatWeights StatWeights `json:"stat_weights,omitempty"`
 	*BuildComparison
 	config.BuildDetails
 	Without  []WithoutBonus `json:"without_bonus,omitempty"`
@@ -261,6 +285,7 @@ type AlternativeSlot struct {
 }
 
 type BuildSearch struct {
+	StatWeights      StatWeights `json:"stat_weights,omitempty"`
 	checks           []Check
 	AlternativeSlots map[string]AlternativeSlot `json:"alternative_slots"`
 	Screened         bool                       `json:"screened,omitempty"`

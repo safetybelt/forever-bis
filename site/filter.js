@@ -128,6 +128,7 @@ function setupGear() {
     return { chip, fields, members, selected: members[0] };
   });
 
+  const groupByChip = new Map(groups.map((group) => [group.chip, group]));
   const segments = document.querySelector(".segments");
   segments.hidden = false;
   faction.closest("label").hidden = true;
@@ -196,9 +197,12 @@ function setupGear() {
           ? group.dataset.matches === "true"
           : row.dataset.sources.split(" ").some(includesSource);
         const stat = row.lastElementChild.firstElementChild;
-        if (stat.attributes.length) {
-          if (!stat.hasAttribute("data-original")) stat.dataset.original = stat.textContent;
-          stat.textContent = stat.dataset[view.toLowerCase()] ?? stat.dataset.original;
+        if (stat.attributes.length || group) {
+          const key = view.toLowerCase();
+          if (!stat.hasAttribute("data-original")) stat.dataset.original = stat.innerHTML;
+          const member = groupByChip.get(group)?.selected?.element.dataset;
+          const html = member?.[key] ?? member?.stats ?? stat.dataset[key] ?? stat.dataset.original;
+          if (stat.innerHTML !== html) stat.innerHTML = html;
         }
         row.hidden =
           sourcesOn.length === 0 ||

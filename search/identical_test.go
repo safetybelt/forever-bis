@@ -22,7 +22,7 @@ func TestIdenticalMemberSelection(t *testing.T) {
 	var items []*pool.Item
 	var options []Alternative
 	add := func(id, suffix int32, score float64, source adapter.SourceCategory, restrictions []pool.Restriction, weapon string) Item {
-		i := Item{ID: id, SuffixID: suffix, Slot: slot.String(), WeaponType: weapon, Sources: []adapter.ItemSource{{Category: source}}, Restrictions: restrictions}
+		i := Item{Stats: map[string]float64{"StatStrength": float64(id)}, Weapon: &Weapon{Speed: 2, MinDamage: float64(id), MaxDamage: 20}, ID: id, SuffixID: suffix, Slot: slot.String(), WeaponType: weapon, Sources: []adapter.ItemSource{{Category: source}}, Restrictions: restrictions}
 		items = append(items, &pool.Item{Gear: &adapter.GearItem{Id: id}, SuffixID: suffix, Sources: i.Sources, Restrictions: restrictions})
 		options = append(options, Alternative{Item: i, Metrics: Metrics{DPS: adapter.Estimate{Mean: score}}})
 		return i
@@ -56,6 +56,11 @@ func TestIdenticalMemberSelection(t *testing.T) {
 	}
 	if rows[0].Item.SuffixID != 1 || !reflect.DeepEqual(rows[0].Item.Identical, []IdenticalItem{member(options[2].Item), member(options[1].Item), member(options[3].Item)}) {
 		t.Fatalf("representative or sorted members: %+v", rows[0].Item)
+	}
+	for _, m := range append(slices.Clone(rows[0].Item.Identical), r.Best.Gear[0].Identical...) {
+		if m.Stats["StatStrength"] != float64(m.ID) || m.Weapon == nil || m.Weapon.MinDamage != float64(m.ID) {
+			t.Fatalf("member lacks its own stats or weapon: %+v", m)
+		}
 	}
 	if best := r.Best.Gear[0]; best.ID != 1 || len(best.Identical) != 1 || best.Identical[0].ID != 7 {
 		t.Fatalf("BiS %+v", best)

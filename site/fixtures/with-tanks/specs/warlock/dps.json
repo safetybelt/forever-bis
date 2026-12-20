@@ -239,7 +239,7 @@
   "rotation": {
     "upstream_file": "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
   },
-  "schema_version": 7,
+  "schema_version": 8,
   "spec": "warlock",
   "talent_comparison": [
     {

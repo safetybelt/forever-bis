@@ -166,13 +166,13 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 		return nil, err
 	}
 	winner, bestBuild := searches[bestIndex], s.Builds[bestIndex]
-	result.BuildSearch = winner.report
-	for i, b := range s.Builds {
-		result.addBuild(b, searches[i].report)
-	}
 	races, bestRace, challenger, err := winner.compareRaces(s, pc)
 	if err != nil {
 		return nil, err
+	}
+	result.BuildSearch = winner.report
+	for i, b := range s.Builds {
+		result.addBuild(b, searches[i].report)
 	}
 	result.Races = races
 	if bestRace != s.DefaultRace {
@@ -200,6 +200,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 				change := difference(races[j].Gear.Metrics, result.Best.Metrics)
 				races[j].ChangeFromBiS = &change
 			}
+			result.Builds[i].StatWeights = run.report.StatWeights
 			result.Builds[i].BuildComparison = &BuildComparison{Alternatives: run.report.Alternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
 		}
 		for _, duration := range s.FixedTierSeconds {
@@ -273,7 +274,7 @@ func rerunRace(s config.Scenario, build config.TalentBuild, race adapter.Race, g
 	return searchBuild(s, build, race, all, pc, rc, sims, challengerGearSearch)
 }
 
-func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, loadout, error) {
+func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning, role config.Role) (Set, loadout, error) {
 	e := winner.engine
 	e.base = pb.CloneOf(e.base)
 	e.base.Player.Race = race
@@ -285,6 +286,9 @@ func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, load
 	if err != nil {
 		return Set{}, loadout{}, err
 	}
+	if race == winner.base.Player.Race {
+		winner.report.StatWeights = buildStatWeights(w, role)
+	}
 	e.weights = w.DPS
 	row, err := e.optimize(winner.best, nil)
 	if err != nil {
@@ -295,7 +299,7 @@ func (winner *buildRun) raceSet(race adapter.Race, pc config.Pruning) (Set, load
 }
 
 func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]RaceResult, adapter.Race, loadout, error) {
-	baseline, baselineGear, err := winner.raceSet(s.DefaultRace, pc)
+	baseline, baselineGear, err := winner.raceSet(s.DefaultRace, pc, s.Role)
 	if err != nil {
 		return nil, 0, loadout{}, err
 	}
@@ -306,7 +310,7 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 	for _, race := range s.EligibleRaces {
 		set, gear := baseline, baselineGear
 		if race != s.DefaultRace {
-			set, gear, err = winner.raceSet(race, pc)
+			set, gear, err = winner.raceSet(race, pc, s.Role)
 			if err != nil {
 				return nil, 0, loadout{}, err
 			}
@@ -331,5 +335,5 @@ func (r *Result) addBuild(b config.TalentBuild, report BuildSearch) {
 	if b.ID == r.Build {
 		r.BuildDetails = b.BuildDetails
 	}
-	r.Builds = append(r.Builds, BuildResult{BuildDetails: b.BuildDetails, ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: report.Best, Screened: report.Screened, Without: report.Without, Change: difference(report.Best.Metrics, r.Best.Metrics)})
+	r.Builds = append(r.Builds, BuildResult{StatWeights: report.StatWeights, BuildDetails: b.BuildDetails, ID: b.ID, Name: b.Name, Purpose: b.Purpose, Best: report.Best, Screened: report.Screened, Without: report.Without, Change: difference(report.Best.Metrics, r.Best.Metrics)})
 }

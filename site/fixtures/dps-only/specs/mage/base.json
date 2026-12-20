@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "source": "presets",
   "upstream_files": [
     "ui/specs/mage/dps/gear_sets/preraid.gear.json",

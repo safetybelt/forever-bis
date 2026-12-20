@@ -78,10 +78,10 @@ func TestSiteFixtures(t *testing.T) {
 				}
 				if scenario.Spec == "rogue" {
 					best := &r.Best.Gear[0]
-					best.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 23, Name: "Outrider Crown", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourcePvP}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					best.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, Stats: map[string]float64{"StatStamina": 14}, ID: 23, Name: "Outrider Crown", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourcePvP}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					row := *r.Restricted[0].Best
 					row.Item.Name = "Keeper Cap"
-					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
+					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, Stats: map[string]float64{"StatStamina": 18}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					r.Alternatives[best.Slot] = []search.Alternative{row}
 				}
 				if scenario.Spec == "mage" || scenario.Spec == "protection_warrior" {
@@ -102,6 +102,18 @@ func TestSiteFixtures(t *testing.T) {
 								},
 							})
 						}
+					}
+				}
+				if scenario.Spec == "rogue" || scenario.Spec == "mage" {
+					r.StatWeights = search.StatWeights{"dps": {"StatStamina": {Weight: 2, Error: .1}, "StatCritRating": {Weight: 1, Error: 1}, "StatArmor": {Weight: -1}, "StatStrength": {Weight: 1}, "PseudoStatMainHandDps": {Weight: 3}, "PseudoStatOffHandDps": {Weight: 1}, "PseudoStatRangedDps": {Weight: .5}}}
+				}
+				if scenario.Role == config.Tank {
+					r.StatWeights = search.StatWeights{"tps": {"StatStrength": {Weight: 2, Error: .2}}, "tmi": {"StatStamina": {Weight: -2, Error: .3}}}
+				}
+				for i := range r.Builds {
+					r.Builds[i].StatWeights = r.StatWeights
+					if scenario.Spec == "mage" && r.Builds[i].ID != r.Build {
+						r.Builds[i].StatWeights = search.StatWeights{"dps": {"StatCritRating": {Weight: 2}}}
 					}
 				}
 				applyFixtureBuilds(t, &r, scenario)
@@ -224,6 +236,7 @@ func enrichMageFixture(r *search.Result, updated bool) {
 		row.Item = fixtureItem(int32(100+i), 0)
 		row.Item.Quality = []string{"poor", "common", "uncommon", "legendary", "artifact", "heirloom"}[i]
 		if i == 0 {
+			row.Item.Stats = map[string]float64{"StatStamina": 15, "StatCritRating": 8}
 			row.Item.Icon = ""
 		}
 		if i == 1 {

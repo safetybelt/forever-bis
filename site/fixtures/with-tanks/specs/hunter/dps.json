@@ -239,7 +239,7 @@
   "rotation": {
     "upstream_file": "ui/specs/hunter/dps/apls/default.apl.siml"
   },
-  "schema_version": 7,
+  "schema_version": 8,
   "spec": "hunter",
   "talent_comparison": [
     {

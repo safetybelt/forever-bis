@@ -225,10 +225,38 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
   },
-  "schema_version": 7,
+  "schema_version": 8,
   "spec": "feral_bear_druid",
+  "stat_weights": {
+    "tmi": {
+      "StatStamina": {
+        "weight": -2,
+        "error": 0.3
+      }
+    },
+    "tps": {
+      "StatStrength": {
+        "weight": 2,
+        "error": 0.2
+      }
+    }
+  },
   "talent_comparison": [
     {
+      "stat_weights": {
+        "tmi": {
+          "StatStamina": {
+            "weight": -2,
+            "error": 0.3
+          }
+        },
+        "tps": {
+          "StatStrength": {
+            "weight": 2,
+            "error": 0.2
+          }
+        }
+      },
       "talents": {
         "string": "-50230332123110125511-055",
         "trees": [

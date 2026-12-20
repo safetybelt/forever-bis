@@ -69,6 +69,8 @@
       "required": ["id", "name", "sources", "restrictions"],
       "dependentRequired": {"random_suffix_id": ["suffix_name"], "suffix_name": ["random_suffix_id"]},
       "properties": {
+        "stats": {"$ref":"#/$defs/item/properties/stats"},
+        "weapon": {"$ref":"#/$defs/item/properties/weapon"},
         "unsimulated_effect": {"type": "boolean"},
         "new_item": {"type": "boolean"},
         "id": {"type": "integer", "minimum": 1},

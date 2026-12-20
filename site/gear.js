@@ -91,7 +91,7 @@ function choice(item, field) {
   const html = choiceFields[field](item);
   return item.identical?.length ? `<span data-choice=${field}>${html}</span>` : html;
 }
-function identicalChip(item) {
+function identicalChip(item, statAttributes = () => "") {
   if (!item.identical?.length) return "";
   const type = (m) =>
     m.weapon_type === "WeaponTypeFist"
@@ -105,7 +105,7 @@ function identicalChip(item) {
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li${memberSides(m)}>${itemName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
+        `<li${memberSides(m)}${statAttributes(m)}>${itemName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
     )}</ul></details>`;
 }
 function objectiveLoss(row, objective) {
@@ -113,24 +113,40 @@ function objectiveLoss(row, objective) {
     ? 0
     : Math.max(0, (objective === "tmi" ? 1 : -1) * row.change[`${objective}_pct`]);
 }
-function alternative({ row, sides, visible, pinned, rank }, references, objective, mana) {
+function alternative({ row, sides, visible, pinned, rank }, references, objective, mana, build) {
   const i = row.item,
     c = row.change;
   const items = handOrder(row);
-  const stats = (view) =>
-    statChanges(
-      items,
-      row.paired_with || row.replaces_off_hand ? view.hands : [view.reference].filter(Boolean),
+  function differences(member, ref) {
+    const gear =
+      member === i ? items : items.map((item) => (item === i ? { ...member, slot: i.slot } : item));
+    return statChanges(
+      gear,
+      row.paired_with || row.replaces_off_hand ? ref.hands : [ref.reference].filter(Boolean),
+      build.stat_weights,
+      objective,
+      build.best.metrics,
     );
-  const baseStats = stats(references.Any);
-  let variants = "";
-  const duplicates = [];
-  for (const [view, ref] of Object.entries(references)) {
-    if (ref.item && members(i).some((m) => sameItem(m, ref.item))) duplicates.push(view);
-    if (view === "Any") continue;
-    const difference = stats(ref);
-    if (difference !== baseStats) variants += ` data-${view.toLowerCase()}="${difference}"`;
   }
+  const defaults = Object.fromEntries(
+    Object.entries(references).map(([view, ref]) => [view, differences(i, ref)]),
+  );
+  const attr = (key, html) => ` data-${key.toLowerCase()}="${escapeHtml(html)}"`;
+  function variants(member) {
+    const base = member === i ? defaults.Any : differences(member, references.Any);
+    const custom = base !== defaults.Any;
+    let attrs = custom ? attr("stats", base) : "";
+    for (const [view, ref] of Object.entries(references)) {
+      if (view === "Any") continue;
+      const html = member === i ? defaults[view] : differences(member, ref);
+      const fallback = member === i || custom ? base : defaults[view];
+      if (html !== fallback) attrs += attr(view, html);
+    }
+    return attrs;
+  }
+  const duplicates = Object.entries(references)
+    .filter(([, ref]) => ref.item && members(i).some((m) => sameItem(m, ref.item)))
+    .map(([view]) => view);
   const exclude = duplicates.length ? ` data-equips="${duplicates.join(" ")}"` : "";
   const label = (item, html) =>
     html && row.paired_with ? `${item === i ? choice(i, "link") : itemLink(item)} · ${html}` : html;
@@ -143,7 +159,11 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
     .join("<br>");
   const name =
     items
-      .map((item) => (item === i ? choice(i, "name") + identicalChip(i) : itemName(item)))
+      .map((item) =>
+        item === i
+          ? choice(i, "name") + identicalChip(i, (m) => (m === i ? "" : variants(m)))
+          : itemName(item),
+      )
       .join(" + ") + (row.replaces_off_hand ? "<small>Two-hander, replaces off hand</small>" : "");
   const usableSides =
     sides.length === factions.length + 1 ? "" : ` data-usable="${sides.join(" ")}"`;
@@ -158,7 +178,7 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
     : `data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}"`;
   return `<tr data-rank=${rank} ${sourceAttr}${usableSides}${exclude}${pinned ? " data-pinned" : ""}${visible && !duplicates.includes("Any") ? "" : " hidden"}>
     <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${c.tie_with_bis ? badge("Tied with BiS") : ""}
-    ${mana ? manaChange(c) : ""}</td><td><span${variants}>${baseStats}</span>${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
+    ${mana ? manaChange(c) : ""}</td><td><div${variants(i)}>${defaults.Any}</div>${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 // Earlier runs published thousands of rows. Only emit records reachable under
 // at least one combination of controls, retaining the publisher's rank order.
@@ -335,7 +355,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
   const largest = Math.max(0, ...initial.map((entry) => objectiveLoss(entry.row, objective)));
   const content = table(
     ["Item and enchant", "Source", `Change in ${objective.toUpperCase()}`, "Stat differences"],
-    rows(alternatives, (entry) => alternative(entry, references, objective, mana)),
+    rows(alternatives, (entry) => alternative(entry, references, objective, mana, r)),
   );
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
     <details class="slot-panel" data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>

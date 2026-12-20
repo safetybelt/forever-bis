@@ -99,32 +99,168 @@ export function usable(row, faction) {
   );
 }
 
-export function statChanges(items, references) {
+// Numeric enum order from the pinned common.proto, for historical lists.
+const statOrder = new Map(
+  [
+    "StatStrength",
+    "StatAgility",
+    "StatStamina",
+    "StatIntellect",
+    "StatHealingPower",
+    "StatSpellDamage",
+    "StatArcaneDamage",
+    "StatFireDamage",
+    "StatFrostDamage",
+    "StatHolyDamage",
+    "StatNatureDamage",
+    "StatShadowDamage",
+    "StatSpellPiercing",
+    "StatSpirit",
+    "StatAttackPower",
+    "StatRangedAttackPower",
+    "StatFeralAttackPower",
+    "StatHitRating",
+    "StatCritRating",
+    "StatHasteRating",
+    "StatArmorPenetration",
+    "StatExpertiseRating",
+    "StatDefenseRating",
+    "StatBlockRating",
+    "StatBlockValue",
+    "StatDodgeRating",
+    "StatParryRating",
+    "StatArmor",
+    "StatBonusArmor",
+    "StatHealth",
+    "StatMana",
+    "StatMP5",
+    "StatArcaneResistance",
+    "StatFireResistance",
+    "StatFrostResistance",
+    "StatNatureResistance",
+    "StatShadowResistance",
+    "StatPhysicalDamage",
+    "StatArmorNoMods",
+    "StatHP5",
+    "PseudoStatMainHandDps",
+    "PseudoStatOffHandDps",
+    "PseudoStatRangedDps",
+    "PseudoStatBlockValueMultiplier",
+    "PseudoStatDodgePercent",
+    "PseudoStatParryPercent",
+    "PseudoStatSchoolHitPercentArcane",
+    "PseudoStatSchoolHitPercentFire",
+    "PseudoStatSchoolHitPercentFrost",
+    "PseudoStatSchoolHitPercentHoly",
+    "PseudoStatSchoolHitPercentNature",
+    "PseudoStatSchoolHitPercentShadow",
+    "PseudoStatMeleeHitPercent",
+    "PseudoStatSpellHitPercent",
+    "PseudoStatMeleeCritPercent",
+    "PseudoStatSpellCritPercent",
+    "PseudoStatBlockPercent",
+    "PseudoStatMeleeSpeedMultiplier",
+    "PseudoStatRangedSpeedMultiplier",
+    "PseudoStatCastSpeedMultiplier",
+    "PseudoStatMeleeHastePercent",
+    "PseudoStatRangedHastePercent",
+    "PseudoStatSpellHastePercent",
+    "PseudoStatBlockValuePerStrength",
+    "PseudoStatRangedHitPercent",
+    "PseudoStatRangedCritPercent",
+    "PseudoStatReducedCritTakenPercent",
+    "PseudoStatExpertisePercent",
+    "PseudoStatOffHandHitPercent",
+    "PseudoStatOffHandCritPercent",
+    "PseudoStatMainHandHitRating",
+    "PseudoStatMainHandCritRating",
+    "PseudoStatOffHandHitRating",
+    "PseudoStatOffHandCritRating",
+    "PseudoStatRangedHitRating",
+    "PseudoStatRangedCritRating",
+    "PseudoStatRangedCritSuppressionPercent",
+    "PseudoStatFeralCombatSkill",
+    "PseudoStatMainHandWeaponSkill",
+    "PseudoStatOffHandWeaponSkill",
+  ].map((name, index) => [name, index]),
+);
+export function statChanges(items, references, weights, objective = "dps", metrics = {}) {
   if (![...items, ...references].every((i) => i.stats)) return "";
-  const signed = (n) => (n > 0 ? "+" : "−") + Number(Math.abs(n).toFixed(2));
-  const differences = [];
   const totals = new Map();
-  function addStats(gear, sign) {
+  for (const [gear, sign] of [
+    [items, 1],
+    [references, -1],
+  ])
     for (const i of gear)
       for (const [key, value] of Object.entries(i.stats))
         totals.set(key, (totals.get(key) ?? 0) + sign * value);
-  }
-  addStats(items, 1);
-  addStats(references, -1);
-  for (const [stat, delta] of totals) {
-    if (delta) differences.push(`${signed(delta)} ${words(stat.replace(/^Stat/, ""))}`);
-  }
-  const item = items.find((i) => i.slot === "ItemSlotMainHand") ?? items[0];
-  const reference = references.find((i) => i.slot === "ItemSlotMainHand") ?? references[0];
-  if (item.weapon && reference?.weapon) {
-    for (const [key, name] of [
-      ["speed", "speed"],
-      ["min_damage", "min damage"],
-      ["max_damage", "max damage"],
-    ]) {
-      const delta = item.weapon[key] - reference.weapon[key];
-      if (delta) differences.push(`${signed(delta)} ${name}`);
+
+  const chips = [];
+  let changed = false;
+  function add(stat, delta, html, order) {
+    changed = true;
+    let effect = 0;
+    if (weights) {
+      let relevant = false;
+      for (const metric of objective === "dps" ? ["dps"] : ["tps", "tmi"]) {
+        const entry = weights[metric]?.[stat];
+        if (!entry) continue;
+        const { weight, error } = entry;
+        relevant ||= metric === "tmi" ? weight + 1.96 * error < 0 : weight - 1.96 * error > 0;
+        const scale = objective === "dps" ? 1 : metrics[metric]?.Mean;
+        if (scale) effect = Math.max(effect, Math.abs((delta * weight) / scale));
+      }
+      if (!relevant) return;
     }
+    chips.push({ html, effect, order });
   }
-  return escapeHtml(differences.join(" · ") || "Same stats");
+  function chip(delta, number, label, muted = false) {
+    const color = muted ? "muted" : delta >= 0 ? "up" : "down";
+    return `<li class=${color}>${delta >= 0 ? "+" : "−"}${number} ${escapeText(label)}</li>`;
+  }
+  for (const [stat, delta] of totals) {
+    if (!delta) continue;
+    // School hit names carry the percent unit before the school (e.g. PercentFire).
+    const name = stat.replace(/^(?:PseudoStat|Stat)/, "");
+    const unitless = name
+      .replace(/^SchoolHitPercent(?=[A-Z])/, "SchoolHit")
+      .replace(/Percent$/, "");
+    const percent = unitless !== name;
+    const label = words(unitless).replace(/ Rating$/, "");
+    const number = Number(Math.abs(delta).toFixed(2)) + (percent ? "%" : "");
+    add(stat, delta, chip(delta, number, label), statOrder.get(stat) ?? Infinity);
+  }
+  const main = (gear) => gear.find((i) => i.slot === "ItemSlotMainHand") ?? gear[0];
+  const item = main(items),
+    reference = main(references);
+  if (item?.weapon && reference?.weapon) {
+    const dps = (w) => (w.min_damage + w.max_damage) / (2 * w.speed);
+    const delta = dps(item.weapon) - dps(reference.weapon);
+    const speed = item.weapon.speed - reference.weapon.speed;
+    if (delta || speed) {
+      const hand =
+        item.slot === "ItemSlotOffHand"
+          ? "OffHand"
+          : item.slot === "ItemSlotRanged"
+            ? "Ranged"
+            : "MainHand";
+      add(
+        `PseudoStat${hand}Dps`,
+        delta,
+        chip(delta, Math.abs(delta).toFixed(1), "Weapon DPS") +
+          chip(speed, Math.abs(speed).toFixed(2), "Speed", true),
+        Infinity,
+      );
+    } else if (
+      item.weapon.min_damage !== reference.weapon.min_damage ||
+      item.weapon.max_damage !== reference.weapon.max_damage
+    )
+      changed = true;
+  }
+  chips.sort((a, b) => b.effect - a.effect || a.order - b.order);
+  return chips.length
+    ? `<ul class=stats>${chips.map((c) => c.html).join("")}</ul>`
+    : changed
+      ? "No change in stats that matter"
+      : "Same stats";
 }

@@ -248,6 +248,10 @@ func TestComposePerBuildResults(t *testing.T) {
 			Restricted: []RestrictedOption{{Slot: item.Slot, Best: &Alternative{Item: item}}}}
 		snap := targetSnapshot{Spec: "mage", Build: id, Race: human, Iterations: []float64{best.Metrics.DPS.Mean - 1, best.Metrics.DPS.Mean + 1},
 			Races: []RaceResult{{Race: human.String(), Gear: best}, {Race: orc.String(), Gear: other, Change: difference(other.Metrics, best.Metrics)}}}
+		// Arcane represents a checkpoint written before stat_weights.
+		if id != "arcane" {
+			snap.StatWeights = StatWeights{"dps": {"StatStrength": {Weight: float64(i + 1), Error: .25}}}
+		}
 		if id == "fire" {
 			snap.ChallengerRace = orc
 			child := fmt.Sprintf("mage-fire-race-%d", orc)
@@ -280,6 +284,15 @@ func TestComposePerBuildResults(t *testing.T) {
 	}
 	for _, row := range got.Builds {
 		f := fixtures[row.ID]
+		if !reflect.DeepEqual(row.StatWeights, f.snap.StatWeights) || !reflect.DeepEqual(got.StatWeights, fixtures["fire"].snap.StatWeights) {
+			t.Fatalf("%s: incorrect composed weights %+v", row.ID, row.StatWeights)
+		}
+		if row.ID == "arcane" {
+			data, err := json.Marshal(row)
+			if err != nil || bytes.Contains(data, []byte("stat_weights")) {
+				t.Fatal("legacy build should omit stat_weights", err)
+			}
+		}
 		if row.ID == got.Build {
 			if row.BuildComparison != nil {
 				t.Fatal("published row repeats its results")
@@ -310,5 +323,58 @@ func TestComposePerBuildResults(t *testing.T) {
 			}
 		}
 		write("mage-"+id+"-build", "snapshot", snap)
+	}
+}
+
+func TestRaceComparisonReplaysSearchedWeights(t *testing.T) {
+	// The Eluding suffix supplies flat dodge, which the adapter weighs via rating.
+	suffixes := adapter.LoadItemDatabase().GetRandomSuffixes()
+	index := slices.IndexFunc(suffixes, func(s *adapter.RandomSuffix) bool { return s.GetId() == 12739 })
+	if index < 0 {
+		t.Fatal("missing of Eluding suffix")
+	}
+	ring := &pool.Item{Gear: &adapter.GearItem{Id: 11945}, Stats: adapter.GearStats{PseudoStats: suffixes[index].GetUnitStats().GetPseudoStats()}}
+	const finger1 adapter.ItemSlot = 10
+	full := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{finger1: {ring}}}
+	e := fixtureEngine(t, full, func(loadout) float64 { return 100 })
+	e.directory = "ui/specs/warrior/dps"
+	e.id = "warrior/fixture"
+	e.sims = &composeSim{weaponRanking: weaponRanking{score: func(loadout) float64 { return 100 }}}
+	troll, _ := adapter.ParseRace("RaceTroll")
+	s := config.Scenario{Role: config.DPS, DefaultRace: e.base.Player.Race, EligibleRaces: []adapter.Race{e.base.Player.Race, troll}}
+	var hits []bool
+	session := adapter.SimulationSession{Identity: &adapter.SimIdentity{}, Directory: t.TempDir(), RunID: "replay", MaxCall: time.Minute, Observe: func(event adapter.CallEvent) {
+		if event.Kind == "weights" {
+			hits = append(hits, event.Hit)
+		}
+	}}
+	restore, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restore()
+	var first []byte
+	for i := 0; i < 2; i++ {
+		run := buildRun{engine: *e}
+		_, _, _, err := run.compareRaces(s, config.Pruning{StatWeightIterations: 12})
+		if err != nil {
+			t.Fatal(err)
+		}
+		weights := run.report.StatWeights["dps"]
+		if _, ok := weights["PseudoStatDodgePercent"]; !ok || len(weights) != 5 {
+			t.Fatalf("expected three hand weights, dodge rating and derived flat dodge, got %v", weights)
+		}
+		data, err := json.Marshal(run.report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = data
+		} else if !bytes.Equal(first, data) {
+			t.Fatal("cached race comparison changed JSON")
+		}
+	}
+	if !slices.Equal(hits, []bool{false, false, true, true}) {
+		t.Fatalf("expected one weights request per race and replay: %v", hits)
 	}
 }
