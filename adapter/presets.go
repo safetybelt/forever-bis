@@ -9,6 +9,7 @@ import (
 	"runtime/debug"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/wowsims/forever/sim/core/proto"
 	"github.com/wowsims/forever/sim/siml"
@@ -30,10 +31,12 @@ type (
 	Race         = proto.Race
 )
 
-// Presets reads data files from the same upstream checkout used to build the adapter.
+// Presets reads data files from one pinned upstream checkout.
 type Presets struct {
 	fs.FS
-	Commit string
+	Commit   string
+	prepared fs.FS
+	names    func() (*siml.Names, error)
 }
 
 func PinnedPresets() (Presets, error) {
@@ -44,11 +47,51 @@ func PinnedPresets() (Presets, error) {
 				if err != nil {
 					return Presets{}, err
 				}
-				return Presets{FS: os.DirFS(dep.Replace.Path), Commit: commit}, nil
+				return OpenPreparedPresets(os.DirFS(filepath.Dir(dep.Replace.Path)), commit)
 			}
 		}
 	}
 	return Presets{}, fmt.Errorf("pinned Forever checkout unavailable: run make setup and build with .build/go.work")
+}
+
+// OpenPreparedPresets opens the commit-named checkout installed atomically by
+// make prepare. The same cache can hold presets from earlier simulator builds.
+func OpenPreparedPresets(cache fs.FS, commit string) (Presets, error) {
+	if _, err := hex.DecodeString(commit); len(commit) != 40 || err != nil || strings.ToLower(commit) != commit {
+		return Presets{}, fmt.Errorf("invalid upstream commit %q", commit)
+	}
+	info, err := fs.Stat(cache, commit)
+	if err != nil {
+		return Presets{}, fmt.Errorf("open prepared upstream checkout %s: %w", commit, err)
+	}
+	if !info.IsDir() {
+		return Presets{}, fmt.Errorf("upstream checkout %s is not a directory", commit)
+	}
+	files, err := fs.Sub(cache, commit)
+	if err != nil {
+		return Presets{}, err
+	}
+	// SIML's default names are embedded in the linked simulator. Use the
+	// table from the same checkout as the rotation and its transitive imports.
+	names := sync.OnceValues(func() (*siml.Names, error) {
+		table, err := fs.ReadFile(files, "sim/siml/names.json")
+		if err != nil {
+			return nil, err
+		}
+		return siml.ParseNames(table)
+	})
+	return Presets{FS: files, Commit: commit, prepared: cache, names: names}, nil
+}
+
+// AtCommit selects the run's preset data independently of the linked simulator.
+func (p Presets) AtCommit(commit string) (Presets, error) {
+	if commit != "" && commit == p.Commit {
+		return p, nil
+	}
+	if p.prepared == nil {
+		return Presets{}, fmt.Errorf("missing prepared upstream checkout %q", commit)
+	}
+	return OpenPreparedPresets(p.prepared, commit)
 }
 
 func checkoutCommit(path, version string) (string, error) {
@@ -84,9 +127,13 @@ func (p Presets) Read(name string) (settings *Settings, files []string, err erro
 		return nil, nil, err
 	}
 	if strings.HasSuffix(name, ".siml") {
-		names, err := siml.DefaultNames()
+		loadNames := p.names
+		if loadNames == nil {
+			loadNames = siml.DefaultNames
+		}
+		names, err := loadNames()
 		if err != nil {
-			return nil, nil, fmt.Errorf("loading SIML names (build with -tags=with_db): %w", err)
+			return nil, nil, fmt.Errorf("load SIML names at %s: %w", p.Commit, err)
 		}
 		file, err := siml.Parse(name, data, names, open)
 		if err != nil {
@@ -117,8 +164,8 @@ func ParseRace(name string) (Race, bool) {
 }
 
 // EncounterPreset reads the shared target and tank healing model from the shipped database.
-func EncounterPreset(path string) (*Target, *HealingModel, error) {
-	for _, preset := range LoadItemDatabase().GetEncounters() {
+func EncounterPreset(db *ItemDatabase, path string) (*Target, *HealingModel, error) {
+	for _, preset := range db.GetEncounters() {
 		if preset.Path == path && len(preset.Targets) == 1 && preset.Targets[0].GetTarget() != nil && preset.HealingModel != nil {
 			return pb.CloneOf(preset.Targets[0].Target), pb.CloneOf(preset.HealingModel), nil
 		}

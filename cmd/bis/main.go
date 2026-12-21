@@ -14,7 +14,6 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
-	"github.com/safetybelt/forever-bis/results"
 	"github.com/safetybelt/forever-bis/search"
 )
 
@@ -52,14 +51,7 @@ func main() {
 		log.Fatal(err)
 	}
 	if *floor != "" {
-		loadCatalog := func(commit string) (*config.Catalog, error) {
-			files, err := floorConfig(os.DirFS(*configDir), commit)
-			if err != nil {
-				return nil, err
-			}
-			return config.Load(files, upstream)
-		}
-		f, err := results.TankSurvivalFloor(os.DirFS(*floor), loadCatalog, upstream.Commit)
+		f, err := tankSurvivalFloor(os.DirFS(*floor), os.DirFS(*configDir), upstream)
 		if err != nil {
 			log.Fatal(err)
 		}

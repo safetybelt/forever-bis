@@ -9,9 +9,28 @@ import (
 	"path"
 	"regexp"
 	"strings"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/results"
 )
 
 var fullCommit = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
+func tankSurvivalFloor(run, configDir fs.FS, linked adapter.Presets) (results.ThreatFloor, error) {
+	loadCatalog := func(commit, upstreamCommit string) (*config.Catalog, error) {
+		files, err := floorConfig(configDir, commit)
+		if err != nil {
+			return nil, err
+		}
+		presets, err := linked.AtCommit(upstreamCommit)
+		if err != nil {
+			return nil, err
+		}
+		return config.Load(files, presets)
+	}
+	return results.TankSurvivalFloor(run, loadCatalog, linked.Commit)
+}
 
 // floorConfig checks the supplied JSON against the run's frozen config tree.
 // Load from the snapshot so later working-tree edits cannot change the floor.

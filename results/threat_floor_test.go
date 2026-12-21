@@ -70,7 +70,7 @@ func TestTankSurvivalFloor(t *testing.T) {
 			commit, pin := strings.Repeat("a", 40), strings.Repeat("b", 40)
 			metadata := Metadata{Commit: commit, UpstreamCommit: pin}
 			save("run.json", metadata)
-			loadCatalog := func(rev string) (*config.Catalog, error) {
+			loadCatalog := func(rev, upstreamCommit string) (*config.Catalog, error) {
 				if rev != commit {
 					return nil, errors.New("wrong configuration revision")
 				}
@@ -89,7 +89,7 @@ func TestTankSurvivalFloor(t *testing.T) {
 			t.Run("missing DPS spec", func(t *testing.T) {
 				c := *catalog
 				c.Scenarios = append(slices.Clone(c.Scenarios), config.Scenario{Spec: "rogue", Role: config.DPS, Builds: []config.TalentBuild{{ID: tc.build}}})
-				_, err := TankSurvivalFloor(run, func(string) (*config.Catalog, error) { return &c, nil }, pin)
+				_, err := TankSurvivalFloor(run, func(string, string) (*config.Catalog, error) { return &c, nil }, pin)
 				if err == nil || !strings.Contains(err.Error(), "rogue/"+tc.build) {
 					t.Fatalf("partial DPS ranking: %v", err)
 				}

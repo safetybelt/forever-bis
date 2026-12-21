@@ -65,18 +65,22 @@ func loadProfiles(files fs.FS, upstream adapter.Presets) (profileCatalog, error)
 	if err := readJSON(files, "buff_profiles.json", &buffs); err != nil {
 		return profileCatalog{}, err
 	}
+	db, err := upstream.ProfileDatabase()
+	if err != nil {
+		return profileCatalog{}, err
+	}
 	profiles := profileCatalog{fights: make(map[string]fightProfile), buffs: make(map[string]buffProfile)}
 	for id, cfg := range fights {
 		if strings.TrimSpace(id) == "" {
 			return profileCatalog{}, fmt.Errorf("fight_profiles.json: missing profile id")
 		}
-		profile, err := loadFight(upstream, cfg)
+		profile, err := loadFight(upstream, db, cfg)
 		if err != nil {
 			return profileCatalog{}, fmt.Errorf("fight_profiles.json profile %q: %w", id, err)
 		}
 		profiles.fights[id] = profile
 	}
-	knownIDs := knownConsumableIDs()
+	knownIDs := knownConsumableIDs(db)
 	for id, cfg := range buffs {
 		if strings.TrimSpace(id) == "" {
 			return profileCatalog{}, fmt.Errorf("buff_profiles.json: missing profile id")
@@ -90,15 +94,15 @@ func loadProfiles(files fs.FS, upstream adapter.Presets) (profileCatalog, error)
 	return profiles, nil
 }
 
-func knownConsumableIDs() map[int32]bool {
+func knownConsumableIDs(db *adapter.ItemDatabase) map[int32]bool {
 	knownIDs := make(map[int32]bool)
-	for _, consumable := range adapter.LoadItemDatabase().GetConsumables() {
+	for _, consumable := range db.GetConsumables() {
 		knownIDs[consumable.GetId()] = true
 	}
 	return knownIDs
 }
 
-func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) {
+func loadFight(upstream adapter.Presets, db *adapter.ItemDatabase, cfg fightConfig) (fightProfile, error) {
 	if strings.TrimSpace(cfg.Version) == "" || cfg.Duration <= 0 || cfg.Variation < 0 || cfg.Variation >= cfg.Duration || cfg.Targets < 1 {
 		return fightProfile{}, fmt.Errorf("version, positive duration and target count, and variation smaller than duration are required")
 	}
@@ -115,7 +119,7 @@ func loadFight(upstream adapter.Presets, cfg fightConfig) (fightProfile, error) 
 	}
 	encounter, healing := template.GetEncounter(), template.GetPlayer().GetHealingModel()
 	if cfg.BossPreset != "" {
-		target, model, err := adapter.EncounterPreset(cfg.BossPreset)
+		target, model, err := adapter.EncounterPreset(db, cfg.BossPreset)
 		if err != nil {
 			return fightProfile{}, err
 		}

@@ -78,6 +78,21 @@ func sameRecords[T pb.Message](loaded, mainRows, leftover []T, id func(T) int32)
 	return true
 }
 
+// ProfileDatabase reads the encounter and consumable tables from this checkout.
+// Include both databases, as the simulator does for profile inputs.
+func (p Presets) ProfileDatabase() (*ItemDatabase, error) {
+	profiles := new(ItemDatabase)
+	for _, name := range []string{"db.bin", "leftover_db.bin"} {
+		db, err := p.readDatabase(name)
+		if err != nil {
+			return nil, err
+		}
+		profiles.Encounters = append(profiles.Encounters, db.Encounters...)
+		profiles.Consumables = append(profiles.Consumables, db.Consumables...)
+	}
+	return profiles, nil
+}
+
 func (p Presets) readDatabase(name string) (*ItemDatabase, error) {
 	data, err := fs.ReadFile(p.FS, "assets/database/"+name)
 	if err != nil {

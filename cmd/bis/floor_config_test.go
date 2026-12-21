@@ -8,17 +8,18 @@ import (
 	"testing"
 )
 
+func gitFixture(t *testing.T, args ...string) string {
+	t.Helper()
+	out, err := exec.Command("git", args...).CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v: %s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
 func TestFloorConfigUsesRunCommit(t *testing.T) {
 	t.Chdir(t.TempDir())
-	git := func(args ...string) string {
-		t.Helper()
-		out, err := exec.Command("git", args...).CombinedOutput()
-		if err != nil {
-			t.Fatalf("git %v: %v: %s", args, err, out)
-		}
-		return strings.TrimSpace(string(out))
-	}
-	git("init", "-q")
+	gitFixture(t, "init", "-q")
 	if err := os.MkdirAll("config/scenarios", 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -31,9 +32,9 @@ func TestFloorConfigUsesRunCommit(t *testing.T) {
 		}
 	}
 	write(weave)
-	git("add", "config")
-	git("-c", "user.name=fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "commit", "-qm", "freeze DPS configuration")
-	commit := git("rev-parse", "HEAD")
+	gitFixture(t, "add", "config")
+	gitFixture(t, "-c", "user.name=fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "commit", "-qm", "freeze DPS configuration")
+	commit := gitFixture(t, "rev-parse", "HEAD")
 	configFiles := os.DirFS("config")
 	frozen, err := floorConfig(configFiles, commit)
 	if err != nil {

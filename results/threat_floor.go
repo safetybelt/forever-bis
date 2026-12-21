@@ -3,7 +3,6 @@ package results
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/safetybelt/forever-bis/tierlist"
 	"io/fs"
 	"math"
 	"slices"
@@ -11,6 +10,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/search"
+	"github.com/safetybelt/forever-bis/tierlist"
 )
 
 // ThreatFloor supplies the common dependency for all tank survivability targets.
@@ -19,8 +19,8 @@ type ThreatFloor struct {
 	TPSMin  float64          `json:"tps_min"`
 }
 
-// RunCatalog loads the configuration identified by the run's frozen repository commit.
-type RunCatalog func(commit string) (*config.Catalog, error)
+// RunCatalog loads the run's frozen configuration against its recorded upstream presets.
+type RunCatalog func(commit, upstreamCommit string) (*config.Catalog, error)
 
 func TankSurvivalFloor(run fs.FS, loadCatalog RunCatalog, simulatorPin string) (ThreatFloor, error) {
 	return tankSurvivalFloor(run, loadCatalog, simulatorPin, adapter.SimulateLoadout)
@@ -33,7 +33,7 @@ func tankSurvivalFloor(run fs.FS, loadCatalog RunCatalog, simulatorPin string, m
 	if err := readFloorInput(run, "run.json", &metadata); err != nil {
 		return ThreatFloor{}, err
 	}
-	catalog, err := loadCatalog(metadata.Commit)
+	catalog, err := loadCatalog(metadata.Commit, metadata.UpstreamCommit)
 	if err != nil {
 		return ThreatFloor{}, fmt.Errorf("load run configuration: %w", err)
 	}
