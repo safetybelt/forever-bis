@@ -591,6 +591,39 @@ func TestExhaustiveOneHandPairBatches(t *testing.T) {
 			t.Fatalf("early batch winner lost: %v, %v", rows, err)
 		}
 	})
+	t.Run("widened shortlist", func(t *testing.T) {
+		// Both eligible runners-up are in the first batch. The rejected leader
+		// comes from the last batch and must stay excluded on the retry.
+		first := want
+		first[mh].ItemKey = mains[1].Key()
+		first[oh].ItemKey = offs[0].Key()
+		second := first
+		second[oh].ItemKey = offs[1].Key()
+		ranker := e.sims.(*weaponRanking)
+		ranker.batches = nil
+		ranker.score = func(g loadout) float64 {
+			switch g {
+			case want:
+				return 140
+			case first:
+				return 130
+			case second:
+				return 125
+			}
+			return 100
+		}
+		defer func() { ranker.score = score }()
+		rows, err := e.rankSwapBatches(2, map[loadout]bool{want: true}, e.oneHandPairs(start))
+		if err != nil || len(rows) != 2 || rows[0].gear != first || rows[1].gear != second {
+			t.Fatalf("widened pair ranking %v, %v", rows, err)
+		}
+		for _, batch := range ranker.batches {
+			if len(batch) > weaponPairBatchLimit || slices.Contains(batch, want) {
+				t.Fatal("oversized batch or retried rejected pair")
+			}
+		}
+		ranker.batches = nil
+	})
 	t.Run("slot screen", func(t *testing.T) {
 		rows, err := e.screenSlot(start, mh)
 		if err != nil || len(rows) != 1 {

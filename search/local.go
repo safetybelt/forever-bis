@@ -205,6 +205,7 @@ func (e *engine) descend(start loadout) (loadout, error) {
 		// Keep the beam's weapon shortlist when descending from a promoted enchant.
 		focus.BySlot = maps.Clone(focus.BySlot)
 		maps.Copy(focus.BySlot, e.hands)
+		return e.confirmThreatDescent(start, e.moves(start, focus, false))
 	}
 	choices := e.moves(start, focus, false)
 	var rows []contender

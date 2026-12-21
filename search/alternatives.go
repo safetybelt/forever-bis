@@ -273,37 +273,50 @@ func (e *engine) oneHandPairs(winner loadout) iter.Seq[loadout] {
 const weaponPairBatchLimit = 1024
 
 func (e *engine) rankWithOneHandPairs(winner loadout, before, after []loadout) ([]contender, error) {
+	return e.rankSwapBatches(1, nil, slices.Values(before), e.oneHandPairs(winner), slices.Values(after))
+}
+
+// Keep the requested shortlist from every batch, including the final partial
+// batch. Compact the accumulated finalists before another batch would exceed
+// the same limit. Callers request at most half the batch size.
+func (e *engine) rankSwapBatches(width int32, rejected map[loadout]bool, sequences ...iter.Seq[loadout]) ([]contender, error) {
 	var batch, finalists []loadout
-	for _, moves := range []iter.Seq[loadout]{slices.Values(before), e.oneHandPairs(winner), slices.Values(after)} {
+	for _, moves := range sequences {
 		for g := range moves {
+			if rejected[g] {
+				continue
+			}
 			if len(batch) == weaponPairBatchLimit {
-				rows, err := e.rankWith(batch, 1)
+				rows, err := e.rankWith(batch, width)
 				if err != nil {
 					return nil, err
 				}
-				if len(rows) > 0 {
-					finalists = append(finalists, rows[0].gear)
+				for _, row := range rows {
+					finalists = append(finalists, row.gear)
 				}
-				if len(finalists) == weaponPairBatchLimit {
-					rows, err = e.rankWith(finalists, 1)
+				if len(finalists)+int(width) > weaponPairBatchLimit {
+					rows, err = e.rankWith(finalists, width)
 					if err != nil {
 						return nil, err
 					}
-					finalists = append(finalists[:0], rows[0].gear)
+					finalists = finalists[:0]
+					for _, row := range rows {
+						finalists = append(finalists, row.gear)
+					}
 				}
 				batch = batch[:0]
 			}
 			batch = append(batch, g)
 		}
 	}
-	rows, err := e.rankWith(batch, 1)
+	rows, err := e.rankWith(batch, width)
 	if err != nil || len(finalists) == 0 {
 		return rows, err
 	}
-	if len(rows) > 0 {
-		finalists = append(finalists, rows[0].gear)
+	for _, row := range rows {
+		finalists = append(finalists, row.gear)
 	}
-	return e.rankWith(finalists, 1)
+	return e.rankWith(finalists, width)
 }
 
 func (e *engine) bestOneHandPair(winner loadout, promotion *promotionCheck) (loadout, error) {

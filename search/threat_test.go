@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -256,6 +257,8 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 	const slot = adapter.MainHand
 	all.enchants[slot][871] = []*adapter.Enchant{{EffectId: 1900, Name: "Crusader"}}
 	checked := false
+	descent := strings.HasPrefix(variant, "proc descent")
+	var confirmedHelms []int32
 	immune := sim.ops.immune
 	sim.ops.immune = func(settings *adapter.Settings) (bool, error) {
 		if fromProto(settings.Player.Equipment)[slot].enchant == 1900 && variant == "proc vulnerable" {
@@ -272,8 +275,19 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 			return m, err
 		}
 		m.TPS.Mean += 20
-		if variant == "proc descent" && g[0].ID == 12587 {
-			m.TPS.Mean = 230
+		if descent {
+			switch g[0].ID {
+			case 11729:
+				m.TPS.Mean, m.TMI.Mean = 240, 23.001
+			case 12587:
+				m.TPS.Mean = 230
+				if variant == "proc descent all rejected" {
+					m.TMI.Mean = 23.001
+				}
+			}
+			if precision == ranking.TargetErrorPct && g[0].ID != 12427 {
+				confirmedHelms = append(confirmedHelms, g[0].ID)
+			}
 		}
 		if precision != ranking.TargetErrorPct {
 			switch variant {
@@ -298,6 +312,9 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 		return m, err
 	}
 	t.Cleanup(func() {
+		if descent && !slices.Equal(confirmedHelms, []int32{11729, 12587}) {
+			t.Errorf("confirmed descent helms %v, want rejected leader then runner-up", confirmedHelms)
+		}
 		if checked != (variant != "proc outside interval") {
 			t.Errorf("%s: checked proc at confirmation = %t", variant, checked)
 		}
@@ -318,6 +335,7 @@ func TestThreatWinnerProcEnchant(t *testing.T) {
 		{"proc vulnerable", 12427, 0, 205, 23},
 		{"proc within error", 12427, 0, 205, 23},
 		{"proc descent", 12587, 1900, 230, 22},
+		{"proc descent all rejected", 12427, 1900, 225, 23},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r, err := ThreatFixture(t, tc.name)

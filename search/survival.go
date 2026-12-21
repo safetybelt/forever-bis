@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"iter"
 	"math"
 	"slices"
 
@@ -210,6 +211,35 @@ func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error)
 		return best, nil
 	}
 	return start, nil
+}
+
+// Start with the screen leader. If final measurement rejects it, widen the
+// shortlist among the untried swaps, including coupled one-hand replacements.
+func (e *engine) confirmThreatDescent(start loadout, choices []loadout) (loadout, error) {
+	moves := []iter.Seq[loadout]{slices.Values(choices)}
+	if e.twoHand(start) {
+		moves = append(moves, e.oneHandPairs(start))
+	}
+	rejected := map[loadout]bool{}
+	for width := int32(1); ; width = min(width*2, weaponPairBatchLimit/2) {
+		rows, err := e.rankSwapBatches(width, rejected, moves...)
+		if err != nil {
+			return start, err
+		}
+		for _, row := range rows {
+			if row.gear == start {
+				return start, nil
+			}
+			next, err := e.confirmSwap(start, row.gear)
+			if err != nil || next != start {
+				return next, err
+			}
+			rejected[row.gear] = true
+		}
+		if len(rows) < int(width) {
+			return start, nil
+		}
+	}
 }
 
 // An enchant excluded from the beam can improve the final winner. After
