@@ -23,8 +23,6 @@ type engine struct {
 	floors          map[floorKey]Metrics
 	openingPolicy   *config.SearchPolicy
 	openingScreen   *engine
-	openingPair     loadout
-	replaySelector  bool
 	passCounts      []AlternativesPassCounts
 	cooldownFloors  map[adapter.ItemSlot]Metrics
 	upstreamPin     string

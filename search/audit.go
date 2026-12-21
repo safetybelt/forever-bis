@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"path/filepath"
 	"slices"
-	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -27,9 +26,8 @@ type auditEntry struct {
 }
 
 type auditReport struct {
-	Spec    string        `json:"spec"`
-	Entries []auditEntry  `json:"entries"`
-	Replay  *weaponReplay `json:"weapon_replay,omitempty"`
+	Spec    string       `json:"spec"`
+	Entries []auditEntry `json:"entries"`
 }
 
 func auditPiece(it *Item) piece {
@@ -260,7 +258,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 	return entries, nil
 }
 
-func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations, replay bool) error {
+func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations) error {
 	var previous Result
 	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
@@ -268,8 +266,7 @@ func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir str
 	report := auditReport{Spec: s.Spec, Entries: []auditEntry{}}
 	for _, b := range s.Builds {
 		index := slices.IndexFunc(previous.Builds, func(p BuildResult) bool { return p.ID == b.ID })
-		replayBuild := replay && s.Spec == "dps_warrior" && b.ID == "arms"
-		if index < 0 && !replayBuild {
+		if index < 0 {
 			continue
 		}
 		path := filepath.Join(dir, "input", s.Spec+"-"+b.ID+"-build")
@@ -299,30 +296,19 @@ func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir str
 		e.bestPair = fromProto(snap.BestPair)
 		snap.Metrics.scenario, snap.Metrics.iterations = e.id, snap.Iterations
 		e.measured[winner] = measurement{metrics: snap.Metrics}
-		if index >= 0 {
-			old := previous.BuildSearch
-			if previous.Build != b.ID {
-				p := previous.Builds[index]
-				if p.BuildComparison == nil {
-					return fmt.Errorf("missing historical rows for %s", b.ID)
-				}
-				old.Best, old.Alternatives = p.Best, p.Alternatives
+		old := previous.BuildSearch
+		if previous.Build != b.ID {
+			p := previous.Builds[index]
+			if p.BuildComparison == nil {
+				return fmt.Errorf("missing historical rows for %s", b.ID)
 			}
-			rows, err := e.auditBuild(b.ID, old, current, winner)
-			if err != nil {
-				return err
-			}
-			report.Entries = append(report.Entries, rows...)
+			old.Best, old.Alternatives = p.Best, p.Alternatives
 		}
-		if replayBuild {
-			start := time.Now()
-			r, err := e.replayWeapons(winner, fromProto(snap.OpeningPair), current)
-			if err != nil {
-				return err
-			}
-			r.Seconds = time.Since(start).Seconds()
-			report.Replay = &r
+		rows, err := e.auditBuild(b.ID, old, current, winner)
+		if err != nil {
+			return err
 		}
+		report.Entries = append(report.Entries, rows...)
 	}
 	return saveTarget(dir, "audit.json", report)
 }

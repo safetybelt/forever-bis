@@ -131,13 +131,19 @@ func TestIdenticalScreenCountsDistinctScores(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, func(g loadout) float64 { return scores[g[slot].ID] })
 	e.selection = config.Alternatives{Top: 2}
 	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
-	got, err := e.screenGroup(slot, &group, 100)
-	ranker := e.sims.(*weaponRanking)
-	if len(ranker.batches) != 2 {
-		t.Fatalf("expected two bulk rankings to reach the first distinct score below the cutoff, got %d", len(ranker.batches))
+	base := Metrics{DPS: adapter.Estimate{Mean: 110}}
+	e.measured[loadout{}] = measurement{metrics: base}
+	for _, g := range group.variants {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: scores[g[slot].ID]}}}
 	}
-	if err != nil || len(got) != 5 || got[4].score != 95 {
-		t.Fatalf("screen %v, %v", got, err)
+	w := slotWindow{e: e, slot: slot, base: base, tieEdge: 110, floor: &Metrics{}, counts: &AlternativesPassCounts{}, twins: newTwinMeasurements(), candidates: map[pool.ItemKey][]loadout{}}
+	if _, err := w.rankGroup(&group, enchantEquivalence{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range group.variants {
+		if got, want := slices.Contains(w.candidates[g[slot].ItemKey], g), scores[g[slot].ID] >= 95; got != want {
+			t.Errorf("score %v selected %v, want %v", scores[g[slot].ID], got, want)
+		}
 	}
 }
 

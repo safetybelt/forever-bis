@@ -81,29 +81,6 @@ func TestAuditDroppedRowsAndPreviousBiS(t *testing.T) {
 	}
 }
 
-func TestArmsReplayReportsAllWeaponRowChanges(t *testing.T) {
-	const slot = adapter.MainHand
-	ax := fixtureWeapon(t, 871, "OneHand", "Axe")
-	sword := fixtureWeapon(t, 22384, "OneHand", "Mace")
-	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {ax, sword}}}, nil)
-	a := Alternative{Item: Item{ID: 871}, Change: Change{DPSPct: -3}}
-	b := Alternative{Item: Item{ID: 22384}, Change: Change{DPSPct: 1, ErrorPct: .1}}
-	old := BuildSearch{Alternatives: map[string][]Alternative{slot.String(): {a, b}}}
-	newRows := BuildSearch{Alternatives: map[string][]Alternative{slot.String(): {b, a}}}
-	diffs := e.compareWeaponRows(loadout{}, old, newRows).Differences
-	groups := e.selectionGroups(ax, nil, nil)
-	if len(diffs) != 2*len(groups) {
-		t.Fatalf("got %d differences for %d groups", len(diffs), len(groups))
-	}
-	for i, d := range diffs {
-		if _, ok := groups[d.Group]; !ok || d.Promotion != (i < len(groups)) || d.Old.Item.ID == d.New.Item.ID {
-			t.Fatalf("incorrect replay difference %+v", d)
-		}
-	}
-	if r := e.compareWeaponRows(loadout{}, old, old); len(r.Differences) != 0 {
-		t.Fatalf("identical selectors reported %+v", r)
-	}
-}
 func TestAuditPublishedEnchantAndPairedCutoff(t *testing.T) {
 	for _, oldMean := range []float64{90, 98, 99, 99.5} {
 		const slot = adapter.MainHand

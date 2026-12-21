@@ -15,6 +15,11 @@ import (
 
 const enchantFixturePin = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
 
+func rankEnchantFixture(e *engine, slot adapter.ItemSlot, group selectionGroup) ([]contender, error) {
+	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
+	return e.rankDistinct(slot, group.variants, group.size, e.rankAlternativeScreen, eq)
+}
+
 func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 	const normal = `{"id":31146,"swingSpeed":3}`
 	const demon = `{"mobType":"MobTypeDemon"}`
@@ -70,7 +75,7 @@ func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 			if err := protojson.Unmarshal([]byte(settings), e.base); err != nil {
 				t.Fatal(err)
 			}
-			rows, err := e.screenGroup(tc.slot, &group, 100)
+			rows, err := rankEnchantFixture(e, tc.slot, group)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -118,9 +123,9 @@ func (s *shieldScreenSim) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]ra
 	return s.weaponRanking.bulk(r, gear)
 }
 
-func TestShieldPartitionRepresentativeDuringWidening(t *testing.T) {
+func TestShieldPartitionRepresentative(t *testing.T) {
 	const slot = adapter.OffHand
-	group := selectionGroup{size: 1, candidates: 48}
+	group := selectionGroup{size: 4, candidates: 48}
 	var items []*pool.Item
 	for i := int32(1); i <= 48; i++ {
 		options := []int32{0}
@@ -150,19 +155,19 @@ func TestShieldPartitionRepresentativeDuringWidening(t *testing.T) {
 	}
 	defer stop()
 	// Without a resolved APL, every original variant competes.
-	control, err := e.screenGroup(slot, &group, 100)
+	control, err := rankEnchantFixture(e, slot, group)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(sim.partitions, []int32{0, 43, 463, 1704, 0, 43, 463, 1704}) {
+	if !slices.Equal(sim.partitions, []int32{0, 43, 463, 1704}) {
 		t.Fatalf("control partitions: %v", sim.partitions)
 	}
 	sim.partitions = nil
 	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassWarrior","rotation":{"type":"TypeAPL"}},"encounter":{"targets":[{"id":31146,"swingSpeed":3}]}}`), e.base); err != nil {
 		t.Fatal(err)
 	}
-	rows, err := e.screenGroup(slot, &group, 100)
-	if err != nil || len(rows) != 2 || !slices.Equal(rows, control) || rows[0].gear[slot] != (piece{pool.ItemKey{ID: 1}, 43}) || !slices.Equal(sim.partitions, []int32{0, 43, 0, 43}) {
+	rows, err := rankEnchantFixture(e, slot, group)
+	if err != nil || len(rows) != group.size || !slices.Equal(rows, control) || rows[0].gear[slot] != (piece{pool.ItemKey{ID: 1}, 43}) || !slices.Equal(sim.partitions, []int32{0, 43}) {
 		t.Fatalf("partitions %v rows %v control %v error %v", sim.partitions, rows, control, err)
 	}
 }
@@ -225,19 +230,19 @@ func TestChunkedEnchantTieAndUnauditedPin(t *testing.T) {
 	}
 	e.upstreamPin = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	ranker := e.sims.(*weaponRanking)
-	if _, err := e.screenGroup(slot, &group, 100); err != nil {
+	if _, err := rankEnchantFixture(e, slot, group); err != nil {
 		t.Fatal(err)
 	}
 	if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], group.variants) {
 		t.Fatalf("unaudited pin ranked %v", ranker.batches)
 	}
 	e.sims = liveSimulations{}
-	control, err := e.screenGroup(slot, &group, 100)
+	control, err := rankEnchantFixture(e, slot, group)
 	if err != nil {
 		t.Fatal(err)
 	}
 	e.upstreamPin = pin.Commit
-	rows, err := e.screenGroup(slot, &group, 100)
+	rows, err := rankEnchantFixture(e, slot, group)
 	if err != nil || len(rows) != 1 || !slices.Equal(rows, control) {
 		t.Fatalf("screen %v, full control %v, error %v", rows, control, err)
 	}
@@ -247,7 +252,7 @@ func TestChunkedEnchantTieAndUnauditedPin(t *testing.T) {
 		}
 		ranker.batches = nil
 		e.sims = ranker
-		if _, err := e.screenGroup(slot, &group, 100); err != nil {
+		if _, err := rankEnchantFixture(e, slot, group); err != nil {
 			t.Fatal(err)
 		}
 		if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], []loadout{rows[0].gear}) {

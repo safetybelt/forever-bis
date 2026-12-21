@@ -30,7 +30,11 @@ test("the complete results description puts build misses first and links the sav
     build:"arms",slot:"ItemSlotMainHand",item:{id,enchant:42},miss:true,left_pool:true,
     original:{dps:{Mean:1016.4837194931303}},optimized:{dps:{Mean:1016.4837194931303}}
   }));
-  const differences=Array.from({length:61},(_,rank)=>({rank,slot:"main",group:"overall"}));
+  const differences=Array.from({length:61},(_,i)=>({
+    rank:i+1,slot:"main",group:"all",promotion:false,
+    old:{item:{id:100+i,enchant:42},change:{dps_pct:-2}},
+    new:{item:{id:200+i,enchant:42},change:{dps_pct:-1}}
+  }));
   const audits=[
     {spec:"dps_warrior",entries:[...entries,{build:"fury-two-handed",slot:"BiS",miss:true}],
       weapon_replay:{differences,runner_seconds:12}},
@@ -56,7 +60,11 @@ test("the complete results description puts build misses first and links the sav
   saveAudits(directory,audits);
   assert.ok(pr.body.includes(`[Full search audit](${runURL}/audit.json)`));
   assert.ok(pr.body.includes(replayLink));
-  assert.deepEqual(JSON.parse(readFileSync(join(directory,"audit.json"))),audits);
+  const savedAudits=JSON.parse(readFileSync(join(directory,"audit.json")));
+  assert.deepEqual(savedAudits,audits);
+  const historical=auditSummary(savedAudits,runURL).body.join("\n");
+  assert.match(historical,/61 row differences, 0 promotions above new BiS/);
+  assert.ok(historical.includes(replayLink));
   assert.deepEqual(JSON.parse(readFileSync(replayPath)),audits[0].weapon_replay);
 
   // Independently grow a non-audit section past GitHub's complete-body limit.
@@ -79,7 +87,15 @@ test("assembly accepts a challenger whose only check is a skipped preset", t=>{
   assert.equal(pr.draft,false);
 });
 
-test("audit reads gear and replay history from the planned publish baseline",t=>{
+test("a publish schedules the recurring audit, requires its completion and runs it without a replay",t=>{
+  const workflow=readFileSync(".github/workflows/dps-fast-spec.yml","utf8").replaceAll("\r\n","\n");
+  const auditJob=workflow.split("  search-audit:\n")[1].split(/\n  [\w-]+:/)[0];
+  assert.match(auditJob,/fromJSON\(inputs.context\).publish && needs.winner.outputs.ready == 'true'/);
+  const taskFormat=auditJob.match(/task: .*format\('([^']+)', inputs.spec\)/)[1];
+  const task=JSON.parse(taskFormat.replace("{0}","dps_warrior").replace("{{","{").replace("}}","}"));
+  const finished=workflow.split("  finished:\n")[1];
+  assert.match(finished,/needs: \[[^\]]*search-audit/);
+  assert.ok(finished.includes("(!fromJSON(inputs.context).publish || needs.search-audit.outputs.done == 'true')"));
   const dir=mkdtempSync(join(tmpdir(),"audit-baseline-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const put=(name,data)=>{
@@ -104,10 +120,12 @@ test("audit reads gear and replay history from the planned publish baseline",t=>
     rmSync(join(root,"reports/output/done"),{force:true});
     const result=JSON.parse(execFileSync(process.execPath,["--input-type=module","-e",fixture],{cwd:dir,env:{
       ...process.env, PUBLISH:"true", MINUTES:"15", SEGMENT_STARTED_MS:String(Date.now()),
-      GITHUB_OUTPUT:join(dir,"outputs"),TASK:JSON.stringify({kind:"audit",spec:"dps_warrior"})
+      GITHUB_OUTPUT:join(dir,"outputs"),TASK:JSON.stringify(task)
     }}));
     assert.equal(result.previous?.build,replayed===undefined?undefined:"published");
-    assert.equal(result.args.includes("-replay-arms-weapons"),!replayed);
+    assert.equal(result.args[0],"-target");
+    assert.deepEqual(JSON.parse(result.args[1]),{kind:"audit",spec:"dps_warrior",build:"arms"});
+    assert.equal(result.args.includes("-replay-arms-weapons"),false);
   }
 });
 
