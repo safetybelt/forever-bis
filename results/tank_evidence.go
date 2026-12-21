@@ -2,6 +2,7 @@ package results
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"math"
@@ -140,4 +141,20 @@ func raceItemsBySlot(set search.Set) map[string]pool.ItemKey {
 		items[item.Slot] = itemKey(item)
 	}
 	return items
+}
+
+// ValidatedTankList reloads the versioned output and verifies its links and constraint evidence.
+func ValidatedTankList(data []byte, list List, s config.Scenario) (json.RawMessage, error) {
+	versioned, err := ValidatedList(data, list)
+	if err != nil {
+		return nil, err
+	}
+	var r search.Result
+	if err := json.Unmarshal(versioned, &r); err != nil {
+		return nil, err
+	}
+	if err := validateNestedTankSets(list, r, s, map[[32]byte]bool{}); err != nil {
+		return nil, err
+	}
+	return versioned, nil
 }

@@ -125,6 +125,21 @@ function improvesDPS(row, searchedMean) {
     return row.set.metrics.dps.Mean > searchedMean;
   return c.dps_pct > c.error_pct;
 }
+function tankFailure(set) {
+  const c = set.constraints;
+  if (!c) return "Constraint evidence unavailable";
+  const reasons = [];
+  if (!c.crit_immune) reasons.push("Vulnerable to crits");
+  if (c.tps_min != null && set.metrics.tps.Mean < c.tps_min)
+    reasons.push(
+      `TPS ${decimal(set.metrics.tps.Mean)} below floor ${decimal(c.tps_min)} (shortfall ${decimal(c.tps_shortfall)})`,
+    );
+  if (c.tmi_max != null && set.metrics.tmi.Mean > c.tmi_max)
+    reasons.push(
+      `TMI ${decimal(set.metrics.tmi.Mean)} above ceiling ${decimal(c.tmi_max)} (excess ${decimal(c.tmi_excess)})`,
+    );
+  return reasons.join(" · ");
+}
 export function raceComparison(r, objective, factions, isBuild, factionView) {
   let bestRace = r.race;
   let bestScore = 0;
@@ -134,8 +149,12 @@ export function raceComparison(r, objective, factions, isBuild, factionView) {
       if (!improvesDPS(row, r.best.metrics.dps.Mean)) continue;
       score = row.set.metrics.dps.Mean;
     } else {
-      if (row.change.tie_with_bis) continue;
-      score = row.change[`${objective}_pct`] * (objective === "tmi" ? -1 : 1);
+      const set = r.other_race_bis?.race === row.race ? r.other_race_bis.best : row.set;
+      if (row.race === r.race || tankFailure(set)) continue;
+      const m = set.metrics[objective],
+        base = r.best.metrics[objective];
+      score = (m.Mean - base.Mean) * (objective === "tmi" ? -1 : 1);
+      if (score <= Math.hypot(m.Error95, base.Error95)) continue;
     }
     if (score > bestScore) {
       bestRace = row.race;
@@ -148,13 +167,18 @@ export function raceComparison(r, objective, factions, isBuild, factionView) {
       ["Race", "Faction", "Performance", "Change from BiS", "Unavailable gear"],
       rows(r.race_comparison, (race) => {
         const challenger = r.other_race_bis?.race === race.race && r.other_race_bis.best;
+        const best =
+          objective === "dps"
+            ? challenger || (isBuild && race.race === bestRace)
+            : race.race === bestRace;
+        const failure = objective !== "dps" && tankFailure(race.set);
         const bisMean = r.best.metrics[objective].Mean;
         const bestDelta =
           challenger && bisMean
             ? percent(100 * (challenger.metrics[objective].Mean / bisMean - 1))
             : "";
-        return `<tr data-select-race="${escapeHtml(raceKey(race.race))}" data-race="${escapeHtml(factions[race.race])}"><th scope="row"><button type="button" class="race-choice">${escapeHtml(words(race.race))}</button> ${challenger || (isBuild && race.race === bestRace) ? badge("Best race") : ""}</th>
-    <td>${escapeHtml(factions[race.race])}</td><td><span data-performance>${metrics(race.set.metrics, objective)}</span>${challenger ? `<small>Best gear</small><span data-best-performance>${metrics(challenger.metrics, objective)}</span>` : ""}</td><td><span data-delta>${change(race.change_from_bis ?? race.change, objective)}</span>${bestDelta ? `<small>Best gear · <span data-best-delta>${bestDelta}</span></small>` : ""}</td>
+        return `<tr data-select-race="${escapeHtml(raceKey(race.race))}" data-race="${escapeHtml(factions[race.race])}"><th scope="row"><button type="button" class="race-choice">${escapeHtml(words(race.race))}</button> ${best ? badge("Best race") : ""}</th>
+    <td>${escapeHtml(factions[race.race])}</td><td><span data-performance>${metrics(race.set.metrics, objective)}</span>${failure ? `<small><span data-tank-failure>Measurement · ${failure}</span> · ${simLink(race.set)}</small>` : ""}${challenger ? `<small>Best gear</small><span data-best-performance>${metrics(challenger.metrics, objective)}</span>` : ""}</td><td><span data-delta>${change(race.change_from_bis ?? race.change, objective)}</span>${bestDelta ? `<small>Best gear · <span data-best-delta>${bestDelta}</span></small>` : ""}</td>
     <td>${rows(race.unavailable_items, (i) => `<div>${itemLink(i, `#alt-${i.slot}`)}</div>`) || "—"}${challenger ? raceGear(r.best, challenger, factionView) : isBuild && race.race === bestRace ? "<small>Gear searched on " + escapeHtml(words(r.race)) + "</small>" : ""}</td></tr>`;
       }),
     )

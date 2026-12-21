@@ -19,6 +19,9 @@ import (
 	"github.com/safetybelt/forever-bis/search"
 )
 
+// The build-composition fixtures exercise target validation without running simulations.
+func buildsOnly(*search.Result) error { return nil }
+
 func TestComposeThreatInput(t *testing.T) {
 	up, err := adapter.PinnedPresets()
 	if err != nil {
@@ -77,7 +80,7 @@ func TestComposeThreatInput(t *testing.T) {
 	reject := func() {
 		t.Helper()
 		out := filepath.Join(t.TempDir(), "out")
-		if err := composeThreatInput(s, root, out, floor, expected); !errors.Is(err, search.ErrSurvivalDependency) {
+		if err := composeTankSurvival(s, root, out, floor, expected, buildsOnly); !errors.Is(err, search.ErrSurvivalDependency) {
 			t.Fatalf("dependency error = %v", err)
 		}
 		if _, err := os.Stat(out); !os.IsNotExist(err) {
@@ -96,7 +99,7 @@ func TestComposeThreatInput(t *testing.T) {
 	compose := func(want search.BuildResult, margin, max float64, ties []string) {
 		t.Helper()
 		out := t.TempDir()
-		if err := composeThreatInput(s, root, out, floor, expected); err != nil {
+		if err := composeTankSurvival(s, root, out, floor, expected, buildsOnly); err != nil {
 			t.Fatal(err)
 		}
 		data, err := os.ReadFile(filepath.Join(out, "specs", s.Spec, "tank-threat-input.json"))
@@ -203,7 +206,7 @@ func TestComposeTankThreat(t *testing.T) {
 		write(artifactPath(b.ID, search.TankSurvivalTarget), search.TankBuildResult{BuildSearch: search.BuildSearch{Build: b.ID, Race: survival.Race, Best: b.Best}, Simulator: sim})
 	}
 	c := survival.Best.Constraints
-	if err := composeThreatInput(s, root, root, search.ThreatFloor{TPSMin: *c.TPSMin, TPSRule: config.AggroRule(c.TPSRule)}, sim); err != nil {
+	if err := composeTankSurvival(s, root, root, search.ThreatFloor{TPSMin: *c.TPSMin, TPSRule: config.AggroRule(c.TPSRule)}, sim, buildsOnly); err != nil {
 		t.Fatal(err)
 	}
 	var reports []search.TankBuildResult
@@ -237,7 +240,7 @@ func TestComposeTankThreat(t *testing.T) {
 	reject := func() {
 		t.Helper()
 		out := filepath.Join(t.TempDir(), "out")
-		if err := composeTankThreat(s, root, root, out, sim); err == nil {
+		if err := composeTankThreat(s, root, root, out, sim, buildsOnly); err == nil {
 			t.Fatal("accepted invalid input")
 		}
 		if _, err := os.Stat(out); !os.IsNotExist(err) {
@@ -289,7 +292,7 @@ func TestComposeTankThreat(t *testing.T) {
 	check := func(winner int, tied bool) {
 		t.Helper()
 		out := t.TempDir()
-		if err := composeTankThreat(s, root, root, out, sim); err != nil {
+		if err := composeTankThreat(s, root, root, out, sim, buildsOnly); err != nil {
 			t.Fatal(err)
 		}
 		var metadata results.Metadata

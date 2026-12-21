@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
+import { raceComparison } from "./comparisons.js";
 import { renderList } from "./gear.js";
 import { rankings } from "./pages.js";
 
@@ -1362,4 +1363,91 @@ test("An unchanged challenger slot compares against the source-selected member o
   raid.click();
   assert.equal(name(), "Crown of the Owl");
   assert.equal(option().lastElementChild.textContent, "Same stats");
+});
+
+test("Tank badges compare eligible final setups while the challenger keeps its gear and link", () => {
+  const r = JSON.parse(read("fixtures/with-tanks/specs/protection_warrior/tank-threat.json"));
+  const [orc, human, dwarf] = r.race_comparison;
+  r.race_comparison = [orc, human, dwarf];
+  const score = (set, mean, error, tmi) => {
+    set.metrics.tps.Mean = mean;
+    set.metrics.tps.Error95 = error;
+    set.metrics.tmi.Mean = tmi;
+  };
+  score(r.best, 160, 3, 40);
+  score(human.set, 170, 1, 48);
+  human.set.constraints.tmi_excess = 2;
+  score(dwarf.set, 165, 2, 39);
+  const other = structuredClone(human.set);
+  delete other.constraints.tmi_excess;
+  score(other, 155, 4, 38);
+  other.gear[0].enchant++;
+  other.wowsims_link = "https://wowsims.com/forever/#challenger";
+  r.other_race_bis = { race: human.race, best: other };
+  function check(expected) {
+    const { document } = parseHTML(
+      raceComparison(
+        r,
+        "tps",
+        { RaceOrc: "Horde", RaceHuman: "Alliance", RaceDwarf: "Alliance" },
+        false,
+        () => "",
+      ),
+    );
+    const rows = Array.from(document.querySelectorAll("[data-select-race]"));
+    assert.deepEqual(
+      rows
+        .filter((row) => row.textContent.includes("Best race"))
+        .map((row) => row.dataset.selectRace),
+      [expected],
+    );
+    const row = rows.find((row) => row.dataset.selectRace === "human");
+    assert.match(row.textContent, /Gear changes \(1\)/);
+    assert.match(row.textContent, /excess 2/);
+    assert.equal(
+      Array.from(row.querySelectorAll("details a")).at(-1).getAttribute("href"),
+      other.wowsims_link,
+    );
+  }
+  check("dwarf");
+  r.race_comparison = [orc, human];
+  check("orc");
+  score(other, 165, 4, 38);
+  check("orc");
+  score(other, 165.01, 4, 38);
+  check("human");
+});
+
+test("Survivability labels the TPS shortfall and awards the badge on eligible TMI", () => {
+  const r = JSON.parse(read("fixtures/with-tanks/specs/protection_warrior/tank-survival.json"));
+  const [orc, human, dwarf] = r.race_comparison;
+  r.race_comparison = [orc, human, dwarf];
+  delete r.other_race_bis;
+  human.set.metrics.tmi.Mean = 35;
+  human.set.metrics.tps.Mean = 145;
+  human.set.constraints.tps_min = 150;
+  human.set.constraints.tps_shortfall = 5;
+  dwarf.set.metrics.tmi.Mean = 38;
+  dwarf.set.metrics.tmi.Error95 = 0.1;
+  r.best.metrics.tmi.Mean = 40;
+  r.best.metrics.tmi.Error95 = 0.1;
+  const { document } = parseHTML(
+    raceComparison(
+      r,
+      "tmi",
+      { RaceOrc: "Horde", RaceHuman: "Alliance", RaceDwarf: "Alliance" },
+      false,
+      () => "",
+    ),
+  );
+  assert.match(
+    document.querySelector("[data-tank-failure]").textContent,
+    /TPS 145.*below floor 150.*shortfall 5/,
+  );
+  assert.deepEqual(
+    Array.from(document.querySelectorAll("[data-select-race]"))
+      .filter((row) => row.textContent.includes("Best race"))
+      .map((row) => row.dataset.selectRace),
+    ["dwarf"],
+  );
 });

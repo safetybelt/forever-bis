@@ -95,45 +95,38 @@ func (input ThreatInput) CeilingFor(spec, build, race string) (ThreatCeiling, er
 // ComposeThreatInput reads survivability result.json artifacts unpacked under their
 // target IDs (<spec>-<build>-tank-survival), like the DPS composer.
 func ComposeThreatInput(s config.Scenario, dir string, floor ThreatFloor, simulator SurvivalSimulator) (*ThreatInput, error) {
-	if s.Role != config.Tank || len(s.Builds) == 0 || len(s.EligibleRaces) == 0 || s.TMIMarginPct == nil || !nonnegative(*s.TMIMarginPct) {
-		return nil, fmt.Errorf("%w: %s: missing tank configuration or invalid tmi_margin_pct", ErrSurvivalDependency, s.Spec)
+	_, input, err := ComposeTankSurvival(s, dir, floor, simulator)
+	return input, err
+}
+
+// ComposeTankSurvival uses the very same winner for the published list and the
+// ceiling handed to every threat build and race.
+func ComposeTankSurvival(s config.Scenario, dir string, floor ThreatFloor, simulator SurvivalSimulator) (*Result, *ThreatInput, error) {
+	if len(s.EligibleRaces) == 0 || s.TMIMarginPct == nil || !nonnegative(*s.TMIMarginPct) {
+		return nil, nil, fmt.Errorf("%w: %s: missing races or invalid tmi_margin_pct", ErrSurvivalDependency, s.Spec)
 	}
 	if _, err := floor.TPSRule.Divisor(); err != nil || !nonnegative(floor.TPSMin) {
-		return nil, fmt.Errorf("%w: %s: invalid TPS floor", ErrSurvivalDependency, s.Spec)
+		return nil, nil, fmt.Errorf("%w: %s: invalid TPS floor", ErrSurvivalDependency, s.Spec)
 	}
-	if simulator.UpstreamCommit == "" || simulator.Fingerprint == "" {
-		return nil, fmt.Errorf("%w: missing frozen simulator identity", ErrSurvivalDependency)
+	list, err := composeTankBuilds(s, dir, TankSurvivalTarget, TankConstraints{TPSMin: &floor.TPSMin, TPSRule: string(floor.TPSRule)}, simulator)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
 	}
-	out := &ThreatInput{Spec: s.Spec}
+	out := &ThreatInput{Spec: s.Spec, Winner: SurvivalWinner{Simulator: simulator, Build: list.Build, Race: list.Race, Best: list.Best}}
 	for _, race := range s.EligibleRaces {
 		out.Races = append(out.Races, race.String())
 	}
-	var estimates []adapter.Estimate
-	for _, b := range s.Builds {
-		id := s.Spec + "-" + b.ID + "-" + TankSurvivalTarget
-		report, err := readSurvivalWinner(s, b, filepath.Join(dir, id), floor, simulator)
-		if err != nil {
-			return nil, fmt.Errorf("%w: %s: %w", ErrSurvivalDependency, id, err)
-		}
-		tmi := *report.Best.Metrics.TMI
-		estimates = append(estimates, tmi)
+	for _, b := range list.Builds {
 		out.Builds = append(out.Builds, b.ID)
-		// Strict comparison preserves configuration order on exactly equal means.
-		if out.Winner.Build == "" || tmi.Mean < out.Winner.Best.Metrics.TMI.Mean {
-			out.Winner = report
+		if b.ID != list.Build && b.Change.Tie {
+			out.TiedBuilds = append(out.TiedBuilds, b.ID)
 		}
 	}
-	best := out.Winner.Best.Metrics.TMI
-	for i, m := range estimates {
-		if out.Builds[i] != out.Winner.Build && tankEstimatesTied(m, *best) {
-			out.TiedBuilds = append(out.TiedBuilds, out.Builds[i])
-		}
-	}
-	out.ThreatCeiling = ThreatCeiling{TMIMax: threatMax(best.Mean, *s.TMIMarginPct), TMIMarginPct: *s.TMIMarginPct}
+	out.ThreatCeiling = ThreatCeiling{TMIMax: threatMax(list.Best.Metrics.TMI.Mean, *s.TMIMarginPct), TMIMarginPct: *s.TMIMarginPct}
 	if !nonnegative(out.TMIMax) {
-		return nil, fmt.Errorf("%w: %s: nonfinite ceiling", ErrSurvivalDependency, s.Spec)
+		return nil, nil, fmt.Errorf("%w: %s: nonfinite ceiling", ErrSurvivalDependency, s.Spec)
 	}
-	return out, nil
+	return list, out, nil
 }
 
 func tankEstimatesTied(a, b adapter.Estimate) bool {
@@ -146,21 +139,6 @@ func unreadSurvivalWinner() SurvivalWinner {
 	// Zero is a valid measured mean/error. Distinguish it from an absent JSON field.
 	absent := adapter.Estimate{Mean: math.NaN(), Error95: math.NaN()}
 	return SurvivalWinner{Best: Set{Metrics: Metrics{TMI: &absent, TPS: absent}}}
-}
-
-func readSurvivalWinner(s config.Scenario, b config.TalentBuild, dir string, floor ThreatFloor, simulator SurvivalSimulator) (SurvivalWinner, error) {
-	report := unreadSurvivalWinner()
-	if err := readTarget(dir, "result.json", &report); err != nil {
-		return report, err
-	}
-	if err := report.validate(s, b, simulator); err != nil {
-		return report, err
-	}
-	c := report.Best.Constraints
-	if *c.TPSMin != floor.TPSMin || c.TPSRule != string(floor.TPSRule) {
-		return report, fmt.Errorf("incompatible survivability TPS floor")
-	}
-	return report, nil
 }
 
 // validate checks the measured winner on both sides of the serialized handoff.

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -374,6 +375,36 @@ func rankedSet(result search.Result, build search.BuildResult, list List) (tierl
 		}
 	}
 	selectSet(result.Race, build.Best)
+	if list == TankThreat {
+		rows := result.Races
+		if !score.PublishedBuild {
+			if build.BuildComparison == nil {
+				return score, selected
+			}
+			rows = build.Races
+		} else {
+			selectSet(result.Race, result.Best)
+		}
+		base := score.Estimate
+		for _, row := range rows {
+			if row.Race == result.Race {
+				continue
+			}
+			set := row.Gear
+			if other := result.OtherRace; score.PublishedBuild && other != nil && other.Race == row.Race {
+				set = other.Best
+			}
+			c := set.Constraints
+			if c == nil || !c.CritImmune || c.TMIMax == nil || set.Metrics.TMI == nil || set.Metrics.TMI.Mean > *c.TMIMax {
+				continue
+			}
+			m := estimate(set)
+			if m.Mean > score.Mean && m.Mean-base.Mean > math.Hypot(m.Error95, base.Error95) {
+				selectSet(row.Race, set)
+			}
+		}
+		return score, selected
+	}
 	if score.PublishedBuild {
 		selectSet(result.Race, result.Best)
 		if other := result.OtherRace; other != nil {
@@ -386,12 +417,7 @@ func rankedSet(result search.Result, build search.BuildResult, list List) (tierl
 	}
 	var highest float64
 	for _, row := range build.Races {
-		improves := false
-		if list == TankThreat {
-			improves = row.Change.TPSPct != nil && *row.Change.TPSPct > row.Change.ErrorPct
-		} else {
-			improves = row.ImprovesDPS(build.Best.Metrics.DPS.Mean)
-		}
+		improves := row.ImprovesDPS(build.Best.Metrics.DPS.Mean)
 		candidate := estimate(row.Gear)
 		if improves && candidate.Mean > highest {
 			selectSet(row.Race, row.Gear)

@@ -166,13 +166,25 @@ func (s tankSearch) measureFinal(e *engine, g loadout) (bool, error) {
 	if !ok || !e.all.legal(g, e.limit) || g == (loadout{}) {
 		return false, nil
 	}
-	settings := withGear(e.base, g, pair)
-	immune, err := s.immune(settings)
-	if err != nil {
+	metrics, evidence, err := s.observe(e, g, pair, false)
+	if err != nil || !evidence.CritImmune || evidence.TPSShortfall != nil || evidence.TMIExcess != nil {
 		return false, err
 	}
-	if !immune {
-		return false, nil
+	e.measured[g] = measurement{metrics: metrics, pair: pair}
+	return true, nil
+}
+
+// observe keeps the measurement even when the race misses a hard constraint.
+func (s tankSearch) observe(e *engine, g loadout, pair professions, keepFailure bool) (Metrics, TankConstraints, error) {
+	settings := withGear(e.base, g, pair)
+	c := s.evidence
+	immune, err := s.immune(settings)
+	if err != nil {
+		return Metrics{}, c, err
+	}
+	c.CritImmune = immune
+	if !immune && !keepFailure {
+		return Metrics{}, c, nil
 	}
 	precision := e.cfg.TargetErrorPct
 	if s.metric() == rank.TMI {
@@ -180,18 +192,22 @@ func (s tankSearch) measureFinal(e *engine, g loadout) (bool, error) {
 	}
 	m, err := s.measure(e.id, settings, settings.Player.Equipment, s.metric(), e.cfg.MaxIterations, precision)
 	if err != nil {
-		return false, err
+		return Metrics{}, c, err
 	}
-	if m.TPS.Samples <= 0 || m.TMI.Samples <= 0 {
-		return false, fmt.Errorf("%s: missing finalist TPS or TMI", e.id)
+	if m.TPS.Samples <= 0 || m.TMI.Samples <= 0 || !nonnegative(m.TPS.Mean) || !nonnegative(m.TMI.Mean) {
+		return Metrics{}, c, fmt.Errorf("%s: missing finalist TPS or TMI", e.id)
 	}
-	if s.evidence.TPSMin != nil && !(m.TPS.Mean >= *s.evidence.TPSMin) || s.evidence.TMIMax != nil && !(m.TMI.Mean <= *s.evidence.TMIMax) {
-		return false, nil
+	if c.TPSMin != nil && m.TPS.Mean < *c.TPSMin {
+		miss := *c.TPSMin - m.TPS.Mean
+		c.TPSShortfall = &miss
+	}
+	if c.TMIMax != nil && m.TMI.Mean > *c.TMIMax {
+		miss := m.TMI.Mean - *c.TMIMax
+		c.TMIExcess = &miss
 	}
 	objective := s.score(m.TPS, m.TMI)
 	metrics := Metrics{DPS: m.DPS, TPS: m.TPS, TMI: &m.TMI, ChanceOfDeath: &m.ChanceOfDeath, SecondsOOM: m.SecondsOOM, MetPrecision: objective.Error95 <= math.Abs(objective.Mean)*precision/100}
-	e.measured[g] = measurement{metrics: metrics, pair: pair}
-	return true, nil
+	return metrics, c, nil
 }
 
 func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error) {
@@ -292,7 +308,7 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 	}
 	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	winner := finalists[0].gear
-	if s.metric() == rank.TPS && e.policy != nil {
+	if e.policy != nil {
 		refiner := *e
 		refiner.refineFinalists = &finalists
 		refined, err := refiner.refineThreatEnchants(winner)

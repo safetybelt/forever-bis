@@ -571,7 +571,7 @@ export function renderList(
       `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}${slot === lastTrinket ? noteRows : ""}</tbody>`,
   );
   const constraints = c
-    ? `<p class="note"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
+    ? `<p class="note" id="tank-constraints"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
   return `<section class="hero">${heading}<div class="subtitle">${escapeHtml(name)} · <span id="race-name">${escapeHtml(words(r.race))}</span>${setSummary(r, "span", (set) => rows(set.professions, (p) => " · " + words(p)))}${profile ? " · " + link("/methodology/", profile) : ""}</div>
     ${picker(r, list, published, objective, settings.race_to_faction.value, factionGear)}<span id="race-delta"></span>
@@ -582,7 +582,7 @@ export function renderList(
     )}
     <label>Faction <select id="faction"><option value="Any" selected>Any</option><option value="Alliance">Alliance</option><option value="Horde">Horde</option></select></label><div class="segments" role="group" aria-label="Faction" hidden>${rows(["Any", ...factions], (f) => `<button type="button" data-faction="${f}">${f}</button>`)}</div></div></div>${buildPanels(r, name, pin)}</section>
     ${rows(r.page_notes, (n) => `<p class="note">${escapeHtml(n.text)}</p>`)}${constraints}
-    <h2>Best in slot</h2>${warnings(issues, displayedGear)}${setSummary(r, "p", (set) => (set.set_bonuses?.length ? "Set bonuses · " + set.set_bonuses.join(", ") : ""))}
+    <h2 id="gear-heading">Best in slot</h2>${warnings(issues, displayedGear)}${setSummary(r, "p", (set) => (set.set_bonuses?.length ? "Set bonuses · " + set.set_bonuses.join(", ") : ""))}
     <div class="sources" role="group" aria-label="Sources"><strong>Sources</strong>${rows(
       sourceIds,
       (id) =>

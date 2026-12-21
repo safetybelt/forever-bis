@@ -105,8 +105,22 @@ func main() {
 					log.Fatal(err)
 				}
 				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
+				one := *catalog
+				one.Scenarios = []config.Scenario{s}
+				when := time.Now()
+				if *asOf != "" {
+					when, err = time.Parse(time.RFC3339, *asOf)
+					if err != nil {
+						log.Fatal(err)
+					}
+				}
+				pools, err := pool.Build(&one, upstream, when)
+				if err != nil {
+					log.Fatal(err)
+				}
+				compare := func(r *search.Result) error { return search.CompareTankRaces(catalog, s, pools[s.Spec], r) }
 				if *survivalRun != "" {
-					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator); err != nil {
+					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator, compare); err != nil {
 						log.Fatal(err)
 					}
 					return
@@ -115,7 +129,7 @@ func main() {
 				if err != nil {
 					log.Fatal(err)
 				}
-				if err := composeThreatInput(s, *targets, *outputDir, floor, simulator); err != nil {
+				if err := composeTankSurvival(s, *targets, *outputDir, floor, simulator, compare); err != nil {
 					log.Fatal(err)
 				}
 				return
@@ -225,25 +239,35 @@ func writeList(dir string, result *search.Result) error {
 	return writeSpecJSON(dir, result.Spec, "dps.json", result)
 }
 
-func composeTankThreat(s config.Scenario, targets, survivalRun, output string, simulator search.SurvivalSimulator) error {
+func composeTankThreat(s config.Scenario, targets, survivalRun, output string, simulator search.SurvivalSimulator, compare func(*search.Result) error) error {
 	result, err := search.ComposeTankThreat(s, targets, survivalRun, simulator)
 	if err != nil {
+		return err
+	}
+	return writeTankList(s, output, result, results.TankThreat, compare)
+}
+
+func writeTankList(s config.Scenario, output string, result *search.Result, list results.List, compare func(*search.Result) error) error {
+	if err := compare(result); err != nil {
 		return err
 	}
 	data, err := json.Marshal(result)
 	if err != nil {
 		return err
 	}
-	validated, err := results.ValidatedList(data, results.TankThreat)
+	validated, err := results.ValidatedTankList(data, list, s)
 	if err != nil {
 		return err
 	}
-	return writeSpecJSON(output, s.Spec, "tank-threat.json", validated)
+	return writeSpecJSON(output, s.Spec, string(list)+".json", validated)
 }
 
-func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator) error {
-	dependency, err := search.ComposeThreatInput(s, targets, floor, simulator)
+func composeTankSurvival(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator, compare func(*search.Result) error) error {
+	result, dependency, err := search.ComposeTankSurvival(s, targets, floor, simulator)
 	if err != nil {
+		return err
+	}
+	if err := writeTankList(s, output, result, results.TankSurvival, compare); err != nil {
 		return err
 	}
 	return writeSpecJSON(output, s.Spec, "tank-threat-input.json", dependency)
