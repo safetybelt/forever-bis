@@ -10,8 +10,8 @@ const output = join(main, "results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
 const git = (...args) => execFileSync("git", ["-C", main, ...args], {encoding:"utf8"}).trim();
-const formatJSON = data => JSON.stringify(data,null,2)+"\n";
-const save = (path, data) => writeFileSync(path, formatJSON(data));
+const save = (path, data) => writeFileSync(path, JSON.stringify(data,null,2)+"\n");
+const replayFile = "arms-weapon-replay.json";
 
 export function publishedInputs(specs, available, published, pin, configChanges) {
   const carried = available.filter(spec => !specs.includes(spec));
@@ -88,6 +88,12 @@ function winners(report) {
   return {directory,checks};
 }
 
+export function saveAudits(directory,audits) {
+  save(join(directory,"audit.json"),audits);
+  const replay = audits.find(a=>a.weapon_replay)?.weapon_replay;
+  if (replay) save(join(directory,replayFile),replay);
+}
+
 function assemble() {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
@@ -116,7 +122,7 @@ function assemble() {
   const lists = Object.fromEntries(Object.entries(run.specs).filter(([,s]) => s.status !== "pending")
     .map(([spec]) => [spec,json(join(output,"specs",spec,"dps.json"))]));
   const audits=report.specs.map(spec=>json(join(directory,spec+"-audit","audit.json")));
-  save(join(output,"runs",run.run_id,"audit.json"),audits);
+  saveAudits(join(output,"runs",run.run_id),audits);
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
     const lines = failed.map(failureLine);
@@ -134,7 +140,7 @@ function failureLine(c) {
 export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repository,previous = {},audits = []) {
   const failed = checks.filter(c=>!c.passed);
   const details = `https://github.com/${repository}/blob/results/${run.run_id}/results/runs/${run.run_id}`;
-  const {body:audit,misses}=auditSummary(audits,details+"/audit.json");
+  const {body:audit,misses}=auditSummary(audits,details);
   const body = misses ? [...audit] : [];
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {
@@ -232,7 +238,7 @@ function replayRow(row) {
   return auditItem(row.item)+(row.paired_with?" + "+auditItem(row.paired_with):"")+
     ", "+row.change.dps_pct+"%"+(row.change.tie_with_bis?" (tie)":"");
 }
-export function auditSummary(audits,auditURL) {
+export function auditSummary(audits,details) {
   const body=[];
   const misses=audits.flatMap(a=>(a.entries ?? []).filter(e=>e.miss).map(e=>({spec:a.spec,...e})));
   if (misses.length) {
@@ -250,12 +256,10 @@ export function auditSummary(audits,auditURL) {
     if (alternatives.length>sample.length) body.push(`Showing ${sample.length} of ${alternatives.length} alternative-row misses.`);
     body.push("");
   }
-  if (audits.length) body.push(`[Full search audit](${auditURL})`,"");
+  if (audits.length) body.push(`[Full search audit](${details}/audit.json)`,"");
   for (const {weapon_replay:replay} of audits) {
     if (!replay) continue;
-    // Link to the replay in the same pretty-printed JSON that assemble saves.
-    const line = formatJSON(audits).split("\n").findIndex(line=>line.startsWith('    "weapon_replay": {'))+1;
-    body.push(`[Arms weapon replay](${auditURL}#L${line})`,"");
+    body.push(`[Arms weapon replay](${details}/${replayFile})`,"");
     if (!replay.differences.length) {
       body.push("Arms weapon replay agreed on every row ("+replay.runner_seconds.toFixed(1)+" extra runner seconds).","");
       continue;

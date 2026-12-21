@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {execFileSync} from "node:child_process";
-import {cpSync,mkdirSync,mkdtempSync,rmSync,writeFileSync} from "node:fs";
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {auditSummary,resultsPullRequest,targetChecks} from "./dps-publish.mjs";
+import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
   const row={item:{id:1,enchant:2},paired_with:{id:3,enchant:4},change:{dps_pct:1,tie_with_bis:false}};
@@ -22,7 +22,7 @@ test("audit misses lead the draft results PR and replay differences include both
   assert.equal(clean.draft,false);
 });
 
-test("the complete results description puts build misses first and links the saved audit and replay",()=>{
+test("the complete results description puts build misses first and links the saved audit and replay",t=>{
   const run_id="50626419220";
   const run={run_id,specs:{},wall_seconds:10,runner_seconds:20};
   const report={run_id,segments:[],workflow_run:"50698713944",continuation:2};
@@ -43,18 +43,28 @@ test("the complete results description puts build misses first and links the sav
   assert.match(pr.body,/^## Search audit misses \(430\).*2 BiS misses and 428 alternative-row misses.*fury-two-handed \/ BiS.*frost \/ BiS.*ItemSlotMainHand/s);
   assert.match(pr.body,/Showing 5 of 428 alternative-row misses/);
   assert.match(pr.body,/61 row differences, 0 promotions/);
-  const auditURL=`https://github.com/owner/repo/blob/results/${run_id}/results/runs/${run_id}/audit.json`;
-  assert.ok(pr.body.includes(`[Full search audit](${auditURL})`));
-  const line=pr.body.match(/\[Arms weapon replay\]\([^)]+#L(\d+)\)/)[1];
-  assert.ok(pr.body.includes(`[Arms weapon replay](${auditURL}#L${line})`));
-  assert.equal(JSON.stringify(audits,null,2).split("\n")[Number(line)-1].trim(),'"weapon_replay": {');
+  const directory=mkdtempSync(join(tmpdir(),"publish-audit-"));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  const runURL=`https://github.com/owner/repo/blob/results/${run_id}/results/runs/${run_id}`;
+  const replayLink=`[Arms weapon replay](${runURL}/arms-weapon-replay.json)`;
+  const replayPath=join(directory,"arms-weapon-replay.json");
+  const noReplay=[audits[1]];
+  saveAudits(directory,noReplay);
+  assert.equal(existsSync(replayPath),false);
+  assert.doesNotMatch(auditSummary(noReplay,runURL).body.join("\n"),/Arms weapon replay/);
+
+  saveAudits(directory,audits);
+  assert.ok(pr.body.includes(`[Full search audit](${runURL}/audit.json)`));
+  assert.ok(pr.body.includes(replayLink));
+  assert.deepEqual(JSON.parse(readFileSync(join(directory,"audit.json"))),audits);
+  assert.deepEqual(JSON.parse(readFileSync(replayPath)),audits[0].weapon_replay);
 
   // Independently grow a non-audit section past GitHub's complete-body limit.
   const overflow=generate([{name:"preset",id:"mage",skipped:"x".repeat(65_536),passed:true}]);
   assert.ok(overflow.body.length<=65_536);
   assert.ok(overflow.fullBody.length>65_536);
   assert.ok(overflow.body.endsWith(`/results/runs/${run_id}/publish-summary.md)`));
-  assert.ok(overflow.body.includes(`${auditURL}#L${line}`));
+  assert.ok(overflow.body.includes(replayLink));
   assert.match(overflow.fullBody,/Workflow run 50698713944/);
 });
 
