@@ -139,7 +139,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "141be4717283d808f76aa2b19d2880c1f7bd7b4e8cd85257f230b69da2a3cfba",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -214,7 +220,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "e455a2f8b3699993d576d607dbff8224c1523fb0fe52db0c843a2046d81e2928",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -289,7 +301,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "3aee30c99f50c94b407dcc80e2a2c83db9bdf664323a8d450bf48869697e011b",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -364,7 +382,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "6ff5a2746908e72dbbcecccd1d5a0a3e3fe4e97b0f7b270c4140db3409a765b4",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -439,7 +463,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "ea180827dc890c8dd5c22bb348225e5bc1709a114840ed76768df9b14c93511d",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -514,7 +544,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "04abe4af1ecc42e5124bf8d35c9ec0207c5248e5dc05983ecac2b9d609d02f85",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -589,7 +625,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "3402e835667ccc47cd06ccb62f950c320c02156f305dc28e09cf2d0813941e7a",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -697,7 +739,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "d131c2f83b9d07a704163aeef556786e847dd3c3c7e2d830fe20597756765e99",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -805,7 +853,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "238ae11fe4db8b03745c831a3f52fb3ee679676ee3dcf17abf1faea99439c788",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -913,7 +967,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "4fe690f773c0fe26c6b02777f0cbc1f05041cc6b973ed271f4e54d5aa40644ab",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -1032,7 +1092,7 @@
   "rotation": {
     "upstream_file": "ui/specs/warrior/protection/apls/default.apl.json"
   },
-  "schema_version": 8,
+  "schema_version": 9,
   "screened": false,
   "spec": "protection_warrior",
   "stat_weights": {
@@ -1262,7 +1322,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "141be4717283d808f76aa2b19d2880c1f7bd7b4e8cd85257f230b69da2a3cfba",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -1427,7 +1493,13 @@
             "seconds_oom": 0,
             "met_precision": true
           },
-          "set_bonuses": null
+          "set_bonuses": null,
+          "constraints": {
+            "setup_sha256": "c6b86957cfeed2b8e04b4469273640aeee3fd17b2556a0d09b8d5188751bb27b",
+            "crit_immune": true,
+            "tps_min": 150,
+            "tps_rule": "melee_110"
+          }
         }
       ],
       "race_comparison": [
@@ -1502,7 +1574,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "a12b6bf033b992fe220469f43a10412a297d02fd39dc82f7cc3952d55f6bf0df",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -1587,7 +1665,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "47a24abfb9446ebaca9ef00767a334eb43a3cecec6867e2b27da84f5f54b054b",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -1672,7 +1756,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "b52a75d6397235d4a6674821cfbbc03c6f32ec6a0e76447bed8f9260bdb67768",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -1757,7 +1847,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "addad38d4cee17fcef6715dcfb632417b66fefc9510ef9073e3d3ca88e360738",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -1842,7 +1938,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "7a313c124c4279f619a0b6a4afaefdd4258113047ec3bab695468552903e658b",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -1927,7 +2029,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "c6b86957cfeed2b8e04b4469273640aeee3fd17b2556a0d09b8d5188751bb27b",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -2045,7 +2153,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "992cb28f99f7156a7ea80ac3781f1068fc043cf3f5167787fe6de5560dae31d0",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -2163,7 +2277,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "e62b4e68375670b82aa89941ff3a3180571f20f0e6fbd8ace17fe088cb6d699b",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -2281,7 +2401,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "6a3512087024f824faf974cd0f5e8acd617b96f75611926c3677f9fb54972b22",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -2399,7 +2525,13 @@
               "seconds_oom": 0,
               "met_precision": true
             },
-            "set_bonuses": null
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "95c8a6847579e647371938d8670ce982ea3b95539a6303d0485b932542723a54",
+              "crit_immune": true,
+              "tps_min": 150,
+              "tps_rule": "melee_110"
+            }
           },
           "change": {
             "dps_pct": 0,
@@ -2658,7 +2790,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "c6b86957cfeed2b8e04b4469273640aeee3fd17b2556a0d09b8d5188751bb27b",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": -3,

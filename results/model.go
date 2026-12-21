@@ -11,6 +11,7 @@ import (
 )
 
 const schemaVersion = 8
+const tankListVersion = 9
 
 type List string
 

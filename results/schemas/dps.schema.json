@@ -4,5 +4,5 @@
   "$ref": "list.schema.json",
   "if":{"properties":{"schema_version":{"minimum":7}}},
   "then":{"required":["fight","fixed_tiers"],"properties":{"fixed_tiers":{"minItems":2}}},
-  "properties": {"best": {"properties": {"constraints": false}}}
+  "properties": {"schema_version": {"maximum": 8}, "best": {"properties": {"constraints": false}}}
 }

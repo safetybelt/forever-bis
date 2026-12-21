@@ -29,7 +29,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	target := input.Metadata.Targets["mage/fire"]
 	target.Pruning = []prune.Counts{round.Counts}
 	input.Metadata.Targets["mage/fire"] = target
@@ -53,7 +53,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 }
 
 func TestAssembleFixtureRuns(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	dps := fixtureResult(t, "mage", DPS, 4)
 	dps.Best.Gear[0].Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 33, Name: "Another crown", Sources: dps.Best.Gear[0].Sources, Restrictions: []pool.Restriction{}, UnsimulatedEffect: true}}
 	dpsDir := fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: dps})
@@ -180,7 +180,7 @@ func TestAssembleFixtureRuns(t *testing.T) {
 
 func TestEmptyAssemblyWritesNothing(t *testing.T) {
 	for _, inputs := range [][]string{nil, {t.TempDir(), t.TempDir()}} {
-		input := fixtureAssembly()
+		input := fixtureAssembly(t)
 		input.Inputs = inputs
 		input.Output = filepath.Join(t.TempDir(), "results")
 		if err := Assemble(input); err == nil {
@@ -193,7 +193,7 @@ func TestEmptyAssemblyWritesNothing(t *testing.T) {
 }
 
 func TestContinueIncompleteSnapshot(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	dps := listKey{"mage", DPS}
 	tank := listKey{"feral_bear_druid", TankThreat}
@@ -235,7 +235,7 @@ func TestContinueIncompleteSnapshot(t *testing.T) {
 }
 
 func TestPreviousSnapshotImportsSiblingHistory(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult(t, "mage", DPS, 0)})}
 	for _, id := range []string{"a", "b"} {
@@ -364,7 +364,7 @@ func TestTankWinnerConstraints(t *testing.T) {
 			t.Fatal(err)
 		}
 		doc := readFixture[map[string]any](t, data)
-		doc["schema_version"] = schemaVersion
+		doc["schema_version"] = tankListVersion
 		best := doc["best"].(map[string]any)
 		constraints := best["constraints"].(map[string]any)
 		validate := func(list List, valid bool) {
@@ -423,7 +423,7 @@ func TestAssembleTankWinnerConstraints(t *testing.T) {
 			} else {
 				constraints.TPSMin = &tc.limit
 			}
-			input := fixtureAssembly()
+			input := fixtureAssembly(t)
 			input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{tank.Spec, tc.list}: tank})}
 			input.Output = filepath.Join(t.TempDir(), "results")
 			err := Assemble(input)
@@ -452,7 +452,7 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err = versionList(data)
+	data, err = versionList(data, DPS)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -463,7 +463,7 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 	}
 	tank := fixtureResult(t, "feral_bear_druid", TankThreat, 0)
 	tank.Races[0].Gear.Metrics.TMI = nil
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{"feral_bear_druid", TankThreat}: tank})}
 	input.Output = filepath.Join(t.TempDir(), "results")
 	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "tmi") {
@@ -487,7 +487,7 @@ func TestEnchantNamesInPublishedFiles(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		list, err = versionList(list)
+		list, err = versionList(list, DPS)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -506,7 +506,7 @@ func TestEnchantNamesInPublishedFiles(t *testing.T) {
 	}
 }
 
-func fixtureAssembly() Assembly {
+func fixtureAssembly(t *testing.T) Assembly {
 	commit := strings.Repeat("a", 40)
 	base := config.Base{Source: config.Presets, UpstreamFiles: []string{"spec.gear.json"}, Bridge: map[string]config.BridgeValue{
 		"race": {Value: json.RawMessage(`"RaceHuman"`), Path: "ui/specs/mage/dps/presets.ts", Commit: commit},
@@ -516,6 +516,9 @@ func fixtureAssembly() Assembly {
 		{Spec: "mage", Role: config.DPS, Base: base, FightProfile: "dps", FightProfileVersion: "1", FightProfileProvenance: provenance, BuffProfile: "raid", BuffProfileVersion: "1"},
 		{Spec: "feral_bear_druid", Role: config.Tank, Base: config.Base{Source: config.SIML, UpstreamFiles: []string{"defaults.siml"}}, FightProfile: "tank", FightProfileVersion: "1", FightProfileProvenance: provenance, BuffProfile: "raid", BuffProfileVersion: "1"},
 	}}
+	tank := fixtureScenario(t, "feral_bear_druid")
+	catalog.Scenarios[1].Builds = tank.Builds
+	catalog.Scenarios[1].UpstreamDirectory = tank.UpstreamDirectory
 	work := Work{WallSeconds: 5, RunnerSeconds: 5, SimsRun: 2, Iterations: 400, CacheHits: 1}
 	return Assembly{
 		Metadata: Metadata{RunID: "fixture-1", Timestamp: time.Date(2026, 12, 12, 8, 0, 0, 0, time.UTC), UpstreamCommit: commit, Commit: commit, Status: Complete,
@@ -556,13 +559,17 @@ func fixtureResult(t *testing.T, spec string, list List, suffix int32) search.Re
 	}
 	switch list {
 	case TankThreat:
-		ceiling, margin := 46.0, 15.0
+		ceiling, margin := metrics.TMI.Mean, 15.0
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TMIMax: &ceiling, TMIMarginPct: &margin}
 	case TankSurvival:
-		floor := 150.0
+		floor := metrics.TPS.Mean
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TPSMin: &floor, TPSRule: "melee_110"}
 	}
 	scenario := fixtureScenario(t, spec)
+	if list != DPS {
+		result.Build = scenario.Builds[0].ID
+		result.Builds[0].ID = result.Build
+	}
 	applyFixtureBuilds(t, &result, scenario)
 	if list == DPS {
 		addDurationFixture(t, &result, scenario)
@@ -631,7 +638,7 @@ func readFixture[T any](t *testing.T, data []byte) T {
 }
 
 func TestAssemblyRequiresPrevious(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult(t, "mage", DPS, 0)})}
 	if err := Assemble(input); err != nil {
