@@ -90,6 +90,11 @@ func tankSurvivalFloor(run fs.FS, loadCatalog RunCatalog, simulatorPin string, m
 		if simulatorPin == "" || metadata.UpstreamCommit != simulatorPin {
 			return ThreatFloor{}, fmt.Errorf("cannot remeasure TPS: run upstream commit %q differs from simulator pin %q", metadata.UpstreamCommit, simulatorPin)
 		}
+		// At the matching simulator pin we can reconstruct the full final
+		// request, including gear-dependent weapon imbues, from the frozen build.
+		if _, err := set.VerifiedSimLinkID(scenario.UpstreamDirectory, build, leader.Race); err != nil {
+			return ThreatFloor{}, fmt.Errorf("verify canonical DPS leader before TPS measurement: %w", err)
+		}
 		m, err := measure(scenario.Spec+"/"+build.ID, settings, settings.Player.Equipment, adapter.RankTPS, catalog.Ranking.MaxIterations, catalog.Ranking.TargetErrorPct)
 		if err != nil {
 			return ThreatFloor{}, fmt.Errorf("measure canonical DPS leader threat: %w", err)

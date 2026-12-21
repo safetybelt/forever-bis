@@ -24,7 +24,7 @@ func TestTankSurvivalFloor(t *testing.T) {
 	}{{"survival-weave", "melee_110", 130}, {"marksman", "ranged_130", 110}} {
 		t.Run(tc.build, func(t *testing.T) {
 			base := new(adapter.Settings)
-			if err := protojson.Unmarshal([]byte(`{"player":{"race":"RaceOrc","talentsString":"-123","profession1":"Engineering"},"encounter":{"duration":180,"durationVariation":15}}`), base); err != nil {
+			if err := protojson.Unmarshal([]byte(`{"player":{"race":"RaceOrc","talentsString":"-123","profession1":"Engineering","buffs":{"greaterBlessingOfKings":true},"consumables":{"foodId":20452,"ohImbueId":12643}},"raidBuffs":{"trueshotAura":true},"partyBuffs":{"bloodPact":true},"debuffs":{"sunderArmor":true},"encounter":{"duration":180,"durationVariation":15}}`), base); err != nil {
 				t.Fatal(err)
 			}
 			other, _ := adapter.ParseRace("RaceTroll")
@@ -115,7 +115,47 @@ func TestTankSurvivalFloor(t *testing.T) {
 				if id != "hunter/"+tc.build || s.Player.Race != other || s.Player.TalentsString != "-123" || s.Player.Profession1.String() != "Engineering" || s.Encounter.Duration != 180 || item.Id != 12 || item.RandomSuffix != 7 || item.Enchant != 3 || m != adapter.RankTPS || n != 200 || pct != .2 {
 					t.Fatalf("wrong leader request %s: %+v", id, s)
 				}
+				if !s.RaidBuffs.GetTrueshotAura() || s.Player.Consumables.GetFoodId() != 20452 || s.Player.Consumables.GetOhImbueId() != 0 {
+					t.Fatal("measurement lost the configured aura or food, or applied a weightstone to an empty off hand")
+				}
 				return adapter.RankMetrics{TPS: measured}, simErr
+			}
+			for _, mismatch := range []struct {
+				name   string
+				change func(*adapter.Settings)
+			}{
+				{"Trueshot Aura", func(s *adapter.Settings) { s.RaidBuffs.TrueshotAura = false }},
+				{"party buff", func(s *adapter.Settings) { s.PartyBuffs.BloodPact = false }},
+				{"player buff", func(s *adapter.Settings) { s.Player.Buffs.GreaterBlessingOfKings = false }},
+				{"debuff", func(s *adapter.Settings) { s.Debuffs.SunderArmor = false }},
+				{"food", func(s *adapter.Settings) { s.Player.Consumables.FoodId = 0 }},
+			} {
+				t.Run(mismatch.name, func(t *testing.T) {
+					export, err := adapter.ReadSimLink(directory, winning.WowsimsLink)
+					if err != nil {
+						t.Fatal(err)
+					}
+					mismatch.change(export)
+					link, err := adapter.SimLink(directory, export)
+					if err != nil {
+						t.Fatal(err)
+					}
+					// The tier row and the race set agree on the link. Only the
+					// frozen configuration exposes the missing buff or consumable.
+					set.WowsimsLink = link
+					tiers.DPS.Entries[0].WowsimsLink = link
+					save(path, result)
+					save("tierlist.json", tiers)
+					defer func() {
+						set.WowsimsLink = winning.WowsimsLink
+						tiers.DPS.Entries[0].WowsimsLink = winning.WowsimsLink
+						save(path, result)
+						save("tierlist.json", tiers)
+					}()
+					if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); err == nil || !strings.Contains(err.Error(), "linked setup differs") || calls != 0 {
+						t.Fatalf("mismatched profile: error %v, %d measurement calls", err, calls)
+					}
+				})
 			}
 			for _, upstream := range []string{"", strings.Repeat("c", 40)} {
 				metadata.UpstreamCommit = upstream
