@@ -1,0 +1,157 @@
+package results
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/safetybelt/forever-bis/search"
+)
+
+func nestedTankFixture(t *testing.T, list List) search.Result {
+	t.Helper()
+	r := fixtureResult(t, "feral_bear_druid", list, 0)
+	scenario := fixtureScenario(t, r.Spec)
+	r.Race = scenario.DefaultRace.String()
+	other := "RaceNightElf"
+	if other == r.Race {
+		other = "RaceTauren"
+	}
+	r.Races[0].Race = other
+	r.Ties = []search.Set{r.Best}
+	b := r.Builds[0]
+	b.ID = scenario.Builds[1].ID
+	race := r.Races[0]
+	race.ChangeFromBiS = &b.Change
+	b.BuildComparison = &search.BuildComparison{AlternativeSlots: r.AlternativeSlots, Ties: []search.Set{b.Best}, Races: []search.RaceResult{race}}
+	r.Builds = append(r.Builds, b)
+	r.OtherRace = &search.Challenger{Build: r.Build, Race: other, Best: r.Best, Ties: []search.Set{r.Best}}
+	applyFixtureBuilds(t, &r, scenario)
+	return r
+}
+
+func assembleTankFixture(t *testing.T, list List, r search.Result, wantError string) string {
+	t.Helper()
+	input := fixtureAssembly()
+	key := listKey{r.Spec, list}
+	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{key: r})}
+	input.Output = filepath.Join(t.TempDir(), "results")
+	err := Assemble(input)
+	if wantError == "" {
+		if err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		if err == nil || !strings.Contains(err.Error(), wantError) {
+			t.Fatalf("want %q, got %v", wantError, err)
+		}
+		if _, err := os.Stat(input.Output); !os.IsNotExist(err) {
+			t.Fatalf("invalid fixture wrote output: %v", err)
+		}
+	}
+	return input.Output
+}
+
+func TestTankNestedRecommendations(t *testing.T) {
+	for _, list := range []List{TankThreat, TankSurvival} {
+		t.Run(string(list)+"/equality", func(t *testing.T) {
+			assembleTankFixture(t, list, nestedTankFixture(t, list), "")
+		})
+		for _, tc := range []struct {
+			path string
+			set  func(*search.Result) *search.Set
+		}{
+			{"ties[0]", func(r *search.Result) *search.Set { return &r.Ties[0] }},
+			{"talent_comparison[0].best", func(r *search.Result) *search.Set { return &r.Builds[0].Best }},
+			{"talent_comparison[1].best", func(r *search.Result) *search.Set { return &r.Builds[1].Best }},
+			{"talent_comparison[1].ties[0]", func(r *search.Result) *search.Set { return &r.Builds[1].Ties[0] }},
+			{"other_race_bis.best", func(r *search.Result) *search.Set { return &r.OtherRace.Best }},
+			{"other_race_bis.ties[0]", func(r *search.Result) *search.Set { return &r.OtherRace.Ties[0] }},
+		} {
+			t.Run(string(list)+"/"+tc.path, func(t *testing.T) {
+				r := nestedTankFixture(t, list)
+				set := tc.set(&r)
+				if list == TankSurvival {
+					set.Metrics.TPS.Mean -= 0.01
+				} else {
+					tmi := *set.Metrics.TMI
+					tmi.Mean += 0.01
+					set.Metrics.TMI = &tmi
+				}
+				assembleTankFixture(t, list, r, tc.path)
+			})
+		}
+	}
+}
+
+func TestTankRaceEvidence(t *testing.T) {
+	r := nestedTankFixture(t, TankSurvival)
+	set := &r.Builds[1].Races[0].Gear
+	set.Metrics.TPS.Mean = 159.2
+	shortfall := 0.8
+	set.Constraints.TPSShortfall = &shortfall
+	set.Constraints.CritImmune = false
+	output := assembleTankFixture(t, TankSurvival, r, "")
+	key := listKey{r.Spec, TankSurvival}
+	_, _, lists, err := readSnapshot(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := lists[key].Builds[1].Races[0].Gear
+	if got.Constraints.CritImmune || got.Metrics.TPS.Mean != 159.2 || *got.Constraints.TPSMin != 160 || *got.Constraints.TPSShortfall != 0.8 {
+		t.Fatalf("lost race evidence: %+v", got)
+	}
+	shortfall = 0.7
+	assembleTankFixture(t, TankSurvival, r, "expected tps_shortfall")
+}
+
+func TestTankEvidenceErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name, want string
+		edit       func(*search.Result)
+	}{
+		{"absent", "constraints", func(r *search.Result) { r.OtherRace.Best.Constraints = nil }},
+		{"vulnerable", "crit_immune", func(r *search.Result) { r.Builds[1].Best.Constraints.CritImmune = false }},
+		{"wrong limit", "mismatched", func(r *search.Result) { floor := 159.; r.Builds[1].Ties[0].Constraints.TPSMin = &floor }},
+		{"wrong setup", "different setup", func(r *search.Result) { r.OtherRace.Best.Constraints = r.Builds[0].Best.Constraints }},
+		{"inconsistent immunity", "conflicting crit immunity", func(r *search.Result) { r.Races[0].Gear.Constraints.CritImmune = false }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := nestedTankFixture(t, TankSurvival)
+			tc.edit(&r)
+			assembleTankFixture(t, TankSurvival, r, tc.want)
+		})
+	}
+}
+
+func TestHistoricalTankEvidenceUnknown(t *testing.T) {
+	r := fixtureResult(t, "feral_bear_druid", TankThreat, 0)
+	out := assembleTankFixture(t, TankThreat, r, "")
+	key := listKey{r.Spec, TankThreat}
+	// Recreate the original v8 shape in the previous run's archived snapshot.
+	r.Builds[0].Best.Constraints = nil
+	r.Races[0].Gear.Constraints = nil
+	b, err := encode(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := readFixture[map[string]any](t, b)
+	doc["schema_version"] = 8
+	b, err = encode(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = writeFile(filepath.Join(out, "runs", "fixture-1"), key.path(), b); err != nil {
+		t.Fatal(err)
+	}
+	_, _, lists, err := previousSnapshot(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := lists[key]
+	if old.Builds[0].Best.Constraints != nil || old.Races[0].Gear.Constraints != nil {
+		t.Fatal("historical evidence was inferred")
+	}
+	assembleTankFixture(t, TankThreat, r, "constraints")
+}

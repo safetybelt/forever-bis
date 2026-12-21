@@ -179,7 +179,7 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		if err != nil {
 			return 0, err
 		}
-		versioned, err := versionList(data)
+		versioned, err := versionList(data, list)
 		if err != nil {
 			return 0, fmt.Errorf("%s: %w", filename, err)
 		}
@@ -201,6 +201,11 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		spec.Status = Complete
 		spec.Lists[list] = Complete
 		specs[result.Spec] = spec
+		if list != DPS {
+			if err := validateNestedTankSets(list, result); err != nil {
+				return 0, fmt.Errorf("%s: %w", filename, err)
+			}
+		}
 		results[key] = result
 		files[key.path()] = versioned
 		count++
@@ -208,7 +213,7 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 	return count, nil
 }
 
-func versionList(data []byte) ([]byte, error) {
+func versionList(data []byte, list List) ([]byte, error) {
 	// Keep the simulator's JSON fields and values, including fields unused by assembly.
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(data, &fields); err != nil {
@@ -217,13 +222,17 @@ func versionList(data []byte) ([]byte, error) {
 	if fields == nil {
 		return nil, fmt.Errorf("expected a result object")
 	}
+	requiredVersion := schemaVersion
+	if list != DPS {
+		requiredVersion = tankListVersion
+	}
 	if v, versioned := fields["schema_version"]; versioned {
 		var version int
-		if err := json.Unmarshal(v, &version); err != nil || version != schemaVersion {
-			return nil, fmt.Errorf("new list requires schema version %d", schemaVersion)
+		if err := json.Unmarshal(v, &version); err != nil || version != requiredVersion {
+			return nil, fmt.Errorf("new list requires schema version %d", requiredVersion)
 		}
 	} else {
-		version, err := json.Marshal(schemaVersion)
+		version, err := json.Marshal(requiredVersion)
 		if err != nil {
 			return nil, err
 		}

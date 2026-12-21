@@ -1,7 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bis.safetybelt.dev/schemas/tank-survival.schema.json",
-  "$ref": "list.schema.json",
+  "if": {"properties": {"schema_version": {"const": 9}}},
+  "then": {"$ref": "tank-evidence.schema.json"},
+  "else": {"$ref": "list.schema.json"},
   "properties": {
     "best": {
       "required": ["constraints"],
@@ -20,6 +22,19 @@
     }
   },
   "$defs": {
+    "evidence": {
+      "$dynamicAnchor": "tankEvidence",
+      "type": "object",
+      "properties": {
+        "crit_immune": {"type": "boolean"},
+        "setup_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "tps_shortfall": {"type": "number", "exclusiveMinimum": 0},
+        "tps_min": {"type": "number", "minimum": 0},
+        "tps_rule": {"enum": ["melee_110", "ranged_130"]}
+      },
+      "required": ["setup_sha256", "crit_immune", "tps_min", "tps_rule"],
+      "additionalProperties": false
+    },
     "metrics": {
       "$dynamicAnchor": "listMetrics",
       "allOf": [{"$ref": "list-fields.schema.json#/$defs/metrics"}, {"required": ["tmi", "chance_of_death"]}]

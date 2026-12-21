@@ -139,7 +139,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "ea0efd71cf982131047088b07d5fedc053ade41e95cbda26c368e8af4c74b2ad",
+          "crit_immune": true,
+          "tmi_max": 46,
+          "tmi_margin_pct": 15
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -225,7 +231,7 @@
   "rotation": {
     "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
   },
-  "schema_version": 8,
+  "schema_version": 9,
   "screened": false,
   "spec": "protection_paladin",
   "stat_weights": {
@@ -476,7 +482,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "ea0efd71cf982131047088b07d5fedc053ade41e95cbda26c368e8af4c74b2ad",
+          "crit_immune": true,
+          "tmi_max": 46,
+          "tmi_margin_pct": 15
+        }
       },
       "change": {
         "dps_pct": 0,

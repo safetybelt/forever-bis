@@ -145,8 +145,12 @@ func (c *catalog) entry(slot adapter.ItemSlot, p piece) Item {
 	return item
 }
 
-// TankConstraints records the limits used to select a tank list's winning set.
+// TankConstraints records eligibility evidence for a tank setup. Nested evidence identifies
+// the measured setup by the SHA-256 of its final wowsims_link.
 type TankConstraints struct {
+	SetupSHA256  string   `json:"setup_sha256,omitempty"`
+	TPSShortfall *float64 `json:"tps_shortfall,omitempty"`
+	TMIExcess    *float64 `json:"tmi_excess,omitempty"`
 	CritImmune   bool     `json:"crit_immune"`
 	TMIMax       *float64 `json:"tmi_max,omitempty"`
 	TMIMarginPct *float64 `json:"tmi_margin_pct,omitempty"`

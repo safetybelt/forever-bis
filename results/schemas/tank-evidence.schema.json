@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bis.safetybelt.dev/schemas/tank-evidence.schema.json",
+  "$ref": "list.schema.json",
+  "$defs": {
+    "constraints": {"$dynamicAnchor": "tankEvidence"},
+    "raceSet": {
+      "$dynamicAnchor": "raceSet",
+      "$ref": "list-fields.schema.json#/$defs/setFields",
+      "properties": {"constraints": {"$dynamicRef": "#tankEvidence"}},
+      "required": ["constraints"],
+      "unevaluatedProperties": false
+    },
+    "recommendation": {
+      "$dynamicAnchor": "recommendedSet",
+      "$ref": "#/$defs/raceSet",
+      "properties": {
+        "constraints": {"properties": {"crit_immune": {"const": true}, "tps_shortfall": false, "tmi_excess": false}}
+      }
+    }
+  }
+}

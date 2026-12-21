@@ -364,7 +364,7 @@ func TestTankWinnerConstraints(t *testing.T) {
 			t.Fatal(err)
 		}
 		doc := readFixture[map[string]any](t, data)
-		doc["schema_version"] = schemaVersion
+		doc["schema_version"] = tankListVersion
 		best := doc["best"].(map[string]any)
 		constraints := best["constraints"].(map[string]any)
 		validate := func(list List, valid bool) {
@@ -405,7 +405,7 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err = versionList(data)
+	data, err = versionList(data, DPS)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -440,7 +440,7 @@ func TestEnchantNamesInPublishedFiles(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		list, err = versionList(list)
+		list, err = versionList(list, DPS)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -509,10 +509,10 @@ func fixtureResult(t *testing.T, spec string, list List, suffix int32) search.Re
 	}
 	switch list {
 	case TankThreat:
-		ceiling, margin := 46.0, 15.0
+		ceiling, margin := metrics.TMI.Mean, 15.0
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TMIMax: &ceiling, TMIMarginPct: &margin}
 	case TankSurvival:
-		floor := 150.0
+		floor := metrics.TPS.Mean
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TPSMin: &floor, TPSRule: "melee_110"}
 	}
 	scenario := fixtureScenario(t, spec)
