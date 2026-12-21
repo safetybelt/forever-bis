@@ -52,6 +52,8 @@ func TestComposeThreatInput(t *testing.T) {
 	first.Best.Metrics.TMI.Mean = 26
 	winner.Best.Metrics.TMI.Mean = 20
 	floor := search.ThreatFloor{TPSMin: *winner.Best.Constraints.TPSMin, TPSRule: config.AggroRule(winner.Best.Constraints.TPSRule)}
+	expected := search.SurvivalSimulator{UpstreamCommit: up.Commit, Fingerprint: "fixture-warrior"}
+	producer := expected
 	write := func(b search.BuildResult) {
 		t.Helper()
 		b.Best.Constraints.SetupSHA256 = "" // Top-level evidence emitted by a build target.
@@ -59,7 +61,7 @@ func TestComposeThreatInput(t *testing.T) {
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			t.Fatal(err)
 		}
-		data, err := json.Marshal(search.BuildSearch{Build: b.ID, Race: list.Race, Best: b.Best})
+		data, err := json.Marshal(search.SurvivalBuildResult{Simulator: producer, BuildSearch: search.BuildSearch{Build: b.ID, Race: list.Race, Best: b.Best}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -71,7 +73,7 @@ func TestComposeThreatInput(t *testing.T) {
 	reject := func() {
 		t.Helper()
 		out := filepath.Join(t.TempDir(), "out")
-		if err := composeThreatInput(s, root, out, floor); !errors.Is(err, search.ErrSurvivalDependency) {
+		if err := composeThreatInput(s, root, out, floor, expected); !errors.Is(err, search.ErrSurvivalDependency) {
 			t.Fatalf("dependency error = %v", err)
 		}
 		if _, err := os.Stat(out); !os.IsNotExist(err) {
@@ -80,10 +82,17 @@ func TestComposeThreatInput(t *testing.T) {
 	}
 	reject()
 	write(first)
+	for _, stale := range []search.SurvivalSimulator{{}, {UpstreamCommit: "previous-pin", Fingerprint: expected.Fingerprint}, {UpstreamCommit: expected.UpstreamCommit, Fingerprint: "previous-fingerprint"}} {
+		producer = stale
+		write(winner)
+		reject()
+	}
+	producer = expected
+	write(winner)
 	compose := func(want search.BuildResult, margin, max float64, ties []string) {
 		t.Helper()
 		out := t.TempDir()
-		if err := composeThreatInput(s, root, out, floor); err != nil {
+		if err := composeThreatInput(s, root, out, floor, expected); err != nil {
 			t.Fatal(err)
 		}
 		data, err := os.ReadFile(filepath.Join(out, "specs", s.Spec, "tank-threat-input.json"))
@@ -94,8 +103,17 @@ func TestComposeThreatInput(t *testing.T) {
 		if err := json.Unmarshal(data, &got); err != nil {
 			t.Fatal(err)
 		}
-		if got.Winner.Build != want.ID || got.Winner.Race != list.Race || !reflect.DeepEqual(got.Winner.Best, want.Best) || !slices.Equal(got.TiedBuilds, ties) {
+		if got.Winner.Simulator != expected || got.Winner.Build != want.ID || got.Winner.Race != list.Race || !reflect.DeepEqual(got.Winner.Best, want.Best) || !slices.Equal(got.TiedBuilds, ties) {
 			t.Fatalf("wrong winner or ties: %s %v", got.Winner.Build, got.TiedBuilds)
+		}
+		if margin == 15 {
+			for _, replacement := range []string{"", `"tmi_max": null,`, `"tmi_max": 230,`} {
+				corrupted := strings.Replace(string(data), `"tmi_max": 23,`, replacement, 1)
+				var loaded search.ThreatInput
+				if err := json.Unmarshal([]byte(corrupted), &loaded); !errors.Is(err, search.ErrSurvivalDependency) {
+					t.Fatalf("replacement %q: %v", replacement, err)
+				}
+			}
 		}
 		for _, b := range s.Builds {
 			for _, r := range s.EligibleRaces {

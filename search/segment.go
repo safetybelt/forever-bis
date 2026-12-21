@@ -14,7 +14,7 @@ import (
 
 type segmentBoundary string
 
-func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenario, b config.TalentBuild, dir string, task Target, execute func() error) (err error) {
+func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenario, b config.TalentBuild, dir string, task Target, execute func(Target) error) (err error) {
 
 	identity, err := adapter.FingerprintSim(tree, adapter.LoadItemDatabase(), b.Settings.Player.Class.String(), c.ClassDirectories)
 	if err != nil {
@@ -22,6 +22,9 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 	}
 	if expected := os.Getenv("SIM_FINGERPRINT"); expected != "" && expected != identity.Fingerprint {
 		return fmt.Errorf("restored fingerprint %q, loaded %q", expected, identity.Fingerprint)
+	}
+	if task.Kind == TankSurvivalTarget {
+		task.simulator = SurvivalSimulator{UpstreamCommit: tree.Commit, Fingerprint: identity.Fingerprint}
 	}
 	identity.Fingerprint += "/" + scenario.FightProfileVersion
 	if err := os.MkdirAll(dir, 0755); err != nil {
@@ -88,10 +91,10 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 	defer closeSession()
 	if task.Kind == "fixed" {
 		session.UseFixedEstimate()
-		return execute()
+		return execute(task)
 	}
 	if err := session.Calibrate(task.Spec+"/"+task.Build, b.Settings); err != nil {
 		return err
 	}
-	return execute()
+	return execute(task)
 }

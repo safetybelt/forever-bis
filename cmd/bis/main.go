@@ -102,7 +102,13 @@ func main() {
 				if err != nil {
 					log.Fatal(err)
 				}
-				if err := composeThreatInput(s, *targets, *outputDir, floor); err != nil {
+				// tankSurvivalFloor verified the linked pin against the frozen run.
+				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
+				if err != nil {
+					log.Fatal(err)
+				}
+				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
+				if err := composeThreatInput(s, *targets, *outputDir, floor, simulator); err != nil {
 					log.Fatal(err)
 				}
 				return
@@ -212,8 +218,8 @@ func writeList(dir string, result *search.Result) error {
 	return writeSpecJSON(dir, result.Spec, "dps.json", result)
 }
 
-func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor) error {
-	dependency, err := search.ComposeThreatInput(s, targets, floor)
+func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator) error {
+	dependency, err := search.ComposeThreatInput(s, targets, floor, simulator)
 	if err != nil {
 		return err
 	}

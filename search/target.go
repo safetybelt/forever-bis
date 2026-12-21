@@ -25,6 +25,7 @@ type ThreatFloor struct {
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
+	simulator     SurvivalSimulator
 	DPSRun        string       `json:",omitempty"`
 	SurvivalFloor *ThreatFloor `json:"-"`
 	Duration      int
@@ -181,7 +182,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 		return err
 	}
 	all := indexPool(pools[s.Spec])
-	return withSegment(c, upstream, s, b, dir, task, func() error {
+	return withSegment(c, upstream, s, b, dir, task, func(task Target) error {
 		return executeTarget(c, s, b, task, dir, &all, liveSimulations{}, policy, gap)
 	})
 }

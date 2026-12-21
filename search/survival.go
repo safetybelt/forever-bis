@@ -120,7 +120,7 @@ func survivalTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, 
 	if err != nil {
 		return fmt.Errorf("%s %s: %w", TankSurvivalTarget, e.id, err)
 	}
-	return saveTarget(dir, "result.json", result)
+	return saveTarget(dir, "result.json", SurvivalBuildResult{BuildSearch: result, Simulator: task.simulator})
 }
 
 // measureFinal resolves professions and checks the exact setup that will be exported.

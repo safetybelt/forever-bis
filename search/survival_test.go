@@ -86,7 +86,8 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 		}
 		return g, nil
 	}
-	task := Target{Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
+	simulator := SurvivalSimulator{UpstreamCommit: up.Commit, Fingerprint: "fixture-warrior"}
+	task := Target{simulator: simulator, Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
 	dir := t.TempDir()
 	err = executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
 	if err != nil {
@@ -98,10 +99,14 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 	if !refinedChecked {
 		t.Fatal("changed gear never checked")
 	}
-	var result BuildSearch
-	if err := readTarget(filepath.Join(dir, "output"), "result.json", &result); err != nil {
+	var artifact SurvivalBuildResult
+	if err := readTarget(filepath.Join(dir, "output"), "result.json", &artifact); err != nil {
 		t.Fatal(err)
 	}
+	if artifact.Simulator != simulator {
+		t.Fatalf("saved simulator %+v, expected %+v", artifact.Simulator, simulator)
+	}
+	result := artifact.BuildSearch
 	for _, set := range append([]Set{result.Best}, result.Ties...) {
 		if _, err := set.VerifiedSimLinkID(s.UpstreamDirectory, b, result.Race); err != nil {
 			t.Fatal(err)
