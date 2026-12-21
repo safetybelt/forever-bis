@@ -139,7 +139,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "1c458d41aefe2a2039079ac95a3ff1215f88e6bb101cf603f50662150e10d872",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,
@@ -225,7 +231,7 @@
   "rotation": {
     "upstream_file": "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
   },
-  "schema_version": 8,
+  "schema_version": 9,
   "screened": false,
   "spec": "feral_bear_druid",
   "stat_weights": {
@@ -476,7 +482,13 @@
           "seconds_oom": 0,
           "met_precision": true
         },
-        "set_bonuses": null
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "1c458d41aefe2a2039079ac95a3ff1215f88e6bb101cf603f50662150e10d872",
+          "crit_immune": true,
+          "tps_min": 150,
+          "tps_rule": "melee_110"
+        }
       },
       "change": {
         "dps_pct": 0,

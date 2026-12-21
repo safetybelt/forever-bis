@@ -2,8 +2,10 @@ package results
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,7 +49,7 @@ func fixtureScenario(t *testing.T, spec string) config.Scenario {
 }
 
 func TestSiteFixtures(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	var err error
 	input.Catalog, err = fixtureCatalog()
 	if err != nil {
@@ -82,6 +84,13 @@ func TestSiteFixtures(t *testing.T) {
 			}
 			for _, list := range listsFor(scenario.Role) {
 				r := fixtureResult(t, scenario.Spec, list, 4)
+				// The recorded site fixture uses these list-wide limits.
+				switch list {
+				case TankThreat:
+					*r.Best.Constraints.TMIMax = 46
+				case TankSurvival:
+					*r.Best.Constraints.TPSMin = 150
+				}
 				r.Race = scenario.DefaultRace.String()
 				build := scenario.Builds[0]
 				r.Build, r.Builds[0].ID, r.Builds[0].Name, r.Builds[0].Purpose = build.ID, build.ID, build.Name, build.Purpose
@@ -421,6 +430,12 @@ func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if set != &r.Best && r.Best.Constraints != nil {
+			// Synthetic inputs: each of these fixture loadouts is crit immune.
+			limits := r.Best.Constraints
+			set.Constraints = &search.TankConstraints{CritImmune: true, TMIMax: limits.TMIMax, TMIMarginPct: limits.TMIMarginPct, TPSMin: limits.TPSMin, TPSRule: limits.TPSRule,
+				SetupSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(set.WowsimsLink)))}
+		}
 	}
 	link(&r.Best, main, r.Race)
 	for i := range r.Ties {
@@ -451,6 +466,9 @@ func applyFixtureBuilds(t *testing.T, r *search.Result, s config.Scenario) {
 	}
 	if r.OtherRace != nil {
 		link(&r.OtherRace.Best, main, r.OtherRace.Race)
+		for i := range r.OtherRace.Ties {
+			link(&r.OtherRace.Ties[i], main, r.OtherRace.Race)
+		}
 	}
 }
 

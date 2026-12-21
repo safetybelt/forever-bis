@@ -4,7 +4,7 @@
   "type": "object",
   "properties": {
     "stat_weights": {"$ref": "#/$defs/statWeights"},
-    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7, 8]},
+    "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
     "fight":{"$ref":"#/$defs/fight"},
     "fixed_tiers":{"type":"array","items":{"$ref":"#/$defs/fight","required":["rows"],"properties":{
       "rows":{"type":"array","items":{"type":"object","required":["build","race","dps","gear_source","wowsims_link"],
@@ -25,7 +25,7 @@
       "properties": {"constraints": {"type": "object"}},
       "unevaluatedProperties": false
     },
-    "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+    "ties": {"type": "array", "items": {"$dynamicRef": "#recommendedSet"}},
     "long_cooldown_alternatives": {
       "type":"object","propertyNames":{"enum":["ItemSlotTrinket1","ItemSlotTrinket2"]},
       "required":["ItemSlotTrinket1","ItemSlotTrinket2"],
@@ -127,7 +127,9 @@
       "required": ["dps_pct", "error_pct", "tie_with_bis", "mana_left_delta", "seconds_oom_delta"],
       "additionalProperties": false
     },
+    "raceSet": {"$dynamicAnchor": "raceSet", "$ref": "#/$defs/set"},
     "set": {
+      "$dynamicAnchor": "recommendedSet",
       "$ref": "#/$defs/setFields",
       "unevaluatedProperties": false
     },
@@ -184,8 +186,8 @@
         "screened": {"type": "boolean"},
         "build": {"type": "string", "minLength": 1},
         "race": {"type": "string", "minLength": 1},
-        "best": {"$ref": "#/$defs/set"},
-        "ties": {"type": "array", "items": {"$ref": "#/$defs/set"}},
+        "best": {"$dynamicRef": "#recommendedSet"},
+        "ties": {"type": "array", "items": {"$dynamicRef": "#recommendedSet"}},
         "alternatives": {
           "anyOf": [
             {
@@ -226,7 +228,7 @@
         "purpose": {"type": "string"},
         "talents": {"$ref": "#/$defs/allocation"},
         "rotation": {"$ref": "#/$defs/rotation"},
-        "best": {"$ref": "#/$defs/set"},
+        "best": {"$dynamicRef": "#recommendedSet"},
         "change": {"$dynamicRef": "#listChange"}
       },
       "required": ["id", "name", "purpose", "best", "change"],
@@ -236,7 +238,7 @@
       "type": "object",
       "properties": {
         "race": {"type": "string", "minLength": 1},
-        "set": {"$ref": "#/$defs/set"},
+        "set": {"$dynamicRef": "#raceSet"},
         "change": {"$dynamicRef": "#listChange"},
         "change_from_bis": {"$dynamicRef": "#listChange"},
         "unavailable_items": {"anyOf": [{"type": "array", "items": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"}}, {"type": "null"}]}
