@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "moonkin",
+      "tps_rule": "ranged_130",
       "name": "Moonkin",
       "purpose": "Use the upstream Moonkin allocation for sustained caster damage."
     },
     {
       "id": "dreamstate",
+      "tps_rule": "ranged_130",
       "name": "Dreamstate",
       "purpose": "Trade one point of range and threat reduction for more mana regeneration.",
       "talents": "5532210115001331--5553"

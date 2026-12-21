@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "unsealed-wrath",
+      "tps_rule": "melee_110",
       "name": "Unsealed Wrath",
       "purpose": "Use the default weapon and seal damage talents."
     },
     {
       "id": "holy-shock",
+      "tps_rule": "melee_110",
       "name": "Holy Shock",
       "purpose": "Compare the upstream Holy Shock build with its APL.",
       "build_file": "builds/holy_shock.siml",

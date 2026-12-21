@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "fury",
+      "tps_rule": "melee_110",
       "name": "Fury",
       "purpose": "Maximize sustained dual-wield Fury damage."
     },
     {
       "id": "arms",
+      "tps_rule": "melee_110",
       "preset_gear": "gear_sets/bis_arms.gear.json",
       "name": "Arms",
       "purpose": "Compare a two-handed Arms build with stance switching.",
@@ -19,6 +21,7 @@
     },
     {
       "id": "fury-two-handed",
+      "tps_rule": "melee_110",
       "preset_gear": "gear_sets/bis_fury_2h.gear.json",
       "name": "Two-handed Fury",
       "purpose": "Compare a two-handed weapon with the Fury talent tree.",

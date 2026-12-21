@@ -67,16 +67,17 @@ func TestPinnedCatalog(t *testing.T) {
 		if !reflect.DeepEqual(history.Fight["raid"]["raid-v3"], previous) {
 			t.Fatal("archived raid-v3 encounter differs")
 		}
+		db := adapter.LoadItemDatabase()
 		invalid := cfg
 		invalid.FixedTierSeconds = []int{int(cfg.Duration)}
-		if _, err := loadFight(upstream, invalid); err == nil {
+		if _, err := loadFight(upstream, db, invalid); err == nil {
 			t.Fatal("accepted canonical duration as a fixed view")
 		}
 		cfg.Duration, cfg.Variation, cfg.Targets = 90, 0, 2
 		damage, spread, swing := 3000.0, 0.0, 1.8
 		cfg.BossDamage, cfg.DamageSpread, cfg.SwingSeconds = &damage, &spread, &swing
 		cfg.HealingModel = json.RawMessage(`{"hps":1800,"cadenceSeconds":0.4,"burstWindow":6}`)
-		profile, err := loadFight(upstream, cfg)
+		profile, err := loadFight(upstream, db, cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -413,7 +414,7 @@ func TestScenarioWarnings(t *testing.T) {
 }
 
 func TestWorldBuffsRejected(t *testing.T) {
-	knownIDs := knownConsumableIDs()
+	knownIDs := knownConsumableIDs(adapter.LoadItemDatabase())
 	for _, input := range []struct {
 		name, key, invalid, wantError string
 	}{
@@ -492,6 +493,11 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 	}
 	if scenarios != 11 || len(builds) != 29 {
 		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 29", scenarios, len(builds))
+	}
+	for build, want := range map[string]AggroRule{"hunter/survival-weave": "melee_110", "hunter/marksman": "ranged_130", "hunter/beast-mastery": "ranged_130"} {
+		if got := builds[build].TPSRule; got != want {
+			t.Errorf("%s tps_rule = %q, want %q", build, got, want)
+		}
 	}
 	t.Run("Human Arcane Wrath threat", func(t *testing.T) {
 		settings := builds["mage/arcane"].Settings

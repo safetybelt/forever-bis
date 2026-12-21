@@ -6,17 +6,20 @@
   "builds": [
     {
       "id": "combat-sinister",
+      "tps_rule": "melee_110",
       "name": "Combat Sinister Strike",
       "purpose": "Use the default Combat build for sustained weapon damage."
     },
     {
       "id": "combat-venom",
+      "tps_rule": "melee_110",
       "name": "Combat Venom",
       "purpose": "Shift talent points into poison damage.",
       "talents": "00530320241001-320013220201232115"
     },
     {
       "id": "subtlety-death-mark",
+      "tps_rule": "melee_110",
       "name": "Subtlety Death Mark",
       "purpose": "Use Death Mark with Slice and Dice for sustained damage.",
       "talents": "005303012-320001-025210231321101151",
@@ -24,6 +27,7 @@
     },
     {
       "id": "assassination-mutilate",
+      "tps_rule": "melee_110",
       "name": "Assassination Mutilate",
       "purpose": "Build combo points with Mutilate using a dagger in each hand.",
       "talents": "00530311231251031-32030302020103-001",

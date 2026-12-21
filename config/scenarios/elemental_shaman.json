@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "elemental",
+      "tps_rule": "ranged_130",
       "name": "Elemental",
       "purpose": "Use the default Elemental spell damage build."
     },
     {
       "id": "mana-tide",
+      "tps_rule": "ranged_130",
       "name": "Mana Tide",
       "purpose": "Trade some throughput for Mana Tide and sustained mana.",
       "talents": "5500331013001351-04-053150001001"
