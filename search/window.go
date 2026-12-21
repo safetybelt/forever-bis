@@ -171,8 +171,12 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 				changed = true
 			}
 			if m.metrics.DPS.Error95 > m.metrics.DPS.Mean*w.e.cfg.TargetErrorPct/100 {
-				margin := difference(m.metrics, w.base).ErrorPct
-				if edge := w.base.DPS.Mean * (1 - margin/100); edge < w.tieEdge {
+				d := compareDPS(m.metrics, w.base)
+				edge := w.base.DPS.Mean * (1 - d.margin/100)
+				if d.absolute {
+					edge = w.base.DPS.Mean - d.margin
+				}
+				if edge < w.tieEdge {
 					w.tieEdge = edge
 					changed = true
 				}

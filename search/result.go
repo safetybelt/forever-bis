@@ -23,7 +23,27 @@ type Metrics struct {
 	MetPrecision  bool              `json:"met_precision"`
 }
 
+// DPS comparisons use percentage points when the baseline is positive and
+// raw DPS when the baseline is zero and a percentage is undefined.
+type dpsComparison struct {
+	gap, margin float64
+	absolute    bool
+}
+
+func compareDPS(m, base Metrics) dpsComparison {
+	if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
+		return pairedDifference(m.iterations, base.iterations)
+	}
+	if base.DPS.Mean == 0 {
+		return dpsComparison{m.DPS.Mean - base.DPS.Mean, math.Hypot(m.DPS.Error95, base.DPS.Error95), true}
+	}
+	ratio := m.DPS.Mean / base.DPS.Mean
+	gap, margin := 100*(ratio-1), 100*math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95)/base.DPS.Mean
+	return dpsComparison{gap, margin, false}
+}
+
 type Change struct {
+	DPSDelta         *float64 `json:"dps_delta,omitempty"` // Signed DPS gap when the comparison baseline cannot support a percentage.
 	DPSPct           float64  `json:"dps_pct"`
 	ErrorPct         float64  `json:"error_pct"`
 	Tie              bool     `json:"tie_with_bis"`
@@ -37,13 +57,17 @@ type Change struct {
 }
 
 func difference(m, base Metrics) Change {
-	ratio := m.DPS.Mean / base.DPS.Mean
-	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
-		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
-	if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
-		change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
+	return formatChange(m, base, compareDPS(m, base))
+}
+
+func formatChange(m, base Metrics, d dpsComparison) Change {
+	change := Change{ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM, Tie: math.Abs(d.gap) <= d.margin}
+	// The output schema requires numbers even when a percentage is undefined.
+	if d.absolute {
+		change.DPSDelta = &d.gap
+	} else {
+		change.DPSPct, change.ErrorPct = d.gap, d.margin
 	}
-	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
 	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
 	change.ManaLeftPct = percentChange(m.ManaLeft, base.ManaLeft)
 	change.SecondsOOMPct = percentChange(m.SecondsOOM, base.SecondsOOM)
@@ -52,12 +76,16 @@ func difference(m, base Metrics) Change {
 
 // Adaptive precision can stop at different iterations. Compare the ratio of
 // means on the shared seed prefix, with its paired delta-method half-width.
-func pairedDifference(a, b []float64) (float64, float64) {
+func pairedDifference(a, b []float64) dpsComparison {
 	n := min(len(a), len(b))
 	var sumA, sumB float64
 	for i := range n {
 		sumA += a[i]
 		sumB += b[i]
+	}
+	if sumB == 0 {
+		gain := pairedGain(a, b)
+		return dpsComparison{gain.Mean, gain.Error95, true}
 	}
 	ratio := sumA / sumB
 	var squares float64
@@ -66,7 +94,7 @@ func pairedDifference(a, b []float64) (float64, float64) {
 		squares += residual * residual
 	}
 	errorPct := 196 * math.Sqrt(squares*float64(n)/float64(n-1)) / sumB
-	return 100 * (ratio - 1), errorPct
+	return dpsComparison{100 * (ratio - 1), errorPct, false}
 }
 
 func percentChange(value, baseline float64) *float64 {
@@ -311,6 +339,20 @@ type RaceResult struct {
 	Gear          Set     `json:"set"`
 	Change        Change  `json:"change"`
 	Unavailable   []Item  `json:"unavailable_items"`
+}
+
+// ImprovesDPS reports whether this race beat the searched race by more than
+// the comparison margin. Paired samples can have different full-run means.
+func (r RaceResult) ImprovesDPS(searchedMean float64) bool {
+	c := r.Change
+	if c.DPSDelta != nil {
+		return !c.Tie && *c.DPSDelta > 0
+	}
+	// Older lists omitted the signed gap for absolute comparisons.
+	if searchedMean == 0 || (c.DPSPct == 0 && c.ErrorPct == 0) {
+		return !c.Tie && r.Gear.Metrics.DPS.Mean > searchedMean
+	}
+	return c.DPSPct > c.ErrorPct
 }
 
 type AlternativeSlot struct {

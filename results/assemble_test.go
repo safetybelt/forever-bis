@@ -52,6 +52,67 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 	}
 }
 
+func TestAssembleZeroBaselineRace(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		baseline float64
+		signed   bool
+	}{
+		{"legacy zero mean", 0, false},
+		{"paired gain despite lower full mean", 200, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := fixtureAssembly(t)
+			result := fixtureResult(t, "mage", DPS, 0)
+			scenario := fixtureScenario(t, result.Spec)
+			other := result.Builds[0]
+			other.ID = scenario.Builds[1].ID
+			raceRow := func(race string, mean float64, tie bool) search.RaceResult {
+				set := other.Best
+				set.Metrics.DPS.Mean = mean
+				if tie {
+					set.Metrics.DPS.Error95 = mean
+				}
+				return search.RaceResult{Race: race, Gear: set, Change: search.Change{Tie: tie}, ChangeFromBiS: &search.Change{}}
+			}
+			other.BuildComparison = &search.BuildComparison{AlternativeSlots: map[string]search.AlternativeSlot{}, Races: []search.RaceResult{
+				raceRow("RaceGnome", 100, false), raceRow("RaceUndead", 150, true), raceRow("RaceTroll", 70, false),
+			}}
+			result.Builds = append(result.Builds, other)
+			applyFixtureBuilds(t, &result, scenario)
+			addDurationFixture(t, &result, scenario)
+			build := &result.Builds[1]
+			build.Best.Metrics.DPS.Mean = tc.baseline
+			if tc.signed {
+				// Each comparison used two zero-DPS baseline iterations. A later
+				// 600-DPS iteration raised the searched race's full mean to 200.
+				build.Best.Metrics.DPS.Samples = 3
+				for i := range build.Races {
+					row := &build.Races[i]
+					row.Gear.Metrics.DPS.Samples = 2
+					gain := row.Gear.Metrics.DPS.Mean
+					row.Change.DPSDelta = &gain
+				}
+			}
+			input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{result.Spec, DPS}: result})}
+			input.Output = t.TempDir()
+			if err := Assemble(input); err != nil {
+				t.Fatal(err)
+			}
+			tiers := readFixture[TierList](t, checkTree(t, input.Output)["tierlist.json"])
+			for _, entry := range tiers.DPS.Entries {
+				if entry.Build == other.ID {
+					if entry.Race != "RaceGnome" || entry.Value != 100 || entry.SearchedRace != result.Race {
+						t.Fatalf("wrong race in tier entry: %+v", entry)
+					}
+					return
+				}
+			}
+			t.Fatalf("missing build %s in assembled ranking", other.ID)
+		})
+	}
+}
+
 func TestAssembleFixtureRuns(t *testing.T) {
 	input := fixtureAssembly(t)
 	dps := fixtureResult(t, "mage", DPS, 4)

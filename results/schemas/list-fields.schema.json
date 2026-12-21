@@ -114,6 +114,7 @@
       "type": "object",
       "properties": {
         "dps_pct": {"type": "number"},
+        "dps_delta": {"type": "number"},
         "tps_pct": {"type": "number"},
         "tmi_pct": {"type": "number"},
         "chance_of_death_delta": {"type": "number", "minimum": -1, "maximum": 1},

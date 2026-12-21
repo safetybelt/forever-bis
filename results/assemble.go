@@ -188,11 +188,8 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		if err != nil {
 			return 0, err
 		}
-		versioned, err := versionList(data, list)
+		versioned, err := ValidatedList(data, list)
 		if err != nil {
-			return 0, fmt.Errorf("%s: %w", filename, err)
-		}
-		if err := Validate(string(list)+".json", versioned); err != nil {
 			return 0, fmt.Errorf("%s: %w", filename, err)
 		}
 		var result search.Result
@@ -226,6 +223,18 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		count++
 	}
 	return count, nil
+}
+
+// ValidatedList applies the current list version and validates its publication schema.
+func ValidatedList(data []byte, list List) (json.RawMessage, error) {
+	versioned, err := versionList(data, list)
+	if err != nil {
+		return nil, err
+	}
+	if err := Validate(string(list)+".json", versioned); err != nil {
+		return nil, err
+	}
+	return versioned, nil
 }
 
 func versionList(data []byte, list List) ([]byte, error) {
@@ -377,15 +386,14 @@ func rankedSet(result search.Result, build search.BuildResult, list List) (tierl
 	}
 	var highest float64
 	for _, row := range build.Races {
-		gain := row.Change.DPSPct
+		improves := false
 		if list == TankThreat {
-			if row.Change.TPSPct == nil {
-				continue
-			}
-			gain = *row.Change.TPSPct
+			improves = row.Change.TPSPct != nil && *row.Change.TPSPct > row.Change.ErrorPct
+		} else {
+			improves = row.ImprovesDPS(build.Best.Metrics.DPS.Mean)
 		}
 		candidate := estimate(row.Gear)
-		if gain > row.Change.ErrorPct && candidate.Mean > highest {
+		if improves && candidate.Mean > highest {
 			selectSet(row.Race, row.Gear)
 			highest = candidate.Mean
 		}

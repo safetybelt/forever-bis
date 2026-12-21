@@ -193,6 +193,6 @@ func measureFixed(s config.Scenario, result *Result, duration int, all *catalog,
 
 // promotes compares a measured duration contender against its incumbent.
 func promotes(candidate, incumbent Metrics) bool {
-	d := difference(candidate, incumbent)
-	return d.DPSPct > d.ErrorPct
+	d := compareDPS(candidate, incumbent)
+	return d.gap > d.margin
 }

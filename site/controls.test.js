@@ -583,6 +583,48 @@ test("The faction picks a usable alternative member and keeps a five-group panel
   assert.equal(visible("Head").length, 1);
 });
 
+test("Build race badge and picker use signed DPS gains and the highest qualifying race mean", () => {
+  const published = fixture();
+  const build = published.talent_comparison.find((b) => b.id !== published.build);
+  build.best.metrics.dps.Mean = 200;
+  // Human [0, 0, 600] and Gnome [100, 100] share a +100 DPS comparison.
+  const scores = {
+    RaceHuman: [200, 0, true],
+    RaceGnome: [100, 100, false],
+    RaceOrc: [70, null, false],
+    RaceUndead: [250, 250, true],
+    RaceTroll: [300, -10, false],
+  };
+  for (const row of build.race_comparison) {
+    const [mean, delta, tied] = scores[row.race] ?? [200, 0, true];
+    row.set.metrics.dps.Mean = mean;
+    row.change =
+      delta === null
+        ? { dps_pct: 150, error_pct: 1, tie_with_bis: tied }
+        : { dps_delta: delta, dps_pct: 0, error_pct: 0, tie_with_bis: tied };
+    row.change_from_bis = { ...row.change };
+  }
+  const r = {
+    ...build,
+    build: build.id,
+    race: published.race,
+    spec: published.spec,
+    talent_comparison: published.talent_comparison,
+  };
+  const { document, pick } = browser(r, "", published);
+  const badges = document.querySelectorAll("[data-select-race] .badge");
+  assert.equal(badges.length, 1);
+  assert.equal(badges[0].closest("tr").getAttribute("data-select-race"), "gnome");
+  const deltaText = (race) =>
+    document.querySelector(`[data-select-race="${race}"] [data-delta]`).textContent;
+  assert.equal(deltaText("gnome"), "+100.0 DPS");
+  assert.equal(deltaText("human"), "0.0 DPS");
+  assert.equal(deltaText("orc"), "+150.00% ± 1.00%");
+  assert.equal(deltaText("troll"), "−10.0 DPS");
+  pick("race", "gnome");
+  assert.match(document.querySelector("#race-delta").textContent, /\+100\.0 DPS/);
+});
+
 test("Build navigation preserves race, faction and slot; race gear and metrics round trip", () => {
   const published = fixture();
   for (const build of published.talent_comparison) {

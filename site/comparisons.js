@@ -19,8 +19,11 @@ export const percent = (n) => `${n.toFixed(2)}%`;
 export const simLink = (set) =>
   set.wowsims_link ? externalLink(set.wowsims_link, "Open in wowsims") : "";
 export function change(c, objective) {
-  const value = c[`${objective}_pct`];
-  return `${value < 0 ? "−" : value > 0 ? "+" : ""}${percent(Math.abs(value))} ± ${percent(c.error_pct)}`;
+  const absolute = objective === "dps" && c.dps_delta != null;
+  const value = absolute ? c.dps_delta : c[`${objective}_pct`];
+  const sign = value < 0 ? "−" : value > 0 ? "+" : "";
+  if (absolute) return `${sign}${decimal(Math.abs(value))} DPS`;
+  return `${sign}${percent(Math.abs(value))} ± ${percent(c.error_pct)}`;
 }
 export function metrics(m, objective) {
   return (
@@ -113,14 +116,30 @@ function raceGear(best, challenger, factionView) {
     return `<div data-changed="${escapeHtml(slot)}"><dt>${escapeHtml(words(slot))}</dt><dd><span>${item ? itemName(item) : "Empty"}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></dd>${factionView(slot)}</div>`;
   })}</dl>${simLink(challenger)}</details>${companion}`;
 }
+// Match RaceResult.ImprovesDPS, including older rows without a signed gap.
+function improvesDPS(row, searchedMean) {
+  const c = row.change;
+  if (c.tie_with_bis) return false;
+  if (c.dps_delta != null) return c.dps_delta > 0;
+  if (searchedMean === 0 || (c.dps_pct === 0 && c.error_pct === 0))
+    return row.set.metrics.dps.Mean > searchedMean;
+  return c.dps_pct > c.error_pct;
+}
 export function raceComparison(r, objective, factions, isBuild, factionView) {
   let bestRace = r.race;
-  let bestGain = 0;
+  let bestScore = 0;
   for (const row of r.race_comparison ?? []) {
-    const gain = row.change[objective + "_pct"] * (objective === "tmi" ? -1 : 1);
-    if (!row.change.tie_with_bis && gain > bestGain) {
+    let score;
+    if (objective === "dps") {
+      if (!improvesDPS(row, r.best.metrics.dps.Mean)) continue;
+      score = row.set.metrics.dps.Mean;
+    } else {
+      if (row.change.tie_with_bis) continue;
+      score = row.change[`${objective}_pct`] * (objective === "tmi" ? -1 : 1);
+    }
+    if (score > bestScore) {
       bestRace = row.race;
-      bestGain = gain;
+      bestScore = score;
     }
   }
   return (

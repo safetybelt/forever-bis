@@ -644,15 +644,15 @@ type promotionCheck struct {
 	prior  *Metrics
 	base   Metrics
 	best   swapResult
-	change Change
+	change dpsComparison
 }
 
 func (p *promotionCheck) consider(slot adapter.ItemSlot, g loadout, m Metrics) {
 	if p == nil || m.DPS.Mean <= p.best.score {
 		return
 	}
-	d := difference(m, p.base)
-	if d.DPSPct > d.ErrorPct && (p.prior == nil || !promotes(*p.prior, m)) {
+	d := compareDPS(m, p.base)
+	if d.gap > d.margin && (p.prior == nil || !promotes(*p.prior, m)) {
 		p.best = swapResult{slot, contender{g, m.DPS.Mean}}
 		p.change = d
 	}
@@ -805,7 +805,7 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 	for _, swap := range swaps {
 		m := e.measured[swap.gear].metrics
 		item := e.all.entry(swap.slot, swap.gear[swap.slot])
-		r.checks = append(r.checks, swapCheck(item, difference(m, best.Metrics), best.Metrics.DPS.Mean, m.DPS.Mean))
+		r.checks = append(r.checks, swapCheck(item, compareDPS(m, best.Metrics), best.Metrics.DPS.Mean, m.DPS.Mean))
 	}
 	if e.limitCheck != nil {
 		r.checks = append(r.checks, *e.limitCheck)
@@ -918,8 +918,8 @@ func (e engine) longCooldownRows(winner loadout, best Set, slot adapter.ItemSlot
 		}
 		item := catalog.entry(slot, gear[slot])
 		item.LongCooldownSeconds = catalog.items[slot][gear[slot].ItemKey].OnUseCooldownSeconds
-		change := difference(m.metrics, best.Metrics)
-		row := Alternative{Item: item, Metrics: m.metrics, Change: change, Lost: lost(best.Bonuses, m.sets), BetterThanBiS: change.DPSPct > 0 && !change.Tie}
+		d := compareDPS(m.metrics, best.Metrics)
+		row := Alternative{Item: item, Metrics: m.metrics, Change: formatChange(m.metrics, best.Metrics, d), Lost: lost(best.Bonuses, m.sets), BetterThanBiS: d.gap > d.margin}
 		options = append(options, row)
 	}
 	result := []Alternative{}

@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,6 +15,7 @@ import (
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/results"
 	"github.com/safetybelt/forever-bis/search"
 )
 
@@ -152,4 +156,185 @@ func TestComposeThreatInput(t *testing.T) {
 	first.Best.Metrics.TMI = nil
 	write(first)
 	reject()
+}
+
+func TestComposeTankThreat(t *testing.T) {
+	up, err := adapter.PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := config.Load(os.DirFS("../../config"), up)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := catalog.Scenarios[slices.IndexFunc(catalog.Scenarios, func(s config.Scenario) bool { return s.Spec == "protection_warrior" })]
+	sim := search.SurvivalSimulator{UpstreamCommit: up.Commit, Fingerprint: "fixture-warrior"}
+	root := t.TempDir()
+	write := func(path string, v any) {
+		t.Helper()
+		data, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	load := func(path string, v any) {
+		t.Helper()
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fixture := "../../site/fixtures/with-tanks"
+	var survival, threat search.Result
+	load(filepath.Join(fixture, "specs", s.Spec, "tank-survival.json"), &survival)
+	load(filepath.Join(fixture, "specs", s.Spec, "tank-threat.json"), &threat)
+	artifactPath := func(build, kind string) string { return filepath.Join(root, s.Spec+"-"+build+"-"+kind, "result.json") }
+	for _, b := range survival.Builds {
+		b.Best.Constraints.SetupSHA256 = ""
+		write(artifactPath(b.ID, search.TankSurvivalTarget), search.TankBuildResult{BuildSearch: search.BuildSearch{Build: b.ID, Race: survival.Race, Best: b.Best}, Simulator: sim})
+	}
+	c := survival.Best.Constraints
+	if err := composeThreatInput(s, root, root, search.ThreatFloor{TPSMin: *c.TPSMin, TPSRule: config.AggroRule(c.TPSRule)}, sim); err != nil {
+		t.Fatal(err)
+	}
+	var reports []search.TankBuildResult
+	for i, b := range threat.Builds {
+		best := b.Best
+		best.Constraints.SetupSHA256 = ""
+		best.Metrics.TMI.Mean = float64(39 + i)
+		best.Metrics.TPS.Mean = float64(195 + 5*i)
+		tie := best
+		tie.Gear = slices.Clone(best.Gear)
+		tie.Gear[0].ID++
+		settings, err := adapter.ReadSimLink(s.UpstreamDirectory, best.WowsimsLink)
+		if err != nil {
+			t.Fatal(err)
+		}
+		settings.Player.Equipment.Items[0].Id = tie.Gear[0].ID
+		tie.WowsimsLink, err = adapter.SimLink(s.UpstreamDirectory, settings)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tie.Metrics.TPS.Mean -= .1
+		evidence := *best.Constraints
+		evidence.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(tie.WowsimsLink)))
+		tie.Constraints = &evidence
+		reports = append(reports, search.TankBuildResult{Simulator: sim, BuildSearch: search.BuildSearch{Build: b.ID, Race: threat.Race, Best: best, Ties: []search.Set{tie}}})
+	}
+	first, second := &reports[0], &reports[1]
+	save := func(report search.TankBuildResult) {
+		write(artifactPath(report.Build, search.TankThreatTarget), report)
+	}
+	reject := func() {
+		t.Helper()
+		out := filepath.Join(t.TempDir(), "out")
+		if err := composeTankThreat(s, root, root, out, sim); err == nil {
+			t.Fatal("accepted invalid input")
+		}
+		if _, err := os.Stat(out); !os.IsNotExist(err) {
+			t.Fatalf("unexpected output: %v", err)
+		}
+	}
+	save(*first)
+	reject()
+	for _, mutate := range []func(*search.TankBuildResult){
+		func(r *search.TankBuildResult) { r.Simulator.Fingerprint = "stale" },
+		func(r *search.TankBuildResult) { r.Simulator.UpstreamCommit = "stale" },
+		func(r *search.TankBuildResult) { r.Build = first.Build },
+		func(r *search.TankBuildResult) { r.Best.WowsimsLink = first.Best.WowsimsLink },
+		func(r *search.TankBuildResult) {
+			v := 47.
+			r.Best.Constraints.TMIMax = &v
+			r.Ties[0].Constraints.TMIMax = &v
+		},
+		func(r *search.TankBuildResult) { r.Ties[0].Constraints.CritImmune = false },
+		func(r *search.TankBuildResult) { r.Ties[0].Metrics.TMI.Mean = 47 },
+		func(r *search.TankBuildResult) { r.Ties[0].Metrics.TPS.Mean = 150 },
+	} {
+		var bad search.TankBuildResult
+		save(*second)
+		path := artifactPath(second.Build, search.TankThreatTarget)
+		load(path, &bad)
+		mutate(&bad)
+		write(path, bad)
+		reject()
+	}
+	save(*second)
+	path := artifactPath(second.Build, search.TankThreatTarget)
+	var raw map[string]any
+	load(path, &raw)
+	for _, set := range []any{raw["best"], raw["ties"].([]any)[0]} {
+		metrics := set.(map[string]any)["metrics"].(map[string]any)
+		for _, key := range []string{"mana_left", "mana_left_samples", "seconds_oom", "met_precision", "chance_of_death", "tmi", "tps", "dps"} {
+			original := metrics[key]
+			delete(metrics, key)
+			write(path, raw)
+			reject()
+			metrics[key] = nil
+			write(path, raw)
+			reject()
+			metrics[key] = original
+		}
+	}
+	save(*second)
+	check := func(winner int, tied bool) {
+		t.Helper()
+		out := t.TempDir()
+		if err := composeTankThreat(s, root, root, out, sim); err != nil {
+			t.Fatal(err)
+		}
+		var metadata results.Metadata
+		load(filepath.Join(fixture, "run.json"), &metadata)
+		published := t.TempDir()
+		bounds, err := config.LoadTierBoundaries(os.DirFS("../../config"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := results.Assemble(results.Assembly{Catalog: catalog, Metadata: metadata, Inputs: []string{out}, Output: published, Boundaries: bounds}); err != nil {
+			t.Fatal(err)
+		}
+		var got search.Result
+		load(filepath.Join(published, "specs", s.Spec, "tank-threat.json"), &got)
+		want := reports[winner]
+		if got.Build != want.Build || !reflect.DeepEqual(got.Best, want.Best) || !reflect.DeepEqual(got.Ties, want.Ties) || len(got.Builds) != len(reports) {
+			t.Fatal("published winner or ties differ from target")
+		}
+		for i, row := range got.Builds {
+			expected := reports[i].Best
+			evidence := *expected.Constraints
+			evidence.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(expected.WowsimsLink)))
+			expected.Constraints = &evidence
+			if want.Best.Metrics.DPS.Mean == 0 && row.Change.DPSPct != 0 {
+				t.Fatalf("%s DPS change with zero baseline: %g", row.ID, row.Change.DPSPct)
+			}
+			if row.Change.ErrorPct != 100*math.Hypot(expected.Metrics.TPS.Error95, want.Best.Metrics.TPS.Error95)/want.Best.Metrics.TPS.Mean || row.ID != reports[i].Build || !reflect.DeepEqual(row.Best, expected) || row.Change.Tie != (i == winner || tied) {
+				t.Fatalf("wrong build evidence or TPS tie on %s", row.ID)
+			}
+			if i != winner && (row.BuildComparison == nil || !reflect.DeepEqual(row.Ties, reports[i].Ties)) {
+				t.Fatalf("wrong ties on %s", row.ID)
+			}
+		}
+	}
+	check(1, false)
+	second.Best.Metrics.DPS.Mean = 0
+	second.Best.Metrics.MetPrecision = false
+	save(*second)
+	check(1, false)
+	first.Best.Metrics.TPS.Mean = 199.5
+	first.Ties[0].Metrics.TPS.Mean = 199.4
+	save(*first)
+	check(1, true)
+	first.Best.Metrics.TPS.Mean = 200
+	first.Ties[0].Metrics.TPS.Mean = 199.9
+	save(*first)
+	check(0, true)
 }

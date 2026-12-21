@@ -30,12 +30,20 @@ func presetCheck(s config.Scenario, b config.TalentBuild, pair professions, race
 	if preset.DPS.Samples == 0 {
 		return Check{}, fmt.Errorf("%s preset has no samples", id)
 	}
-	change := difference(best, Metrics{DPS: preset.DPS, scenario: id, iterations: preset.Iterations})
-	return Check{"", "beat the preset", b.ID, change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": best.DPS.Mean, "preset_dps": preset.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}, nil
+	change := compareDPS(best, Metrics{DPS: preset.DPS, scenario: id, iterations: preset.Iterations})
+	return Check{"", "beat the preset", b.ID, change.gap >= -change.margin, change.checkNumbers("preset_dps", best.DPS.Mean, preset.DPS.Mean)}, nil
 }
 
-func swapCheck(item Item, change Change, winner, alternative float64) Check {
-	return Check{"", "local optimum", item.Slot + " " + item.Name, change.DPSPct <= change.ErrorPct, map[string]float64{"winner_dps": winner, "alternative_dps": alternative, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
+func swapCheck(item Item, change dpsComparison, winner, alternative float64) Check {
+	return Check{"", "local optimum", item.Slot + " " + item.Name, change.gap <= change.margin, change.checkNumbers("alternative_dps", winner, alternative)}
+}
+
+func (d dpsComparison) checkNumbers(other string, winner, alternative float64) map[string]float64 {
+	unit := "_pct"
+	if d.absolute {
+		unit = "_dps"
+	}
+	return map[string]float64{"winner_dps": winner, other: alternative, "change" + unit: d.gap, "margin" + unit: d.margin}
 }
 
 // Independently count every wearable item/suffix in the retained pool.

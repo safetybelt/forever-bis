@@ -27,10 +27,13 @@ type SurvivalSimulator struct {
 	Fingerprint    string `json:"sim_fingerprint"`
 }
 
-type SurvivalBuildResult struct {
+type TankBuildResult struct {
 	BuildSearch
 	Simulator SurvivalSimulator `json:"simulator"`
 }
+
+// SurvivalBuildResult is the original name of the survivability target artifact.
+type SurvivalBuildResult = TankBuildResult
 
 type SurvivalWinner struct {
 	Simulator SurvivalSimulator `json:"simulator"`
@@ -122,7 +125,7 @@ func ComposeThreatInput(s config.Scenario, dir string, floor ThreatFloor, simula
 	}
 	best := out.Winner.Best.Metrics.TMI
 	for i, m := range estimates {
-		if out.Builds[i] != out.Winner.Build && m.Mean-best.Mean <= math.Hypot(m.Error95, best.Error95) {
+		if out.Builds[i] != out.Winner.Build && tankEstimatesTied(m, *best) {
 			out.TiedBuilds = append(out.TiedBuilds, out.Builds[i])
 		}
 	}
@@ -131,6 +134,10 @@ func ComposeThreatInput(s config.Scenario, dir string, floor ThreatFloor, simula
 		return nil, fmt.Errorf("%w: %s: nonfinite ceiling", ErrSurvivalDependency, s.Spec)
 	}
 	return out, nil
+}
+
+func tankEstimatesTied(a, b adapter.Estimate) bool {
+	return math.Abs(a.Mean-b.Mean) <= math.Hypot(a.Error95, b.Error95)
 }
 
 func nonnegative(x float64) bool { return x >= 0 && !math.IsInf(x, 0) }
@@ -158,11 +165,8 @@ func readSurvivalWinner(s config.Scenario, b config.TalentBuild, dir string, flo
 
 // validate checks the measured winner on both sides of the serialized handoff.
 func (report SurvivalWinner) validate(s config.Scenario, b config.TalentBuild, simulator SurvivalSimulator) error {
-	if report.Simulator != simulator {
-		return fmt.Errorf("survivability simulator %+v differs from frozen run %+v", report.Simulator, simulator)
-	}
-	if report.Build != b.ID || report.Race != s.DefaultRace.String() || b.Settings.GetPlayer() == nil {
-		return fmt.Errorf("mismatched build or race")
+	if err := validateTankIdentity(s, b, report.Build, report.Race, report.Simulator, simulator); err != nil {
+		return err
 	}
 	best := report.Best
 	c := best.Constraints
@@ -172,31 +176,60 @@ func (report SurvivalWinner) validate(s config.Scenario, b config.TalentBuild, s
 	if _, err := config.AggroRule(c.TPSRule).Divisor(); err != nil {
 		return err
 	}
+	if !(best.Metrics.TPS.Mean >= *c.TPSMin) {
+		return fmt.Errorf("ineligible survivability TPS")
+	}
+	return validateTankSet(s, b, report.Race, best)
+}
+
+func validateTankIdentity(s config.Scenario, b config.TalentBuild, build, race string, recorded, simulator SurvivalSimulator) error {
+	if simulator.UpstreamCommit == "" || simulator.Fingerprint == "" || recorded != simulator {
+		return fmt.Errorf("tank simulator %+v differs from frozen run %+v", recorded, simulator)
+	}
+	if build != b.ID || race != s.DefaultRace.String() || b.Settings.GetPlayer() == nil {
+		return fmt.Errorf("mismatched build or race")
+	}
+	return nil
+}
+
+func validateTankSet(s config.Scenario, b config.TalentBuild, race string, best Set) error {
 	m := best.Metrics
-	if m.TMI == nil || m.TMI.Samples <= 0 || !nonnegative(m.TMI.Mean) || !nonnegative(m.TMI.Error95) || m.TPS.Samples <= 0 || !nonnegative(m.TPS.Error95) || !(m.TPS.Mean >= *c.TPSMin) || m.ChanceOfDeath == nil || *m.ChanceOfDeath < 0 || *m.ChanceOfDeath > 1 {
-		return fmt.Errorf("missing or ineligible survivability measurement")
+	if m.TMI == nil || m.TMI.Samples <= 0 || !nonnegative(m.TMI.Mean) || !nonnegative(m.TMI.Error95) || m.TPS.Samples <= 0 || !nonnegative(m.TPS.Error95) || !nonnegative(m.TPS.Mean) || m.ChanceOfDeath == nil || *m.ChanceOfDeath < 0 || *m.ChanceOfDeath > 1 {
+		return fmt.Errorf("missing or invalid tank measurement")
 	}
 	if len(best.Gear) == 0 {
 		return fmt.Errorf("missing winner gear")
 	}
-	_, err := best.VerifiedSimLinkID(s.UpstreamDirectory, b, report.Race)
+	_, err := best.VerifiedSimLinkID(s.UpstreamDirectory, b, race)
 	return err
 }
 
 // loadThreatCeiling binds the composed handoff to this target's simulator and configuration.
 func (task Target) loadThreatCeiling(s config.Scenario, race string) (ThreatCeiling, error) {
-	if task.SurvivalRun == "" {
-		return ThreatCeiling{}, fmt.Errorf("%w: missing SurvivalRun", ErrSurvivalDependency)
+	input, err := readThreatInput(task.SurvivalRun, s.Spec)
+	if err != nil {
+		return ThreatCeiling{}, err
 	}
+	return input.validatedCeiling(s, task.Build, race, task.simulator)
+}
+
+func readThreatInput(dir, spec string) (ThreatInput, error) {
 	var input ThreatInput
-	if err := readTarget(filepath.Join(task.SurvivalRun, "specs", s.Spec), "tank-threat-input.json", &input); err != nil {
-		return ThreatCeiling{}, fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
+	if dir == "" {
+		return input, fmt.Errorf("%w: missing SurvivalRun", ErrSurvivalDependency)
 	}
+	if err := readTarget(filepath.Join(dir, "specs", spec), "tank-threat-input.json", &input); err != nil {
+		return input, fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
+	}
+	return input, nil
+}
+
+func (input ThreatInput) validatedCeiling(s config.Scenario, build, race string, simulator SurvivalSimulator) (ThreatCeiling, error) {
 	// Composition considers every configured build and breaks equal means in configuration order.
 	if !slices.EqualFunc(input.Builds, s.Builds, func(id string, b config.TalentBuild) bool { return id == b.ID }) {
 		return ThreatCeiling{}, fmt.Errorf("%w: stale survivability build list for %s", ErrSurvivalDependency, s.Spec)
 	}
-	ceiling, err := input.CeilingFor(s.Spec, task.Build, race)
+	ceiling, err := input.CeilingFor(s.Spec, build, race)
 	if err != nil {
 		return ThreatCeiling{}, err
 	}
@@ -207,7 +240,7 @@ func (task Target) loadThreatCeiling(s config.Scenario, race string) (ThreatCeil
 	if i < 0 {
 		return ThreatCeiling{}, fmt.Errorf("%w: unknown survivability winner build %q", ErrSurvivalDependency, input.Winner.Build)
 	}
-	if err := input.Winner.validate(s, s.Builds[i], task.simulator); err != nil {
+	if err := input.Winner.validate(s, s.Builds[i], simulator); err != nil {
 		return ThreatCeiling{}, fmt.Errorf("%w: %s/%s: %w", ErrSurvivalDependency, s.Spec, input.Winner.Build, err)
 	}
 	return ceiling, nil

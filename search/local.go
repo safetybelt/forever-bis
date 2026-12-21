@@ -26,8 +26,7 @@ func addedCandidates(previous, current pool.Pool) pool.Pool {
 }
 
 func (e *engine) beats(g, base loadout) bool {
-	d := difference(e.measured[g].metrics, e.measured[base].metrics)
-	return d.DPSPct > d.ErrorPct
+	return promotes(e.measured[g].metrics, e.measured[base].metrics)
 }
 
 func (e *engine) breakBonus(g loadout) loadout {
