@@ -33,28 +33,55 @@ type survivalSearch struct {
 
 // A partial beam can start below a floor that a later slot will satisfy.
 // Retain provisional rows only behind all feasible rows during expansion.
-func (s survivalSearch) screen(e *engine, candidates []loadout, gear []*adapter.EquipmentSpec, pair professions, cfg config.Ranking) ([]contender, error) {
-	r := rank.SuccessiveHalving{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
-	constraints := rank.Constraints{MinTPS: &s.floor.TPSMin, Eligible: func(g *adapter.EquipmentSpec) (bool, error) {
-		return s.immune(withGear(e.base, fromProto(g), pair))
-	}}
-	rows, err := r.RankWith(gear, rank.TMI, constraints, s.measure)
-	provisional := errors.Is(err, rank.ErrNoFeasibleCandidates)
-	if provisional {
-		rows, err = r.RankWith(gear, rank.TMI, rank.Constraints{}, s.measure)
+func (s survivalSearch) screen(e *engine, groups map[professions][]loadout, order []professions, cfg config.Ranking) ([]contender, error) {
+	retained := map[loadout]bool{}
+	rankGroups := func(qualifying bool, width int32) ([]contender, error) {
+		var out []contender
+		for _, pair := range order {
+			var candidates []loadout
+			var gear []*adapter.EquipmentSpec
+			for _, g := range groups[pair] {
+				if !retained[g] {
+					candidates = append(candidates, g)
+					gear = append(gear, g.equipment())
+				}
+			}
+			if len(candidates) == 0 {
+				continue
+			}
+			constraints := rank.Constraints{}
+			if qualifying {
+				constraints.MinTPS = &s.floor.TPSMin
+				constraints.Eligible = func(g *adapter.EquipmentSpec) (bool, error) { return s.immune(withGear(e.base, fromProto(g), pair)) }
+			}
+			r := rank.SuccessiveHalving{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
+			r.Config.Finalists = width
+			rows, err := r.RankWith(gear, rank.TMI, constraints, s.measure)
+			if errors.Is(err, rank.ErrNoFeasibleCandidates) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			for _, row := range rows {
+				out = append(out, contender{candidates[row.Index], -row.Metrics.TMI.Mean})
+			}
+		}
+		slices.SortStableFunc(out, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+		return out[:min(len(out), int(width))], nil
 	}
+	eligible, err := rankGroups(true, cfg.Finalists)
+	if err != nil || len(eligible) == int(cfg.Finalists) {
+		return eligible, err
+	}
+	for _, row := range eligible {
+		retained[row.gear] = true
+	}
+	provisional, err := rankGroups(false, cfg.Finalists-int32(len(eligible)))
 	if err != nil {
 		return nil, err
 	}
-	var out []contender
-	for _, row := range rows {
-		score := -row.Metrics.TMI.Mean
-		if provisional {
-			score = math.Inf(-1)
-		}
-		out = append(out, contender{candidates[row.Index], score})
-	}
-	return out, nil
+	return append(eligible, provisional...), nil
 }
 
 func survivalTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations) error {

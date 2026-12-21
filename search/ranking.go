@@ -112,20 +112,15 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 		}
 		groups[pair] = append(groups[pair], g)
 	}
+	if e.survival != nil {
+		return e.survival.screen(e, groups, order, cfg)
+	}
 	var results []contender
 	for _, pair := range order {
 		candidates := groups[pair]
 		input := make([]*adapter.EquipmentSpec, len(candidates))
 		for i, g := range candidates {
 			input[i] = g.equipment()
-		}
-		if e.survival != nil {
-			rows, err := e.survival.screen(e, candidates, input, pair, cfg)
-			if err != nil {
-				return nil, err
-			}
-			results = append(results, rows...)
-			continue
 		}
 		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
 		rows, err := e.sims.bulk(r, input)

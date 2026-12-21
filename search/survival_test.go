@@ -123,3 +123,56 @@ func TestTankSurvivalRefinementAndFailure(t *testing.T) {
 		t.Fatalf("expected identifiable failed target, got %v", err)
 	}
 }
+
+func TestTankSurvivalProvisionalBeam(t *testing.T) {
+	// Three beam slots, one qualifying helm. The next slot rescues the
+	// lowest-TMI provisional helm. Another profession competes for the last slot.
+	helms := []*pool.Item{}
+	for _, id := range []int32{11729, 11735, 12427, 12587} {
+		helms = append(helms, &pool.Item{Gear: &adapter.GearItem{Id: id}})
+	}
+	helms[1].Restrictions = []pool.Restriction{{Kind: pool.ProfessionRestriction, Profession: "Engineering"}}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: helms, 1: {{Gear: &adapter.GearItem{Id: 15411}}}}}, nil)
+	e.id = "protection_warrior/beam-fixture"
+	e.cfg = config.Ranking{Finalists: 3, InitialIterations: 2, MaxIterations: 8, TargetErrorPct: .2, TMITargetErrorPct: .25}
+	s := survivalSearch{floor: ThreatFloor{TPSMin: 150, TPSRule: "melee_110"}}
+	s.immune = func(*adapter.Settings) (bool, error) { return true, nil }
+	s.refine = func(_ *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) { return g, nil }
+	s.measure = func(_ string, _ *adapter.Settings, gear *adapter.EquipmentSpec, _ adapter.RankMetric, _ int32, _ float64) (adapter.RankMetrics, error) {
+		g := fromProto(gear)
+		tps, tmi := 0., 100.
+		switch g[0].ID {
+		case 11729:
+			tps, tmi = 155, 40
+		case 11735:
+			tps, tmi = 149, 20
+		case 12427:
+			tps, tmi = 149, 30
+		case 12587:
+			tps, tmi = 149, 10
+		}
+		if g[1].ID != 0 {
+			tps += 2
+		}
+		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Samples: 2}}, nil
+	}
+	e.survival = &s
+	first, err := e.rankSlot([]contender{{}}, 0, helms)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first) != 3 || first[0].gear[0].ID != 11729 || first[1].gear[0].ID != 12587 || first[2].gear[0].ID != 11735 {
+		t.Fatalf("wrong first-slot beam %+v", first)
+	}
+	beam, err := e.searchBeam(loadout{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, _, err := s.finish(e, "fixture", beam)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Best.Gear[0].ID != 12587 || result.Best.Metrics.TPS.Mean != 151 || result.Best.Metrics.TMI.Mean != 10 {
+		t.Fatalf("wrong final winner %+v", result.Best)
+	}
+}

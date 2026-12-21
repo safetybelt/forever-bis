@@ -51,7 +51,7 @@ func main() {
 		log.Fatal(err)
 	}
 	if *floor != "" {
-		f, err := tankSurvivalFloor(os.DirFS(*floor), os.DirFS(*configDir), upstream)
+		f, err := tankSurvivalFloor(os.DirFS(*floor), os.DirFS(*configDir), upstream, false)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -73,7 +73,7 @@ func main() {
 			if job.DPSRun == "" {
 				log.Fatal("tank-survival target requires DPSRun")
 			}
-			dependency, err := tankSurvivalFloor(os.DirFS(job.DPSRun), os.DirFS(*configDir), upstream)
+			dependency, err := tankSurvivalFloor(os.DirFS(job.DPSRun), os.DirFS(*configDir), upstream, true)
 			if err != nil {
 				log.Fatal(err)
 			}
