@@ -198,6 +198,17 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		if _, duplicate := results[key]; duplicate {
 			return 0, fmt.Errorf("%s: duplicate result for %s/%s", filename, key.Spec, key.List)
 		}
+		best := result.Best
+		switch list {
+		case TankThreat:
+			if tmi, maxTMI := best.Metrics.TMI.Mean, *best.Constraints.TMIMax; tmi > maxTMI {
+				return 0, fmt.Errorf("%s: winner TMI %g exceeds tmi_max %g", filename, tmi, maxTMI)
+			}
+		case TankSurvival:
+			if tps, minTPS := best.Metrics.TPS.Mean, *best.Constraints.TPSMin; tps < minTPS {
+				return 0, fmt.Errorf("%s: winner TPS %g is below tps_min %g", filename, tps, minTPS)
+			}
+		}
 		spec.Status = Complete
 		spec.Lists[list] = Complete
 		specs[result.Spec] = spec

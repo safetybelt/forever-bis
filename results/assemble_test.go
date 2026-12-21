@@ -399,6 +399,53 @@ func TestTankWinnerConstraints(t *testing.T) {
 	}
 }
 
+func TestAssembleTankWinnerConstraints(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		list       List
+		limit      float64
+		critImmune bool
+		wantError  string
+	}{
+		{"TMI exceeds ceiling", TankThreat, 30, true, "TMI 40 exceeds tmi_max 30"},
+		{"TPS below floor", TankSurvival, 161, true, "TPS 160 is below tps_min 161"},
+		{"threat lacks crit immunity", TankThreat, 40, false, "crit_immune"},
+		{"survival lacks crit immunity", TankSurvival, 160, false, "crit_immune"},
+		{"TMI at ceiling", TankThreat, 40, true, ""},
+		{"TPS at floor", TankSurvival, 160, true, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tank := fixtureResult(t, "feral_bear_druid", tc.list, 0)
+			constraints := tank.Best.Constraints
+			constraints.CritImmune = tc.critImmune
+			if tc.list == TankThreat {
+				constraints.TMIMax = &tc.limit
+			} else {
+				constraints.TPSMin = &tc.limit
+			}
+			input := fixtureAssembly()
+			input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{tank.Spec, tc.list}: tank})}
+			input.Output = filepath.Join(t.TempDir(), "results")
+			err := Assemble(input)
+			if tc.wantError == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := os.Stat(filepath.Join(input.Output, listKey{tank.Spec, tc.list}.path())); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("want error containing %q, got %v", tc.wantError, err)
+			}
+			if _, err := os.Stat(input.Output); !os.IsNotExist(err) {
+				t.Fatalf("invalid winner wrote output: %v", err)
+			}
+		})
+	}
+}
+
 func TestTankSchemaRequiresTankFields(t *testing.T) {
 	dps := fixtureResult(t, "mage", DPS, 0)
 	data, err := encode(dps)
