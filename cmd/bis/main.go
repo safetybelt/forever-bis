@@ -51,12 +51,15 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	catalog, err := config.Load(os.DirFS(*configDir), upstream)
-	if err != nil {
-		log.Fatal(err)
-	}
 	if *floor != "" {
-		f, err := results.TankSurvivalFloor(os.DirFS(*floor), catalog)
+		loadCatalog := func(commit string) (*config.Catalog, error) {
+			files, err := floorConfig(os.DirFS(*configDir), commit)
+			if err != nil {
+				return nil, err
+			}
+			return config.Load(files, upstream)
+		}
+		f, err := results.TankSurvivalFloor(os.DirFS(*floor), loadCatalog, upstream.Commit)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -64,6 +67,10 @@ func main() {
 			log.Fatal(err)
 		}
 		return
+	}
+	catalog, err := config.Load(os.DirFS(*configDir), upstream)
+	if err != nil {
+		log.Fatal(err)
 	}
 	if *target != "" {
 		var job search.Target

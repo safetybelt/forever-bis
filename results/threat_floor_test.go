@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -28,7 +30,7 @@ func TestTankSurvivalFloor(t *testing.T) {
 			other, _ := adapter.ParseRace("RaceTroll")
 			const directory = "ui/specs/hunter/dps"
 			leader := config.TalentBuild{ID: tc.build, TPSRule: tc.rule, Settings: base}
-			catalog := &config.Catalog{Ranking: config.Ranking{MaxIterations: 200, TargetErrorPct: .2}, Scenarios: []config.Scenario{{Spec: "hunter", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, other}, UpstreamDirectory: directory, FightProfileVersion: "raid-v4", Builds: []config.TalentBuild{leader}}}}
+			catalog := &config.Catalog{Ranking: config.Ranking{MaxIterations: 200, TargetErrorPct: .2}, Scenarios: []config.Scenario{{Spec: "hunter", Role: config.DPS, DefaultRace: base.Player.Race, EligibleRaces: []adapter.Race{base.Player.Race, other}, UpstreamDirectory: directory, FightProfileVersion: "raid-v4", Builds: []config.TalentBuild{leader, {ID: "beast-mastery"}}}}}
 			estimate := func(mean float64) adapter.Estimate { return adapter.Estimate{Mean: mean, Samples: 20} }
 			makeSet := func(race adapter.Race, enchant int32, dps, tps float64) search.Set {
 				settings := pb.CloneOf(base)
@@ -65,7 +67,18 @@ func TestTankSurvivalFloor(t *testing.T) {
 			save("tierlist.json", tiers)
 			const path = "specs/hunter/dps.json"
 			save(path, result)
-			got, err := TankSurvivalFloor(run, catalog)
+			commit, pin := strings.Repeat("a", 40), strings.Repeat("b", 40)
+			metadata := Metadata{Commit: commit, UpstreamCommit: pin}
+			save("run.json", metadata)
+			loadCatalog := func(rev string) (*config.Catalog, error) {
+				if rev != commit {
+					return nil, errors.New("wrong configuration revision")
+				}
+				return catalog, nil
+			}
+			// The DPS dependency can be ready before any tank result exists.
+			catalog.Scenarios = append(catalog.Scenarios, config.Scenario{Spec: "feral_bear_druid", Role: config.Tank, Builds: []config.TalentBuild{{ID: "bear"}}})
+			got, err := TankSurvivalFloor(run, loadCatalog, "different-simulator")
 			check := func(got ThreatFloor, err error) {
 				t.Helper()
 				if err != nil || got.TPSRule != tc.rule || math.Abs(got.TPSMin-tc.floor) > 1e-10 {
@@ -73,6 +86,23 @@ func TestTankSurvivalFloor(t *testing.T) {
 				}
 			}
 			check(got, err)
+			t.Run("missing DPS spec", func(t *testing.T) {
+				c := *catalog
+				c.Scenarios = append(slices.Clone(c.Scenarios), config.Scenario{Spec: "rogue", Role: config.DPS, Builds: []config.TalentBuild{{ID: tc.build}}})
+				_, err := TankSurvivalFloor(run, func(string) (*config.Catalog, error) { return &c, nil }, pin)
+				if err == nil || !strings.Contains(err.Error(), "rogue/"+tc.build) {
+					t.Fatalf("partial DPS ranking: %v", err)
+				}
+			})
+			t.Run("missing DPS build", func(t *testing.T) {
+				partial := tiers
+				partial.DPS.Entries = tiers.DPS.Entries[:1]
+				save("tierlist.json", partial)
+				defer save("tierlist.json", tiers)
+				if _, err := TankSurvivalFloor(run, loadCatalog, pin); err == nil || !strings.Contains(err.Error(), "hunter/beast-mastery") {
+					t.Fatalf("partial build ranking: %v", err)
+				}
+			})
 			set := &result.Builds[1].Races[0].Gear
 			set.Metrics.TPS = adapter.Estimate{}
 			save(path, result)
@@ -87,27 +117,36 @@ func TestTankSurvivalFloor(t *testing.T) {
 				}
 				return adapter.RankMetrics{TPS: measured}, simErr
 			}
-			check(tankSurvivalFloor(run, catalog, measure))
+			for _, upstream := range []string{"", strings.Repeat("c", 40)} {
+				metadata.UpstreamCommit = upstream
+				save("run.json", metadata)
+				if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); err == nil || calls != 0 {
+					t.Fatalf("remeasured under incompatible pin %q", upstream)
+				}
+			}
+			metadata.UpstreamCommit = pin
+			save("run.json", metadata)
+			check(tankSurvivalFloor(run, loadCatalog, pin, measure))
 			if calls != 1 {
 				t.Fatalf("expected one measurement, got %d", calls)
 			}
 			simErr = errors.New("measurement failed")
-			if _, err := tankSurvivalFloor(run, catalog, measure); !errors.Is(err, simErr) {
+			if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); !errors.Is(err, simErr) {
 				t.Fatalf("measurement failure: %v", err)
 			}
 			simErr = nil
 			measured = adapter.Estimate{}
-			if _, err := tankSurvivalFloor(run, catalog, measure); err == nil {
+			if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); err == nil {
 				t.Fatal("accepted absent TPS")
 			}
 			set.Gear[0].Enchant = 2
 			save(path, result)
-			if _, err := tankSurvivalFloor(run, catalog, measure); err == nil || calls != 3 {
+			if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); err == nil || calls != 3 {
 				t.Fatal("accepted mismatched gear")
 			}
 			result.Builds = result.Builds[:1]
 			save(path, result)
-			if _, err := tankSurvivalFloor(run, catalog, measure); err == nil || calls != 3 {
+			if _, err := tankSurvivalFloor(run, loadCatalog, pin, measure); err == nil || calls != 3 {
 				t.Fatal("substituted another build")
 			}
 		})

@@ -3,6 +3,7 @@ package results
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/safetybelt/forever-bis/tierlist"
 	"io/fs"
 	"math"
 	"slices"
@@ -18,13 +19,24 @@ type ThreatFloor struct {
 	TPSMin  float64          `json:"tps_min"`
 }
 
-func TankSurvivalFloor(run fs.FS, catalog *config.Catalog) (ThreatFloor, error) {
-	return tankSurvivalFloor(run, catalog, adapter.SimulateLoadout)
+// RunCatalog loads the configuration identified by the run's frozen repository commit.
+type RunCatalog func(commit string) (*config.Catalog, error)
+
+func TankSurvivalFloor(run fs.FS, loadCatalog RunCatalog, simulatorPin string) (ThreatFloor, error) {
+	return tankSurvivalFloor(run, loadCatalog, simulatorPin, adapter.SimulateLoadout)
 }
 
 type measureThreat func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)
 
-func tankSurvivalFloor(run fs.FS, catalog *config.Catalog, measure measureThreat) (ThreatFloor, error) {
+func tankSurvivalFloor(run fs.FS, loadCatalog RunCatalog, simulatorPin string, measure measureThreat) (ThreatFloor, error) {
+	var metadata Metadata
+	if err := readFloorInput(run, "run.json", &metadata); err != nil {
+		return ThreatFloor{}, err
+	}
+	catalog, err := loadCatalog(metadata.Commit)
+	if err != nil {
+		return ThreatFloor{}, fmt.Errorf("load run configuration: %w", err)
+	}
 	var tiers TierList
 	if err := readFloorInput(run, "tierlist.json", &tiers); err != nil {
 		return ThreatFloor{}, err
@@ -32,6 +44,9 @@ func tankSurvivalFloor(run fs.FS, catalog *config.Catalog, measure measureThreat
 	ranking := tiers.DPS
 	if ranking.Status != "complete" || ranking.Metric != "dps" || ranking.FightView == nil || len(ranking.Entries) == 0 {
 		return ThreatFloor{}, fmt.Errorf("missing canonical DPS ranking")
+	}
+	if err := checkDPSCoverage(catalog, ranking.Entries); err != nil {
+		return ThreatFloor{}, err
 	}
 	leader := ranking.Entries[0]
 	si := slices.IndexFunc(catalog.Scenarios, func(s config.Scenario) bool { return s.Spec == leader.Spec && s.Role == config.DPS })
@@ -72,6 +87,9 @@ func tankSurvivalFloor(run fs.FS, catalog *config.Catalog, measure measureThreat
 	}
 	tps := set.Metrics.TPS
 	if tps.Samples == 0 {
+		if simulatorPin == "" || metadata.UpstreamCommit != simulatorPin {
+			return ThreatFloor{}, fmt.Errorf("cannot remeasure TPS: run upstream commit %q differs from simulator pin %q", metadata.UpstreamCommit, simulatorPin)
+		}
 		m, err := measure(scenario.Spec+"/"+build.ID, settings, settings.Player.Equipment, adapter.RankTPS, catalog.Ranking.MaxIterations, catalog.Ranking.TargetErrorPct)
 		if err != nil {
 			return ThreatFloor{}, fmt.Errorf("measure canonical DPS leader threat: %w", err)
@@ -82,6 +100,36 @@ func tankSurvivalFloor(run fs.FS, catalog *config.Catalog, measure measureThreat
 		return ThreatFloor{}, fmt.Errorf("missing or invalid canonical DPS leader TPS")
 	}
 	return ThreatFloor{TPSRule: build.TPSRule, TPSMin: tps.Mean / divisor}, nil
+}
+
+// A tier ranking is marked complete as soon as it has one score. A run-wide
+// floor requires exactly one canonical row for each configured DPS build.
+func checkDPSCoverage(catalog *config.Catalog, rows []tierlist.Entry) error {
+	type key struct{ spec, build string }
+	seen := make(map[key]bool, len(rows))
+	for _, row := range rows {
+		k := key{row.Spec, row.Build}
+		if seen[k] {
+			return fmt.Errorf("duplicate canonical DPS row for %s/%s", row.Spec, row.Build)
+		}
+		seen[k] = true
+	}
+	for _, s := range catalog.Scenarios {
+		if s.Role != config.DPS {
+			continue
+		}
+		for _, b := range s.Builds {
+			k := key{s.Spec, b.ID}
+			if !seen[k] {
+				return fmt.Errorf("missing canonical DPS row for %s/%s", s.Spec, b.ID)
+			}
+			delete(seen, k)
+		}
+	}
+	if len(seen) > 0 {
+		return fmt.Errorf("canonical DPS ranking contains unconfigured builds")
+	}
+	return nil
 }
 
 func readFloorInput(run fs.FS, path string, out any) error {
