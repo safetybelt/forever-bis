@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 360
     outputs:
       id: ${{ steps.name.outputs.id }}
+      checkpoint: ${{ steps.name.outputs.checkpoint }}
       done: ${{ steps.sim.outputs.done }}
       children: ${{ steps.sim.outputs.children }}
       bonuses: ${{ steps.sim.outputs.bonuses }}
@@ -145,7 +146,7 @@ jobs:
         with: {path: .build/simulations, key: "${{ env.KEY }}", restore-keys: "${{ env.PREFIX }}"}
       - uses: actions/download-artifact@v4
         with:
-          name: checkpoint-${{ env.LOGICAL }}-${{ fromJSON(needs.target.outputs.id) }}
+          name: ${{ fromJSON(needs.target.outputs.checkpoint) }}
           path: .build/simulations
       - run: node scripts/dps-segment.mjs trim
       - uses: actions/cache/save@v4

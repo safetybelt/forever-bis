@@ -93,7 +93,7 @@ func TestComposeParallelDPS(t *testing.T) {
 		}
 		return score
 	}}}
-	want, err := dps(s, full, cfg.Pruning, cfg.Ranking, sim)
+	want, err := dps(s, full, cfg.Pruning, cfg.Ranking, sim, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestComposeParallelDPS(t *testing.T) {
 	for i := range ordinaryScenario.Builds {
 		ordinaryScenario.Builds[i].PresetGear = loadout{}.equipment()
 	}
-	baseline, err := dps(ordinaryScenario, ordinary, cfg.Pruning, cfg.Ranking, sim)
+	baseline, err := dps(ordinaryScenario, ordinary, cfg.Pruning, cfg.Ranking, sim, "")
 	if err != nil {
 		t.Fatal(err)
 	}

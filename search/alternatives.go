@@ -1089,6 +1089,8 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 		return WithoutBonus{}, err
 	}
 	constrained := *e
+	// A constrained set competes only against other sets without this bonus.
+	constrained.prior, constrained.priorStats = nil, nil
 	constrained.limit = limit
 	constrained.openingScreen = nil
 	constrained.effects = nil

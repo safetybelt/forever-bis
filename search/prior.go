@@ -1,8 +1,16 @@
 package search
 
-import "github.com/safetybelt/forever-bis/adapter"
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 
-// The workflow resolves the exact canonical build at the frozen publication.
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+)
+
+// priorInput identifies the exact canonical gear for a build at a frozen publication.
 type priorInput struct {
 	Run  string `json:"run"`
 	Gear []Item `json:"gear"`
@@ -63,4 +71,59 @@ func (e *engine) challengePrior(prior loadout, finalists []contender) ([]contend
 		finalists = append([]contender{{prior, m.metrics.DPS.Mean}}, finalists...)
 	}
 	return finalists, nil
+}
+
+// Read the spec once, before any build search or output write. A screened
+// build's own gear is eligible even if another build won the published spec.
+func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, error) {
+	if dir == "" || s.Policy == nil {
+		return nil, nil
+	}
+	// Older publications can have different comparison and alternatives rows.
+	// Decode only the canonical sets used for this challenge.
+	type gearSet struct {
+		Gear []Item `json:"gear"`
+	}
+	var published struct {
+		Spec   string  `json:"spec"`
+		Build  string  `json:"build"`
+		Best   gearSet `json:"best"`
+		Builds []struct {
+			ID   string  `json:"id"`
+			Best gearSet `json:"best"`
+		} `json:"talent_comparison"`
+	}
+	err := readTarget(filepath.Join(dir, "specs", s.Spec), "dps.json", &published)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var run struct {
+		ID string `json:"run_id"`
+	}
+	if err := readTarget(dir, "run.json", &run); err != nil {
+		return nil, err
+	}
+	if run.ID == "" || published.Spec != s.Spec {
+		return nil, fmt.Errorf("invalid published baseline for %s", s.Spec)
+	}
+	sets := map[string]gearSet{}
+	for _, row := range published.Builds {
+		sets[row.ID] = row.Best
+	}
+	sets[published.Build] = published.Best
+	priors := make(map[string]*priorInput)
+	for _, b := range s.Builds {
+		set, ok := sets[b.ID]
+		if !ok {
+			continue
+		}
+		if len(set.Gear) == 0 {
+			return nil, fmt.Errorf("missing published gear for %s/%s", s.Spec, b.ID)
+		}
+		priors[b.ID] = &priorInput{Run: run.ID, Gear: set.Gear}
+	}
+	return priors, nil
 }

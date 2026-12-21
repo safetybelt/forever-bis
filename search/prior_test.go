@@ -120,6 +120,22 @@ func TestPriorBuildTarget(t *testing.T) {
 				return score
 			}
 			b.Settings = withGear(b.Settings, searched, professions{b.Settings.Player.Profession1, b.Settings.Player.Profession2})
+			t.Run("direct spec search", func(t *testing.T) {
+				// The direct CLI consumes the complete spec publication, in which these
+				// two builds were screened. Only simulate this build on its canonical race.
+				direct := s
+				direct.Builds = []config.TalentBuild{b}
+				direct.FixedTierSeconds = nil
+				sim.finalScore = sim.score
+				result, err := dps(direct, p, cfg.Pruning, cfg.Ranking, sim, filepath.Join("..", "results", "runs", "50437318232"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				winner, err := publishedGear(result.Best.Gear)
+				if err != nil || winner != old || result.Best.Metrics.DPS.Mean != tc.priorDPS {
+					t.Fatalf("direct %s winner: %+v, %v", b.ID, winner, err)
+				}
+			})
 			var first []byte
 			for _, mode := range []string{"absent", "illegal item", "illegal enchant", "prior", "repeat", "promotion"} {
 				sim.finalScore = sim.score
@@ -306,5 +322,36 @@ func TestPriorEligibilityUsesFullPool(t *testing.T) {
 	g, err := e.resolvePrior(&input)
 	if err != nil || g == nil || g[slot].ItemKey != item.Key() || g[slot].enchant != 0 {
 		t.Fatalf("eligible gear outside kept pool: %v, %v", g, err)
+	}
+}
+
+func TestDirectPublicationBuildSelection(t *testing.T) {
+	dir := t.TempDir()
+	scenario := config.Scenario{Spec: "mage", Policy: &config.SearchPolicy{}, Builds: []config.TalentBuild{{ID: "fire"}, {ID: "frost"}, {ID: "new"}}}
+	priors, err := publicationPriors(dir, scenario)
+	if err != nil || len(priors) != 0 {
+		t.Fatalf("first publication: %+v %v", priors, err)
+	}
+	specDir := filepath.Join(dir, "specs", "mage")
+	if err := os.MkdirAll(specDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "run.json"), []byte(`{"run_id":"42"}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	const published = `{"spec":"mage","build":"fire","best":{"gear":[{"id":1}]},"talent_comparison":[{"id":"fire"},{"id":"frost","screened":true,"best":{"gear":[{"id":2,"random_suffix_id":7,"enchant":8}]}}]}`
+	if err := os.WriteFile(filepath.Join(specDir, "dps.json"), []byte(published), 0644); err != nil {
+		t.Fatal(err)
+	}
+	priors, err = publicationPriors(dir, scenario)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(priors) != 2 || priors["new"] != nil || priors["fire"].Gear[0].ID != 1 {
+		t.Fatalf("matched build inputs: %+v", priors)
+	}
+	frost := priors["frost"]
+	if frost.Run != "42" || frost.Gear[0].ID != 2 || frost.Gear[0].SuffixID != 7 || frost.Gear[0].Enchant != 8 {
+		t.Fatalf("screened frost gear: %+v", frost)
 	}
 }

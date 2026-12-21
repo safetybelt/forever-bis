@@ -163,7 +163,7 @@ func writeDPS(c *config.Catalog, upstream adapter.Presets, spec, dir, timestamp 
 		if err != nil {
 			return err
 		}
-		result, err := search.DPS(scenario, pools[spec], c.Pruning, c.Ranking)
+		result, err := search.DPSFromPublication(scenario, pools[spec], c.Pruning, c.Ranking, "results")
 		if err != nil {
 			return err
 		}

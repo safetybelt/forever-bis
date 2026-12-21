@@ -165,14 +165,24 @@ func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incu
 // share the winning items and talents, and the strongest significant challenger
 // gets one additional full gear search.
 func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking) (*Result, error) {
-	return dps(s, full, pc, rc, liveSimulations{})
+	return DPSFromPublication(s, full, pc, rc, "")
 }
 
-func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims buildSimulations) (*Result, error) {
+// DPSFromPublication searches all builds using the canonical gear in the given
+// results directory. An empty directory name selects a search without a prior.
+func DPSFromPublication(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, publication string) (*Result, error) {
+	return dps(s, full, pc, rc, liveSimulations{}, publication)
+}
+
+func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims buildSimulations, publication string) (*Result, error) {
 	if s.Role != config.DPS || len(s.Builds) == 0 || !slices.Contains(s.EligibleRaces, s.DefaultRace) {
 		return nil, fmt.Errorf("%s: expected a DPS scenario with builds and an eligible default race", s.Spec)
 	}
 	if err := rc.Validate(); err != nil {
+		return nil, err
+	}
+	priors, err := publicationPriors(publication, s)
+	if err != nil {
 		return nil, err
 	}
 	all := indexPool(full)
@@ -180,7 +190,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	searches := make([]*buildRun, len(s.Builds))
 	bestIndex := 0
 	for i, b := range s.Builds {
-		run, err := searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch)
+		run, err := searchBuildWithPrior(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch, priors[b.ID])
 		if err != nil {
 			return nil, err
 		}
