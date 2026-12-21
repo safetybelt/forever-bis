@@ -56,7 +56,7 @@ func (input *ThreatInput) UnmarshalJSON(data []byte) error {
 	var decoded wire
 	// Explicit zero is valid. Missing and null numeric fields retain NaN.
 	decoded.ThreatCeiling = ThreatCeiling{TMIMax: math.NaN(), TMIMarginPct: math.NaN()}
-	decoded.Winner.Best.Metrics.TMI = &adapter.Estimate{Mean: math.NaN()}
+	decoded.Winner = unreadSurvivalWinner()
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
 	}
@@ -135,33 +135,52 @@ func ComposeThreatInput(s config.Scenario, dir string, floor ThreatFloor, simula
 
 func nonnegative(x float64) bool { return x >= 0 && !math.IsInf(x, 0) }
 
-func readSurvivalWinner(s config.Scenario, b config.TalentBuild, dir string, floor ThreatFloor, simulator SurvivalSimulator) (SurvivalWinner, error) {
+func unreadSurvivalWinner() SurvivalWinner {
 	// Zero is a valid measured mean/error. Distinguish it from an absent JSON field.
 	absent := adapter.Estimate{Mean: math.NaN(), Error95: math.NaN()}
-	report := SurvivalWinner{Best: Set{Metrics: Metrics{TMI: &absent, TPS: absent}}}
+	return SurvivalWinner{Best: Set{Metrics: Metrics{TMI: &absent, TPS: absent}}}
+}
+
+func readSurvivalWinner(s config.Scenario, b config.TalentBuild, dir string, floor ThreatFloor, simulator SurvivalSimulator) (SurvivalWinner, error) {
+	report := unreadSurvivalWinner()
 	if err := readTarget(dir, "result.json", &report); err != nil {
 		return report, err
 	}
+	if err := report.validate(s, b, simulator); err != nil {
+		return report, err
+	}
+	c := report.Best.Constraints
+	if *c.TPSMin != floor.TPSMin || c.TPSRule != string(floor.TPSRule) {
+		return report, fmt.Errorf("incompatible survivability TPS floor")
+	}
+	return report, nil
+}
+
+// validate checks the measured winner on both sides of the serialized handoff.
+func (report SurvivalWinner) validate(s config.Scenario, b config.TalentBuild, simulator SurvivalSimulator) error {
 	if report.Simulator != simulator {
-		return report, fmt.Errorf("survivability simulator %+v differs from frozen run %+v", report.Simulator, simulator)
+		return fmt.Errorf("survivability simulator %+v differs from frozen run %+v", report.Simulator, simulator)
 	}
 	if report.Build != b.ID || report.Race != s.DefaultRace.String() || b.Settings.GetPlayer() == nil {
-		return report, fmt.Errorf("mismatched build or race")
+		return fmt.Errorf("mismatched build or race")
 	}
 	best := report.Best
 	c := best.Constraints
-	if c == nil || !c.CritImmune || c.TPSMin == nil || *c.TPSMin != floor.TPSMin || c.TPSRule != string(floor.TPSRule) || c.TPSShortfall != nil || c.TMIMax != nil || c.TMIMarginPct != nil || c.TMIExcess != nil || c.SetupSHA256 != "" {
-		return report, fmt.Errorf("incompatible survivability constraint evidence")
+	if c == nil || !c.CritImmune || c.TPSMin == nil || !nonnegative(*c.TPSMin) || c.TPSShortfall != nil || c.TMIMax != nil || c.TMIMarginPct != nil || c.TMIExcess != nil || c.SetupSHA256 != "" {
+		return fmt.Errorf("incompatible survivability constraint evidence")
+	}
+	if _, err := config.AggroRule(c.TPSRule).Divisor(); err != nil {
+		return err
 	}
 	m := best.Metrics
-	if m.TMI == nil || m.TMI.Samples <= 0 || !nonnegative(m.TMI.Mean) || !nonnegative(m.TMI.Error95) || m.TPS.Samples <= 0 || !nonnegative(m.TPS.Error95) || !(m.TPS.Mean >= floor.TPSMin) || m.ChanceOfDeath == nil || *m.ChanceOfDeath < 0 || *m.ChanceOfDeath > 1 {
-		return report, fmt.Errorf("missing or ineligible survivability measurement")
+	if m.TMI == nil || m.TMI.Samples <= 0 || !nonnegative(m.TMI.Mean) || !nonnegative(m.TMI.Error95) || m.TPS.Samples <= 0 || !nonnegative(m.TPS.Error95) || !(m.TPS.Mean >= *c.TPSMin) || m.ChanceOfDeath == nil || *m.ChanceOfDeath < 0 || *m.ChanceOfDeath > 1 {
+		return fmt.Errorf("missing or ineligible survivability measurement")
 	}
 	if len(best.Gear) == 0 {
-		return report, fmt.Errorf("missing winner gear")
+		return fmt.Errorf("missing winner gear")
 	}
 	_, err := best.VerifiedSimLinkID(s.UpstreamDirectory, b, report.Race)
-	return report, err
+	return err
 }
 
 // loadThreatCeiling binds the composed handoff to this target's simulator and configuration.
@@ -177,8 +196,15 @@ func (task Target) loadThreatCeiling(s config.Scenario, race string) (ThreatCeil
 	if err != nil {
 		return ThreatCeiling{}, err
 	}
-	if input.Winner.Simulator != task.simulator || s.TMIMarginPct == nil || ceiling.TMIMarginPct != *s.TMIMarginPct {
-		return ThreatCeiling{}, fmt.Errorf("%w: stale simulator or configured TMI margin for %s", ErrSurvivalDependency, s.Spec)
+	if s.TMIMarginPct == nil || ceiling.TMIMarginPct != *s.TMIMarginPct {
+		return ThreatCeiling{}, fmt.Errorf("%w: stale configured TMI margin for %s", ErrSurvivalDependency, s.Spec)
+	}
+	i := slices.IndexFunc(s.Builds, func(b config.TalentBuild) bool { return b.ID == input.Winner.Build })
+	if i < 0 {
+		return ThreatCeiling{}, fmt.Errorf("%w: unknown survivability winner build %q", ErrSurvivalDependency, input.Winner.Build)
+	}
+	if err := input.Winner.validate(s, s.Builds[i], task.simulator); err != nil {
+		return ThreatCeiling{}, fmt.Errorf("%w: %s/%s: %w", ErrSurvivalDependency, s.Spec, input.Winner.Build, err)
 	}
 	return ceiling, nil
 }

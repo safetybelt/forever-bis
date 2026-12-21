@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -124,6 +123,9 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 		search.evidence.TPSMin, search.evidence.TPSRule = &floor.TPSMin, string(floor.TPSRule)
 	}
 	e := engine{id: s.Spec + "/" + b.ID, base: b.Settings, all: all, directory: s.UpstreamDirectory, cfg: c.Ranking, sims: sims, tank: &search, measured: map[loadout]measurement{}}
+	if task.Kind == TankThreatTarget {
+		e.policy = s.Policy
+	}
 	start, err := all.pruningStart(b.Settings)
 	if err != nil {
 		return err

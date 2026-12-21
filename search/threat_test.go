@@ -8,7 +8,10 @@ import (
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/rank"
+	pb "google.golang.org/protobuf/proto"
 )
 
 // ThreatFixture composes the two survival build artifacts and runs a threat
@@ -37,6 +40,19 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 		t.Fatalf("ceiling %g", input.TMIMax)
 	}
 	switch variant {
+	case "removed winner build":
+		input.Winner.Build = "removed-build"
+	case "missing winner link":
+		input.Winner.Best.WowsimsLink = ""
+	case "missing winner evidence":
+		input.Winner.Best.Constraints = nil
+	case "vulnerable survival winner":
+		input.Winner.Best.Constraints.CritImmune = false
+	case "below survival TPS floor":
+		input.Winner.Best.Metrics.TPS.Mean = floor.TPSMin - .01
+	case "stale encounter":
+		s.Builds[0].Settings = pb.CloneOf(s.Builds[0].Settings)
+		s.Builds[0].Settings.Encounter.Duration++
 	case "altered ceiling":
 		input.TMIMax = 230
 	case "stale simulator":
@@ -106,6 +122,9 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 		}
 		return g, nil
 	}
+	if variant == "weapon screen" {
+		checkThreatWeaponScreen(t, &s, &b, &all, &sim, cfg.Ranking)
+	}
 	run := t.TempDir()
 	err = executeTarget(cfg, s, b, task, run, &all, &sim, s.Policy, nil)
 	if err != nil {
@@ -147,8 +166,15 @@ func TestTankThreatRefinementAndFailure(t *testing.T) {
 		tps     float64
 		enchant int32
 	}{
+		{"weapon screen", nil, 205, 0},
 		{"eligible refinement", nil, 210, 1503}, {"vulnerable refinement", nil, 200, 0},
 		{"no feasible finalist", rank.ErrNoFeasibleCandidates, 0, 0},
+		{"removed winner build", ErrSurvivalDependency, 0, 0},
+		{"missing winner link", ErrSurvivalDependency, 0, 0},
+		{"missing winner evidence", ErrSurvivalDependency, 0, 0},
+		{"vulnerable survival winner", ErrSurvivalDependency, 0, 0},
+		{"below survival TPS floor", ErrSurvivalDependency, 0, 0},
+		{"stale encounter", ErrSurvivalDependency, 0, 0},
 		{"altered ceiling", ErrSurvivalDependency, 0, 0}, {"stale simulator", ErrSurvivalDependency, 0, 0}, {"stale margin", ErrSurvivalDependency, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -161,4 +187,51 @@ func TestTankThreatRefinementAndFailure(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The screen tries both weapons on the empty seed. Only its winner may be
+// expanded with the finalist helms and measured at finalist precision.
+func checkThreatWeaponScreen(t *testing.T, s *config.Scenario, b *config.TalentBuild, all *catalog, sim *tankFixtureSim, ranking config.Ranking) {
+	t.Helper()
+	policy := *s.Policy
+	policy.Search.WeaponsPerHand = 1
+	s.Policy = &policy
+	b.Settings = pb.CloneOf(b.Settings)
+	b.Settings.Player.Equipment = &adapter.EquipmentSpec{}
+	const kept, dropped = 871, 22384
+	all.BySlot[adapter.MainHand] = []*pool.Item{fixtureWeapon(t, kept, "MainHand", "Dagger"), fixtureWeapon(t, dropped, "MainHand", "Dagger")}
+	all.indexSlot(adapter.MainHand)
+	measure := sim.ops.measure
+	screened := map[int32]bool{}
+	expanded := false
+	final := false
+	sim.ops.measure = func(id string, settings *adapter.Settings, gear *adapter.EquipmentSpec, metric adapter.RankMetric, budget int32, precision float64) (adapter.RankMetrics, error) {
+		m, err := measure(id, settings, gear, metric, budget, precision)
+		g := fromProto(gear)
+		weapon := g[adapter.MainHand].ID
+		if weapon == 0 {
+			return m, err
+		}
+		if g[0].ID == 0 {
+			// Halving can discard a weapon in the first fixed-budget round.
+			if precision == 0 || precision == policy.Search.ScreenErrorPct {
+				screened[weapon] = true
+			}
+		} else {
+			if weapon == dropped {
+				t.Fatal("discarded weapon expanded with a finalist helm")
+			}
+			expanded = expanded || precision == policy.Search.ScreenErrorPct
+			final = final || precision == ranking.TargetErrorPct
+		}
+		if weapon == kept {
+			m.TPS.Mean += 5
+		}
+		return m, err
+	}
+	t.Cleanup(func() {
+		if !screened[kept] || !screened[dropped] || !expanded || !final {
+			t.Errorf("screened %v, expanded %t, measured finalist %t", screened, expanded, final)
+		}
+	})
 }
