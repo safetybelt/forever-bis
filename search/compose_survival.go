@@ -192,6 +192,10 @@ func (task Target) loadThreatCeiling(s config.Scenario, race string) (ThreatCeil
 	if err := readTarget(filepath.Join(task.SurvivalRun, "specs", s.Spec), "tank-threat-input.json", &input); err != nil {
 		return ThreatCeiling{}, fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
 	}
+	// Composition considers every configured build and breaks equal means in configuration order.
+	if !slices.EqualFunc(input.Builds, s.Builds, func(id string, b config.TalentBuild) bool { return id == b.ID }) {
+		return ThreatCeiling{}, fmt.Errorf("%w: stale survivability build list for %s", ErrSurvivalDependency, s.Spec)
+	}
 	ceiling, err := input.CeilingFor(s.Spec, task.Build, race)
 	if err != nil {
 		return ThreatCeiling{}, err

@@ -193,6 +193,41 @@ func (s tankSearch) measureFinal(e *engine, g loadout) (bool, error) {
 	return true, nil
 }
 
+func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error) {
+	eligible, err := s.measureFinal(e, best)
+	if err != nil || !eligible {
+		return start, err
+	}
+	a, b := e.measured[start].metrics, e.measured[best].metrics
+	incumbent, challenger := s.score(a.TPS, *a.TMI), s.score(b.TPS, *b.TMI)
+	if challenger.Mean-incumbent.Mean > math.Hypot(challenger.Error95, incumbent.Error95) {
+		return best, nil
+	}
+	return start, nil
+}
+
+// An enchant excluded from the beam can improve the final winner. After
+// promotion, repeat gear descent on the new setup before checking enchants again.
+func (e *engine) refineThreatEnchants(start loadout) (loadout, error) {
+	for {
+		next, err := e.checkWinnerEnchants(start)
+		if err != nil || next == start {
+			return start, err
+		}
+		start = next
+		for range e.policy.Local.Rounds {
+			next, err = e.descend(start)
+			if err != nil {
+				return start, err
+			}
+			if next == start {
+				break
+			}
+			start = next
+		}
+	}
+}
+
 func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSearch, loadout, error) {
 	var finalists []contender
 	seen := map[loadout]bool{}
@@ -224,6 +259,16 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 	}
 	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	winner := finalists[0].gear
+	if s.metric() == rank.TPS && e.policy != nil {
+		refined, err := e.refineThreatEnchants(winner)
+		if err != nil {
+			return BuildSearch{}, loadout{}, err
+		}
+		if refined != winner {
+			winner = refined
+			finalists = append([]contender{{winner, e.measured[winner].metrics.TPS.Mean}}, finalists...)
+		}
+	}
 	bestMetrics := e.measured[winner].metrics
 	bestError := s.score(bestMetrics.TPS, *bestMetrics.TMI).Error95
 	result := BuildSearch{Build: build, Race: e.base.Player.Race.String()}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -40,6 +41,12 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 		t.Fatalf("ceiling %g", input.TMIMax)
 	}
 	switch variant {
+	case "added configured build":
+		extra := s.Builds[0]
+		extra.ID = "third-build"
+		s.Builds = append(s.Builds, extra)
+	case "reordered handoff":
+		input.Builds[0], input.Builds[1] = input.Builds[1], input.Builds[0]
 	case "removed winner build":
 		input.Winner.Build = "removed-build"
 	case "missing winner link":
@@ -122,8 +129,11 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 		}
 		return g, nil
 	}
-	if variant == "weapon screen" {
+	if variant == "weapon screen" || strings.HasPrefix(variant, "proc ") {
 		checkThreatWeaponScreen(t, &s, &b, &all, &sim, cfg.Ranking)
+	}
+	if strings.HasPrefix(variant, "proc ") {
+		addThreatProc(t, variant, &all, &sim, cfg.Ranking)
 	}
 	run := t.TempDir()
 	err = executeTarget(cfg, s, b, task, run, &all, &sim, s.Policy, nil)
@@ -169,6 +179,8 @@ func TestTankThreatRefinementAndFailure(t *testing.T) {
 		{"weapon screen", nil, 205, 0},
 		{"eligible refinement", nil, 210, 1503}, {"vulnerable refinement", nil, 200, 0},
 		{"no feasible finalist", rank.ErrNoFeasibleCandidates, 0, 0},
+		{"added configured build", ErrSurvivalDependency, 0, 0},
+		{"reordered handoff", ErrSurvivalDependency, 0, 0},
 		{"removed winner build", ErrSurvivalDependency, 0, 0},
 		{"missing winner link", ErrSurvivalDependency, 0, 0},
 		{"missing winner evidence", ErrSurvivalDependency, 0, 0},
@@ -234,4 +246,77 @@ func checkThreatWeaponScreen(t *testing.T, s *config.Scenario, b *config.TalentB
 			t.Errorf("screened %v, expanded %t, measured finalist %t", screened, expanded, final)
 		}
 	})
+}
+
+func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureSim, ranking config.Ranking) {
+	t.Helper()
+	const slot = adapter.MainHand
+	all.enchants[slot][871] = []*adapter.Enchant{{EffectId: 1900, Name: "Crusader"}}
+	checked := false
+	immune := sim.ops.immune
+	sim.ops.immune = func(settings *adapter.Settings) (bool, error) {
+		if fromProto(settings.Player.Equipment)[slot].enchant == 1900 && variant == "proc vulnerable" {
+			checked = true
+			return false, nil
+		}
+		return immune(settings)
+	}
+	measure := sim.ops.measure
+	sim.ops.measure = func(id string, settings *adapter.Settings, gear *adapter.EquipmentSpec, metric adapter.RankMetric, budget int32, precision float64) (adapter.RankMetrics, error) {
+		m, err := measure(id, settings, gear, metric, budget, precision)
+		g := fromProto(gear)
+		if g[slot].enchant != 1900 {
+			return m, err
+		}
+		m.TPS.Mean += 20
+		if variant == "proc descent" && g[0].ID == 12587 {
+			m.TPS.Mean = 230
+		}
+		if precision == ranking.TargetErrorPct {
+			checked = true
+			if g != fromProto(settings.Player.Equipment) {
+				t.Fatal("confirmed proc on a different setup")
+			}
+			switch variant {
+			case "proc over ceiling":
+				m.TMI.Mean = 23.001
+			case "proc within error":
+				m.TPS.Mean = 205.05
+			}
+		}
+		return m, err
+	}
+	t.Cleanup(func() {
+		if !checked {
+			t.Error("winner proc never checked")
+		}
+	})
+}
+
+func TestThreatWinnerProcEnchant(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		helm, enchant int32
+		tps, tmi      float64
+	}{
+		{"proc eligible", 12427, 1900, 225, 23},
+		{"proc over ceiling", 12427, 0, 205, 23},
+		{"proc vulnerable", 12427, 0, 205, 23},
+		{"proc within error", 12427, 0, 205, 23},
+		{"proc descent", 12587, 1900, 230, 22},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r, err := ThreatFixture(t, tc.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g, err := loadoutFromSet(r.Best)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if g[0].ID != tc.helm || g[adapter.MainHand].ID != 871 || g[adapter.MainHand].enchant != tc.enchant || r.Best.Metrics.TPS.Mean != tc.tps || r.Best.Metrics.TMI.Mean != tc.tmi || !r.Best.Constraints.CritImmune || *r.Best.Constraints.TMIMax != 23 {
+				t.Fatalf("unexpected final setup %+v", r.Best)
+			}
+		})
+	}
 }

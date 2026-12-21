@@ -2,6 +2,7 @@ package search
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -199,7 +200,13 @@ func (e *engine) setCombinations(start loadout, fixed adapter.ItemSlot, item *po
 }
 
 func (e *engine) descend(start loadout) (loadout, error) {
-	choices := e.moves(start, e.selected, false)
+	focus := e.selected
+	if e.tank != nil {
+		// Keep the beam's weapon shortlist when descending from a promoted enchant.
+		focus.BySlot = maps.Clone(focus.BySlot)
+		maps.Copy(focus.BySlot, e.hands)
+	}
+	choices := e.moves(start, focus, false)
 	var rows []contender
 	var err error
 	if e.twoHand(start) {
@@ -217,6 +224,9 @@ func (e *engine) descend(start loadout) (loadout, error) {
 func (e *engine) confirmSwap(start, best loadout) (loadout, error) {
 	if best == start {
 		return start, nil
+	}
+	if e.tank != nil {
+		return e.tank.confirmSwap(e, start, best)
 	}
 	if _, err := e.measure(start); err != nil {
 		return start, err
@@ -309,18 +319,25 @@ func (e *engine) checkEnchants(start loadout, choices []loadout) (loadout, error
 	}
 }
 
+func (e *engine) checkWinnerEnchants(start loadout) (loadout, error) {
+	e.refinementStage("enchant check")
+	choices := []loadout{start}
+	for i, p := range start {
+		for _, en := range remaining(e.all.enchants[i][p.ID]) {
+			g := start
+			g[i].enchant = en.EffectId
+			choices = append(choices, g)
+		}
+	}
+	if len(choices) == 1 {
+		return start, nil
+	}
+	return e.checkEnchants(start, choices)
+}
+
 func (e *engine) fastRefine(start loadout) (loadout, error) {
 	for {
-		e.refinementStage("enchant check")
-		choices := []loadout{start}
-		for i, p := range start {
-			for _, en := range remaining(e.all.enchants[i][p.ID]) {
-				g := start
-				g[i].enchant = en.EffectId
-				choices = append(choices, g)
-			}
-		}
-		next, err := e.checkEnchants(start, choices)
+		next, err := e.checkWinnerEnchants(start)
 		if err != nil {
 			return start, err
 		}
