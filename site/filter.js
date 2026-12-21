@@ -306,6 +306,14 @@ function setupGear() {
     document.querySelector("#race-delta").textContent = delta
       ? `${delta.textContent} from BiS`
       : "";
+    const constraints = document.querySelector("#tank-constraints");
+    if (constraints) {
+      const failure = !entry?.challenger && row?.querySelector("[data-tank-failure]");
+      constraints.hidden = Boolean(failure);
+      document.querySelector("#gear-heading").textContent = failure
+        ? failure.textContent
+        : "Best in slot";
+    }
     if (sim) {
       if (entry && !decoded) {
         decodeSimLinks(baseLink, differences);

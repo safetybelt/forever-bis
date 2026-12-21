@@ -22,7 +22,7 @@ func main() {
 	configDir := flag.String("config", "config", "configuration directory")
 	outputDir := flag.String("output", "", "directory for run.json and specs/<spec>/base.json")
 	dps := flag.String("dps", "", "search one configured DPS spec")
-	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
+	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (required for targets and tank composition)")
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
@@ -82,7 +82,7 @@ func main() {
 			}
 			job.SurvivalFloor = &dependency
 		}
-		when, err := time.Parse(time.RFC3339, *asOf)
+		when, err := frozenRunTime(*asOf)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -100,13 +100,24 @@ func main() {
 				if (*dpsRun == "") == (*survivalRun == "") || *previous != "" {
 					log.Fatal("tank composition requires exactly one of -dps-run or -survival-run and cannot compare a previous DPS list")
 				}
+				when, err := frozenRunTime(*asOf)
+				if err != nil {
+					log.Fatal(err)
+				}
 				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
 				if err != nil {
 					log.Fatal(err)
 				}
 				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
+				one := *catalog
+				one.Scenarios = []config.Scenario{s}
+				pools, err := pool.Build(&one, upstream, when)
+				if err != nil {
+					log.Fatal(err)
+				}
+				compare := func(r *search.Result) error { return search.CompareTankRaces(catalog, s, pools[s.Spec], r) }
 				if *survivalRun != "" {
-					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator); err != nil {
+					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator, compare); err != nil {
 						log.Fatal(err)
 					}
 					return
@@ -115,7 +126,7 @@ func main() {
 				if err != nil {
 					log.Fatal(err)
 				}
-				if err := composeThreatInput(s, *targets, *outputDir, floor, simulator); err != nil {
+				if err := composeTankSurvival(s, *targets, *outputDir, floor, simulator, compare); err != nil {
 					log.Fatal(err)
 				}
 				return
@@ -225,25 +236,35 @@ func writeList(dir string, result *search.Result) error {
 	return writeSpecJSON(dir, result.Spec, "dps.json", result)
 }
 
-func composeTankThreat(s config.Scenario, targets, survivalRun, output string, simulator search.SurvivalSimulator) error {
+func composeTankThreat(s config.Scenario, targets, survivalRun, output string, simulator search.SurvivalSimulator, compare func(*search.Result) error) error {
 	result, err := search.ComposeTankThreat(s, targets, survivalRun, simulator)
 	if err != nil {
+		return err
+	}
+	return writeTankList(s, output, result, results.TankThreat, compare)
+}
+
+func writeTankList(s config.Scenario, output string, result *search.Result, list results.List, compare func(*search.Result) error) error {
+	if err := compare(result); err != nil {
 		return err
 	}
 	data, err := json.Marshal(result)
 	if err != nil {
 		return err
 	}
-	validated, err := results.ValidatedList(data, results.TankThreat)
+	validated, err := results.ValidatedTankList(data, list, s)
 	if err != nil {
 		return err
 	}
-	return writeSpecJSON(output, s.Spec, "tank-threat.json", validated)
+	return writeSpecJSON(output, s.Spec, string(list)+".json", validated)
 }
 
-func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator) error {
-	dependency, err := search.ComposeThreatInput(s, targets, floor, simulator)
+func composeTankSurvival(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator, compare func(*search.Result) error) error {
+	result, dependency, err := search.ComposeTankSurvival(s, targets, floor, simulator)
 	if err != nil {
+		return err
+	}
+	if err := writeTankList(s, output, result, results.TankSurvival, compare); err != nil {
 		return err
 	}
 	return writeSpecJSON(output, s.Spec, "tank-threat-input.json", dependency)
@@ -259,4 +280,11 @@ func writeSpecJSON(dir, spec, name string, value any) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(path, name), append(data, '\n'), 0644)
+}
+
+func frozenRunTime(timestamp string) (time.Time, error) {
+	if timestamp == "" {
+		return time.Time{}, fmt.Errorf("-as-of requires the frozen run timestamp")
+	}
+	return time.Parse(time.RFC3339, timestamp)
 }

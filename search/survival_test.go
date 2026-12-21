@@ -203,7 +203,7 @@ func checkProvisionalBeam(t *testing.T, kind string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, _, err := s.finish(e, "fixture", beam)
+	result, _, err := s.finish(e, "fixture", beam, fullGearSearch)
 	if err != nil {
 		t.Fatal(err)
 	}

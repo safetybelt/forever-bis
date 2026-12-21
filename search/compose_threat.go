@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"math"
+
 	"path/filepath"
 
 	"github.com/safetybelt/forever-bis/config"
@@ -52,16 +52,25 @@ func ComposeTankThreat(s config.Scenario, targets, survivalRun string, simulator
 	if err != nil {
 		return nil, err
 	}
+	limits := TankConstraints{TMIMax: &ceiling.TMIMax, TMIMarginPct: &ceiling.TMIMarginPct}
+	return composeTankBuilds(s, targets, TankThreatTarget, limits, simulator)
+}
+
+func composeTankBuilds(s config.Scenario, targets, kind string, limits TankConstraints, simulator SurvivalSimulator) (*Result, error) {
+	if s.Role != config.Tank || len(s.Builds) == 0 {
+		return nil, fmt.Errorf("missing tank builds for %s", s.Spec)
+	}
+	objective := tankSearch{evidence: limits}
 	reports := make([]BuildSearch, len(s.Builds))
 	winner := 0
 	for i, b := range s.Builds {
-		id := s.Spec + "-" + b.ID + "-" + TankThreatTarget
-		report, err := readThreatBuild(s, b, filepath.Join(targets, id), ceiling, simulator)
+		id := s.Spec + "-" + b.ID + "-" + kind
+		report, err := readTankBuild(s, b, filepath.Join(targets, id), objective, simulator)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
 		reports[i] = report
-		if report.Best.Metrics.TPS.Mean > reports[winner].Best.Metrics.TPS.Mean {
+		if objective.estimate(report.Best).Mean > objective.estimate(reports[winner].Best).Mean {
 			winner = i
 		}
 	}
@@ -71,22 +80,8 @@ func ComposeTankThreat(s config.Scenario, targets, survivalRun string, simulator
 		report := reports[i]
 		result.addBuild(b, report)
 		row := &result.Builds[i]
-		evidence := *row.Best.Constraints
-		evidence.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(row.Best.WowsimsLink)))
-		row.Best.Constraints = &evidence
-		tps, bestTPS := report.Best.Metrics.TPS, result.Best.Metrics.TPS
-		row.Change.Tie = tankEstimatesTied(tps, bestTPS)
-		if bestTPS.Mean > 0 {
-			row.Change.ErrorPct = 100 * math.Hypot(tps.Error95, bestTPS.Error95) / bestTPS.Mean
-		} else {
-			// With nonnegative TPS, a zero winning mean means every build tied at zero.
-			zero := 0.
-			row.Change.TPSPct = &zero
-			row.Change.ErrorPct = 0
-		}
-		row.Change.TMIPct = percentChange(report.Best.Metrics.TMI.Mean, result.Best.Metrics.TMI.Mean)
-		delta := *report.Best.Metrics.ChanceOfDeath - *result.Best.Metrics.ChanceOfDeath
-		row.Change.DeathChanceDelta = &delta
+		bindEvidence(&row.Best)
+		row.Change = objective.change(row.Best, result.Best)
 		if i != winner {
 			row.BuildComparison = &BuildComparison{Ties: report.Ties, AlternativeSlots: map[string]AlternativeSlot{}, Races: []RaceResult{}}
 		}
@@ -94,7 +89,7 @@ func ComposeTankThreat(s config.Scenario, targets, survivalRun string, simulator
 	return result, nil
 }
 
-func readThreatBuild(s config.Scenario, b config.TalentBuild, dir string, ceiling ThreatCeiling, simulator SurvivalSimulator) (BuildSearch, error) {
+func readTankBuild(s config.Scenario, b config.TalentBuild, dir string, objective tankSearch, simulator SurvivalSimulator) (BuildSearch, error) {
 	var artifact struct {
 		Simulator SurvivalSimulator
 		Build     string
@@ -111,14 +106,19 @@ func readThreatBuild(s config.Scenario, b config.TalentBuild, dir string, ceilin
 	}
 	check := func(set Set, digest string) error {
 		c := set.Constraints
-		if c == nil || !c.CritImmune || c.TMIMax == nil || *c.TMIMax != ceiling.TMIMax || c.TMIMarginPct == nil || *c.TMIMarginPct != ceiling.TMIMarginPct || c.TMIExcess != nil || c.TPSMin != nil || c.TPSRule != "" || c.TPSShortfall != nil || c.SetupSHA256 != digest {
-			return fmt.Errorf("incompatible threat constraint evidence")
+		if c == nil || !c.CritImmune || c.SetupSHA256 != digest || c.TPSShortfall != nil || c.TMIExcess != nil {
+			return fmt.Errorf("incompatible tank constraint evidence")
 		}
 		if err := validateTankSet(s, b, artifact.Race, set); err != nil {
 			return err
 		}
-		if set.Metrics.TMI.Mean > ceiling.TMIMax {
-			return fmt.Errorf("TMI exceeds shared ceiling")
+		limit := objective.evidence
+		if limit.TMIMax != nil {
+			if c.TMIMax == nil || *c.TMIMax != *limit.TMIMax || c.TMIMarginPct == nil || *c.TMIMarginPct != *limit.TMIMarginPct || c.TPSMin != nil || c.TPSRule != "" || set.Metrics.TMI.Mean > *limit.TMIMax {
+				return fmt.Errorf("incompatible threat constraint evidence")
+			}
+		} else if c.TPSMin == nil || *c.TPSMin != *limit.TPSMin || c.TPSRule != limit.TPSRule || c.TMIMax != nil || c.TMIMarginPct != nil || set.Metrics.TPS.Mean < *limit.TPSMin {
+			return fmt.Errorf("incompatible survivability constraint evidence")
 		}
 		return nil
 	}
@@ -130,8 +130,8 @@ func readThreatBuild(s config.Scenario, b config.TalentBuild, dir string, ceilin
 		if err := check(tie.Set, fmt.Sprintf("%x", sha256.Sum256([]byte(tie.WowsimsLink)))); err != nil {
 			return report, fmt.Errorf("tie %d: %w", i, err)
 		}
-		if !tankEstimatesTied(tie.Metrics.TPS, report.Best.Metrics.TPS) {
-			return report, fmt.Errorf("tie %d exceeds combined TPS error", i)
+		if !tankEstimatesTied(objective.estimate(tie.Set), objective.estimate(report.Best)) {
+			return report, fmt.Errorf("tie %d exceeds combined objective error", i)
 		}
 		report.Ties = append(report.Ties, tie.Set)
 	}

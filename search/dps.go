@@ -302,12 +302,7 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 			}
 		}
 		r := RaceResult{Race: race.String(), Gear: set, Change: difference(set.Metrics, baseline.Metrics)}
-		for i, p := range winner.best {
-			item := winner.all.items[i][p.ItemKey]
-			if item != nil && slices.Contains(item.FactionExcludedRaces(s), race) {
-				r.Unavailable = append(r.Unavailable, winner.all.entry(adapter.ItemSlot(i), gear[i]))
-			}
-		}
+		r.Unavailable = winner.all.unavailableItems(s, race, gear)
 		races = append(races, r)
 		if r.ImprovesDPS(baseline.Metrics.DPS.Mean) && set.Metrics.DPS.Mean > highest {
 			bestRace, highest = race, set.Metrics.DPS.Mean
@@ -315,6 +310,17 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 		}
 	}
 	return races, bestRace, challenger, nil
+}
+
+func (c *catalog) unavailableItems(s config.Scenario, race adapter.Race, g loadout) []Item {
+	var items []Item
+	for i, p := range g {
+		item := c.items[i][p.ItemKey]
+		if item != nil && slices.Contains(item.FactionExcludedRaces(s), race) {
+			items = append(items, c.entry(adapter.ItemSlot(i), p))
+		}
+	}
+	return items
 }
 
 func (r *Result) addBuild(b config.TalentBuild, report BuildSearch) {
