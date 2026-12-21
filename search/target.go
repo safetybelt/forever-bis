@@ -18,7 +18,6 @@ import (
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
-	ReplayWeapons bool `json:"-"`
 	Duration      int
 	Kind          string
 	Spec          string
@@ -33,7 +32,6 @@ type Target struct {
 type targetSnapshot struct {
 	Prior              *PriorComparison                    `json:"prior_comparison,omitempty"`
 	BestPair           *adapter.EquipmentSpec              `json:"best_pair,omitempty"`
-	OpeningPair        *adapter.EquipmentSpec              `json:"opening_pair,omitempty"`
 	AlternativesPasses []AlternativesPassCounts            `json:"alternatives_passes,omitempty"`
 	StatWeights        StatWeights                         `json:"stat_weights,omitempty"`
 	Fight              *FightView                          `json:"fight,omitempty"`
@@ -64,9 +62,6 @@ func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
 	if r.bestPair[adapter.OffHand].ID != 0 {
 		out.BestPair = r.bestPair.equipment()
-	}
-	if r.openingPair[adapter.OffHand].ID != 0 {
-		out.OpeningPair = r.openingPair.equipment()
 	}
 	for _, round := range r.pruning {
 		out.Pruning = append(out.Pruning, round.Counts)
@@ -182,7 +177,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	var err error
 	var run *buildRun
 	if task.Kind == "audit" {
-		return runSearchAudit(s, all, c.Ranking, dir, sims, task.ReplayWeapons)
+		return runSearchAudit(s, all, c.Ranking, dir, sims)
 	}
 	if task.Kind == "fixed" {
 		adapter.SimulationStage(fmt.Sprintf("fixed %d seconds", task.Duration))
