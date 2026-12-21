@@ -16,7 +16,10 @@ import (
 	pb "google.golang.org/protobuf/proto"
 )
 
-const TankSurvivalTarget = "tank-survival"
+const (
+	TankSurvivalTarget = "tank-survival"
+	TankThreatTarget   = "tank-threat"
+)
 
 type ThreatFloor struct {
 	TPSRule config.AggroRule `json:"tps_rule"`
@@ -25,7 +28,9 @@ type ThreatFloor struct {
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
-	simulator     SurvivalSimulator
+	simulator SurvivalSimulator
+	// SurvivalRun is the composition output containing specs/<spec>/tank-threat-input.json.
+	SurvivalRun   string       `json:",omitempty"`
 	DPSRun        string       `json:",omitempty"`
 	SurvivalFloor *ThreatFloor `json:"-"`
 	Duration      int
@@ -156,7 +161,7 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 	cfg := *catalog
 	c := &cfg
 	role := config.DPS
-	if task.Kind == TankSurvivalTarget {
+	if task.Kind == TankSurvivalTarget || task.Kind == TankThreatTarget {
 		role = config.Tank
 	}
 	si := slices.IndexFunc(c.Scenarios, func(s config.Scenario) bool { return s.Role == role && s.Spec == task.Spec })
@@ -189,8 +194,8 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
-	if task.Kind == TankSurvivalTarget {
-		return survivalTarget(c, s, b, task, dir, all, sims)
+	if task.Kind == TankSurvivalTarget || task.Kind == TankThreatTarget {
+		return tankTarget(c, s, b, task, dir, all, sims)
 	}
 	var run *buildRun
 	if task.Kind == "audit" {

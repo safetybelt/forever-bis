@@ -32,6 +32,9 @@ type Constraints struct {
 	Eligible func(*adapter.EquipmentSpec) (bool, error)
 	MinTPS   *float64
 	MaxTMI   *float64
+	// ScreenOnly keeps interval overlap eligible through the last ranking stage.
+	// Its results require a separate final measurement against the hard bounds.
+	ScreenOnly bool
 }
 
 type Result struct {

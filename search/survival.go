@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"iter"
 	"math"
 	"slices"
 
@@ -16,24 +17,40 @@ import (
 	pb "google.golang.org/protobuf/proto"
 )
 
-type survivalOps struct {
+type tankOps struct {
 	immune  func(*adapter.Settings) (bool, error)
 	measure func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)
 	refine  func(*engine, loadout, []adapter.ItemSlot) (loadout, error)
 }
 
-func (liveSimulations) survivalOps() survivalOps {
-	return survivalOps{adapter.RaidBossCritImmune, adapter.SimulateLoadout, (*engine).optimizedGear}
+func (liveSimulations) tankOps() tankOps {
+	return tankOps{adapter.RaidBossCritImmune, adapter.SimulateLoadout, (*engine).optimizedGear}
 }
 
-type survivalSearch struct {
-	survivalOps
-	floor ThreatFloor
+type tankSearch struct {
+	tankOps
+	evidence TankConstraints
+}
+
+// score returns a larger mean for a better loadout on either objective.
+func (s tankSearch) score(tps, tmi adapter.Estimate) adapter.Estimate {
+	if s.evidence.TMIMax != nil {
+		return tps
+	}
+	tmi.Mean = -tmi.Mean
+	return tmi
+}
+
+func (s tankSearch) metric() rank.Metric {
+	if s.evidence.TMIMax != nil {
+		return rank.TPS
+	}
+	return rank.TMI
 }
 
 // A partial beam can start below a floor that a later slot will satisfy.
 // Retain provisional rows only behind all feasible rows during expansion.
-func (s survivalSearch) screen(e *engine, groups map[professions][]loadout, order []professions, cfg config.Ranking) ([]contender, error) {
+func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []professions, cfg config.Ranking) ([]contender, error) {
 	retained := map[loadout]bool{}
 	rankGroups := func(qualifying bool, width int32) ([]contender, error) {
 		var out []contender
@@ -51,12 +68,13 @@ func (s survivalSearch) screen(e *engine, groups map[professions][]loadout, orde
 			}
 			constraints := rank.Constraints{}
 			if qualifying {
-				constraints.MinTPS = &s.floor.TPSMin
+				constraints.ScreenOnly = e.refineFinalists != nil
+				constraints.MinTPS, constraints.MaxTMI = s.evidence.TPSMin, s.evidence.TMIMax
 				constraints.Eligible = func(g *adapter.EquipmentSpec) (bool, error) { return s.immune(withGear(e.base, fromProto(g), pair)) }
 			}
 			r := rank.SuccessiveHalving{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
 			r.Config.Finalists = width
-			rows, err := r.RankWith(gear, rank.TMI, constraints, s.measure)
+			rows, err := r.RankWith(gear, s.metric(), constraints, s.measure)
 			if errors.Is(err, rank.ErrNoFeasibleCandidates) {
 				continue
 			}
@@ -64,14 +82,16 @@ func (s survivalSearch) screen(e *engine, groups map[professions][]loadout, orde
 				return nil, err
 			}
 			for _, row := range rows {
-				out = append(out, contender{candidates[row.Index], -row.Metrics.TMI.Mean})
+				out = append(out, contender{candidates[row.Index], s.score(row.Metrics.TPS, row.Metrics.TMI).Mean})
 			}
 		}
 		slices.SortStableFunc(out, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 		return out[:min(len(out), int(width))], nil
 	}
 	eligible, err := rankGroups(true, cfg.Finalists)
-	if err != nil || len(eligible) == int(cfg.Finalists) {
+	// Refinement ranks only candidates that could qualify at final precision.
+	// Gear expansion can also keep provisional candidates for a later upgrade.
+	if err != nil || e.refineFinalists != nil || len(eligible) == int(cfg.Finalists) {
 		return eligible, err
 	}
 	for _, row := range eligible {
@@ -84,26 +104,43 @@ func (s survivalSearch) screen(e *engine, groups map[professions][]loadout, orde
 	return append(eligible, provisional...), nil
 }
 
-func survivalTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations) error {
-	floor := task.SurvivalFloor
-	if floor == nil || !(floor.TPSMin >= 0) || math.IsInf(floor.TPSMin, 0) {
-		return fmt.Errorf("%s/%s: missing or invalid survivability TPS floor", s.Spec, b.ID)
-	}
-	if _, err := floor.TPSRule.Divisor(); err != nil {
-		return err
-	}
+func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations) error {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = s.DefaultRace
-	search := survivalSearch{sims.survivalOps(), *floor}
-	e := engine{id: s.Spec + "/" + b.ID, base: b.Settings, all: all, directory: s.UpstreamDirectory, cfg: c.Ranking, sims: sims, survival: &search, measured: map[loadout]measurement{}}
+	search := tankSearch{tankOps: sims.tankOps(), evidence: TankConstraints{CritImmune: true}}
+	metric := prune.TMI
+	if task.Kind == TankThreatTarget {
+		ceiling, err := task.loadThreatCeiling(s, b.Settings.Player.Race.String())
+		if err != nil {
+			return err
+		}
+		search.evidence.TMIMax, search.evidence.TMIMarginPct = &ceiling.TMIMax, &ceiling.TMIMarginPct
+		metric = prune.TPS
+	} else {
+		floor := task.SurvivalFloor
+		if floor == nil || !nonnegative(floor.TPSMin) {
+			return fmt.Errorf("%s/%s: missing or invalid survivability TPS floor", s.Spec, b.ID)
+		}
+		if _, err := floor.TPSRule.Divisor(); err != nil {
+			return err
+		}
+		search.evidence.TPSMin, search.evidence.TPSRule = &floor.TPSMin, string(floor.TPSRule)
+	}
+	e := engine{id: s.Spec + "/" + b.ID, base: b.Settings, all: all, directory: s.UpstreamDirectory, cfg: c.Ranking, sims: sims, tank: &search, measured: map[loadout]measurement{}}
+	if task.Kind == TankThreatTarget {
+		e.policy = s.Policy
+	}
 	start, err := all.pruningStart(b.Settings)
 	if err != nil {
 		return err
 	}
 	b.Settings = start
 	var result BuildSearch
-	_, err = prune.RunWeighted(s, b, all.Pool, c.Pruning, prune.TMI, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
-		e.selected, e.weights = p, w.Negated()
+	_, err = prune.RunWeighted(s, b, all.Pool, c.Pruning, metric, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
+		e.selected, e.weights = p, w
+		if metric == prune.TMI {
+			e.weights = w.Negated()
+		}
 		seed := fromProto(current.Player.Equipment)
 		beam, err := e.searchBeam(seed, nil)
 		if err != nil {
@@ -118,13 +155,16 @@ func survivalTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, 
 		return withGear(e.base, best, e.measured[best].pair), nil
 	}, prune.Screens{Weights: sims.weights, Rank: e.effectScreen})
 	if err != nil {
-		return fmt.Errorf("%s %s: %w", TankSurvivalTarget, e.id, err)
+		return fmt.Errorf("%s %s: %w", task.Kind, e.id, err)
+	}
+	if task.Kind == TankThreatTarget {
+		return saveTarget(dir, "result.json", result)
 	}
 	return saveTarget(dir, "result.json", SurvivalBuildResult{BuildSearch: result, Simulator: task.simulator})
 }
 
 // measureFinal resolves professions and checks the exact setup that will be exported.
-func (s survivalSearch) measureFinal(e *engine, g loadout) (bool, error) {
+func (s tankSearch) measureFinal(e *engine, g loadout) (bool, error) {
 	pair, ok := e.pair(g)
 	if !ok || !e.all.legal(g, e.limit) || g == (loadout{}) {
 		return false, nil
@@ -137,22 +177,94 @@ func (s survivalSearch) measureFinal(e *engine, g loadout) (bool, error) {
 	if !immune {
 		return false, nil
 	}
-	m, err := s.measure(e.id, settings, settings.Player.Equipment, rank.TMI, e.cfg.MaxIterations, e.cfg.TMITargetErrorPct)
+	precision := e.cfg.TargetErrorPct
+	if s.metric() == rank.TMI {
+		precision = e.cfg.TMITargetErrorPct
+	}
+	m, err := s.measure(e.id, settings, settings.Player.Equipment, s.metric(), e.cfg.MaxIterations, precision)
 	if err != nil {
 		return false, err
 	}
 	if m.TPS.Samples <= 0 || m.TMI.Samples <= 0 {
 		return false, fmt.Errorf("%s: missing finalist TPS or TMI", e.id)
 	}
-	if !(m.TPS.Mean >= s.floor.TPSMin) {
+	if s.evidence.TPSMin != nil && !(m.TPS.Mean >= *s.evidence.TPSMin) || s.evidence.TMIMax != nil && !(m.TMI.Mean <= *s.evidence.TMIMax) {
 		return false, nil
 	}
-	metrics := Metrics{DPS: m.DPS, TPS: m.TPS, TMI: &m.TMI, ChanceOfDeath: &m.ChanceOfDeath, SecondsOOM: m.SecondsOOM, MetPrecision: m.TMI.Error95 <= math.Abs(m.TMI.Mean)*e.cfg.TMITargetErrorPct/100}
+	objective := s.score(m.TPS, m.TMI)
+	metrics := Metrics{DPS: m.DPS, TPS: m.TPS, TMI: &m.TMI, ChanceOfDeath: &m.ChanceOfDeath, SecondsOOM: m.SecondsOOM, MetPrecision: objective.Error95 <= math.Abs(objective.Mean)*precision/100}
 	e.measured[g] = measurement{metrics: metrics, pair: pair}
 	return true, nil
 }
 
-func (s survivalSearch) finish(e *engine, build string, beam []contender) (BuildSearch, loadout, error) {
+func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error) {
+	eligible, err := s.measureFinal(e, best)
+	if err != nil || !eligible {
+		return start, err
+	}
+	a, b := e.measured[start].metrics, e.measured[best].metrics
+	incumbent, challenger := s.score(a.TPS, *a.TMI), s.score(b.TPS, *b.TMI)
+	if e.refineFinalists != nil {
+		*e.refineFinalists = append(*e.refineFinalists, contender{best, challenger.Mean})
+	}
+	if challenger.Mean-incumbent.Mean > math.Hypot(challenger.Error95, incumbent.Error95) {
+		return best, nil
+	}
+	return start, nil
+}
+
+// Start with the screen leader. If final measurement rejects it, widen the
+// shortlist among the untried swaps, including coupled one-hand replacements.
+func (e *engine) confirmThreatDescent(start loadout, choices []loadout) (loadout, error) {
+	moves := []iter.Seq[loadout]{slices.Values(choices)}
+	if e.twoHand(start) {
+		moves = append(moves, e.oneHandPairs(start))
+	}
+	rejected := map[loadout]bool{}
+	for width := int32(1); ; width = min(width*2, weaponPairBatchLimit/2) {
+		rows, err := e.rankSwapBatches(width, rejected, moves...)
+		if err != nil {
+			return start, err
+		}
+		for _, row := range rows {
+			if row.gear == start {
+				return start, nil
+			}
+			next, err := e.confirmSwap(start, row.gear)
+			if err != nil || next != start {
+				return next, err
+			}
+			rejected[row.gear] = true
+		}
+		if len(rows) < int(width) {
+			return start, nil
+		}
+	}
+}
+
+// An enchant excluded from the beam can improve the final winner. After
+// promotion, repeat gear descent on the new setup before checking enchants again.
+func (e *engine) refineThreatEnchants(start loadout) (loadout, error) {
+	for {
+		next, err := e.checkWinnerEnchants(start)
+		if err != nil || next == start {
+			return start, err
+		}
+		start = next
+		for range e.policy.Local.Rounds {
+			next, err = e.descend(start)
+			if err != nil {
+				return start, err
+			}
+			if next == start {
+				break
+			}
+			start = next
+		}
+	}
+}
+
+func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSearch, loadout, error) {
 	var finalists []contender
 	seen := map[loadout]bool{}
 	for _, row := range beam {
@@ -173,19 +285,37 @@ func (s survivalSearch) finish(e *engine, build string, beam []contender) (Build
 				return BuildSearch{}, loadout{}, err
 			}
 			if eligible {
-				finalists = append(finalists, contender{g, e.measured[g].metrics.TMI.Mean})
+				m := e.measured[g].metrics
+				finalists = append(finalists, contender{g, s.score(m.TPS, *m.TMI).Mean})
 			}
 		}
 	}
 	if len(finalists) == 0 {
 		return BuildSearch{}, loadout{}, rank.ErrNoFeasibleCandidates
 	}
-	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(a.score, b.score) })
+	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	winner := finalists[0].gear
+	if s.metric() == rank.TPS && e.policy != nil {
+		refiner := *e
+		refiner.refineFinalists = &finalists
+		refined, err := refiner.refineThreatEnchants(winner)
+		if err != nil {
+			return BuildSearch{}, loadout{}, err
+		}
+		winner = refined
+		slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+	}
+	bestMetrics := e.measured[winner].metrics
+	best := s.score(bestMetrics.TPS, *bestMetrics.TMI)
 	result := BuildSearch{Build: build, Race: e.base.Player.Race.String()}
-	for i, row := range finalists {
+	clear(seen)
+	for _, row := range finalists {
+		if seen[row.gear] {
+			continue
+		}
+		seen[row.gear] = true
 		m := e.measured[row.gear]
-		if i > 0 && row.score-finalists[0].score > math.Hypot(m.metrics.TMI.Error95, e.measured[winner].metrics.TMI.Error95) {
+		if math.Abs(best.Mean-row.score) > math.Hypot(s.score(m.metrics.TPS, *m.metrics.TMI).Error95, best.Error95) {
 			continue
 		}
 		_, sets, err := adapter.GearDetails(withGear(e.base, row.gear, m.pair))
@@ -198,8 +328,9 @@ func (s survivalSearch) finish(e *engine, build string, beam []contender) (Build
 		if err != nil {
 			return BuildSearch{}, loadout{}, err
 		}
-		set.Constraints = &TankConstraints{CritImmune: true, TPSMin: &s.floor.TPSMin, TPSRule: string(s.floor.TPSRule)}
-		if i == 0 {
+		evidence := s.evidence
+		set.Constraints = &evidence
+		if row.gear == winner {
 			result.Best = set
 		} else {
 			set.Constraints.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(set.WowsimsLink)))

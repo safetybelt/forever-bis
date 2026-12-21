@@ -13,16 +13,14 @@ import (
 	"github.com/safetybelt/forever-bis/rank"
 )
 
-type survivalFixtureSim struct {
+type tankFixtureSim struct {
 	archivedScorer
-	ops survivalOps
+	ops tankOps
 }
 
-func (f survivalFixtureSim) survivalOps() survivalOps { return f.ops }
+func (f tankFixtureSim) tankOps() tankOps { return f.ops }
 
-// SurvivalFixture runs the target with real pruning, halving and result export,
-// substituting deterministic measurements and an enchant refinement.
-func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSearch, error) {
+func tankFixture(t *testing.T) (*config.Catalog, config.Scenario, catalog, SurvivalSimulator) {
 	t.Helper()
 	up, err := adapter.PinnedPresets()
 	if err != nil {
@@ -33,7 +31,7 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 		t.Fatal(err)
 	}
 	s := cfg.Scenarios[slices.IndexFunc(cfg.Scenarios, func(s config.Scenario) bool { return s.Spec == "protection_warrior" })]
-	b := s.Builds[0]
+
 	cfg.Pruning.DisableRelevanceFilters = true
 	cfg.Ranking.Finalists = 3
 	db := adapter.LoadItemDatabase()
@@ -44,8 +42,21 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 		items = append(items, &pool.Item{Gear: gear, DisplayName: gear.Name, Sources: []adapter.ItemSource{{Category: adapter.SourceRaid}}, Restrictions: []pool.Restriction{}})
 	}
 	all := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: items}})
+	return cfg, s, all, SurvivalSimulator{UpstreamCommit: up.Commit, Fingerprint: "fixture-warrior"}
+}
+
+// SurvivalFixture runs the target with real pruning, halving and result export,
+// substituting deterministic measurements and an enchant refinement.
+func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSearch, error) {
+	t.Helper()
+	cfg, s, all, simulator := tankFixture(t)
+	return survivalFixtureBuild(t, cfg, s, s.Builds[0], all, simulator, floor, refinedTPS)
+}
+
+func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, b config.TalentBuild, all catalog, simulator SurvivalSimulator, floor, refinedTPS float64) (BuildSearch, error) {
+	t.Helper()
 	refinedChecked := false
-	sim := survivalFixtureSim{}
+	sim := tankFixtureSim{}
 	sim.ops.immune = func(settings *adapter.Settings) (bool, error) {
 		if settings.Player.Race != s.DefaultRace || settings.Player.TalentsString != b.Settings.Player.TalentsString || settings.Encounter.Duration != b.Settings.Encounter.Duration {
 			t.Fatal("wrong final setup")
@@ -78,6 +89,10 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 			refinedChecked = true
 			tps, tmi = refinedTPS, 18
 		}
+		// The offensive build has a different survival optimum.
+		if b.ID == "offensive" {
+			tmi += 6
+		}
 		return adapter.RankMetrics{DPS: adapter.Estimate{Mean: 100, Samples: 2}, TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Error95: .1, Samples: 2}, ChanceOfDeath: .03}, nil
 	}
 	sim.ops.refine = func(_ *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) {
@@ -86,10 +101,9 @@ func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSear
 		}
 		return g, nil
 	}
-	simulator := SurvivalSimulator{UpstreamCommit: up.Commit, Fingerprint: "fixture-warrior"}
 	task := Target{simulator: simulator, Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
 	dir := t.TempDir()
-	err = executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
+	err := executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
 	if err != nil {
 		if _, statErr := os.Stat(filepath.Join(dir, "output", "result.json")); !os.IsNotExist(statErr) {
 			t.Fatal("failure published result")
@@ -129,9 +143,16 @@ func TestTankSurvivalRefinementAndFailure(t *testing.T) {
 	}
 }
 
-func TestTankSurvivalProvisionalBeam(t *testing.T) {
+func TestTankProvisionalBeam(t *testing.T) {
+	for _, kind := range []string{TankSurvivalTarget, TankThreatTarget} {
+		t.Run(kind, func(t *testing.T) { checkProvisionalBeam(t, kind) })
+	}
+}
+
+func checkProvisionalBeam(t *testing.T, kind string) {
+	t.Helper()
 	// Three beam slots, one qualifying helm. The next slot rescues the
-	// lowest-TMI provisional helm. Another profession competes for the last slot.
+	// best provisional helm. Another profession competes for the last slot.
 	helms := []*pool.Item{}
 	for _, id := range []int32{11729, 11735, 12427, 12587} {
 		helms = append(helms, &pool.Item{Gear: &adapter.GearItem{Id: id}})
@@ -140,7 +161,12 @@ func TestTankSurvivalProvisionalBeam(t *testing.T) {
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: helms, 1: {{Gear: &adapter.GearItem{Id: 15411}}}}}, nil)
 	e.id = "protection_warrior/beam-fixture"
 	e.cfg = config.Ranking{Finalists: 3, InitialIterations: 2, MaxIterations: 8, TargetErrorPct: .2, TMITargetErrorPct: .25}
-	s := survivalSearch{floor: ThreatFloor{TPSMin: 150, TPSRule: "melee_110"}}
+	floor := 150.0
+	s := tankSearch{evidence: TankConstraints{TPSMin: &floor, CritImmune: true, TPSRule: "melee_110"}}
+	ceiling := 23.
+	if kind == TankThreatTarget {
+		s.evidence = TankConstraints{CritImmune: true, TMIMax: &ceiling}
+	}
 	s.immune = func(*adapter.Settings) (bool, error) { return true, nil }
 	s.refine = func(_ *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) { return g, nil }
 	s.measure = func(_ string, _ *adapter.Settings, gear *adapter.EquipmentSpec, _ adapter.RankMetric, _ int32, _ float64) (adapter.RankMetrics, error) {
@@ -159,9 +185,13 @@ func TestTankSurvivalProvisionalBeam(t *testing.T) {
 		if g[1].ID != 0 {
 			tps += 2
 		}
+		if kind == TankThreatTarget {
+			// Map the same beam ordering onto TPS. The neck lowers TMI from 24 to 22.
+			tps, tmi = 200-tmi, 173-tps
+		}
 		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Samples: 2}}, nil
 	}
-	e.survival = &s
+	e.tank = &s
 	first, err := e.rankSlot([]contender{{}}, 0, helms)
 	if err != nil {
 		t.Fatal(err)
@@ -177,7 +207,11 @@ func TestTankSurvivalProvisionalBeam(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Best.Gear[0].ID != 12587 || result.Best.Metrics.TPS.Mean != 151 || result.Best.Metrics.TMI.Mean != 10 {
+	wantTPS, wantTMI := 151., 10.
+	if kind == TankThreatTarget {
+		wantTPS, wantTMI = 190, 22
+	}
+	if result.Best.Gear[0].ID != 12587 || result.Best.Metrics.TPS.Mean != wantTPS || result.Best.Metrics.TMI.Mean != wantTMI {
 		t.Fatalf("wrong final winner %+v", result.Best)
 	}
 }
