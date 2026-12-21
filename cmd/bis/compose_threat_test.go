@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -340,4 +341,16 @@ func TestComposeTankThreat(t *testing.T) {
 	first.Ties[0].Metrics.TPS.Mean = 199.9
 	save(*first)
 	check(0, true)
+}
+
+func TestFrozenRunTime(t *testing.T) {
+	for _, invalid := range []string{"", "yesterday"} {
+		if _, err := frozenRunTime(invalid); err == nil {
+			t.Fatalf("accepted run time %q", invalid)
+		}
+	}
+	when, err := frozenRunTime("2026-12-21T10:00:00-05:00")
+	if err != nil || when.UTC().Format(time.RFC3339) != "2026-12-21T15:00:00Z" {
+		t.Fatalf("run time %v: %v", when, err)
+	}
 }

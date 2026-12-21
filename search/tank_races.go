@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	pb "google.golang.org/protobuf/proto"
 	"math"
 	"slices"
 
@@ -13,6 +12,7 @@ import (
 	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/prune"
 	"github.com/safetybelt/forever-bis/rank"
+	pb "google.golang.org/protobuf/proto"
 )
 
 func (s tankSearch) estimate(set Set) adapter.Estimate {
@@ -75,14 +75,26 @@ func compareTankRaces(cfg *config.Catalog, s config.Scenario, all *catalog, r *R
 				measured: map[loadout]measurement{},
 			}
 			e.base.Player.Race = race
-			set, g, err := e.fixedTankRace(fixed, searched, cfg.Pruning, weights)
+			pair, ok := e.pair(fixed)
+			if !ok {
+				return nil, Set{}, loadout{}, fmt.Errorf("invalid fixed gear")
+			}
+			w, err := weights(e.id, withGear(e.base, fixed, pair), cfg.Pruning.StatWeightIterations, e.all.Pool)
+			if err != nil {
+				return nil, Set{}, loadout{}, err
+			}
+			if race == s.DefaultRace {
+				parent.StatWeights = buildStatWeights(w, s.Role)
+			}
+			set, g, err := e.fixedTankRace(fixed, searched, w)
 			return &e, set, g, err
 		}
 		_, baseline, baseGear, err := measure(s.DefaultRace, &parent.Best)
 		if err != nil {
 			return fmt.Errorf("%s/%s/%s: %w", s.Spec, b.ID, s.DefaultRace, err)
 		}
-		base := target.estimate(baseline)
+		// Rank challengers against the published setup, just as the tier and badge do.
+		base := target.estimate(r.Best)
 		highest := base.Mean
 		for _, race := range s.EligibleRaces {
 			var e *engine
@@ -125,15 +137,7 @@ func compareTankRaces(cfg *config.Catalog, s config.Scenario, all *catalog, r *R
 
 // Keep the parent items in every slot. Compare the existing enchants with the
 // optimizer's proposal using measurements on this race and its final professions.
-func (e *engine) fixedTankRace(fixed loadout, searched *Set, pc config.Pruning, weights raceWeights) (Set, loadout, error) {
-	pair, ok := e.pair(fixed)
-	if !ok {
-		return Set{}, loadout{}, fmt.Errorf("invalid fixed gear")
-	}
-	w, err := weights(e.id, withGear(e.base, fixed, pair), pc.StatWeightIterations, e.all.Pool)
-	if err != nil {
-		return Set{}, loadout{}, err
-	}
+func (e *engine) fixedTankRace(fixed loadout, searched *Set, w adapter.MetricWeights) (Set, loadout, error) {
 	e.weights = w.TPS
 	if e.tank.metric() == rank.TMI {
 		e.weights = w.TMI.Negated()
@@ -207,13 +211,12 @@ func (e *engine) tankChallenger(s config.Scenario, b config.TalentBuild, start l
 			rows, err = e.searchBeam(g, nil)
 		} else {
 			rows, err = e.localTankSeeds(g, p)
-
 		}
 		if err != nil {
 			return nil, err
 		}
 		rows = append(rows, contender{gear: g})
-		report, g, err = e.tank.finish(e, b.ID, rows)
+		report, g, err = e.tank.finish(e, b.ID, rows, challengerGearSearch)
 		if err != nil {
 			return nil, err
 		}

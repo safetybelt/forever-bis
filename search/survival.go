@@ -148,7 +148,7 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 		}
 		beam = append(beam, contender{gear: seed})
 		var best loadout
-		result, best, err = search.finish(&e, b.ID, beam)
+		result, best, err = search.finish(&e, b.ID, beam, fullGearSearch)
 		if err != nil {
 			return nil, err
 		}
@@ -255,29 +255,38 @@ func (e *engine) confirmThreatDescent(start loadout, choices []loadout) (loadout
 	}
 }
 
-// An enchant excluded from the beam can improve the final winner. After
-// promotion, repeat gear descent on the new setup before checking enchants again.
-func (e *engine) refineThreatEnchants(start loadout) (loadout, error) {
+// Canonical targets revisit gear after a promoted enchant. A challenger must
+// also check swaps from its first eligible final setup: enchant optimization
+// may have rescued a seed that could not enter local descent.
+func (e *engine) refineTankWinner(start loadout, mode buildSearchMode) (loadout, error) {
+	rounds := 1
+	if e.policy != nil {
+		rounds = e.policy.Local.Rounds
+	}
 	for {
-		next, err := e.checkWinnerEnchants(start)
-		if err != nil || next == start {
+		enchanted, err := e.checkWinnerEnchants(start)
+		if err != nil || (enchanted == start && mode != challengerGearSearch) {
 			return start, err
 		}
-		start = next
-		for range e.policy.Local.Rounds {
-			next, err = e.descend(start)
+		current := enchanted
+		for range rounds {
+			next, err := e.descend(current)
 			if err != nil {
-				return start, err
+				return current, err
 			}
-			if next == start {
+			if next == current {
 				break
 			}
-			start = next
+			current = next
 		}
+		if current == start {
+			return current, nil
+		}
+		start = current
 	}
 }
 
-func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSearch, loadout, error) {
+func (s tankSearch) finish(e *engine, build string, beam []contender, mode buildSearchMode) (BuildSearch, loadout, error) {
 	var finalists []contender
 	seen := map[loadout]bool{}
 	for _, row := range beam {
@@ -308,10 +317,10 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 	}
 	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	winner := finalists[0].gear
-	if e.policy != nil {
+	if e.policy != nil || mode == challengerGearSearch {
 		refiner := *e
 		refiner.refineFinalists = &finalists
-		refined, err := refiner.refineThreatEnchants(winner)
+		refined, err := refiner.refineTankWinner(winner, mode)
 		if err != nil {
 			return BuildSearch{}, loadout{}, err
 		}

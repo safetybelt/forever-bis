@@ -22,7 +22,7 @@ func main() {
 	configDir := flag.String("config", "config", "configuration directory")
 	outputDir := flag.String("output", "", "directory for run.json and specs/<spec>/base.json")
 	dps := flag.String("dps", "", "search one configured DPS spec")
-	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (defaults to now)")
+	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (required for targets and tank composition)")
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
@@ -82,7 +82,7 @@ func main() {
 			}
 			job.SurvivalFloor = &dependency
 		}
-		when, err := time.Parse(time.RFC3339, *asOf)
+		when, err := frozenRunTime(*asOf)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -100,6 +100,10 @@ func main() {
 				if (*dpsRun == "") == (*survivalRun == "") || *previous != "" {
 					log.Fatal("tank composition requires exactly one of -dps-run or -survival-run and cannot compare a previous DPS list")
 				}
+				when, err := frozenRunTime(*asOf)
+				if err != nil {
+					log.Fatal(err)
+				}
 				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
 				if err != nil {
 					log.Fatal(err)
@@ -107,13 +111,6 @@ func main() {
 				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
 				one := *catalog
 				one.Scenarios = []config.Scenario{s}
-				when := time.Now()
-				if *asOf != "" {
-					when, err = time.Parse(time.RFC3339, *asOf)
-					if err != nil {
-						log.Fatal(err)
-					}
-				}
 				pools, err := pool.Build(&one, upstream, when)
 				if err != nil {
 					log.Fatal(err)
@@ -283,4 +280,11 @@ func writeSpecJSON(dir, spec, name string, value any) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(path, name), append(data, '\n'), 0644)
+}
+
+func frozenRunTime(timestamp string) (time.Time, error) {
+	if timestamp == "" {
+		return time.Time{}, fmt.Errorf("-as-of requires the frozen run timestamp")
+	}
+	return time.Parse(time.RFC3339, timestamp)
 }

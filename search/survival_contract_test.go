@@ -93,6 +93,12 @@ func TestCanonicalTankRaceContract(t *testing.T) {
 			if err := json.Unmarshal(wire, &got); err != nil {
 				t.Fatal(err)
 			}
+			for i, b := range got.Builds {
+				value := float64(s.DefaultRace) + 10*float64(i)
+				if b.StatWeights["tps"]["StatStrength"] != (search.StatWeight{Weight: value, Error: .1}) || b.StatWeights["tmi"]["StatStrength"] != (search.StatWeight{Weight: -value, Error: .2}) {
+					t.Fatalf("wrong searched-race weights on %s: %+v", b.ID, b.StatWeights)
+				}
+			}
 			if list == results.TankThreat {
 				checkRaceTier(t, s, wire, variant)
 			}

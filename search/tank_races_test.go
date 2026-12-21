@@ -39,7 +39,7 @@ func TankRaceFixture(t *testing.T, kind string, variant string) (config.Scenario
 		return settings.Player.Race != human || variant != "no eligible challenger", nil
 	}
 	sim.ops.refine = func(e *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) {
-		if e.base.Player.Race == human {
+		if e.base.Player.Race == human || variant == "published baseline" && e.base.Player.Race == s.DefaultRace {
 			g[0].enchant = 1503
 		}
 		return g, nil
@@ -48,6 +48,8 @@ func TankRaceFixture(t *testing.T, kind string, variant string) (config.Scenario
 		head := fromProto(gear)[0]
 		tps, tmi, margin := 100., 60., 1.
 		switch settings.Player.Race {
+		case s.DefaultRace:
+			tps, tmi = 165, 39
 		case human:
 			if head.ID == 7540 {
 				tps, tmi = 169, 48
@@ -71,9 +73,12 @@ func TankRaceFixture(t *testing.T, kind string, variant string) (config.Scenario
 					}
 				}
 			}
+			if variant == "published baseline" && head.ID == 7540 {
+				tps, tmi = 164, 40
+			}
 		case dwarf:
 			tps, tmi, margin = 165, 39, 2
-			if variant == "exact margin" {
+			if variant == "exact margin" || variant == "published baseline" {
 				tps = 160
 			}
 		}
@@ -130,11 +135,68 @@ func TankRaceFixture(t *testing.T, kind string, variant string) (config.Scenario
 			}
 		}
 	}
-	weights := func(string, *adapter.Settings, int32, pool.Pool) (adapter.MetricWeights, error) {
-		return adapter.MetricWeights{}, nil
+	weights := func(id string, settings *adapter.Settings, _ int32, _ pool.Pool) (adapter.MetricWeights, error) {
+		w := adapter.MetricWeights{}
+		w.StatsToWeigh = append(w.StatsToWeigh, 0) // Strength
+		value := float64(settings.Player.Race)
+		if id == s.Spec+"/"+s.Builds[1].ID {
+			value += 10
+		}
+		w.TPS.Stats = []float64{value}
+		w.TMI.Stats = []float64{-value}
+		w.TPSStdev.Stats = []float64{.1}
+		w.TMIStdev.Stats = []float64{.2}
+		return w, nil
 	}
 	if err := compareTankRaces(cfg, s, &all, out, sim, weights); err != nil {
 		t.Fatal(err)
 	}
 	return s, out
+}
+
+func TestTankChallengerPublishedBaseline(t *testing.T) {
+	_, r := TankRaceFixture(t, TankThreatTarget, "published baseline")
+	if r.Best.Metrics.TPS.Mean != 160 || r.Races[0].Gear.Metrics.TPS.Mean != 165 || r.Races[1].Gear.Metrics.TPS.Mean != 164 || r.OtherRace == nil || r.OtherRace.Race != "RaceHuman" {
+		t.Fatal("164 TPS must trigger the Human search against the published 160 TPS winner")
+	}
+}
+
+func TestTankChallengerRefinesRescuedSeed(t *testing.T) {
+	cfg, s, all, _ := tankFixture(t)
+	const neck = 15411
+	for _, item := range adapter.LoadItemDatabase().Items {
+		if item.Id == neck {
+			all.BySlot[1] = []*pool.Item{{Gear: item}}
+			break
+		}
+	}
+	all.indexSlot(1)
+	ceiling := 46.
+	target := tankSearch{evidence: TankConstraints{CritImmune: true, TMIMax: &ceiling}}
+	target.immune = func(*adapter.Settings) (bool, error) { return true, nil }
+	target.refine = func(_ *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) { g[0].enchant = 1503; return g, nil }
+	target.measure = func(_ string, _ *adapter.Settings, gear *adapter.EquipmentSpec, _ adapter.RankMetric, _ int32, _ float64) (adapter.RankMetrics, error) {
+		g := fromProto(gear)
+		tps, tmi := 160., 48.
+		if g[0].enchant == 1503 {
+			tmi = 45
+			if g[1].ID == neck {
+				tps = 170
+			}
+		}
+		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Samples: 2}}, nil
+	}
+	e := engine{id: s.Spec, base: s.Builds[0].Settings, directory: s.UpstreamDirectory, all: &all, selected: all.Pool, cfg: cfg.Ranking, policy: s.Policy, tank: &target, measured: map[loadout]measurement{}}
+	var seed loadout
+	seed[0] = piece{ItemKey: all.BySlot[0][0].Key()}
+	for _, policy := range []*config.SearchPolicy{s.Policy, nil} {
+		e.policy = policy
+		r, g, err := target.finish(&e, s.Builds[0].ID, []contender{{gear: seed}}, challengerGearSearch)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if g[0].enchant != 1503 || g[1].ID != neck || r.Best.Metrics.TPS.Mean != 170 || r.Best.Metrics.TMI.Mean != 45 {
+			t.Fatal("missed qualifying neck swap from the newly enchanted winner")
+		}
+	}
 }
