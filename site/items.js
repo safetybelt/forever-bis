@@ -72,6 +72,7 @@ const qualities = [
   "artifact",
   "heirloom",
 ];
+export const itemKey = (i) => `${i.id}s${i.random_suffix_id || 0}`;
 export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.id) {
   const known = qualities.indexOf(i.quality);
   const quality = known >= 0 && typeof i.icon === "string" ? known : 1;

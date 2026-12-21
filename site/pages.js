@@ -19,7 +19,7 @@ import {
 
 import defaultBoundaries from "../config/tierlist.json" with { type: "json" };
 import projectSettings from "../config/settings.json" with { type: "json" };
-import { itemLink } from "./items.js";
+import { itemKey, itemLink } from "./items.js";
 
 const specIcons = projectSettings.spec_icons.value;
 const treeIcons = projectSettings.tree_icons.value;
@@ -176,25 +176,32 @@ export function provenance(base, pin, result) {
 }
 export function warnings(issues = [], views = {}) {
   const flagged = new Map();
+  const initial = new Set();
   for (const [view, gear] of Object.entries(views)) {
-    const seen = new Set();
-    for (const [slot, item] of gear) {
-      if (!item?.unsimulated_effect) continue;
-      const key = `${item.id}/${item.random_suffix_id || 0}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const entry = key + slot;
-      if (!flagged.has(entry)) flagged.set(entry, { slot, item, views: [] });
-      flagged.get(entry).views.push(view);
+    for (const [slot, equipped] of gear) {
+      if (!equipped) continue;
+      for (const item of [equipped, ...(equipped.identical ?? [])]) {
+        if (!item.unsimulated_effect) continue;
+        const key = itemKey(item);
+        const entry = key + slot;
+        if (!flagged.has(entry)) flagged.set(entry, { slot, item, views: [], visible: false });
+        if (item !== equipped) continue;
+        const warning = flagged.get(entry);
+        warning.views.push(view);
+        if (view === "Any" && !initial.has(key)) {
+          warning.visible = true;
+          initial.add(key);
+        }
+      }
     }
   }
-  const count = [...flagged.values()].filter((entry) => entry.views.includes("Any")).length;
+  const count = initial.size;
   const issueLabel = issues.length
     ? `${issues.length} known issue${issues.length === 1 ? "" : "s"}`
     : "";
   const effectLabel = (n) => `${n} item${n === 1 ? "" : "s"} in this BiS`;
   return `<details id="warnings"${!count && !issues.length ? " hidden" : ""}><summary><span class="effect-count"${count ? "" : " hidden"}><b>Unsimulated effects</b> · <span>${effectLabel(count)}</span></span><span class="warning-separator"${count && issues.length ? "" : " hidden"}> · </span><span class="issue-count">${issueLabel}</span></summary>
-  <ul>${rows([...flagged.values()], ({ item, slot, views }) => `<li data-warning="${views.join(" ")}"${views.includes("Any") ? "" : " hidden"}>${words(slot)} · ${itemLink(item)}</li>`)}${rows(issues, (issue) => `<li>${escapeHtml(issue)}</li>`)}</ul>
+  <ul>${rows([...flagged.values()], ({ item, slot, views, visible }) => `<li data-warning="${views.join(" ")}" data-slot="${slot}" data-member="${itemKey(item)}"${visible ? "" : " hidden"}>${words(slot)} · ${itemLink(item)}</li>`)}${rows(issues, (issue) => `<li>${escapeHtml(issue)}</li>`)}</ul>
   <p>The <a href="/methodology/#unsimulated-effects">Unsimulated effect badge</a> marks an item whose full effect the simulation may undervalue.</p></details>`;
 }
 function itemRef(i) {

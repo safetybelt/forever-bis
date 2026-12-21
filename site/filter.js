@@ -47,13 +47,17 @@ function showMember(fields, member) {
   }
 }
 
-function updateWarnings(view) {
+function updateWarnings(view, equippedChanges) {
   const line = document.querySelector("#warnings");
-  let count = 0;
+  const seen = new Set();
   for (const item of line.querySelectorAll("[data-warning]")) {
-    item.hidden = !item.dataset.warning.split(" ").includes(view);
-    if (!item.hidden) count++;
+    const { slot, member, warning } = item.dataset;
+    const selected = equippedChanges.get(slot);
+    const equipped = selected ? selected === member : warning.split(" ").includes(view);
+    item.hidden = !equipped || seen.has(member);
+    if (!item.hidden) seen.add(member);
   }
+  const count = seen.size;
   const issues = line.querySelector(".issue-count").textContent;
   line.hidden = !count && !issues;
   line.querySelector(".warning-separator").hidden = !count || !issues;
@@ -141,7 +145,7 @@ function setupGear() {
     });
   function filter(challenger) {
     const view = challenger ? "Challenger" : faction.value;
-    updateWarnings(view);
+    const equippedChanges = new Map();
     for (const button of segments.children)
       button.setAttribute("aria-pressed", String(button.dataset.faction === faction.value));
     const side = faction.value;
@@ -167,6 +171,14 @@ function setupGear() {
       const matching = eligible.find((c) => c.categories.some(includesSource));
       chip.dataset.matches = String(Boolean(matching));
       const selected = matching ?? eligible[0];
+      if (
+        selected &&
+        selected !== members[0] &&
+        !chip.closest(".slot-panel, [data-view][hidden]")
+      ) {
+        const panel = chip.closest("tr").nextElementSibling.querySelector(".slot-panel");
+        equippedChanges.set(panel.id.slice(4), selected.element.dataset.member);
+      }
       if (selected !== group.selected) {
         showMember(fields, selected?.element);
         group.selected = selected;
@@ -181,7 +193,17 @@ function setupGear() {
       chip.querySelector("summary").textContent = `+${Math.max(0, count - 1)} identical`;
       chip.querySelector("[data-types]").textContent = [...types].sort().join(", ");
     }
+    updateWarnings(view, equippedChanges);
     for (const panel of panels) {
+      const slot = panel.id.slice(4);
+      const slots = ["ItemSlotMainHand", "ItemSlotOffHand"];
+      const key = (
+        view +
+        (slots.includes(slot) ? slots : [slot])
+          .filter((s) => equippedChanges.has(s))
+          .map((s) => "_" + s + equippedChanges.get(s))
+          .join("")
+      ).toLowerCase();
       let count = 0;
       let ranked = 0;
       const cutoffs = bounds.get(panel)[side];
@@ -200,10 +222,13 @@ function setupGear() {
           : row.dataset.sources.split(" ").some(includesSource);
         const stat = row.lastElementChild.firstElementChild;
         if (stat.attributes.length || group) {
-          const key = view.toLowerCase();
           if (!stat.hasAttribute("data-original")) stat.dataset.original = stat.innerHTML;
-          const member = groupByChip.get(group)?.selected?.element.dataset;
-          const html = member?.[key] ?? member?.stats ?? stat.dataset[key] ?? stat.dataset.original;
+          const member = groupByChip.get(group)?.selected?.element;
+          const html =
+            member?.getAttribute("data-" + key) ??
+            member?.dataset.stats ??
+            stat.getAttribute("data-" + key) ??
+            stat.dataset.original;
           if (stat.innerHTML !== html) stat.innerHTML = html;
         }
         row.hidden =

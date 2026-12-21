@@ -1230,3 +1230,67 @@ test("Quest selects the identical challenger crown and Human restores its equipp
   pick("race", "human");
   assert.equal(name(), r.best.gear[0].name);
 });
+
+test("Raid toggle compares Scout Cap against the visible equipped crown", () => {
+  const { document, visible, panel } = browser(fixture("rogue"));
+  const raid = document.querySelector('[data-source="raid"]');
+  const equipped = () =>
+    panel("Head")
+      .closest("tr")
+      .previousElementSibling.querySelector("td [data-view]:not([hidden]) a.item").textContent;
+  raid.click();
+  assert.equal(equipped(), "Outrider Crown");
+  assert.match(visible("Head")[0].textContent, /Scout Cap/);
+  assert.equal(visible("Head")[0].querySelector(".stats li").textContent, "+4 Stamina");
+  raid.click();
+  assert.equal(equipped(), "Crown of the Owl");
+  assert.equal(visible("Head")[0].lastElementChild.textContent, "Same stats");
+});
+
+test("Raid toggle removes and restores the equipped crown warning and link", () => {
+  const { document } = browser(fixture("rogue"));
+  const raid = document.querySelector('[data-source="raid"]');
+  const warnings = document.querySelector("#warnings");
+  const links = () =>
+    [...warnings.querySelectorAll("[data-warning]:not([hidden]) a")].map((a) => a.href);
+  raid.click();
+  assert.ok(warnings.hidden);
+  assert.deepEqual(links(), []);
+  raid.click();
+  assert.equal(warnings.hidden, false);
+  assert.match(displayedText(warnings.querySelector("summary")), /1 item in this BiS/);
+  assert.deepEqual(links(), ["https://www.wowhead.com/forever/item=11"]);
+});
+
+test("Paired weapon differences include both source-selected equipped members", () => {
+  const { result, sword, tome, staff, change } = weaponFixture({ pair: true });
+  for (const item of [sword, tome]) {
+    item.stats = { StatStamina: 10 };
+    item.identical = [
+      { ...item, id: item.id + 1000, stats: { StatStamina: 12 }, sources: [{ category: "quest" }] },
+    ];
+  }
+  const upgrade = { ...staff, stats: { StatStamina: 30 }, sources: [{ category: "quest" }] };
+  result.alternatives[sword.slot] = [{ item: upgrade, replaces_off_hand: true, change }];
+  const { visible, pick } = browser(result);
+  const diff = () => visible("MainHand")[0].lastElementChild.textContent;
+  assert.equal(diff(), "+10 Stamina");
+  pick("source", "quest");
+  assert.equal(diff(), "+6 Stamina");
+  pick("source", "");
+  assert.equal(diff(), "+10 Stamina");
+});
+
+test("A source-selected identical member can introduce its own warning link", () => {
+  const r = fixture("rogue");
+  r.best.gear[0].unsimulated_effect = false;
+  r.best.gear[0].identical[0].unsimulated_effect = true;
+  const { document } = browser(r);
+  const warnings = document.querySelector("#warnings");
+  assert.ok(warnings.hidden);
+  document.querySelector('[data-source="raid"]').click();
+  assert.equal(warnings.hidden, false);
+  const link = warnings.querySelector("[data-warning]:not([hidden]) a");
+  assert.equal(link.textContent, "Outrider Crown");
+  assert.equal(link.href, "https://www.wowhead.com/forever/item=23");
+});
