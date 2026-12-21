@@ -49,7 +49,7 @@ export function measurements(report) {
     if (!Number.isFinite(row[key])) throw Error("Missing "+key+" for "+(row.target_stage ?? row.target));
     return [key,row[key]];
   }));
-  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),...(row.pruning && {pruning:row.pruning}),...(row.alternatives_passes && {alternatives_passes:row.alternatives_passes}),stages:{}}]));
+  const targets = Object.fromEntries(report.targets.map(row=>[row.target,{...work(row),...(row.prior_comparison && {prior_comparison:row.prior_comparison}),...(row.pruning && {pruning:row.pruning}),...(row.alternatives_passes && {alternatives_passes:row.alternatives_passes}),stages:{}}]));
   for (const row of report.stages) {
     const split = row.target_stage.indexOf(" / ");
     const id = row.target_stage.slice(0,split);
@@ -202,7 +202,7 @@ export function openResultsPR(pr, gitCommand = git, github = gh, summary = line 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if (process.argv[2]==="plan") {
     const context=JSON.parse(process.env.RUN_CONTEXT);
-    baseline(context);
+    if (context.publish) baseline(context);
     const sha=git("rev-parse","HEAD");
     if (context.published_baseline && context.published_baseline!==sha) throw Error("Published baseline checkout differs from the original plan");
     appendFileSync(process.env.GITHUB_OUTPUT,"context="+JSON.stringify({...context,published_baseline:sha})+"\n");

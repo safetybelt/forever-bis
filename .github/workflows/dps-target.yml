@@ -15,6 +15,7 @@ env:
   RELEVANCE_FILTERS: ${{ fromJSON(inputs.context).relevance_filters }}
   TASK: ${{ inputs.task }}
   SPEC: ${{ fromJSON(inputs.task).spec }}
+  PUBLISHED_BASELINE: ${{ fromJSON(inputs.context).published_baseline }}
   LOGICAL: ${{ fromJSON(inputs.context).logical }}
   REVISION: ${{ fromJSON(inputs.context).revision }}
   MINUTES: ${{ fromJSON(inputs.context).minutes }}
@@ -39,18 +40,18 @@ jobs:
       - run: echo "SEGMENT_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with: {ref: "${{ env.REVISION }}", persist-credentials: false}
+      - name: Check out the planned results for the build and audit
+        uses: actions/checkout@v4
+        if: env.PUBLISHED_BASELINE != '' && contains(fromJSON('["build","audit"]'), fromJSON(inputs.task).kind)
+        with:
+          ref: ${{ fromJSON(inputs.context).published_baseline }}
+          path: .build/main
+          sparse-checkout: ${{ fromJSON(inputs.task).kind == 'build' && format('results/specs/{0}', env.SPEC) || 'results' }}
+          persist-credentials: false
       - id: name
         run: node scripts/dps-target.mjs identify
       - id: state
         run: node scripts/dps-target.mjs restore
-      - name: Check out the planned results for the search audit
-        uses: actions/checkout@v4
-        if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).kind == 'audit'
-        with:
-          ref: ${{ fromJSON(inputs.context).published_baseline }}
-          path: .build/main
-          sparse-checkout: results
-          persist-credentials: false
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
@@ -98,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && steps.collect.outputs.entries != '0' && steps.collect.outcome == 'success'
         with:
-          name: checkpoint-${{ env.LOGICAL }}-${{ fromJSON(steps.name.outputs.id) }}
+          name: ${{ fromJSON(steps.name.outputs.checkpoint) }}
           path: .build/acceptance/saved
           overwrite: true
           include-hidden-files: true

@@ -224,7 +224,7 @@ func (e *engine) confirmSwap(start, best loadout) (loadout, error) {
 	if _, err := e.measure(best); err != nil {
 		return start, err
 	}
-	if e.beats(best, start) {
+	if e.beats(best, start) && e.meetsPrior(e.measured[best].metrics) {
 		return best, nil
 	}
 	return start, nil
@@ -311,7 +311,7 @@ func (e *engine) checkEnchants(start loadout, choices []loadout) (loadout, error
 
 func (e *engine) fastRefine(start loadout) (loadout, error) {
 	for {
-		adapter.SimulationStage("enchant check")
+		e.refinementStage("enchant check")
 		choices := []loadout{start}
 		for i, p := range start {
 			for _, en := range remaining(e.all.enchants[i][p.ID]) {
@@ -324,7 +324,7 @@ func (e *engine) fastRefine(start loadout) (loadout, error) {
 		if err != nil {
 			return start, err
 		}
-		adapter.SimulationStage("refine")
+		e.refinementStage("refine")
 		// Include coupled weapon moves alongside the single-slot challengers.
 		var leaders []contender
 		for i := range next {

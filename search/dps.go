@@ -55,9 +55,17 @@ func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error
 }
 
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode) (*buildRun, error) {
+	return searchBuildWithPrior(s, b, race, full, pc, rc, sims, mode, nil)
+}
+
+func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode, input *priorInput) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	prior, err := run.resolvePrior(input)
+	if err != nil {
+		return nil, err
+	}
 	run.openingPolicy = s.Policy
 	if run.openingPolicy == nil {
 		run.openingPolicy = s.OpeningPolicy
@@ -102,6 +110,12 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 			finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
 		}
 	}
+	if prior != nil {
+		finalists, err = run.challengePrior(*prior, finalists)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if mode == challengerGearSearch {
 		run.refineFinalists = &finalists
 	}
@@ -109,6 +123,9 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	run.refineFinalists = nil
 	if err != nil {
 		return nil, err
+	}
+	if !run.meetsPrior(run.measured[g].metrics) {
+		return nil, fmt.Errorf("%s: final winner loses to eligible published prior", run.id)
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
@@ -121,7 +138,7 @@ func (e *engine) refineBuildTarget(mode buildSearchMode, finalists []contender) 
 		winner, err := e.fastRefine(finalists[0].gear)
 		return winner, nil, err
 	}
-	adapter.SimulationStage("alternatives")
+	e.refinementStage("alternatives")
 	return e.refine(finalists)
 }
 

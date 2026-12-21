@@ -250,3 +250,18 @@ test("runner seconds separate canonical and fixed targets across segments", asyn
     {target:"mage-fixed-300",runner_seconds:15},{target:"rogue-fixed-300",runner_seconds:10},{target:"mage-fixed-420",runner_seconds:30}]};
   assert.deepEqual(durationTimes(report.targets,{duration_seconds:180,fixed_tier_seconds:[300,420]}),{"300":25,"180":82,"420":30});
 });
+
+test("published target accounting retains prior decisions, measurement time, cache hits and promoted passes",()=>{
+  const target="mage-frost-build";
+  const work={wall_seconds:0,runner_seconds:0,sims_run:0,iterations:0,cache_hits:0};
+  const prior={run:"50437318232",compared:true,measurement_hit:false,promoted:true};
+  const row={target,...work,prior_comparison:prior};
+  const stages=[
+    {target_stage:target+" / prior comparison",...work,cache_hits:1},
+    {target_stage:target+" / promoted prior alternatives",...work,runner_seconds:12}
+  ];
+  const published=measurements({targets:[row],stages})[target];
+  assert.deepEqual(published.prior_comparison,prior);
+  assert.equal(published.stages["prior comparison"].cache_hits,1);
+  assert.equal(published.stages["promoted prior alternatives"].runner_seconds,12);
+});

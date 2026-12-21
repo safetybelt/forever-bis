@@ -17,6 +17,8 @@ type contender struct {
 }
 
 type engine struct {
+	prior           *Metrics
+	priorStats      *PriorComparison
 	finishOffHand   func([]swapResult) ([]swapResult, error)
 	floors          map[floorKey]Metrics
 	openingPolicy   *config.SearchPolicy

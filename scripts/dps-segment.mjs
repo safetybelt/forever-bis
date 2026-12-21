@@ -18,6 +18,23 @@ const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + val
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
 
+// Only canonical build gear participates in the challenge. The audit reads
+// the complete frozen publication independently.
+export function buildPrior(t, results = resolve(".build/main/results")) {
+  const run = join(results,"run.json");
+  const list = join(results,"specs",t.spec,"dps.json");
+  const prior = {run:existsSync(run) ? json(run).run_id : null,gear:null};
+  if (!existsSync(list)) return prior;
+  const published = json(list);
+  if (!prior.run || published.spec !== t.spec) throw Error("Invalid published baseline for "+t.spec);
+  const build = published.build === t.build ? published : published.talent_comparison.find(b=>b.id===t.build);
+  if (build) {
+    if (!build.best?.gear?.length) throw Error("Missing published gear for "+t.spec+"/"+t.build);
+    prior.gear = build.best.gear.map(({slot,id,random_suffix_id=0,enchant=0})=>({slot,id,random_suffix_id,enchant}));
+  }
+  return prior;
+}
+
 export function continuation(complete, used, limit) {
   if (complete) return "complete";
   return used < limit ? "dispatch" : "issue";
@@ -112,7 +129,7 @@ const reportName = "run-measurements";
 // Artifact lookup uses the spec, revision, build and mode. restoreState checks
 // the logical run and its relevance filters before reusing private answers.
 const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
-  .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : [])])).digest("hex").slice(0, 24);
+  .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : []), ...(env.PUBLISHED_BASELINE ? [env.PUBLISHED_BASELINE] : [])])).digest("hex").slice(0, 24);
 
 function previousReport(run, dir = join(root, "previous")) {
   gh("run", "download", run, "--name", reportName, "--dir", dir);
@@ -172,7 +189,7 @@ export function resumeContext(request, report, requestedRevision) {
   }
   if (request.mode && ((request.reference || "") !== (report.reference || "") || request.mode !== (report.mode || "fast") || request.spec !== report.spec || request.build !== report.build)) return request;
   if (!request.previous && (!report.pending.length || report.publish && report.status==="failure")) return request;
-  return { ...request, ...(report.publish ? {as_of:report.as_of,published_baseline:report.published_baseline} : {}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
+  return { ...request, ...(report.publish ? {as_of:report.as_of} : {}), ...(report.published_baseline && {published_baseline:report.published_baseline}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
     pending: report.pending };
 }
@@ -268,13 +285,18 @@ function simulate() {
   for (const stage of ["builds", ...(env.BUILD ? [] : ["races", "bonuses"])]) {
     const tasks = stage === "builds" ? builds : plan(stage, env.SPEC);
     for (const task of tasks) {
-      const id = createHash("sha256").update(JSON.stringify(task)).digest("hex");
+      const prior = task.kind==="build" && env.PUBLISHED_BASELINE ? buildPrior(task) : null;
+      const id = createHash("sha256").update(JSON.stringify(prior ? [task,prior] : task)).digest("hex");
       const marker = join(state, id + ".done");
       if (existsSync(marker)) continue;
       const active = join(state, "active.json");
       if (existsSync(active) && json(active).id !== id) throw Error("Unfinished target changed");
       save(active, { id, offset: existsSync(journal) ? statSync(journal).size : 0 });
       restoreTarget(join(state, "active-answers"), cache);
+      if (prior) {
+        mkdirSync(join(reports,"input"),{recursive:true});
+        save(join(reports,"input/prior.json"),prior);
+      }
       if (task.checkpoint) {
         mkdirSync(join(reports, "input"), { recursive: true });
         copyFileSync(join(state, task.checkpoint, "snapshot.json"), join(reports, "input/snapshot.json"));
@@ -358,8 +380,8 @@ export function journalMeasurements(path, targetID, snapshotFor) {
 }
 
 function searchMeasurements(snapshot) {
-  const {pruning, alternatives_passes} = snapshot;
-  return {...(pruning && {pruning}), ...(alternatives_passes && {alternatives_passes})};
+  const {pruning, alternatives_passes, prior_comparison} = snapshot;
+  return {...(prior_comparison && {prior_comparison}), ...(pruning && {pruning}), ...(alternatives_passes && {alternatives_passes})};
 }
 
 export function measure() {
@@ -447,9 +469,9 @@ export function finish(github = gh) {
   const measurements = new Map();
   for (const segment of segments) {
     // Parallel segments have one target, including restorations with no new journal.
-    if (segment.pruning || segment.alternatives_passes) measurements.set(segment.target_id, searchMeasurements(segment));
+    if (segment.prior_comparison || segment.pruning || segment.alternatives_passes) measurements.set(segment.target_id, searchMeasurements(segment));
     for (const row of segment.targets ?? []) {
-      if (row.pruning || row.alternatives_passes) measurements.set(row.target, searchMeasurements(row));
+      if (row.prior_comparison || row.pruning || row.alternatives_passes) measurements.set(row.target, searchMeasurements(row));
     }
   }
   for (const row of targets) Object.assign(row, measurements.get(row.target));
