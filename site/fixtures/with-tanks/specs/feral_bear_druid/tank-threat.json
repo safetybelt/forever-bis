@@ -230,7 +230,7 @@
       },
       "change": {
         "dps_pct": 0,
-        "error_pct": 0.5,
+        "error_pct": 0.4419417382415922,
         "tie_with_bis": false,
         "tps_pct": 5.000000000000004,
         "tmi_pct": 5.000000000000004,
@@ -311,7 +311,7 @@
       },
       "change": {
         "dps_pct": 0,
-        "error_pct": 0.5,
+        "error_pct": 0.4419417382415922,
         "tie_with_bis": true,
         "tps_pct": 0,
         "tmi_pct": 0,
@@ -392,7 +392,7 @@
       },
       "change": {
         "dps_pct": 0,
-        "error_pct": 0.5,
+        "error_pct": 0.4419417382415922,
         "tie_with_bis": true,
         "tps_pct": 0,
         "tmi_pct": 0,
@@ -942,9 +942,9 @@
         {
           "change_from_bis": {
             "dps_pct": -3.0000000000000027,
-            "error_pct": 0.5,
+            "error_pct": 0.4419417382415922,
             "tie_with_bis": false,
-            "tps_pct": -3,
+            "tps_pct": -3.0000000000000027,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1020,9 +1020,9 @@
           },
           "change": {
             "dps_pct": 0,
-            "error_pct": 0.5,
+            "error_pct": 0.45561003942432193,
             "tie_with_bis": true,
-            "tps_pct": -3,
+            "tps_pct": 0,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1033,9 +1033,9 @@
         {
           "change_from_bis": {
             "dps_pct": -3.0000000000000027,
-            "error_pct": 0.5,
+            "error_pct": 0.4419417382415922,
             "tie_with_bis": false,
-            "tps_pct": -3,
+            "tps_pct": -3.0000000000000027,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1111,9 +1111,9 @@
           },
           "change": {
             "dps_pct": 0,
-            "error_pct": 0.5,
+            "error_pct": 0.45561003942432193,
             "tie_with_bis": true,
-            "tps_pct": -3,
+            "tps_pct": 0,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1124,9 +1124,9 @@
         {
           "change_from_bis": {
             "dps_pct": -3.0000000000000027,
-            "error_pct": 0.5,
+            "error_pct": 0.4419417382415922,
             "tie_with_bis": false,
-            "tps_pct": -3,
+            "tps_pct": -3.0000000000000027,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1202,9 +1202,9 @@
           },
           "change": {
             "dps_pct": 0,
-            "error_pct": 0.5,
+            "error_pct": 0.45561003942432193,
             "tie_with_bis": true,
-            "tps_pct": -3,
+            "tps_pct": 0,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1248,9 +1248,9 @@
         {
           "change_from_bis": {
             "dps_pct": -3.0000000000000027,
-            "error_pct": 0.5,
+            "error_pct": 0.4419417382415922,
             "tie_with_bis": false,
-            "tps_pct": -3,
+            "tps_pct": -3.0000000000000027,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1326,9 +1326,9 @@
           },
           "change": {
             "dps_pct": 0,
-            "error_pct": 0.5,
+            "error_pct": 0.45561003942432193,
             "tie_with_bis": true,
-            "tps_pct": -3,
+            "tps_pct": 0,
             "tmi_pct": 0,
             "chance_of_death_delta": 0,
             "mana_left_delta": 0,
@@ -1604,10 +1604,10 @@
         }
       },
       "change": {
-        "dps_pct": -3,
-        "error_pct": 0.5,
+        "dps_pct": -3.0000000000000027,
+        "error_pct": 0.4419417382415922,
         "tie_with_bis": false,
-        "tps_pct": -3,
+        "tps_pct": -3.0000000000000027,
         "tmi_pct": 0,
         "chance_of_death_delta": 0,
         "mana_left_delta": 0,

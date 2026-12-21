@@ -548,6 +548,11 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
           [5, "protection_paladin", "toughness", "RaceHuman", 155.2],
         ],
       );
+      const paladin = json(join(results, "specs/protection_paladin/tank-threat.json"));
+      const toughness = paladin.talent_comparison.find((build) => build.id === "toughness");
+      const human = toughness.race_comparison.find((row) => row.race === "RaceHuman");
+      assert.equal(human.change.tps_pct, 0);
+      assert.ok(Math.abs(human.change_from_bis.tps_pct + 3) < 1e-12);
       const warrior = json(join(results, "specs/protection_warrior/tank-threat.json"));
       const failed = warrior.race_comparison.find((row) => row.race === "RaceHuman").set;
       assert.deepEqual(
