@@ -100,13 +100,19 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
 });
 test("Every spec in published results and both fixtures renders its gear or pending lists", async (t) => {
   const output = scratch(t);
+  const publishedResults = join(site, "../results");
   for (const results of [
-    join(site, "../results"),
+    publishedResults,
     join(site, "fixtures/dps-only"),
     join(site, "fixtures/with-tanks"),
   ]) {
-    await build({ results, output, iconSource: fixtureIcons });
-    const run = JSON.parse(read(join(results, "run.json")));
+    await build({ results, output, iconSource: fixtureIcons, environment: "production" });
+    const manifest = join(results, "run.json");
+    if (results === publishedResults && !existsSync(manifest)) {
+      assert.match(read(join(output, "index.html")), /No results published yet/);
+      continue;
+    }
+    const run = JSON.parse(read(manifest));
     for (const [spec, { role, lists }] of Object.entries(run.specs)) {
       const base = join(output, "specs", spec);
       if (role === "tank") {
