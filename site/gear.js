@@ -15,9 +15,11 @@ import {
 import {
   categories,
   enchant,
+  itemKey,
   itemLink,
   itemName,
   restriction,
+  sameEquippedItem,
   sources,
   statChanges,
   usable,
@@ -117,7 +119,7 @@ function identicalChip(item, statAttributes = () => "") {
     <small data-types>${escapeHtml(types)}</small><ul>${rows(
       all,
       (m) =>
-        `<li${memberSides(m)}${statAttributes(m)}>${cooldownName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
+        `<li data-member="${itemKey(m)}"${memberSides(m)}${statAttributes(m)}>${cooldownName(m)}<small>${escapeHtml(type(m))}</small><p>${sources(m)}</p></li>`,
     )}</ul></details>`;
 }
 function objectiveLoss(row, objective) {
@@ -156,9 +158,10 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
     }
     return attrs;
   }
-  const duplicates = Object.entries(references)
-    .filter(([, ref]) => ref.item && members(i).some((m) => sameItem(m, ref.item)))
-    .map(([view]) => view);
+  const duplicates = ["Any", ...factions, "Challenger"].filter((view) => {
+    const equipped = references[view]?.item;
+    return equipped && members(i).some((m) => sameItem(m, equipped));
+  });
   const exclude = duplicates.length ? ` data-equips="${duplicates.join(" ")}"` : "";
   const label = (item, html) =>
     html && row.paired_with ? `${item === i ? choice(i, "link") : itemLink(item)} · ${html}` : html;
@@ -306,15 +309,7 @@ function factionReplacements(r, slots, gear, faction) {
   }
   return replacements;
 }
-function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds) {
-  const gear = displayedGear.Any;
-  const group = r.alternatives?.[slot] ?? [];
-  const item = gear.get(slot);
-  const staff = gear.get(mainHand);
-  const original = {
-    item,
-    staff: slot === offHand && staff?.hand_type === "HandTypeTwoHand" ? staff : undefined,
-  };
+function slotReferences(slot, displayedGear) {
   const references = {};
   for (const [view, set] of Object.entries(displayedGear)) {
     const equipped = set.get(slot);
@@ -325,11 +320,47 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
       reference: equipped ?? staff,
       hands: [main, set.get(offHand)].filter(Boolean),
     };
+    // A weapon alternative can replace both hands. Include the combination
+    // when the source filter selects identical members in both equipped slots.
+    const variants = [[view, references[view]]];
+    const slots = slot === mainHand || slot === offHand ? [mainHand, offHand] : [slot];
+    for (const position of slots) {
+      const original = set.get(position);
+      for (const [key, ref] of variants.slice()) {
+        for (const twin of original?.identical ?? []) {
+          const selected = { ...twin, slot: position };
+          const next = {
+            item: ref.item === original ? selected : ref.item,
+            reference: ref.reference === original ? selected : ref.reference,
+            hands: ref.hands.map((hand) => (hand === original ? selected : hand)),
+          };
+          const name = key + "_" + position + itemKey(twin);
+          references[name] = next;
+          variants.push([name, next]);
+        }
+      }
+    }
   }
+  return references;
+}
+function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds) {
+  const gear = displayedGear.Any;
+  const group = r.alternatives?.[slot] ?? [];
+  const item = gear.get(slot);
+  const staff = gear.get(mainHand);
+  const original = {
+    item,
+    staff: slot === offHand && staff?.hand_type === "HandTypeTwoHand" ? staff : undefined,
+  };
+  const references = slotReferences(slot, displayedGear);
   const replacements = new Map();
   for (const [side, changes] of factionGear) {
     if (changes.has(slot)) replacements.set(side, changes.get(slot));
   }
+  const other = references.Challenger?.reference;
+  const base = references.Any.reference;
+  const offHandChanged =
+    slot === offHand && references.Challenger && !sameEquippedItem(base, other);
   const view = (render) => views(original, replacements, render);
   const unavailable = "No usable alternative published.";
   const restrictions = (r.restricted_alternatives ?? []).filter((opt) => opt.slot === slot);
@@ -387,7 +418,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
         : ""),
   );
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
-    <details class="slot-panel" data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
+    <details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
@@ -412,7 +443,8 @@ function challengerView(r, objective, factionGear, challenger) {
   const { gear, replacements } = challenger;
   const searchedStaff =
     r.best.gear.find((i) => i.slot === mainHand)?.hand_type === "HandTypeTwoHand";
-  return (slot, original, companion = false) => {
+  return (slot, companion = false) => {
+    const original = gear.get(slot);
     const staff = slot === offHand && gear.get(mainHand)?.hand_type === "HandTypeTwoHand";
     if (
       companion &&
@@ -428,7 +460,7 @@ function challengerView(r, objective, factionGear, challenger) {
       identical: row.item.identical?.filter((i) => usable({ item: i }, faction)),
     };
     const label = item
-      ? itemName(item) + identicalChip(item)
+      ? choice(item, "name") + identicalChip(item)
       : row?.staff
         ? "Two-hander equipped"
         : row
@@ -439,7 +471,7 @@ function challengerView(r, objective, factionGear, challenger) {
       : row?.change
         ? `<small>Change from BiS · ${change(row.change, objective)}</small>`
         : "";
-    return `<template${companion ? ` data-companion-hand="${slot}"` : ""}><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></template>`;
+    return `<template${companion ? ` data-companion-hand="${slot}"` : ""}><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? choice(item, "sources") : ""}</span></template>`;
   };
 }
 function setSummary(result, tag, describe) {
@@ -473,7 +505,14 @@ export function renderList(
   );
   let challenger;
   if (r.other_race_bis) {
-    const set = new Map(r.other_race_bis.best.gear.map((i) => [i.slot, i]));
+    // The picker reuses the searched gear row for an unchanged slot, including
+    // its identical members. Use that same record for projections and stat differences.
+    const set = new Map(
+      r.other_race_bis.best.gear.map((item) => {
+        const searched = gear.get(item.slot);
+        return [item.slot, sameEquippedItem(item, searched) ? searched : item];
+      }),
+    );
     challenger = {
       gear: set,
       replacements: factionReplacements(

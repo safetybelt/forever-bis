@@ -47,13 +47,17 @@ function showMember(fields, member) {
   }
 }
 
-function updateWarnings(view) {
+function updateWarnings(view, equippedChanges) {
   const line = document.querySelector("#warnings");
-  let count = 0;
+  const seen = new Set();
   for (const item of line.querySelectorAll("[data-warning]")) {
-    item.hidden = !item.dataset.warning.split(" ").includes(view);
-    if (!item.hidden) count++;
+    const { slot, member, warning } = item.dataset;
+    const selected = equippedChanges.get(slot);
+    const equipped = selected ? selected === member : warning.split(" ").includes(view);
+    item.hidden = !equipped || seen.has(member);
+    if (!item.hidden) seen.add(member);
   }
+  const count = seen.size;
   const issues = line.querySelector(".issue-count").textContent;
   line.hidden = !count && !issues;
   line.querySelector(".warning-separator").hidden = !count || !issues;
@@ -110,7 +114,9 @@ function setupGear() {
   const gear = document.querySelector(".gear");
   const panels = gear.querySelectorAll(".slot-panel");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
-  const groups = Array.from(gear.querySelectorAll(".identical"), (chip) => {
+  const groupByChip = new WeakMap();
+  function identicalGroup(chip) {
+    if (groupByChip.has(chip)) return groupByChip.get(chip);
     // Gear rows can publish separate views for each faction.
     const view = chip.closest("[data-view]")?.dataset.view;
     const fields = Array.from(chip.closest("tr").querySelectorAll("[data-choice]")).filter(
@@ -125,10 +131,10 @@ function setupGear() {
         (tag) => tag.className,
       ),
     }));
-    return { chip, fields, members, selected: members[0] };
-  });
-
-  const groupByChip = new Map(groups.map((group) => [group.chip, group]));
+    const group = { fields, members, selected: members[0] };
+    groupByChip.set(chip, group);
+    return group;
+  }
   const segments = document.querySelector(".segments");
   segments.hidden = false;
   faction.closest("label").hidden = true;
@@ -139,7 +145,7 @@ function setupGear() {
     });
   function filter(challenger) {
     const view = challenger ? "Challenger" : faction.value;
-    updateWarnings(view);
+    const equippedChanges = new Map();
     for (const button of segments.children)
       button.setAttribute("aria-pressed", String(button.dataset.faction === faction.value));
     const side = faction.value;
@@ -158,14 +164,21 @@ function setupGear() {
         sourcesOn.length < chips.length
           ? `Showing ${sourcesOn.length} of ${chips.length} sources`
           : "";
-    for (const group of groups) {
-      const { chip, fields, members } = group;
+    for (const chip of gear.querySelectorAll(".identical")) {
+      const group = identicalGroup(chip);
+      const { fields, members } = group;
       const eligible = members.filter((m) => side === "Any" || !m.sides || m.sides.includes(side));
-      const matching = eligible.find(
-        (c) => !chip.closest(".slot-panel") || c.categories.some(includesSource),
-      );
+      const matching = eligible.find((c) => c.categories.some(includesSource));
       chip.dataset.matches = String(Boolean(matching));
       const selected = matching ?? eligible[0];
+      if (
+        selected &&
+        selected !== members[0] &&
+        !chip.closest(".slot-panel, [data-view][hidden]")
+      ) {
+        const panel = chip.closest("tr").nextElementSibling.querySelector(".slot-panel");
+        equippedChanges.set(panel.id.slice(4), selected.element.dataset.member);
+      }
       if (selected !== group.selected) {
         showMember(fields, selected?.element);
         group.selected = selected;
@@ -180,7 +193,17 @@ function setupGear() {
       chip.querySelector("summary").textContent = `+${Math.max(0, count - 1)} identical`;
       chip.querySelector("[data-types]").textContent = [...types].sort().join(", ");
     }
+    updateWarnings(view, equippedChanges);
     for (const panel of panels) {
+      const slot = panel.id.slice(4);
+      const slots = ["ItemSlotMainHand", "ItemSlotOffHand"];
+      const key = (
+        view +
+        (slots.includes(slot) ? slots : [slot])
+          .filter((s) => equippedChanges.has(s))
+          .map((s) => "_" + s + equippedChanges.get(s))
+          .join("")
+      ).toLowerCase();
       let count = 0;
       let ranked = 0;
       const cutoffs = bounds.get(panel)[side];
@@ -199,10 +222,13 @@ function setupGear() {
           : row.dataset.sources.split(" ").some(includesSource);
         const stat = row.lastElementChild.firstElementChild;
         if (stat.attributes.length || group) {
-          const key = view.toLowerCase();
           if (!stat.hasAttribute("data-original")) stat.dataset.original = stat.innerHTML;
-          const member = groupByChip.get(group)?.selected?.element.dataset;
-          const html = member?.[key] ?? member?.stats ?? stat.dataset[key] ?? stat.dataset.original;
+          const member = groupByChip.get(group)?.selected?.element;
+          const html =
+            member?.getAttribute("data-" + key) ??
+            member?.dataset.stats ??
+            stat.getAttribute("data-" + key) ??
+            stat.dataset.original;
           if (stat.innerHTML !== html) stat.innerHTML = html;
         }
         row.hidden =
@@ -301,20 +327,25 @@ function setupGear() {
     for (const panel of panels) {
       const slot = panel.id.slice(4);
       const change = changes.get(slot);
+      const changedReference =
+        entry.challenger && panel.hasAttribute("data-challenger-reference-changed");
       const cells = panel.closest("tr").previousElementSibling.querySelectorAll(":scope > td");
       const note = document.createElement("p");
       note.className = "measured";
-      note.textContent = change
-        ? `Alternatives were measured for the ${searchedName} BiS.`
-        : `Measured on ${searchedName}`;
+      note.textContent =
+        change && !changedReference
+          ? `Alternatives were measured for the ${searchedName} BiS.`
+          : `Measured on ${searchedName}`;
       panel.querySelector("summary").after(note);
       undo.push(() => {
         note.remove();
         panel.classList.remove("challenger");
       });
-      if (change) {
+      if (change || changedReference) {
         panel.classList.add("challenger");
         replaceCell(panel.querySelector("summary"), "Alternatives<span hidden></span>");
+      }
+      if (change) {
         const details = (change.querySelector("template")?.content ?? change.querySelector("dd"))
           .children;
         for (const [i, cell] of cells.entries()) replaceCell(cell, details[i].innerHTML);
@@ -331,7 +362,6 @@ function setupGear() {
       cells[1].append(mark);
       undo.push(() => mark.remove());
     }
-    loadIcons(gear);
   }
   function params() {
     const hash = location.hash.slice(1);
@@ -370,8 +400,8 @@ function setupGear() {
         : state.get("faction");
     const selected = Array.from(faction.options).find((o) => o.value.toLowerCase() === side);
     (selected ?? faction.options[0]).selected = true;
-    filter(differences[option?.value]?.challenger);
     showRace(option?.value ?? searched);
+    filter(differences[option?.value]?.challenger);
     const slot = state.get("slot");
     if (followSlot || slot !== currentSlot) {
       const target = document.getElementById(slot);

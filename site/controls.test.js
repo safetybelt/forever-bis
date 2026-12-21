@@ -1182,3 +1182,142 @@ test("Long-cooldown trinkets have separate rows, counts and searched-race notes"
     null,
   );
 });
+
+test("Challenger weapon change hides the stale off-hand comparison until Human is selected", () => {
+  const { document, panel, pick } = browser(fixture());
+  const off = panel("OffHand");
+  document.querySelector("#expand").click();
+  assert.ok(off.hasAttribute("open"));
+  const row = off.closest("tr").previousElementSibling;
+  pick("race", "troll");
+  assert.match(displayedText(row), /Empty/);
+  assert.equal(off.querySelector(".measured").textContent, "Measured on Human");
+  assert.ok(off.classList.contains("challenger"));
+  pick("race", "human");
+  assert.ok(!off.classList.contains("challenger"));
+  assert.equal(off.querySelector(".measured"), null);
+  assert.match(displayedText(row), /Two-hander equipped/);
+  assert.match(displayedText(off), /Vault Sword.*Vault Tome/);
+});
+
+test("Picker clears the searched race's only effect warning on Troll and restores it on Human", () => {
+  const r = fixture();
+  r.other_race_bis.best.gear[0].unsimulated_effect = false;
+  const { document, pick } = browser(r);
+  const summary = document.querySelector("#warnings summary");
+  assert.match(displayedText(summary), /1 item in this BiS/);
+  pick("race", "troll");
+  assert.equal(displayedText(summary), "2 known issues");
+  pick("race", "human");
+  assert.match(displayedText(summary), /1 item in this BiS/);
+});
+
+test("Quest selects the identical challenger crown and Human restores its equipped item", () => {
+  const r = fixture();
+  const crown = r.other_race_bis.best.gear[0];
+  Object.assign(crown, { name: "Raid Crown", sources: [{ category: "raid" }] });
+  crown.identical = [{ ...crown, id: 282, name: "Quest Crown", sources: [{ category: "quest" }] }];
+  const { panel, pick } = browser(r);
+  const row = panel("Head").closest("tr").previousElementSibling;
+  const name = () => row.querySelector("td a.item").textContent;
+  pick("race", "troll");
+  assert.equal(name(), "Raid Crown");
+  pick("source", "quest");
+  assert.equal(name(), "Quest Crown");
+  assert.match(row.lastElementChild.textContent, /Quest/);
+  pick("source", "");
+  assert.equal(name(), "Raid Crown");
+  pick("race", "human");
+  assert.equal(name(), r.best.gear[0].name);
+});
+
+test("Raid toggle compares Scout Cap against the visible equipped crown", () => {
+  const { document, visible, panel } = browser(fixture("rogue"));
+  const raid = document.querySelector('[data-source="raid"]');
+  const equipped = () =>
+    panel("Head")
+      .closest("tr")
+      .previousElementSibling.querySelector("td [data-view]:not([hidden]) a.item").textContent;
+  raid.click();
+  assert.equal(equipped(), "Outrider Crown");
+  assert.match(visible("Head")[0].textContent, /Scout Cap/);
+  assert.equal(visible("Head")[0].querySelector(".stats li").textContent, "+4 Stamina");
+  raid.click();
+  assert.equal(equipped(), "Crown of the Owl");
+  assert.equal(visible("Head")[0].lastElementChild.textContent, "Same stats");
+});
+
+test("Raid toggle removes and restores the equipped crown warning and link", () => {
+  const { document } = browser(fixture("rogue"));
+  const raid = document.querySelector('[data-source="raid"]');
+  const warnings = document.querySelector("#warnings");
+  const links = () =>
+    [...warnings.querySelectorAll("[data-warning]:not([hidden]) a")].map((a) => a.href);
+  raid.click();
+  assert.ok(warnings.hidden);
+  assert.deepEqual(links(), []);
+  raid.click();
+  assert.equal(warnings.hidden, false);
+  assert.match(displayedText(warnings.querySelector("summary")), /1 item in this BiS/);
+  assert.deepEqual(links(), ["https://www.wowhead.com/forever/item=11"]);
+});
+
+test("Paired weapon differences include both source-selected equipped members", () => {
+  const { result, sword, tome, staff, change } = weaponFixture({ pair: true });
+  for (const item of [sword, tome]) {
+    item.stats = { StatStamina: 10 };
+    item.identical = [
+      { ...item, id: item.id + 1000, stats: { StatStamina: 12 }, sources: [{ category: "quest" }] },
+    ];
+  }
+  const upgrade = { ...staff, stats: { StatStamina: 30 }, sources: [{ category: "quest" }] };
+  result.alternatives[sword.slot] = [{ item: upgrade, replaces_off_hand: true, change }];
+  const { visible, pick } = browser(result);
+  const diff = () => visible("MainHand")[0].lastElementChild.textContent;
+  assert.equal(diff(), "+10 Stamina");
+  pick("source", "quest");
+  assert.equal(diff(), "+6 Stamina");
+  pick("source", "");
+  assert.equal(diff(), "+10 Stamina");
+});
+
+test("A source-selected identical member can introduce its own warning link", () => {
+  const r = fixture("rogue");
+  r.best.gear[0].unsimulated_effect = false;
+  r.best.gear[0].identical[0].unsimulated_effect = true;
+  const { document } = browser(r);
+  const warnings = document.querySelector("#warnings");
+  assert.ok(warnings.hidden);
+  document.querySelector('[data-source="raid"]').click();
+  assert.equal(warnings.hidden, false);
+  const link = warnings.querySelector("[data-warning]:not([hidden]) a");
+  assert.equal(link.textContent, "Outrider Crown");
+  assert.equal(link.href, "https://www.wowhead.com/forever/item=23");
+});
+
+test("An unchanged challenger slot compares against the source-selected member of the reused row", () => {
+  const r = fixture();
+  const rogue = fixture("rogue");
+  const crown = rogue.best.gear[0];
+  crown.restrictions = [];
+  r.best.gear[0] = crown;
+  r.other_race_bis.best.gear[0] = { ...crown, identical: [] };
+  r.alternatives.ItemSlotHead = rogue.alternatives.ItemSlotHead;
+  const { document, panel, pick, visible } = browser(r);
+  const raid = document.querySelector('[data-source="raid"]');
+  const gearRow = panel("Head").closest("tr").previousElementSibling;
+  const name = () => gearRow.querySelector("td a.item").textContent;
+  pick("race", "troll");
+  assert.equal(name(), "Crown of the Owl");
+  raid.click();
+  assert.equal(name(), "Outrider Crown");
+  const option = () => visible("Head")[0];
+  assert.equal(option().querySelector("td a.item").textContent, "Scout Cap");
+  assert.equal(option().lastElementChild.textContent, "+4 Stamina");
+  pick("race", "human");
+  assert.equal(name(), "Outrider Crown");
+  assert.equal(option().lastElementChild.textContent, "+4 Stamina");
+  raid.click();
+  assert.equal(name(), "Crown of the Owl");
+  assert.equal(option().lastElementChild.textContent, "Same stats");
+});
