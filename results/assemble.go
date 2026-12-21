@@ -72,7 +72,16 @@ func Assemble(input Assembly) error {
 			return err
 		}
 	}
+	immunity := make(map[[32]byte]bool)
 	for _, s := range input.Catalog.Scenarios {
+		for _, kind := range []List{TankThreat, TankSurvival} {
+			key := listKey{s.Spec, kind}
+			if r, ok := lists[key]; ok {
+				if err := validateNestedTankSets(kind, r, s, immunity); err != nil {
+					return fmt.Errorf("%s: %w", key.path(), err)
+				}
+			}
+		}
 		list, ok := lists[listKey{s.Spec, DPS}]
 		if !ok || len(s.FixedTierSeconds) == 0 {
 			continue
@@ -198,14 +207,20 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		if _, duplicate := results[key]; duplicate {
 			return 0, fmt.Errorf("%s: duplicate result for %s/%s", filename, key.Spec, key.List)
 		}
+		best := result.Best
+		switch list {
+		case TankThreat:
+			if tmi, maxTMI := best.Metrics.TMI.Mean, *best.Constraints.TMIMax; tmi > maxTMI {
+				return 0, fmt.Errorf("%s: winner TMI %g exceeds tmi_max %g", filename, tmi, maxTMI)
+			}
+		case TankSurvival:
+			if tps, minTPS := best.Metrics.TPS.Mean, *best.Constraints.TPSMin; tps < minTPS {
+				return 0, fmt.Errorf("%s: winner TPS %g is below tps_min %g", filename, tps, minTPS)
+			}
+		}
 		spec.Status = Complete
 		spec.Lists[list] = Complete
 		specs[result.Spec] = spec
-		if list != DPS {
-			if err := validateNestedTankSets(list, result); err != nil {
-				return 0, fmt.Errorf("%s: %w", filename, err)
-			}
-		}
 		results[key] = result
 		files[key.path()] = versioned
 		count++

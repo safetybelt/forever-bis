@@ -41,7 +41,7 @@ func TestAuditWithoutHistoricalBuilds(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if err := runSearchAudit(s, nil, config.Ranking{}, dir, nil, false); err != nil {
+			if err := runSearchAudit(s, nil, config.Ranking{}, dir, nil); err != nil {
 				t.Fatal(err)
 			}
 			var report auditReport

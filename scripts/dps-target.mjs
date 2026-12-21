@@ -111,7 +111,6 @@ export function run(simulate = spawnSync) {
     const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
     const args = publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
-    if (publish && t.kind==="audit" && t.spec==="dps_warrior" && !hasPublishedArmsReplay()) args.push("-replay-arms-weapons");
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
         SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
@@ -160,15 +159,6 @@ function collect() {
   }
   out("entries",readdirSync(saved).length);
   out("incomplete",existsSync(join(reports,"incomplete")));
-}
-
-function hasPublishedArmsReplay() {
-  const runs = join(publishedResults,"runs");
-  if (!existsSync(runs)) return false;
-  return readdirSync(runs).some(run=>{
-    const path=join(runs,run,"audit.json");
-    return existsSync(path) && json(path).some(a=>a.weapon_replay);
-  });
 }
 
 export function buildTasks(scenario, targets) {

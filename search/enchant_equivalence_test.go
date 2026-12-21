@@ -9,11 +9,30 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
-	"github.com/safetybelt/forever-bis/rank"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
 const enchantFixturePin = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
+
+// Feed the same ordered variants to the publication window and its final
+// measured-row selection. An unaudited pin keeps every variant for the control.
+func enchantWindowRows(t *testing.T, e *engine, slot adapter.ItemSlot, group selectionGroup) []swapResult {
+	t.Helper()
+
+	base := Metrics{DPS: adapter.Estimate{Mean: 120}}
+	w := slotWindow{e: e, slot: slot, base: base, tieEdge: base.DPS.Mean, floor: &Metrics{},
+		counts: &AlternativesPassCounts{}, twins: newTwinMeasurements(), candidates: map[pool.ItemKey][]loadout{}}
+	e.measured[w.winner] = measurement{metrics: base}
+	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
+	if _, err := w.rankGroup(&group, eq); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := e.measuredSlot(w.winner, slot, w.pair, nil, w.twins, w.candidates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows
+}
 
 func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 	const normal = `{"id":31146,"swingSpeed":3}`
@@ -70,12 +89,13 @@ func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 			if err := protojson.Unmarshal([]byte(settings), e.base); err != nil {
 				t.Fatal(err)
 			}
-			rows, err := e.screenGroup(tc.slot, &group, 100)
-			if err != nil {
-				t.Fatal(err)
+			sim := e.sims.(*weaponRanking)
+			for _, g := range group.variants {
+				e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: score(g)}}}
 			}
-			batches := e.sims.(*weaponRanking).batches
-			if len(batches) != 1 || len(batches[0]) != len(items)*len(tc.kept) {
+			rows := enchantWindowRows(t, e, tc.slot, group)
+			batches := sim.batches
+			if len(batches) == 0 || len(batches[0]) != len(items)*len(tc.kept) {
 				t.Fatalf("bulk inputs: %v", batches)
 			}
 			for i, it := range items {
@@ -86,84 +106,77 @@ func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 				}
 			}
 			// Rank the original input to compare both tied rows and their displayed enchants.
-			control, err := e.rankDistinct(tc.slot, group.variants, len(items), e.rankAlternativeScreen, enchantEquivalence{})
-			if err != nil || len(rows) != len(items) || !slices.Equal(rows, control) {
-				t.Fatalf("rows %+v, control %+v, error %v", rows, control, err)
+			e.upstreamPin = ""
+			sim.batches = nil
+			control := enchantWindowRows(t, e, tc.slot, group)
+			if len(sim.batches) == 0 || !slices.Equal(sim.batches[0], group.variants) {
+				t.Fatal("control did not rank all original variants")
+			}
+			if len(rows) != len(items) || !slices.Equal(rows, control) {
+				t.Fatalf("rows %+v, control %+v", rows, control)
+			}
+			want := tc.strongest
+			if want == 0 {
+				want = tc.options[0]
+			}
+			for i, row := range rows {
+				if row.gear[tc.slot] != (piece{items[i].Key(), want}) {
+					t.Fatalf("selected %v, want suffix %d enchant %d", row.gear[tc.slot], items[i].SuffixID, want)
+				}
 			}
 		})
 	}
 }
 
-// The mixed zero-enchant partition favors held items. In the final
-// comparison the first shield wins, if a shield-only partition survived.
-type shieldScreenSim struct {
-	weaponRanking
-	partitions []int32
-}
-
-func (s *shieldScreenSim) bulk(r rank.Bulk, gear []*adapter.EquipmentSpec) ([]rank.Result, error) {
+func TestShieldEnchantDuringWindowWidening(t *testing.T) {
 	const slot = adapter.OffHand
-	enchant := gear[0].Items[slot].Enchant
-	mixed := slices.ContainsFunc(gear, func(g *adapter.EquipmentSpec) bool { return g.Items[slot].Enchant != enchant })
-	if !mixed {
-		s.partitions = append(s.partitions, enchant)
+	shield := fixtureWeapon(t, 1, "OffHand", "Shield")
+	held := fixtureWeapon(t, 2, "OffHand", "OffHand")
+	group := selectionGroup{size: 1, candidates: 2}
+	for _, id := range []int32{43, 0, 463, 1704, 7664} {
+		var g loadout
+		g[slot] = piece{shield.Key(), id}
+		group.variants = append(group.variants, g)
 	}
-	s.score = func(g loadout) float64 {
-		score := 100 - float64(g[slot].ID)
-		if !mixed && g[slot].ID > 24 {
-			score += 100
+	var other loadout
+	other[slot].ItemKey = held.Key()
+	group.variants = append(group.variants, other)
+	score := func(g loadout) float64 {
+		if g == other {
+			return 80
 		}
-		return score
+		if g[slot].enchant == 7664 {
+			return 99.5
+		}
+		return 100
 	}
-	return s.weaponRanking.bulk(r, gear)
-}
-
-func TestShieldPartitionRepresentativeDuringWidening(t *testing.T) {
-	const slot = adapter.OffHand
-	group := selectionGroup{size: 1, candidates: 48}
-	var items []*pool.Item
-	for i := int32(1); i <= 48; i++ {
-		options := []int32{0}
-		kind := "OffHand"
-		if i <= 24 {
-			options = []int32{0, 43, 463, 1704}
-			kind = "Shield"
+	// The active enchant screens behind the retained spike and overtakes it
+	// at reporting precision. The held item ends the cutoff window.
+	precise := func(g loadout) float64 {
+		if g[slot].enchant == 7664 {
+			return 100.4
 		}
-		it := fixtureWeapon(t, i, "OffHand", kind)
-		items = append(items, it)
-		for _, id := range options {
-			var g loadout
-			g[slot] = piece{it.Key(), id}
-			group.variants = append(group.variants, g)
-		}
+		return score(g)
 	}
-	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
-	e.upstreamPin = enchantFixturePin
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: {shield, held}}}, score)
+	sim := e.sims.(*weaponRanking)
+	for _, g := range group.variants {
+		e.measured[g] = measurement{metrics: Metrics{DPS: adapter.Estimate{Mean: precise(g)}}}
+	}
 	e.policy = &config.SearchPolicy{Search: config.Search{ScreenErrorPct: 1}}
 	e.selection.ScreenMargin = 0
-	sim := &shieldScreenSim{}
-	e.sims = sim
-	session := adapter.SimulationSession{Directory: t.TempDir(), MaxCall: 45 * time.Second, BulkPerIteration: time.Millisecond}
-	stop, err := session.Install()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer stop()
-	// Without a resolved APL, every original variant competes.
-	control, err := e.screenGroup(slot, &group, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(sim.partitions, []int32{0, 43, 463, 1704, 0, 43, 463, 1704}) {
-		t.Fatalf("control partitions: %v", sim.partitions)
-	}
-	sim.partitions = nil
 	if err := protojson.Unmarshal([]byte(`{"player":{"class":"ClassWarrior","rotation":{"type":"TypeAPL"}},"encounter":{"targets":[{"id":31146,"swingSpeed":3}]}}`), e.base); err != nil {
 		t.Fatal(err)
 	}
-	rows, err := e.screenGroup(slot, &group, 100)
-	if err != nil || len(rows) != 2 || !slices.Equal(rows, control) || rows[0].gear[slot] != (piece{pool.ItemKey{ID: 1}, 43}) || !slices.Equal(sim.partitions, []int32{0, 43, 0, 43}) {
-		t.Fatalf("partitions %v rows %v control %v error %v", sim.partitions, rows, control, err)
+	control := enchantWindowRows(t, e, slot, group)
+	e.upstreamPin = enchantFixturePin
+	sim.batches = nil
+	rows := enchantWindowRows(t, e, slot, group)
+	if len(sim.batches) < 2 {
+		t.Fatal("expected the optimized window to widen")
+	}
+	if !slices.Equal(rows, control) || len(rows) != 1 || rows[0].gear[slot] != (piece{shield.Key(), 7664}) {
+		t.Fatalf("selected %v, control %v", rows, control)
 	}
 }
 
@@ -212,8 +225,9 @@ func TestChunkedEnchantTieAndUnauditedPin(t *testing.T) {
 		g[slot] = piece{it.Key(), id}
 		group.variants = append(group.variants, g)
 	}
-	// Three inputs exceed this budget, two inputs fit. The real chunked
-	// ranker sorts these variants by enchant before breaking the DPS tie.
+	// The control starts with a chunked one-finalist ranking and widens
+	// to settle the tie. The audited pin folds the three variants to one.
+	e.selection.ScreenMargin = 0
 	session := adapter.SimulationSession{Identity: &adapter.SimIdentity{Fingerprint: "tie fixture"}, Directory: t.TempDir(), MaxCall: 3 * time.Second, BulkPerIteration: time.Millisecond}
 	stop, err := session.Install()
 	if err != nil {
@@ -223,35 +237,14 @@ func TestChunkedEnchantTieAndUnauditedPin(t *testing.T) {
 	if !adapter.BulkNeedsChunks(3, 1, 1) || adapter.BulkNeedsChunks(2, 1, 1) {
 		t.Fatal("fixture must cross the chunk boundary")
 	}
-	e.upstreamPin = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-	ranker := e.sims.(*weaponRanking)
-	if _, err := e.screenGroup(slot, &group, 100); err != nil {
-		t.Fatal(err)
-	}
-	if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], group.variants) {
-		t.Fatalf("unaudited pin ranked %v", ranker.batches)
-	}
 	e.sims = liveSimulations{}
-	control, err := e.screenGroup(slot, &group, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
+	control := enchantWindowRows(t, e, slot, group)
 	e.upstreamPin = pin.Commit
-	rows, err := e.screenGroup(slot, &group, 100)
-	if err != nil || len(rows) != 1 || !slices.Equal(rows, control) {
-		t.Fatalf("screen %v, full control %v, error %v", rows, control, err)
+	rows := enchantWindowRows(t, e, slot, group)
+	if len(rows) != 1 || !slices.Equal(rows, control) {
+		t.Fatalf("selected %v, full control %v", rows, control)
 	}
-	if pin.Commit == enchantFixturePin {
-		if rows[0].gear[slot].enchant != 36 || rows[0].score <= 0 {
-			t.Fatalf("expected Fiery Blaze on the scored finalist: %v", rows)
-		}
-		ranker.batches = nil
-		e.sims = ranker
-		if _, err := e.screenGroup(slot, &group, 100); err != nil {
-			t.Fatal(err)
-		}
-		if len(ranker.batches) != 1 || !slices.Equal(ranker.batches[0], []loadout{rows[0].gear}) {
-			t.Fatalf("reduced inputs %v", ranker.batches)
-		}
+	if pin.Commit == enchantFixturePin && rows[0].gear[slot].enchant != group.variants[0][slot].enchant {
+		t.Fatalf("expected the retained enchant on the measured row, got %v", rows)
 	}
 }

@@ -176,11 +176,6 @@ func TestGroupCutoffCountsDistinctSuffixes(t *testing.T) {
 		if len(ranker.batches) != wantBatches {
 			t.Fatalf("got %d bulk requests, want %d", len(ranker.batches), wantBatches)
 		}
-		// Exercise the complete group screen as well, including its lookahead.
-		finalists, err := e.screenGroup(slot, &group, 1000)
-		if err != nil || !slices.Equal(finalists, rows) {
-			t.Fatalf("group finalists %v, error %v", finalists, err)
-		}
 	}
 }
 

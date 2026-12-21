@@ -177,42 +177,6 @@ func narrowEnchantPartitions(gear []loadout, slot adapter.ItemSlot, n int, rank 
 	return survivors, nil
 }
 
-func (e *engine) screenGroup(slot adapter.ItemSlot, group *selectionGroup, bis float64) ([]contender, error) {
-	if len(group.variants) == 1 {
-		return []contender{{gear: group.variants[0]}}, nil
-	}
-	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
-	cutoff := bis * (1 - e.policy.Search.ScreenErrorPct/100)
-	limit := group.size + e.selection.ScreenMargin
-	// Ask for a lookahead candidate so members tied at the last counted
-	// score are recovered even when upstream truncates a run of duplicates.
-	for n := min(limit+1, group.candidates); ; n = min(n*2, group.candidates) {
-		rows, err := e.rankDistinct(slot, group.variants, n, e.rankAlternativeScreen, eq)
-		if err != nil {
-			return nil, err
-		}
-		distinct := 0
-		var previous uint64
-		for i, row := range rows {
-			score := math.Float64bits(row.score)
-			if i > 0 && score == previous {
-				continue
-			}
-			if distinct == limit {
-				if rows[i-1].score < cutoff {
-					return rows[:i], nil
-				}
-				limit *= 2
-			}
-			distinct++
-			previous = score
-		}
-		if n == group.candidates || len(rows) < n {
-			return rows, nil
-		}
-	}
-}
-
 // The bulk ranker chunks large inputs, but its final comparison must fit all
 // requested finalists in one call. When even the finalists exceed that
 // budget, score all variants in batches and merge their screened scores.
@@ -426,7 +390,6 @@ func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swap
 		return nil, err
 	}
 	e.finishOffHand = nil
-	e.openingPair = pair
 	e.bestPair = pair
 	e.screened = make(map[adapter.ItemSlot]map[pool.ItemKey]bool)
 	bySlot := make([][]swapResult, len(winner))
@@ -592,48 +555,42 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 			relativeMargin = e.cfg.TargetErrorPct/100 + base.DPS.Error95/base.DPS.Mean
 		}
 		window.tieEdge = base.DPS.Mean / (1 + relativeMargin)
-		var err error
-		if e.replaySelector {
-			err = e.legacyGroups(slot, groups, candidates, base.DPS.Mean)
-		} else {
-			if slot == adapter.OffHand && e.twoHand(winner) {
-				window.rankings = make(map[*selectionGroup]variantRanking)
-				e.finishOffHand = func(rows []swapResult) ([]swapResult, error) {
-					if window.floor == nil || window.pair == e.bestPair {
-						return rows, nil
-					}
-					finalFloor, err := e.slotFloor(e.bestPair, slot)
-					if err != nil {
-						return nil, err
-					}
-					for _, variants := range candidates {
-						for _, g := range variants {
-							m := e.measured[g].metrics
-							if aboveFloor(m, *window.floor) && !aboveFloor(m, finalFloor) {
-								// Continue the original rankings against their original partner.
-								// The refresh can change which rows pass the publication floor.
-								window.floor = &finalFloor
-								window.counts.ReusedFactions -= window.reused
-								window.reused = 0
-								if err := window.screen(groups, eq); err != nil {
-									return nil, err
-								}
-								completed, err := e.measuredSlot(winner, slot, window.pair, promotion, twins, candidates)
-								for _, r := range rows {
-									if r.gear[adapter.MainHand] != window.pair[adapter.MainHand] {
-										completed = append(completed, r)
-									}
-								}
-								return completed, err
-							}
-						}
-					}
+		if slot == adapter.OffHand && e.twoHand(winner) {
+			window.rankings = make(map[*selectionGroup]variantRanking)
+			e.finishOffHand = func(rows []swapResult) ([]swapResult, error) {
+				if window.floor == nil || window.pair == e.bestPair {
 					return rows, nil
 				}
+				finalFloor, err := e.slotFloor(e.bestPair, slot)
+				if err != nil {
+					return nil, err
+				}
+				for _, variants := range candidates {
+					for _, g := range variants {
+						m := e.measured[g].metrics
+						if aboveFloor(m, *window.floor) && !aboveFloor(m, finalFloor) {
+							// Continue the original rankings against their original partner.
+							// The refresh can change which rows pass the publication floor.
+							window.floor = &finalFloor
+							window.counts.ReusedFactions -= window.reused
+							window.reused = 0
+							if err := window.screen(groups, eq); err != nil {
+								return nil, err
+							}
+							completed, err := e.measuredSlot(winner, slot, window.pair, promotion, twins, candidates)
+							for _, r := range rows {
+								if r.gear[adapter.MainHand] != window.pair[adapter.MainHand] {
+									completed = append(completed, r)
+								}
+							}
+							return completed, err
+						}
+					}
+				}
+				return rows, nil
 			}
-			err = window.screen(groups, eq)
 		}
-		if err != nil {
+		if err := window.screen(groups, eq); err != nil {
 			return nil, err
 		}
 	}
@@ -846,9 +803,6 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 	r.LongCooldownAlternatives = map[string][]Alternative{adapter.Trinket1.String(): {}, adapter.Trinket2.String(): {}}
 	for i, p := range winner {
 		slot := adapter.ItemSlot(i)
-		if e.replaySelector && slot != adapter.MainHand && slot != adapter.OffHand && slot != adapter.Ranged {
-			continue
-		}
 		if len(e.selected.BySlot[slot]) == 0 && p.ID == 0 && len(e.all.LongCooldown[slot]) == 0 {
 			continue
 		}

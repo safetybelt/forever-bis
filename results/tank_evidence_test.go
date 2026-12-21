@@ -3,6 +3,7 @@ package results
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -33,7 +34,7 @@ func nestedTankFixture(t *testing.T, list List) search.Result {
 
 func assembleTankFixture(t *testing.T, list List, r search.Result, wantError string) string {
 	t.Helper()
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	key := listKey{r.Spec, list}
 	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{key: r})}
 	input.Output = filepath.Join(t.TempDir(), "results")
@@ -154,4 +155,78 @@ func TestHistoricalTankEvidenceUnknown(t *testing.T) {
 		t.Fatal("historical evidence was inferred")
 	}
 	assembleTankFixture(t, TankThreat, r, "constraints")
+}
+
+func TestTankLinkMustDescribeRow(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		edit func(*search.Result)
+	}{
+		{"another race link and digest", func(r *search.Result) {
+			r.OtherRace.Best.WowsimsLink = r.Best.WowsimsLink
+			r.OtherRace.Best.Constraints = r.Builds[0].Best.Constraints
+		}},
+		{"build", func(r *search.Result) { r.OtherRace.Build = r.Builds[1].ID }},
+		{"item", func(r *search.Result) { r.OtherRace.Best.Gear[0].ID++ }},
+		{"suffix", func(r *search.Result) {
+			r.OtherRace.Best.Gear[0].SuffixID++
+			r.OtherRace.Best.Gear[0].SuffixName = "of the Owl"
+		}},
+		{"enchant", func(r *search.Result) {
+			r.OtherRace.Best.Gear[0].Enchant++
+			r.OtherRace.Best.Gear[0].EnchantName = "Stamina"
+		}},
+		{"profession", func(r *search.Result) { r.OtherRace.Best.Professions = []string{"Engineering"} }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := nestedTankFixture(t, TankSurvival)
+			r.OtherRace.Best.Gear = slices.Clone(r.OtherRace.Best.Gear)
+			tc.edit(&r)
+			assembleTankFixture(t, TankSurvival, r, "other_race_bis.best: linked setup differs")
+		})
+	}
+}
+
+func TestTankImmunityAcrossInputs(t *testing.T) {
+	input := fixtureAssembly(t)
+	for _, list := range []List{TankThreat, TankSurvival} {
+		r := nestedTankFixture(t, list)
+		// This second build/race combination occurs only once in each list.
+		r.Builds[1].Races[0].Gear.Constraints.CritImmune = list == TankThreat
+		input.Inputs = append(input.Inputs, fixtureInput(t, false, map[listKey]search.Result{{r.Spec, list}: r}))
+	}
+	input.Output = filepath.Join(t.TempDir(), "results")
+	err := Assemble(input)
+	if err == nil || !strings.Contains(err.Error(), "conflicting crit immunity") {
+		t.Fatalf("expected cross-list conflict, got %v", err)
+	}
+	if _, err := os.Stat(input.Output); !os.IsNotExist(err) {
+		t.Fatalf("conflict wrote output: %v", err)
+	}
+}
+
+func TestTankShortfallPrecision(t *testing.T) {
+	for _, list := range []List{TankSurvival, TankThreat} {
+		t.Run(string(list), func(t *testing.T) {
+			r := nestedTankFixture(t, list)
+			set := &r.Builds[1].Races[0].Gear
+			reported := 0.001
+			if list == TankSurvival {
+				set.Metrics.TPS.Mean = 159.999
+				set.Constraints.TPSShortfall = &reported
+			} else {
+				tmi := *set.Metrics.TMI
+				tmi.Mean = 40.001
+				set.Metrics.TMI = &tmi
+				set.Constraints.TMIExcess = &reported
+			}
+			assembleTankFixture(t, list, r, "")
+			reported = 0.0010001
+			assembleTankFixture(t, list, r, "expected ")
+			recommendation := &r.Builds[1].Ties[0]
+			recommendation.Metrics = set.Metrics
+			reported = 0.001
+			assembleTankFixture(t, list, r, "talent_comparison[1].ties[0]")
+		})
+	}
 }

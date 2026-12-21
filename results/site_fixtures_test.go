@@ -49,7 +49,7 @@ func fixtureScenario(t *testing.T, spec string) config.Scenario {
 }
 
 func TestSiteFixtures(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	var err error
 	input.Catalog, err = fixtureCatalog()
 	if err != nil {

@@ -29,7 +29,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	target := input.Metadata.Targets["mage/fire"]
 	target.Pruning = []prune.Counts{round.Counts}
 	input.Metadata.Targets["mage/fire"] = target
@@ -53,7 +53,7 @@ func TestRunSchemaWithEffectConfirmation(t *testing.T) {
 }
 
 func TestAssembleFixtureRuns(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	dps := fixtureResult(t, "mage", DPS, 4)
 	dps.Best.Gear[0].Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, ID: 33, Name: "Another crown", Sources: dps.Best.Gear[0].Sources, Restrictions: []pool.Restriction{}, UnsimulatedEffect: true}}
 	dpsDir := fixtureInput(t, true, map[listKey]search.Result{{"mage", DPS}: dps})
@@ -180,7 +180,7 @@ func TestAssembleFixtureRuns(t *testing.T) {
 
 func TestEmptyAssemblyWritesNothing(t *testing.T) {
 	for _, inputs := range [][]string{nil, {t.TempDir(), t.TempDir()}} {
-		input := fixtureAssembly()
+		input := fixtureAssembly(t)
 		input.Inputs = inputs
 		input.Output = filepath.Join(t.TempDir(), "results")
 		if err := Assemble(input); err == nil {
@@ -193,7 +193,7 @@ func TestEmptyAssemblyWritesNothing(t *testing.T) {
 }
 
 func TestContinueIncompleteSnapshot(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	dps := listKey{"mage", DPS}
 	tank := listKey{"feral_bear_druid", TankThreat}
@@ -235,7 +235,7 @@ func TestContinueIncompleteSnapshot(t *testing.T) {
 }
 
 func TestPreviousSnapshotImportsSiblingHistory(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult(t, "mage", DPS, 0)})}
 	for _, id := range []string{"a", "b"} {
@@ -399,6 +399,53 @@ func TestTankWinnerConstraints(t *testing.T) {
 	}
 }
 
+func TestAssembleTankWinnerConstraints(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		list       List
+		limit      float64
+		critImmune bool
+		wantError  string
+	}{
+		{"TMI exceeds ceiling", TankThreat, 30, true, "TMI 40 exceeds tmi_max 30"},
+		{"TPS below floor", TankSurvival, 161, true, "TPS 160 is below tps_min 161"},
+		{"threat lacks crit immunity", TankThreat, 40, false, "crit_immune"},
+		{"survival lacks crit immunity", TankSurvival, 160, false, "crit_immune"},
+		{"TMI at ceiling", TankThreat, 40, true, ""},
+		{"TPS at floor", TankSurvival, 160, true, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tank := fixtureResult(t, "feral_bear_druid", tc.list, 0)
+			constraints := tank.Best.Constraints
+			constraints.CritImmune = tc.critImmune
+			if tc.list == TankThreat {
+				constraints.TMIMax = &tc.limit
+			} else {
+				constraints.TPSMin = &tc.limit
+			}
+			input := fixtureAssembly(t)
+			input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{tank.Spec, tc.list}: tank})}
+			input.Output = filepath.Join(t.TempDir(), "results")
+			err := Assemble(input)
+			if tc.wantError == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := os.Stat(filepath.Join(input.Output, listKey{tank.Spec, tc.list}.path())); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("want error containing %q, got %v", tc.wantError, err)
+			}
+			if _, err := os.Stat(input.Output); !os.IsNotExist(err) {
+				t.Fatalf("invalid winner wrote output: %v", err)
+			}
+		})
+	}
+}
+
 func TestTankSchemaRequiresTankFields(t *testing.T) {
 	dps := fixtureResult(t, "mage", DPS, 0)
 	data, err := encode(dps)
@@ -416,7 +463,7 @@ func TestTankSchemaRequiresTankFields(t *testing.T) {
 	}
 	tank := fixtureResult(t, "feral_bear_druid", TankThreat, 0)
 	tank.Races[0].Gear.Metrics.TMI = nil
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Inputs = []string{fixtureInput(t, true, map[listKey]search.Result{{"feral_bear_druid", TankThreat}: tank})}
 	input.Output = filepath.Join(t.TempDir(), "results")
 	if err := Assemble(input); err == nil || !strings.Contains(err.Error(), "tmi") {
@@ -459,7 +506,7 @@ func TestEnchantNamesInPublishedFiles(t *testing.T) {
 	}
 }
 
-func fixtureAssembly() Assembly {
+func fixtureAssembly(t *testing.T) Assembly {
 	commit := strings.Repeat("a", 40)
 	base := config.Base{Source: config.Presets, UpstreamFiles: []string{"spec.gear.json"}, Bridge: map[string]config.BridgeValue{
 		"race": {Value: json.RawMessage(`"RaceHuman"`), Path: "ui/specs/mage/dps/presets.ts", Commit: commit},
@@ -469,6 +516,9 @@ func fixtureAssembly() Assembly {
 		{Spec: "mage", Role: config.DPS, Base: base, FightProfile: "dps", FightProfileVersion: "1", FightProfileProvenance: provenance, BuffProfile: "raid", BuffProfileVersion: "1"},
 		{Spec: "feral_bear_druid", Role: config.Tank, Base: config.Base{Source: config.SIML, UpstreamFiles: []string{"defaults.siml"}}, FightProfile: "tank", FightProfileVersion: "1", FightProfileProvenance: provenance, BuffProfile: "raid", BuffProfileVersion: "1"},
 	}}
+	tank := fixtureScenario(t, "feral_bear_druid")
+	catalog.Scenarios[1].Builds = tank.Builds
+	catalog.Scenarios[1].UpstreamDirectory = tank.UpstreamDirectory
 	work := Work{WallSeconds: 5, RunnerSeconds: 5, SimsRun: 2, Iterations: 400, CacheHits: 1}
 	return Assembly{
 		Metadata: Metadata{RunID: "fixture-1", Timestamp: time.Date(2026, 12, 12, 8, 0, 0, 0, time.UTC), UpstreamCommit: commit, Commit: commit, Status: Complete,
@@ -516,6 +566,10 @@ func fixtureResult(t *testing.T, spec string, list List, suffix int32) search.Re
 		result.Best.Constraints = &search.TankConstraints{CritImmune: true, TPSMin: &floor, TPSRule: "melee_110"}
 	}
 	scenario := fixtureScenario(t, spec)
+	if list != DPS {
+		result.Build = scenario.Builds[0].ID
+		result.Builds[0].ID = result.Build
+	}
 	applyFixtureBuilds(t, &result, scenario)
 	if list == DPS {
 		addDurationFixture(t, &result, scenario)
@@ -584,7 +638,7 @@ func readFixture[T any](t *testing.T, data []byte) T {
 }
 
 func TestAssemblyRequiresPrevious(t *testing.T) {
-	input := fixtureAssembly()
+	input := fixtureAssembly(t)
 	input.Output = t.TempDir()
 	input.Inputs = []string{fixtureInput(t, false, map[listKey]search.Result{{"mage", DPS}: fixtureResult(t, "mage", DPS, 0)})}
 	if err := Assemble(input); err != nil {

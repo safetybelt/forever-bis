@@ -1,6 +1,7 @@
 package search
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
@@ -165,6 +166,32 @@ type Set struct {
 	Metrics     Metrics          `json:"metrics"`
 	Bonuses     []string         `json:"set_bonuses"`
 	Constraints *TankConstraints `json:"constraints,omitempty"`
+}
+
+// VerifiedSimLinkID reconstructs the measured setup from the configured build and published set.
+func (s Set) VerifiedSimLinkID(directory string, build config.TalentBuild, race string) ([32]byte, error) {
+	gear, err := loadoutFromSet(s)
+	if err != nil {
+		return [32]byte{}, err
+	}
+	resolved, ok := adapter.ParseRace(race)
+	if !ok || resolved == 0 {
+		return [32]byte{}, fmt.Errorf("unknown race %q", race)
+	}
+	var pair professions
+	if len(s.Professions) > len(pair) {
+		return [32]byte{}, fmt.Errorf("too many professions")
+	}
+	for i, name := range s.Professions {
+		profession, ok := adapter.ParseProfession(name)
+		if !ok || profession == 0 {
+			return [32]byte{}, fmt.Errorf("unknown profession %q", name)
+		}
+		pair[i] = profession
+	}
+	settings := withGear(build.Settings, gear, pair)
+	settings.Player.Race = resolved
+	return adapter.VerifiedSimLinkID(directory, settings, s.WowsimsLink)
 }
 
 func (e *engine) set(g loadout) (Set, error) {
