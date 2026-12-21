@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {execFileSync} from "node:child_process";
-import {cpSync,mkdirSync,mkdtempSync,rmSync,writeFileSync} from "node:fs";
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {auditSummary,resultsPullRequest,targetChecks} from "./dps-publish.mjs";
+import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
   const row={item:{id:1,enchant:2},paired_with:{id:3,enchant:4},change:{dps_pct:1,tie_with_bis:false}};
@@ -16,7 +16,56 @@ test("audit misses lead the draft results PR and replay differences include both
   assert.match(pr.body,/left_pool/);
   assert.match(pr.body,/Beats new BiS.*1\/0\/2 \+ 3\/0\/4/);
   assert.match(pr.body,/off \/ faction\/Horde/);
-  assert.deepEqual(auditSummary([{entries:[],weapon_replay:{differences:[],runner_seconds:4}}]).body.filter(Boolean),["Arms weapon replay agreed on every row (4.0 extra runner seconds)."]);
+  const clean=resultsPullRequest({run_id:"1",specs:{}},{segments:[]},{},[],[],{},"owner/repo",{},
+    [{entries:[],weapon_replay:{differences:[],runner_seconds:4}}]);
+  assert.match(clean.body,/Arms weapon replay agreed on every row \(4.0 extra runner seconds\)\./);
+  assert.equal(clean.draft,false);
+});
+
+test("the complete results description puts build misses first and links the saved audit and replay",t=>{
+  const run_id="50626419220";
+  const run={run_id,specs:{},wall_seconds:10,runner_seconds:20};
+  const report={run_id,segments:[],workflow_run:"50698713944",continuation:2};
+  const entries=Array.from({length:428},(_,id)=>({
+    build:"arms",slot:"ItemSlotMainHand",item:{id,enchant:42},miss:true,left_pool:true,
+    original:{dps:{Mean:1016.4837194931303}},optimized:{dps:{Mean:1016.4837194931303}}
+  }));
+  const differences=Array.from({length:61},(_,rank)=>({rank,slot:"main",group:"overall"}));
+  const audits=[
+    {spec:"dps_warrior",entries:[...entries,{build:"fury-two-handed",slot:"BiS",miss:true}],
+      weapon_replay:{differences,runner_seconds:12}},
+    {spec:"mage",entries:[{build:"fire",slot:"BiS",miss:false},{build:"frost",slot:"BiS",miss:true}]}
+  ];
+  const generate=checks=>resultsPullRequest(run,report,{},[],checks,{},"owner/repo",{},audits);
+  const pr=generate([]);
+  assert.equal(pr.draft,true);
+  assert.ok(pr.body.length<=65_536);
+  assert.match(pr.body,/^## Search audit misses \(430\).*2 BiS misses and 428 alternative-row misses.*fury-two-handed \/ BiS.*frost \/ BiS.*ItemSlotMainHand/s);
+  assert.match(pr.body,/Showing 5 of 428 alternative-row misses/);
+  assert.match(pr.body,/61 row differences, 0 promotions/);
+  const directory=mkdtempSync(join(tmpdir(),"publish-audit-"));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  const runURL=`https://github.com/owner/repo/blob/results/${run_id}/results/runs/${run_id}`;
+  const replayLink=`[Arms weapon replay](${runURL}/arms-weapon-replay.json)`;
+  const replayPath=join(directory,"arms-weapon-replay.json");
+  const noReplay=[audits[1]];
+  saveAudits(directory,noReplay);
+  assert.equal(existsSync(replayPath),false);
+  assert.doesNotMatch(auditSummary(noReplay,runURL).body.join("\n"),/Arms weapon replay/);
+
+  saveAudits(directory,audits);
+  assert.ok(pr.body.includes(`[Full search audit](${runURL}/audit.json)`));
+  assert.ok(pr.body.includes(replayLink));
+  assert.deepEqual(JSON.parse(readFileSync(join(directory,"audit.json"))),audits);
+  assert.deepEqual(JSON.parse(readFileSync(replayPath)),audits[0].weapon_replay);
+
+  // Independently grow a non-audit section past GitHub's complete-body limit.
+  const overflow=generate([{name:"preset",id:"mage",skipped:"x".repeat(65_536),passed:true}]);
+  assert.ok(overflow.body.length<=65_536);
+  assert.ok(overflow.fullBody.length>65_536);
+  assert.ok(overflow.body.endsWith(`/results/runs/${run_id}/publish-summary.md)`));
+  assert.ok(overflow.body.includes(replayLink));
+  assert.match(overflow.fullBody,/Workflow run 50698713944/);
 });
 
 test("assembly accepts a challenger whose only check is a skipped preset", t=>{
