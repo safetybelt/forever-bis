@@ -153,6 +153,37 @@ func TestSecondaryMetricChanges(t *testing.T) {
 	}
 }
 
+func TestZeroDPSBaselineComparison(t *testing.T) {
+	for _, tc := range []struct {
+		name                                         string
+		candidate, candidateError, baseError, margin float64
+		pass                                         bool
+	}{
+		{"clear improvement", 100, 0, 0, 0, false},
+		{"at combined margin", 5, 3, 4, 5, true},
+		{"outside combined margin", 5.01, 3, 4, 5, false},
+		{"equal means", 0, 0, 0, 0, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			base := Metrics{DPS: adapter.Estimate{Error95: tc.baseError}}
+			candidate := Metrics{DPS: adapter.Estimate{Mean: tc.candidate, Error95: tc.candidateError}}
+			check := swapCheck(Item{}, compareDPS(candidate, base), 0, tc.candidate)
+			if check.Passed != tc.pass || !maps.Equal(check.Numbers, map[string]float64{"winner_dps": 0, "alternative_dps": tc.candidate, "change_dps": tc.candidate, "margin_dps": tc.margin}) {
+				t.Fatalf("local optimum: %+v", check)
+			}
+			if promotes(candidate, base) == tc.pass || difference(candidate, base).Tie != tc.pass {
+				t.Fatal("ranking disagrees with the local optimum check")
+			}
+		})
+	}
+	// The shared prefix gives a constant gain; the independent errors would mask it.
+	base := Metrics{scenario: "fixture", iterations: []float64{0, 0}, DPS: adapter.Estimate{Error95: 100}}
+	candidate := Metrics{scenario: "fixture", iterations: []float64{5, 5, 80}, DPS: adapter.Estimate{Mean: 30, Error95: 100}}
+	if d := compareDPS(candidate, base); !d.absolute || d.gap != 5 || d.margin != 0 || !promotes(candidate, base) {
+		t.Fatalf("paired DPS gain: %+v", d)
+	}
+}
+
 func TestDifferenceUsesCommonSeeds(t *testing.T) {
 	base := Metrics{DPS: adapter.Estimate{Mean: 100, Error95: 20}, scenario: "mage/fire", iterations: []float64{80, 100, 120}}
 	if c := difference(base, base); c.ErrorPct != 0 || c.DPSPct != 0 || !c.Tie {

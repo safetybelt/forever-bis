@@ -158,7 +158,7 @@ func comparePrevious(s config.Scenario, all *catalog, ours loadout, winner Metri
 	if m.DPS.Samples == 0 || m.DPS.Mean <= 0 {
 		return row, fmt.Errorf("%s historical set has no positive DPS measurement", id)
 	}
-	change := difference(winner, Metrics{DPS: m.DPS, scenario: id, iterations: m.Iterations})
-	row.Check = &Check{"", "previous BiS", ref.Build + " / " + ref.Race.String(), change.DPSPct >= -change.ErrorPct, map[string]float64{"winner_dps": winner.DPS.Mean, "reference_dps": m.DPS.Mean, "change_pct": change.DPSPct, "margin_pct": change.ErrorPct}}
+	change := compareDPS(winner, Metrics{DPS: m.DPS, scenario: id, iterations: m.Iterations})
+	row.Check = &Check{"", "previous BiS", ref.Build + " / " + ref.Race.String(), change.gap >= -change.margin, change.checkNumbers("reference_dps", winner.DPS.Mean, m.DPS.Mean)}
 	return row, nil
 }

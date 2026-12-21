@@ -301,7 +301,8 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 				return nil, 0, loadout{}, err
 			}
 		}
-		r := RaceResult{Race: race.String(), Gear: set, Change: difference(set.Metrics, baseline.Metrics)}
+		d := compareDPS(set.Metrics, baseline.Metrics)
+		r := RaceResult{Race: race.String(), Gear: set, Change: formatChange(set.Metrics, baseline.Metrics, d)}
 		for i, p := range winner.best {
 			item := winner.all.items[i][p.ItemKey]
 			if item != nil && slices.Contains(item.FactionExcludedRaces(s), race) {
@@ -309,8 +310,8 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 			}
 		}
 		races = append(races, r)
-		if !r.Change.Tie && r.Change.DPSPct > highest {
-			bestRace, highest = race, r.Change.DPSPct
+		if d.gap > d.margin && d.gap > highest {
+			bestRace, highest = race, d.gap
 			challenger = gear
 		}
 	}

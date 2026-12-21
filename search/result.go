@@ -23,6 +23,31 @@ type Metrics struct {
 	MetPrecision  bool              `json:"met_precision"`
 }
 
+// DPS comparisons use percentage points when the baseline is positive and
+// raw DPS when the baseline is zero and a percentage is undefined.
+type dpsComparison struct {
+	gap, margin float64
+	absolute    bool
+}
+
+func compareDPS(m, base Metrics) dpsComparison {
+	paired := m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2
+	if base.DPS.Mean == 0 {
+		gap, margin := m.DPS.Mean-base.DPS.Mean, math.Hypot(m.DPS.Error95, base.DPS.Error95)
+		if paired {
+			gain := pairedGain(m.iterations, base.iterations)
+			gap, margin = gain.Mean, gain.Error95
+		}
+		return dpsComparison{gap, margin, true}
+	}
+	ratio := m.DPS.Mean / base.DPS.Mean
+	gap, margin := 100*(ratio-1), 100*math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95)/base.DPS.Mean
+	if paired {
+		gap, margin = pairedDifference(m.iterations, base.iterations)
+	}
+	return dpsComparison{gap, margin, false}
+}
+
 type Change struct {
 	DPSPct           float64  `json:"dps_pct"`
 	ErrorPct         float64  `json:"error_pct"`
@@ -37,18 +62,15 @@ type Change struct {
 }
 
 func difference(m, base Metrics) Change {
-	change := Change{ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
-	// A tank TPS winner can deal zero damage. The schema requires numeric DPS
-	// change, so leave it at zero when relative damage cannot be expressed.
-	if base.DPS.Mean != 0 {
-		ratio := m.DPS.Mean / base.DPS.Mean
-		change.DPSPct = 100 * (ratio - 1)
-		change.ErrorPct = 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean
-		if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
-			change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
-		}
+	return formatChange(m, base, compareDPS(m, base))
+}
+
+func formatChange(m, base Metrics, d dpsComparison) Change {
+	change := Change{ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM, Tie: math.Abs(d.gap) <= d.margin}
+	// The output schema requires numbers even when a percentage is undefined.
+	if !d.absolute {
+		change.DPSPct, change.ErrorPct = d.gap, d.margin
 	}
-	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
 	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
 	change.ManaLeftPct = percentChange(m.ManaLeft, base.ManaLeft)
 	change.SecondsOOMPct = percentChange(m.SecondsOOM, base.SecondsOOM)
