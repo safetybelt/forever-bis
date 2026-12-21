@@ -14,10 +14,7 @@ import (
 )
 
 // ThreatFloor supplies the common dependency for all tank survivability targets.
-type ThreatFloor struct {
-	TPSRule config.AggroRule `json:"tps_rule"`
-	TPSMin  float64          `json:"tps_min"`
-}
+type ThreatFloor = search.ThreatFloor
 
 // RunCatalog loads the run's frozen configuration against its recorded upstream presets.
 type RunCatalog func(commit, upstreamCommit string) (*config.Catalog, error)

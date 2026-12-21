@@ -150,16 +150,27 @@ func TestTankSurvivalFloorUsesArchivedArmsRotation(t *testing.T) {
 	save("run.json", results.Metadata{Commit: commit, UpstreamCommit: cache.archived})
 	save("tierlist.json", results.TierList{DPS: tierlist.Ranking{FightView: result.Fight, Status: "complete", Metric: "dps", Entries: rows}})
 	save("specs/dps_warrior/dps.json", result)
-	got, err := tankSurvivalFloor(run, files, linked)
+	got, err := tankSurvivalFloor(run, files, linked, false)
 	if err != nil || got.TPSRule != "melee_110" || math.Abs(got.TPSMin-130) > 1e-10 {
 		t.Fatalf("archived floor %+v: %v", got, err)
 	}
+	if _, err := tankSurvivalFloor(run, files, linked, true); err == nil || !strings.Contains(err.Error(), "tank target simulator pin") {
+		t.Fatalf("live target accepted archived TPS: %v", err)
+	}
+	archived, err := linked.AtCommit(cache.archived)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveFloor, err := tankSurvivalFloor(run, files, archived, true)
+	if err != nil || liveFloor != got {
+		t.Fatalf("matching target pin: floor %+v, error %v", liveFloor, err)
+	}
 	save("run.json", results.Metadata{Commit: commit, UpstreamCommit: cache.linked})
-	if _, err := tankSurvivalFloor(run, files, linked); err == nil || !strings.Contains(err.Error(), "linked DPS setup differs") {
+	if _, err := tankSurvivalFloor(run, files, linked, false); err == nil || !strings.Contains(err.Error(), "linked DPS setup differs") {
 		t.Fatalf("accepted a different Arms rotation: %v", err)
 	}
 	save("run.json", results.Metadata{Commit: commit, UpstreamCommit: strings.Repeat("b", 40)})
-	if _, err := tankSurvivalFloor(run, files, linked); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := tankSurvivalFloor(run, files, linked, false); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("missing archived checkout: %v", err)
 	}
 }

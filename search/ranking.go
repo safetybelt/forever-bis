@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	survival        *survivalSearch
 	prior           *Metrics
 	priorStats      *PriorComparison
 	finishOffHand   func([]swapResult) ([]swapResult, error)
@@ -55,6 +56,7 @@ type simulations interface {
 }
 
 type buildSimulations interface {
+	survivalOps() survivalOps
 	simulations
 	weights(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error)
 }
@@ -109,6 +111,9 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 			order = append(order, pair)
 		}
 		groups[pair] = append(groups[pair], g)
+	}
+	if e.survival != nil {
+		return e.survival.screen(e, groups, order, cfg)
 	}
 	var results []contender
 	for _, pair := range order {
@@ -303,6 +308,14 @@ func (e *engine) fullWeaponChoices(parent loadout) []loadout {
 // of finalists so multi-slot combinations can survive intermediate rankings.
 func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error) {
 	seed := e.all.seed(start, e.limit)
+	beam, err := e.searchBeam(seed, daggers)
+	if err != nil {
+		return nil, err
+	}
+	return e.finish(beam, seed)
+}
+
+func (e *engine) searchBeam(seed loadout, daggers *daggerPair) ([]contender, error) {
 	if e.policy != nil {
 		if err := e.prepareScreens(seed); err != nil {
 			return nil, err
@@ -349,9 +362,7 @@ func (e *engine) search(start loadout, daggers *daggerPair) ([]contender, error)
 		}
 		beam = rows
 	}
-	// Compare the legal incumbent too. Only the ranked finalists go through
-	// the enchant optimizer.
-	return e.finish(beam, seed)
+	return beam, nil
 }
 
 func (e *engine) finish(beam []contender, seed loadout) ([]contender, error) {

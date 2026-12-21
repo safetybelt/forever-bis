@@ -16,8 +16,17 @@ import (
 	pb "google.golang.org/protobuf/proto"
 )
 
+const TankSurvivalTarget = "tank-survival"
+
+type ThreatFloor struct {
+	TPSRule config.AggroRule `json:"tps_rule"`
+	TPSMin  float64          `json:"tps_min"`
+}
+
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
+	DPSRun        string       `json:",omitempty"`
+	SurvivalFloor *ThreatFloor `json:"-"`
 	Duration      int
 	Kind          string
 	Spec          string
@@ -145,9 +154,13 @@ func RunTarget(c *config.Catalog, upstream adapter.Presets, task Target, dir str
 func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, dir string, asOf time.Time, exhaustive bool, gap gapWriter) error {
 	cfg := *catalog
 	c := &cfg
-	si := slices.IndexFunc(c.Scenarios, func(s config.Scenario) bool { return s.Role == config.DPS && s.Spec == task.Spec })
+	role := config.DPS
+	if task.Kind == TankSurvivalTarget {
+		role = config.Tank
+	}
+	si := slices.IndexFunc(c.Scenarios, func(s config.Scenario) bool { return s.Role == role && s.Spec == task.Spec })
 	if si < 0 || dir == "" {
-		return fmt.Errorf("missing DPS scenario or checkpoint directory for %+v", task)
+		return fmt.Errorf("missing scenario or checkpoint directory for %+v", task)
 	}
 	s := c.Scenarios[si]
 	policy := s.Policy
@@ -175,6 +188,9 @@ func runTarget(catalog *config.Catalog, upstream adapter.Presets, task Target, d
 
 func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task Target, dir string, all *catalog, sims buildSimulations, policy *config.SearchPolicy, gap gapWriter) error {
 	var err error
+	if task.Kind == TankSurvivalTarget {
+		return survivalTarget(c, s, b, task, dir, all, sims)
+	}
 	var run *buildRun
 	if task.Kind == "audit" {
 		return runSearchAudit(s, all, c.Ranking, dir, sims)

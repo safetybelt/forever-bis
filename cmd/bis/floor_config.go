@@ -17,8 +17,11 @@ import (
 
 var fullCommit = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
-func tankSurvivalFloor(run, configDir fs.FS, linked adapter.Presets) (results.ThreatFloor, error) {
+func tankSurvivalFloor(run, configDir fs.FS, linked adapter.Presets, forLiveTarget bool) (results.ThreatFloor, error) {
 	loadCatalog := func(commit, upstreamCommit string) (*config.Catalog, error) {
+		if forLiveTarget && (linked.Commit == "" || upstreamCommit != linked.Commit) {
+			return nil, fmt.Errorf("tank target simulator pin %q differs from DPS run upstream commit %q", linked.Commit, upstreamCommit)
+		}
 		files, err := floorConfig(configDir, commit)
 		if err != nil {
 			return nil, err
