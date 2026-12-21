@@ -233,7 +233,7 @@ func (e *engine) prepareScreens(start loadout) error {
 			e.variants[slot][id] = e.enchantVariants(slot, item, options[id])
 		}
 	}
-	adapter.SimulationStage("weapon screen")
+	e.refinementStage("weapon screen")
 	e.hands = map[adapter.ItemSlot][]*pool.Item{}
 	e.handEnchants = map[adapter.ItemSlot]map[pool.ItemKey]int32{}
 	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand, adapter.Ranged} {

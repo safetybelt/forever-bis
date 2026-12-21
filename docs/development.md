@@ -17,7 +17,7 @@ In PowerShell, run `$env:GOWORK = Join-Path $PWD '.build/go.work'`.
 
 Run `go run -tags=with_db ./cmd/bis` from the repo root to validate the scenario catalog. Add `-output PATH` with a new run directory to export profile versions into `run.json` and upstream base provenance into `specs/<spec>/base.json`.
 
-To search one DPS spec, run `go run -tags=with_db ./cmd/bis -dps mage -output .build/run -as-of 2026-12-07T00:00:00Z`. The search writes `specs/mage/dps.json` after comparing the configured builds and races. Supply the same timestamp to reproduce the new-item flags. Each measurement includes the achieved DPS error and whether it met the configured precision target.
+To search one DPS spec, run `go run -tags=with_db ./cmd/bis -dps mage -output .build/run -as-of 2026-12-07T00:00:00Z`. The search writes `specs/mage/dps.json` after comparing the configured builds and races. Before searching, the command reads the checkout's `results/` publication once and challenges each canonical build with its eligible published gear. Supply the same timestamp to reproduce the new-item flags. Each measurement includes the achieved DPS error and whether it met the configured precision target.
 
 The DPS and threat estimates and average time out of mana come from the precision run. End-of-fight mana is the player's last recorded balance in one fight replayed at the scenario seed. The simulator's aggregate resource totals omit prepull changes to the player's maximum mana.
 

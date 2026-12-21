@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
+import { buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
 const env = process.env;
 const root = resolve(".build/acceptance");
@@ -28,7 +28,18 @@ export function taskID(task) {
 }
 
 function task() { return JSON.parse(env.TASK); }
-function checkpoint() { return "checkpoint-"+env.LOGICAL+"-"+taskID(task()); }
+function priorInput(t) {
+  return (env.PUBLISHED_BASELINE || env.PUBLISH==="true") && t.kind==="build" ? buildPrior(t) : null;
+}
+
+function completionIdentity(t, baseline, prior) {
+  return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify([baseline,prior])) : taskID(t);
+}
+
+function checkpoint() {
+  const t=task();
+  return "checkpoint-"+env.LOGICAL+"-"+completionIdentity(t,env.PUBLISHED_BASELINE,priorInput(t));
+}
 
 function restore() {
   for (const dir of [state,reports,saved,cache]) mkdirSync(dir,{recursive:true});
@@ -36,11 +47,23 @@ function restore() {
   for (const [name,dest] of [[outputName(id),join(reports,"output")],[checkpoint(),cache]]) {
     for (const run of dispatchArtifactRuns(name,gh)) {
       gh("run","download",run,"--name",name,"--dir",dest);
+      if (dest===join(reports,"output") && !completed(task())) {
+        rmSync(dest,{recursive:true,force:true});
+        continue;
+      }
       break;
     }
-    if (existsSync(join(reports,"output","done"))) break;
+    if (completed(task())) break;
   }
-  out("restored",existsSync(join(reports,"output","done")));
+  out("restored",completed(task()));
+}
+
+function completed(t) {
+  const marker=join(reports,"output","done");
+  if (!existsSync(marker)) return false;
+  const prior = priorInput(t);
+  if (!prior && !env.PUBLISHED_BASELINE) return true;
+  return readFileSync(marker,"utf8")===completionIdentity(t,env.PUBLISHED_BASELINE,prior);
 }
 
 export function run(simulate = spawnSync) {
@@ -48,7 +71,18 @@ export function run(simulate = spawnSync) {
   const id = taskID(t);
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
   const expected=audit?.targets.find(row=>row.id===id);
-  if (!existsSync(join(reports,"output","done"))) {
+  if (!completed(t)) {
+    // Reusing a working directory must not leave an old successful target
+    // visible if its new search stops at a segment boundary.
+    if (existsSync(join(reports,"output","done"))) {
+      rmSync(join(reports,"output"),{recursive:true});
+      rmSync(join(state,"complete"),{force:true});
+    }
+    const prior = priorInput(t);
+    if (prior) {
+      mkdirSync(join(reports,"input"),{recursive:true});
+      writeFileSync(join(reports,"input","prior.json"),JSON.stringify(prior));
+    }
     if (t.kind === "fixed" || t.kind === "audit") {
       const input = join(reports,"input");
       mkdirSync(input,{recursive:true});
@@ -84,7 +118,7 @@ export function run(simulate = spawnSync) {
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
     if (incompleteSegment(reports,t.kind)) return;
-    writeFileSync(join(reports,"output","done"),id);
+    writeFileSync(join(reports,"output","done"),completionIdentity(t,env.PUBLISHED_BASELINE,prior));
   }
   writeFileSync(join(state,"complete"),id);
   const dir = join(reports,"output");
@@ -188,6 +222,6 @@ function select() {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const commands = {plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task()));}};
+  const commands = {plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
   commands[process.argv[2]]();
 }

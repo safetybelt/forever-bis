@@ -44,6 +44,7 @@ type Work struct {
 }
 
 type Target struct {
+	PriorComparison    *search.PriorComparison         `json:"prior_comparison,omitempty"`
 	AlternativesPasses []search.AlternativesPassCounts `json:"alternatives_passes,omitempty"`
 	Pruning            []prune.Counts                  `json:"pruning,omitempty"`
 	Work

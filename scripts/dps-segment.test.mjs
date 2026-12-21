@@ -615,3 +615,13 @@ test("measurement settings isolate a logical run and reject unfiltered publicati
     assert.doesNotMatch(workflow,/sims-v1-/);
   }
 });
+
+test("cache job downloads the checkpoint artifact named by identify",()=>{
+  const workflow=readFileSync(".github/workflows/dps-target.yml","utf8");
+  const [target,cache]=workflow.split(/^  cache:$/m);
+  assert.match(target,/^      checkpoint: \$\{\{ steps\.name\.outputs\.checkpoint \}\}$/m);
+  const upload=target.split(/^      - /m).find(step=>step.includes("path: .build/acceptance/saved"));
+  assert.match(upload,/name: \$\{\{ fromJSON\(steps\.name\.outputs\.checkpoint\) \}\}/);
+  const download=cache.split(/^      - /m).find(step=>step.includes("uses: actions/download-artifact@"));
+  assert.match(download,/name: \$\{\{ fromJSON\(needs\.target\.outputs\.checkpoint\) \}\}/);
+});

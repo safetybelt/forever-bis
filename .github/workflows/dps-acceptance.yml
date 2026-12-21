@@ -117,11 +117,11 @@ jobs:
           ref: ${{ fromJSON(steps.context.outputs.context).revision }}
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: fromJSON(steps.context.outputs.context).publish
+        if: fromJSON(steps.context.outputs.context).mode == 'fast'
         with: {ref: "${{ fromJSON(steps.context.outputs.context).published_baseline || 'main' }}", path: .build/main, fetch-depth: 0, persist-credentials: false}
-      - name: Pin and check published baseline
+      - name: Freeze published baseline for canonical build targets
         id: published
-        if: fromJSON(steps.context.outputs.context).publish
+        if: fromJSON(steps.context.outputs.context).mode == 'fast'
         env: {RUN_CONTEXT: "${{ steps.context.outputs.context }}"}
         run: node scripts/dps-publish.mjs plan
       - name: Load fast winners for an exhaustive audit

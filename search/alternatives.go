@@ -671,6 +671,7 @@ func (e *engine) refine(finalists []contender) (loadout, []swapResult, error) {
 // Collect promotion evidence across the complete pass, including hand tables
 // that a later partner re-screen replaces. Published rows still use mean DPS.
 type promotionCheck struct {
+	prior  *Metrics
 	base   Metrics
 	best   swapResult
 	change Change
@@ -681,7 +682,7 @@ func (p *promotionCheck) consider(slot adapter.ItemSlot, g loadout, m Metrics) {
 		return
 	}
 	d := difference(m, p.base)
-	if d.DPSPct > d.ErrorPct {
+	if d.DPSPct > d.ErrorPct && (p.prior == nil || !promotes(*p.prior, m)) {
 		p.best = swapResult{slot, contender{g, m.DPS.Mean}}
 		p.change = d
 	}
@@ -702,8 +703,8 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 		if err != nil {
 			return loadout{}, nil, err
 		}
-		promotion := promotionCheck{base: base.metrics}
-		adapter.SimulationStage("alternatives")
+		promotion := promotionCheck{base: base.metrics, prior: e.prior}
+		e.refinementStage("alternatives")
 		swaps, err := e.alternatives(winner, &promotion)
 		if err != nil {
 			return loadout{}, nil, err
@@ -1088,6 +1089,8 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 		return WithoutBonus{}, err
 	}
 	constrained := *e
+	// A constrained set competes only against other sets without this bonus.
+	constrained.prior, constrained.priorStats = nil, nil
 	constrained.limit = limit
 	constrained.openingScreen = nil
 	constrained.effects = nil

@@ -55,9 +55,17 @@ func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error
 }
 
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode) (*buildRun, error) {
+	return searchBuildWithPrior(s, b, race, full, pc, rc, sims, mode, nil)
+}
+
+func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode, input *priorInput) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	prior, err := run.resolvePrior(input)
+	if err != nil {
+		return nil, err
+	}
 	run.openingPolicy = s.Policy
 	if run.openingPolicy == nil {
 		run.openingPolicy = s.OpeningPolicy
@@ -102,6 +110,12 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 			finalists = append([]contender{{preset, m.metrics.DPS.Mean}}, finalists...)
 		}
 	}
+	if prior != nil {
+		finalists, err = run.challengePrior(*prior, finalists)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if mode == challengerGearSearch {
 		run.refineFinalists = &finalists
 	}
@@ -109,6 +123,9 @@ func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, ful
 	run.refineFinalists = nil
 	if err != nil {
 		return nil, err
+	}
+	if !run.meetsPrior(run.measured[g].metrics) {
+		return nil, fmt.Errorf("%s: final winner loses to eligible published prior", run.id)
 	}
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
@@ -121,7 +138,7 @@ func (e *engine) refineBuildTarget(mode buildSearchMode, finalists []contender) 
 		winner, err := e.fastRefine(finalists[0].gear)
 		return winner, nil, err
 	}
-	adapter.SimulationStage("alternatives")
+	e.refinementStage("alternatives")
 	return e.refine(finalists)
 }
 
@@ -148,14 +165,24 @@ func RefreshDPS(s config.Scenario, b config.TalentBuild, race adapter.Race, incu
 // share the winning items and talents, and the strongest significant challenger
 // gets one additional full gear search.
 func DPS(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking) (*Result, error) {
-	return dps(s, full, pc, rc, liveSimulations{})
+	return DPSFromPublication(s, full, pc, rc, "")
 }
 
-func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims buildSimulations) (*Result, error) {
+// DPSFromPublication searches all builds using the canonical gear in the given
+// results directory. An empty directory name selects a search without a prior.
+func DPSFromPublication(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, publication string) (*Result, error) {
+	return dps(s, full, pc, rc, liveSimulations{}, publication)
+}
+
+func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking, sims buildSimulations, publication string) (*Result, error) {
 	if s.Role != config.DPS || len(s.Builds) == 0 || !slices.Contains(s.EligibleRaces, s.DefaultRace) {
 		return nil, fmt.Errorf("%s: expected a DPS scenario with builds and an eligible default race", s.Spec)
 	}
 	if err := rc.Validate(); err != nil {
+		return nil, err
+	}
+	priors, err := publicationPriors(publication, s)
+	if err != nil {
 		return nil, err
 	}
 	all := indexPool(full)
@@ -163,7 +190,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	searches := make([]*buildRun, len(s.Builds))
 	bestIndex := 0
 	for i, b := range s.Builds {
-		run, err := searchBuild(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch)
+		run, err := searchBuildWithPrior(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch, priors[b.ID])
 		if err != nil {
 			return nil, err
 		}

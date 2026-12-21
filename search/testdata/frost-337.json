@@ -1,0 +1,38 @@
+{
+  "prior": [
+    {"slot": "ItemSlotHead", "id": 280455, "enchant": 2544},
+    {"slot": "ItemSlotNeck", "id": 278546, "enchant": 8218},
+    {"slot": "ItemSlotShoulder", "id": 280454, "enchant": 2488},
+    {"slot": "ItemSlotBack", "id": 17078, "enchant": 804},
+    {"slot": "ItemSlotChest", "id": 280450, "enchant": 8492},
+    {"slot": "ItemSlotWrist", "id": 19595, "enchant": 7665},
+    {"slot": "ItemSlotHands", "id": 280451, "enchant": 8492},
+    {"slot": "ItemSlotWaist", "id": 18405, "enchant": 0},
+    {"slot": "ItemSlotLegs", "id": 280453, "enchant": 2544},
+    {"slot": "ItemSlotFeet", "id": 278501, "enchant": 8492},
+    {"slot": "ItemSlotFinger1", "id": 278981, "enchant": 0},
+    {"slot": "ItemSlotFinger2", "id": 275982, "enchant": 0},
+    {"slot": "ItemSlotTrinket1", "id": 270276, "enchant": 0},
+    {"slot": "ItemSlotTrinket2", "id": 270225, "enchant": 0},
+    {"slot": "ItemSlotMainHand", "id": 228166, "enchant": 7662},
+    {"slot": "ItemSlotRanged", "id": 278226, "enchant": 0}
+  ],
+  "searched": [
+    {"slot": "ItemSlotHead", "id": 226935, "enchant": 2544},
+    {"slot": "ItemSlotNeck", "id": 278495, "enchant": 8218},
+    {"slot": "ItemSlotShoulder", "id": 226936, "enchant": 2488},
+    {"slot": "ItemSlotBack", "id": 278270, "enchant": 804},
+    {"slot": "ItemSlotChest", "id": 14152, "enchant": 8492},
+    {"slot": "ItemSlotWrist", "id": 226929, "enchant": 7665},
+    {"slot": "ItemSlotHands", "id": 226930, "enchant": 8492},
+    {"slot": "ItemSlotWaist", "id": 18405, "enchant": 0},
+    {"slot": "ItemSlotLegs", "id": 226933, "enchant": 2544},
+    {"slot": "ItemSlotFeet", "id": 226931, "enchant": 8492},
+    {"slot": "ItemSlotFinger1", "id": 278981, "enchant": 0},
+    {"slot": "ItemSlotFinger2", "id": 275982, "enchant": 0},
+    {"slot": "ItemSlotTrinket1", "id": 270225, "enchant": 0},
+    {"slot": "ItemSlotTrinket2", "id": 270276, "enchant": 0},
+    {"slot": "ItemSlotMainHand", "id": 228166, "enchant": 7662},
+    {"slot": "ItemSlotRanged", "id": 278226, "enchant": 0}
+  ]
+}

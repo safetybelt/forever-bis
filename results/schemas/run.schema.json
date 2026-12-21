@@ -87,6 +87,18 @@
           "sims_run": {"type": "integer", "minimum": 0},
           "iterations": {"type": "integer", "minimum": 0},
           "cache_hits": {"type": "integer", "minimum": 0},
+          "prior_comparison": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["compared", "measurement_hit", "promoted"],
+            "properties": {
+              "run": {"$ref": "common.schema.json#/$defs/runId"},
+              "skipped": {"type": "string"},
+              "compared": {"type": "boolean"},
+              "measurement_hit": {"type": "boolean"},
+              "promoted": {"type": "boolean"}
+            }
+          },
           "alternatives_passes": {
             "type": "array",
             "items": {

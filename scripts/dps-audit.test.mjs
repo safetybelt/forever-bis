@@ -70,3 +70,54 @@ test("a spec with no matching historical builds contributes zero misses to the r
     assert.equal(pr.draft,false);
   }
 });
+
+test("resuming a build reuses only the same frozen run and exact per-build gear", t=>{
+  const dir=mkdtempSync(join(tmpdir(),"prior-build-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  function put(path,value) {
+    mkdirSync(join(dir,path,".."),{recursive:true});
+    writeFileSync(join(dir,path),JSON.stringify(value));
+  }
+  const results=".build/main/results/";
+  const list=results+"specs/mage/dps.json";
+  const task={kind:"build",spec:"mage",build:"frost"};
+  put("config/scenarios/mage.json",{builds:[{id:"fire"},{id:"frost"}]});
+  cpSync("config/settings.json",join(dir,"config/settings.json"));
+  mkdirSync(join(dir,".build/acceptance/state"),{recursive:true});
+  const target=new URL("./dps-target.mjs",import.meta.url).href;
+  const fixture=`
+    import {run} from ${JSON.stringify(target)};
+    import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
+    let input="reused";
+    run(()=>{
+      const base=".build/acceptance/reports";
+      input=JSON.parse(readFileSync(base+"/input/prior.json"));
+      mkdirSync(base+"/output",{recursive:true});
+      writeFileSync(base+"/output/snapshot.json","{}");
+      return {status:0};
+    });
+    console.log(JSON.stringify(input));
+  `;
+  function resume() {
+    return JSON.parse(execFileSync(process.execPath,["--input-type=module","-e",fixture],{cwd:dir,env:{
+      ...process.env,PUBLISH:"true",MINUTES:"15",SEGMENT_STARTED_MS:String(Date.now()),PUBLISHED_BASELINE:"frozen",
+      GITHUB_OUTPUT:join(dir,"outputs"),TASK:JSON.stringify(task)
+    }}));
+  }
+  const gear=[{id:7,slot:"ItemSlotShoulder",random_suffix_id:3,enchant:0}];
+  const published={spec:"mage",build:"fire",best:{gear:[{id:99}]},talent_comparison:[{id:"frost",screened:true,best:{gear}}]};
+  assert.deepEqual(resume(),{run:null,gear:null});
+  put(results+"run.json",{run_id:"1"});
+  put(list,published);
+  assert.deepEqual(resume(),{run:"1",gear});
+  assert.equal(resume(),"reused");
+  gear[0].enchant=4;
+  put(list,published);
+  assert.deepEqual(resume(),{run:"1",gear});
+  put(results+"run.json",{run_id:"2"});
+  assert.deepEqual(resume(),{run:"2",gear});
+  put(list,{...published,talent_comparison:[]});
+  assert.deepEqual(resume(),{run:"2",gear:null});
+  put(list,{...published,build:"frost",best:{gear},talent_comparison:[]});
+  assert.deepEqual(resume(),{run:"2",gear});
+});

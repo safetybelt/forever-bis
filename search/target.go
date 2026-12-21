@@ -31,6 +31,7 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	Prior              *PriorComparison                    `json:"prior_comparison,omitempty"`
 	BestPair           *adapter.EquipmentSpec              `json:"best_pair,omitempty"`
 	OpeningPair        *adapter.EquipmentSpec              `json:"opening_pair,omitempty"`
 	AlternativesPasses []AlternativesPassCounts            `json:"alternatives_passes,omitempty"`
@@ -59,7 +60,7 @@ type targetSnapshot struct {
 }
 
 func snapshotBuild(s config.Scenario, r *buildRun) targetSnapshot {
-	out := targetSnapshot{AlternativesPasses: r.passCounts, StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
+	out := targetSnapshot{Prior: r.priorStats, AlternativesPasses: r.passCounts, StatWeights: r.report.StatWeights, Fight: canonicalFight(s), Spec: s.Spec, Build: r.report.Build, Race: r.base.Player.Race, Metrics: r.report.Best.Metrics, Bonuses: r.report.Best.Bonuses,
 		Gear: r.best.equipment(), Weights: r.weights, Candidates: map[adapter.ItemSlot][]pool.ItemKey{}}
 	if r.bestPair[adapter.OffHand].ID != 0 {
 		out.BestPair = r.bestPair.equipment()
@@ -204,7 +205,14 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	}
 	fingerprint = fmt.Sprintf("%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "build" {
-		run, err = searchBuild(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch)
+		var prior *priorInput
+		if s.Policy != nil {
+			err := readTarget(filepath.Join(dir, "input"), "prior.json", &prior)
+			if err != nil && !errors.Is(err, os.ErrNotExist) {
+				return err
+			}
+		}
+		run, err = searchBuildWithPrior(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch, prior)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {

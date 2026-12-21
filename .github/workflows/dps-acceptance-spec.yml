@@ -14,6 +14,7 @@ on:
         type: string
 
 env:
+  PUBLISHED_BASELINE: ${{ fromJSON(inputs.context).published_baseline }}
   CACHE_NAMESPACE: ${{ fromJSON(inputs.context).cache_namespace }}
   RELEVANCE_FILTERS: ${{ fromJSON(inputs.context).relevance_filters }}
   SEARCH_MODE: ${{ fromJSON(inputs.context).mode || 'fast' }}
@@ -42,6 +43,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: env.PUBLISHED_BASELINE != ''
+        with:
+          ref: ${{ env.PUBLISHED_BASELINE }}
+          path: .build/main
+          sparse-checkout: results/specs/${{ env.SPEC }}
           persist-credentials: false
       - id: state
         env:
