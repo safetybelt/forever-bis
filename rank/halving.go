@@ -155,8 +155,8 @@ func objective(metrics adapter.RankMetrics, metric Metric) adapter.Estimate {
 func (c Constraints) passes(metrics adapter.RankMetrics, final bool) bool {
 	tps, tmi := metrics.TPS.Mean, metrics.TMI.Mean
 	// Keep early candidates whose confidence interval still reaches the bound.
-	// Final eligibility uses the measured means.
-	if !final {
+	// A screening call also defers hard eligibility to its caller's final measurement.
+	if !final || c.ScreenOnly {
 		tps += metrics.TPS.Error95
 		tmi -= metrics.TMI.Error95
 	}

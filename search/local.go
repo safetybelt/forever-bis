@@ -234,6 +234,11 @@ func (e *engine) confirmSwap(start, best loadout) (loadout, error) {
 	if _, err := e.measure(best); err != nil {
 		return start, err
 	}
+	// A confirmed enchant on the incumbent's item will be skipped by
+	// the slot screen. Compare it with the final challenger winner too.
+	if e.refineFinalists != nil {
+		*e.refineFinalists = append(*e.refineFinalists, contender{best, e.measured[best].metrics.DPS.Mean})
+	}
 	if e.beats(best, start) && e.meetsPrior(e.measured[best].metrics) {
 		return best, nil
 	}
@@ -249,11 +254,6 @@ func (e *engine) firstConfirmedSwap(start loadout, rows []contender) (loadout, e
 		next, err := e.confirmSwap(start, row.gear)
 		if err != nil {
 			return next, err
-		}
-		// A confirmed enchant on the incumbent's item will be skipped by
-		// the slot screen. Compare it with the final challenger winner too.
-		if e.refineFinalists != nil {
-			*e.refineFinalists = append(*e.refineFinalists, contender{row.gear, e.measured[row.gear].metrics.DPS.Mean})
 		}
 		if next != start {
 			return next, nil

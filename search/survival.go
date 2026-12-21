@@ -67,6 +67,7 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 			}
 			constraints := rank.Constraints{}
 			if qualifying {
+				constraints.ScreenOnly = e.refineFinalists != nil
 				constraints.MinTPS, constraints.MaxTMI = s.evidence.TPSMin, s.evidence.TMIMax
 				constraints.Eligible = func(g *adapter.EquipmentSpec) (bool, error) { return s.immune(withGear(e.base, fromProto(g), pair)) }
 			}
@@ -87,7 +88,9 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 		return out[:min(len(out), int(width))], nil
 	}
 	eligible, err := rankGroups(true, cfg.Finalists)
-	if err != nil || len(eligible) == int(cfg.Finalists) {
+	// Refinement ranks only candidates that could qualify at final precision.
+	// Gear expansion can also keep provisional candidates for a later upgrade.
+	if err != nil || e.refineFinalists != nil || len(eligible) == int(cfg.Finalists) {
 		return eligible, err
 	}
 	for _, row := range eligible {
@@ -200,6 +203,9 @@ func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error)
 	}
 	a, b := e.measured[start].metrics, e.measured[best].metrics
 	incumbent, challenger := s.score(a.TPS, *a.TMI), s.score(b.TPS, *b.TMI)
+	if e.refineFinalists != nil {
+		*e.refineFinalists = append(*e.refineFinalists, contender{best, challenger.Mean})
+	}
 	if challenger.Mean-incumbent.Mean > math.Hypot(challenger.Error95, incumbent.Error95) {
 		return best, nil
 	}
@@ -260,21 +266,26 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 	slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	winner := finalists[0].gear
 	if s.metric() == rank.TPS && e.policy != nil {
-		refined, err := e.refineThreatEnchants(winner)
+		refiner := *e
+		refiner.refineFinalists = &finalists
+		refined, err := refiner.refineThreatEnchants(winner)
 		if err != nil {
 			return BuildSearch{}, loadout{}, err
 		}
-		if refined != winner {
-			winner = refined
-			finalists = append([]contender{{winner, e.measured[winner].metrics.TPS.Mean}}, finalists...)
-		}
+		winner = refined
+		slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	}
 	bestMetrics := e.measured[winner].metrics
-	bestError := s.score(bestMetrics.TPS, *bestMetrics.TMI).Error95
+	best := s.score(bestMetrics.TPS, *bestMetrics.TMI)
 	result := BuildSearch{Build: build, Race: e.base.Player.Race.String()}
-	for i, row := range finalists {
+	clear(seen)
+	for _, row := range finalists {
+		if seen[row.gear] {
+			continue
+		}
+		seen[row.gear] = true
 		m := e.measured[row.gear]
-		if i > 0 && finalists[0].score-row.score > math.Hypot(s.score(m.metrics.TPS, *m.metrics.TMI).Error95, bestError) {
+		if math.Abs(best.Mean-row.score) > math.Hypot(s.score(m.metrics.TPS, *m.metrics.TMI).Error95, best.Error95) {
 			continue
 		}
 		_, sets, err := adapter.GearDetails(withGear(e.base, row.gear, m.pair))
@@ -289,7 +300,7 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 		}
 		evidence := s.evidence
 		set.Constraints = &evidence
-		if i == 0 {
+		if row.gear == winner {
 			result.Best = set
 		} else {
 			set.Constraints.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(set.WowsimsLink)))

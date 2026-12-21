@@ -1,8 +1,11 @@
 package search
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -272,13 +275,21 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 		if variant == "proc descent" && g[0].ID == 12587 {
 			m.TPS.Mean = 230
 		}
+		if precision != ranking.TargetErrorPct {
+			switch variant {
+			case "proc borderline", "proc borderline misses":
+				m.TMI.Mean = 23.001
+			case "proc outside interval":
+				m.TMI.Mean = 23.02
+			}
+		}
 		if precision == ranking.TargetErrorPct {
 			checked = true
 			if g != fromProto(settings.Player.Equipment) {
 				t.Fatal("confirmed proc on a different setup")
 			}
 			switch variant {
-			case "proc over ceiling":
+			case "proc over ceiling", "proc borderline misses":
 				m.TMI.Mean = 23.001
 			case "proc within error":
 				m.TPS.Mean = 205.05
@@ -287,8 +298,8 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 		return m, err
 	}
 	t.Cleanup(func() {
-		if !checked {
-			t.Error("winner proc never checked")
+		if checked != (variant != "proc outside interval") {
+			t.Errorf("%s: checked proc at confirmation = %t", variant, checked)
 		}
 	})
 }
@@ -300,6 +311,9 @@ func TestThreatWinnerProcEnchant(t *testing.T) {
 		tps, tmi      float64
 	}{
 		{"proc eligible", 12427, 1900, 225, 23},
+		{"proc borderline", 12427, 1900, 225, 23},
+		{"proc borderline misses", 12427, 0, 205, 23},
+		{"proc outside interval", 12427, 0, 205, 23},
 		{"proc over ceiling", 12427, 0, 205, 23},
 		{"proc vulnerable", 12427, 0, 205, 23},
 		{"proc within error", 12427, 0, 205, 23},
@@ -316,6 +330,28 @@ func TestThreatWinnerProcEnchant(t *testing.T) {
 			}
 			if g[0].ID != tc.helm || g[adapter.MainHand].ID != 871 || g[adapter.MainHand].enchant != tc.enchant || r.Best.Metrics.TPS.Mean != tc.tps || r.Best.Metrics.TMI.Mean != tc.tmi || !r.Best.Constraints.CritImmune || *r.Best.Constraints.TMIMax != 23 {
 				t.Fatalf("unexpected final setup %+v", r.Best)
+			}
+			procTies := 0
+			seen := map[loadout]bool{g: true}
+			for _, tie := range r.Ties {
+				gear, err := loadoutFromSet(tie)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if seen[gear] || math.Abs(tie.Metrics.TPS.Mean-r.Best.Metrics.TPS.Mean) > math.Hypot(tie.Metrics.TPS.Error95, r.Best.Metrics.TPS.Error95) {
+					t.Fatalf("duplicate or out-of-margin tie %+v", tie)
+				}
+				seen[gear] = true
+				if gear[adapter.MainHand].enchant != 1900 {
+					continue
+				}
+				procTies++
+				if tc.name != "proc within error" || gear[0].ID != 12427 || gear[adapter.MainHand].ID != 871 || tie.Metrics.TPS.Mean != 205.05 || tie.Metrics.TMI.Mean != 23 || !tie.Constraints.CritImmune || *tie.Constraints.TMIMax != 23 || *tie.Metrics.ChanceOfDeath != .04 || tie.Constraints.SetupSHA256 != fmt.Sprintf("%x", sha256.Sum256([]byte(tie.WowsimsLink))) {
+					t.Fatalf("unexpected proc tie %+v", tie)
+				}
+			}
+			if tc.name == "proc within error" && procTies != 1 {
+				t.Fatalf("want exactly one confirmed Crusader tie, got %d", procTies)
 			}
 		})
 	}
