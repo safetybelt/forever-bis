@@ -1,5 +1,6 @@
 import {
   buildPath,
+  buildRowId,
   raceKey,
   badge,
   decimal,
@@ -83,7 +84,7 @@ export function talentComparison(r, objective, published, list) {
         r.talent_comparison,
         (
           b,
-        ) => `<tr${b.id === r.build ? ' aria-current="page"' : ""}><th scope="row" data-build-link>${buildPath(published, list, b) ? link(buildPath(published, list, b), b.name) : escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
+        ) => `<tr id="${escapeHtml(buildRowId(b.id))}"${b.id === r.build ? ' aria-current="page"' : ""}><th scope="row" data-build-link>${buildPath(published, list, b) ? link(buildPath(published, list, b), b.name) : escapeHtml(b.name)}<small>${escapeHtml(b.purpose)}</small>${b.screened ? "Screened · shorter gear search" : ""}</th>
     <td>${points(b.talents)}</td><td>${metrics(b.best.metrics, objective)}</td><td>${change(b.change, objective)}</td>
     ${mana ? `<td>${number(b.best.metrics.mana_left)}</td><td>${number(b.best.metrics.seconds_oom)} s</td>` : ""}<td>${simLink(b.best)}</td></tr>`,
       ),

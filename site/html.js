@@ -87,6 +87,8 @@ export function listPath(spec, list = "dps", build) {
   return build ? base + "builds/" + encodeURIComponent(build) + "/" : base;
 }
 
+export const buildRowId = (id) => "build-" + id;
+
 export function buildPath(result, list, build) {
   if (build.id === result.build) return listPath(result.spec, list);
   return build.race_comparison ? listPath(result.spec, list, build.id) : "";

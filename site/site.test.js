@@ -885,3 +885,44 @@ test("A 210-second canonical fight builds its alias and labels both fixed views"
     /duration must be positive/,
   );
 });
+test("Standalone Mage tier chips open the ranked build in the generated site", async (t) => {
+  const root = scratch(t);
+  const results = join(root, "results");
+  const output = join(root, "dist");
+  cpSync(fixture("dps-only"), results, { recursive: true });
+  const magePath = join(results, "specs/mage/dps.json");
+  const mage = json(magePath);
+  for (const build of mage.talent_comparison) delete build.race_comparison;
+  writeFileSync(magePath, JSON.stringify(mage));
+  const tierPath = join(results, "tierlist.json");
+  const tiers = json(tierPath);
+  const routes = [
+    "",
+    ...[tiers.dps, ...tiers.fixed_dps].map((view) => "duration/" + view.duration_seconds),
+  ];
+  for (const view of [tiers.dps, ...tiers.fixed_dps]) {
+    for (const entry of view.entries) {
+      if (entry.spec === "mage" && !entry.published_build) entry.race = entry.searched_race;
+    }
+  }
+  writeFileSync(tierPath, JSON.stringify(tiers));
+  await build({ results, output, iconSource: fixtureIcons });
+  for (const route of routes) {
+    const { document } = parseHTML(read(join(output, route, "index.html")));
+    const chips = Array.from(document.querySelectorAll("a.chip")).filter(
+      (chip) => chip.querySelector(".spec").textContent === "Mage",
+    );
+    assert.equal(chips.length, 3);
+    for (const name of ["Arcane", "Frost", "Fire"]) {
+      const chip = chips.find((chip) => chip.textContent.includes(name));
+      assert.ok(chip, route + " missing " + name);
+      const url = new URL(chip.getAttribute("href"), "https://fixture.test");
+      const dest = parseHTML(read(join(output, url.pathname, "index.html"))).document;
+      const row =
+        name === "Arcane"
+          ? dest.querySelector('tr[aria-current="page"]')
+          : dest.getElementById(url.hash.slice(1));
+      assert.equal(row?.querySelector("th")?.firstChild.textContent, name);
+    }
+  }
+});
