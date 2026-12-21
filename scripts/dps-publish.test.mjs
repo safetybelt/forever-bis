@@ -111,14 +111,17 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
   assert.throws(()=>plan(["mage"]),/Dispatch the subset from main/);
 });
 
-test("results PR attributes canonical build DPS to the ranked race", () => {
+test("results PR summarizes the first ranked row for each spec", () => {
   const fixture = "site/fixtures/with-tanks";
   const mage = JSON.parse(readFileSync(join(fixture,"specs/mage/dps.json")));
   const tiers = JSON.parse(readFileSync(join(fixture,"tierlist.json"))).dps.entries;
-  const summary = rows => resultsPullRequest({specs:{mage:{}},wall_seconds:0,runner_seconds:0},
-    {segments:[],continuation:0},{mage},rows,[],{},"owner/repo").body;
+  const summary = (rows, featured = mage) => resultsPullRequest({specs:{mage:{}},wall_seconds:0,runner_seconds:0},
+    {segments:[],continuation:0},{mage:featured},rows,[],{},"owner/repo").body;
   assert.equal(mage.race,"RaceHuman");
-  assert.match(summary(tiers),/\| mage \| arcane \| RaceTroll \| 104\.00 ± 0\.50 \| A \| 4 \| Fresh \|/);
+  const rankedMage = "| mage | arcane | RaceTroll | 104.00 ± 0.50 | A | 4 | Fresh |";
+  for (const featured of [mage, {...mage, build:"frost"}]) {
+    assert.deepEqual(summary(tiers,featured).split("\n").filter(line=>line.startsWith("| mage |")), [rankedMage]);
+  }
   const legacy = [{spec:"mage",value:100,error_95:0.5,tier:"A",rank:4}];
   assert.match(summary(legacy),/\| mage \| arcane \| RaceHuman \| 100\.00 ± 0\.50/);
 });
