@@ -65,7 +65,10 @@ func writeGap(dir string, task Target, e *engine, c *config.Catalog, policy *con
 	if err != nil {
 		return err
 	}
-	gap, margin := pairedDifference(fast.Iterations, reference.Iterations)
+	comparison := pairedDifference(fast.Iterations, reference.Iterations)
+	if comparison.absolute {
+		return fmt.Errorf("exhaustive percentage gap is undefined on a zero-DPS reference prefix (gain %g +/- %g DPS)", comparison.gap, comparison.margin)
+	}
 	n := min(len(fast.Iterations), len(reference.Iterations))
 	mean := func(v []float64) float64 {
 		var sum float64
@@ -74,7 +77,7 @@ func writeGap(dir string, task Target, e *engine, c *config.Catalog, policy *con
 		}
 		return sum / float64(n)
 	}
-	return saveTarget(dir, "gap.json", map[string]any{"spec": task.Spec, "build": task.Build, "race": e.base.Player.Race.String(), "kind": task.Kind, "bonus": task.Bonus, "seed_scenario": e.id, "precision_pct": rc.TargetErrorPct, "samples": n, "fast_dps": mean(fast.Iterations), "reference_dps": mean(reference.Iterations), "gap_pct": gap, "margin_pct": margin, "screened": screened, "policy": policy, "pruning": c.Pruning, "ranking": c.Ranking})
+	return saveTarget(dir, "gap.json", map[string]any{"spec": task.Spec, "build": task.Build, "race": e.base.Player.Race.String(), "kind": task.Kind, "bonus": task.Bonus, "seed_scenario": e.id, "precision_pct": rc.TargetErrorPct, "samples": n, "fast_dps": mean(fast.Iterations), "reference_dps": mean(reference.Iterations), "gap_pct": comparison.gap, "margin_pct": comparison.margin, "screened": screened, "policy": policy, "pruning": c.Pruning, "ranking": c.Ranking})
 }
 
 func TestExhaustiveGapDirection(t *testing.T) {

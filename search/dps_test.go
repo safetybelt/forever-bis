@@ -184,6 +184,24 @@ func TestZeroDPSBaselineComparison(t *testing.T) {
 	}
 }
 
+func TestPairedZeroBaselinePrefix(t *testing.T) {
+	base := Metrics{scenario: "fixture", iterations: []float64{0, 0, 6}, DPS: adapter.Estimate{Mean: 2}}
+	candidate := Metrics{scenario: base.scenario, iterations: []float64{4, 4}, DPS: adapter.Estimate{Mean: 4}}
+	change := difference(candidate, base)
+	data, err := json.Marshal(change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var loaded Change
+	if err := json.Unmarshal(data, &loaded); err != nil {
+		t.Fatal(err)
+	}
+	d := compareDPS(candidate, base)
+	if !d.absolute || d.gap != 4 || d.margin != 0 || loaded.Tie || loaded.DPSPct != 0 || loaded.ErrorPct != 0 || !promotes(candidate, base) {
+		t.Fatalf("paired comparison %+v, serialized %s", d, data)
+	}
+}
+
 func TestDifferenceUsesCommonSeeds(t *testing.T) {
 	base := Metrics{DPS: adapter.Estimate{Mean: 100, Error95: 20}, scenario: "mage/fire", iterations: []float64{80, 100, 120}}
 	if c := difference(base, base); c.ErrorPct != 0 || c.DPSPct != 0 || !c.Tie {

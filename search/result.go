@@ -31,20 +31,14 @@ type dpsComparison struct {
 }
 
 func compareDPS(m, base Metrics) dpsComparison {
-	paired := m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2
+	if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
+		return pairedDifference(m.iterations, base.iterations)
+	}
 	if base.DPS.Mean == 0 {
-		gap, margin := m.DPS.Mean-base.DPS.Mean, math.Hypot(m.DPS.Error95, base.DPS.Error95)
-		if paired {
-			gain := pairedGain(m.iterations, base.iterations)
-			gap, margin = gain.Mean, gain.Error95
-		}
-		return dpsComparison{gap, margin, true}
+		return dpsComparison{m.DPS.Mean - base.DPS.Mean, math.Hypot(m.DPS.Error95, base.DPS.Error95), true}
 	}
 	ratio := m.DPS.Mean / base.DPS.Mean
 	gap, margin := 100*(ratio-1), 100*math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95)/base.DPS.Mean
-	if paired {
-		gap, margin = pairedDifference(m.iterations, base.iterations)
-	}
 	return dpsComparison{gap, margin, false}
 }
 
@@ -79,12 +73,16 @@ func formatChange(m, base Metrics, d dpsComparison) Change {
 
 // Adaptive precision can stop at different iterations. Compare the ratio of
 // means on the shared seed prefix, with its paired delta-method half-width.
-func pairedDifference(a, b []float64) (float64, float64) {
+func pairedDifference(a, b []float64) dpsComparison {
 	n := min(len(a), len(b))
 	var sumA, sumB float64
 	for i := range n {
 		sumA += a[i]
 		sumB += b[i]
+	}
+	if sumB == 0 {
+		gain := pairedGain(a, b)
+		return dpsComparison{gain.Mean, gain.Error95, true}
 	}
 	ratio := sumA / sumB
 	var squares float64
@@ -93,7 +91,7 @@ func pairedDifference(a, b []float64) (float64, float64) {
 		squares += residual * residual
 	}
 	errorPct := 196 * math.Sqrt(squares*float64(n)/float64(n-1)) / sumB
-	return 100 * (ratio - 1), errorPct
+	return dpsComparison{100 * (ratio - 1), errorPct, false}
 }
 
 func percentChange(value, baseline float64) *float64 {

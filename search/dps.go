@@ -310,8 +310,8 @@ func (winner *buildRun) compareRaces(s config.Scenario, pc config.Pruning) ([]Ra
 			}
 		}
 		races = append(races, r)
-		if d.gap > d.margin && d.gap > highest {
-			bestRace, highest = race, d.gap
+		if d.gap > d.margin && set.Metrics.DPS.Mean > highest {
+			bestRace, highest = race, set.Metrics.DPS.Mean
 			challenger = gear
 		}
 	}
