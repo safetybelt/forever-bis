@@ -5,6 +5,7 @@ import (
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/rank"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -158,6 +159,17 @@ func TestTankChallengerPublishedBaseline(t *testing.T) {
 	_, r := TankRaceFixture(t, TankThreatTarget, "published baseline")
 	if r.Best.Metrics.TPS.Mean != 160 || r.Races[0].Gear.Metrics.TPS.Mean != 165 || r.Races[1].Gear.Metrics.TPS.Mean != 164 || r.OtherRace == nil || r.OtherRace.Race != "RaceHuman" {
 		t.Fatal("164 TPS must trigger the Human search against the published 160 TPS winner")
+	}
+	human := r.Races[1].Change
+	if human.TPSPct == nil {
+		t.Fatal("Human row omitted TPS change")
+	}
+	if math.Abs(*human.TPSPct-2.5) > 1e-12 {
+		t.Fatalf("Human TPS change = %g%%, want +2.50%%", *human.TPSPct)
+	}
+	wantMargin := 100 * math.Hypot(1, .5) / 160
+	if human.ErrorPct != wantMargin || human.Tie {
+		t.Fatalf("Human margin = %g%%, tie = %t; want %g%% and a significant gain", human.ErrorPct, human.Tie, wantMargin)
 	}
 }
 

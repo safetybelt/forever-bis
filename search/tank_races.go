@@ -110,13 +110,15 @@ func compareTankRaces(cfg *config.Catalog, s config.Scenario, all *catalog, r *R
 				challenger, start, highest = e, equipped, score.Mean
 			}
 			bindEvidence(&set)
-			row := RaceResult{Race: race.String(), Gear: set, Change: target.change(set, baseline)}
+			changeFromBiS := target.change(set, r.Best)
+			row := RaceResult{Race: race.String(), Gear: set}
 			row.Unavailable = all.unavailableItems(s, race, equipped)
 			if published {
+				row.Change = changeFromBiS
 				r.Races = append(r.Races, row)
 			} else {
-				change := target.change(set, r.Best)
-				row.ChangeFromBiS = &change
+				row.Change = target.change(set, baseline)
+				row.ChangeFromBiS = &changeFromBiS
 				parent.Races = append(parent.Races, row)
 			}
 		}
