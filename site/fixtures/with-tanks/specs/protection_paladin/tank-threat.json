@@ -158,6 +158,201 @@
         "seconds_oom_delta": 0
       },
       "unavailable_items": null
+    },
+    {
+      "race": "RaceDwarf",
+      "set": {
+        "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01IFV0Yx+c583Gfee7r63jwfdVDyPVWcpXu7cwMQ+ZmRldFEVNEi2hxhTLvTrIgWnmjyCIKXAS2uJq2CKGvW4uShBBMlNxZi8AyKWjRQog+ljFzvUXRsvpt5pz/c37PzDxwaAOCBY2QggzkoQ/6YRBgCGAM4AYAx7jKOkCc05BZTBikYdLS0sJ6UsgsXauVizvDS+MwCfrFwquJ2hU4U+iuSBDAFGvOSs+Vji0d13Y9aXuunfWk47pSSkfaq2yVUT1h3Pb+PKSRDNKyjhygBjJFgvSMjtNhmgjJyNodOS8qkEAyMgYulSBtUoL0rJ3zBrgmWKfCSVS63S4Bd4Sk1vZNqHFzEtZD8V+ZcWTcHE9UE3VKU2Jn+HTIXWHTZr6R/m+vR5WbU7E3NwpCn2EMVTJfGNUk+ooEzo0C9xB+pc2WftaiJNIQZ0vA/xGVX9Hx0QTwnNhCKdFMNekkmasYHX9YDKmmDEQavh7ew5mlx+c1vLXw3dZweGkXT4rKvBCXw28bAxfCRvUduwJfGBRVJaY+uKBuNaOVIotBXduhyzMfM2/8RqPFjfnst+3edr4r/3bMtz9louqKv6a+ZGXQiJGSvqNW5MHeoC56KkouaLo6EjHvt/TGPPedopry2x8z5S/zfu+D5rMNJ4Lq/o/SevOH91xf9Lqq69/F9micrcv3gvXOGOShf/IDnEru6ykcTu3vOXb0yPEhgBFo0g78my1P+3dh8WnEmn+QAcs/K0Ins6BbIFisctEldEAAOyCEPPRBP5zUvw4AXmSXnA==",
+        "gear": [
+          {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "identical": [],
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 172,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 43,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.003,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "c26e520db6fb4f70159b3a8c0451a46a2472ed1b94e4105bf6ec3bb6e3e0201e",
+          "crit_immune": true,
+          "tmi_max": 46,
+          "tmi_margin_pct": 15
+        }
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.4419417382415922,
+        "tie_with_bis": false,
+        "tps_pct": 7.499999999999996,
+        "tmi_pct": 7.499999999999996,
+        "chance_of_death_delta": 0.001,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": null
+    },
+    {
+      "race": "RaceUndead",
+      "set": {
+        "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01IFV0Yx+c583Gfee7r63jwfdVDyPVWcpXu7cwMQ+ZmRldFEVNEi2hxhTLvTrIgWnmjyCIKXAS2uJq2CKGvW4uShBBMlNxZi8AyKWjRQog+ljFzvUXRsvpt5pz/c37PzDxwaAOCBY2QggzkoQ/6YRBgCGAM4AYAx7jKOkCc09C0mDBIw6SlpYX1pJBZulYrF3eGl8ZhEvSLhVcTtStwptBdkSCAKdaclZ4rHVs6ru160vZcO+tJx3WllI60V9kqo3rCuO39eUgjGaRlHTlADWSKBOkZHafDNBGSkbU7cl5UIIFkZAxcKkHapATpWTvnDXBNsE6Fk6h0u10C7ghJre2bUOPmJKyH4r8y48i4OZ6oJuqUpsTO8OmQu8KmzXwj/d9ejyo3p2JvbhSEPsMYqmS+MKpJ9BUJnBsF7iH8Spst/axFSaQhzpaA/yMqv6LjowngObGFUqKZatJJMlcxOv6wGFJNGYg0fD28hzNLj89reGvhu63h8NIunhSVeSEuh982Bi6Ejeo7dgW+MCiqSkx9cEHdakYrRRaDurZDl2c+Zt74jUaLG/PZb9u97XxX/u2Yb3/KRNUVf019ycqgESMlfUetyIO9QV30VJRc0HR1JGLeb+mNee47RTXltz9myl/m/d4HzWcbTgTV/R+l9eYP77m+6HVV17+L7dE4W5fvBeudMchD/+QHOJXc11M4nNrfc+zokeNDACPQpB34N1ue9u/C4tOINf8gA5Z/VoROZkG3QLBY5aJL6IAAdkAIeeiDfjipfx0AeWGXow==",
+        "gear": [
+          {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "identical": [],
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 100,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 160,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 40,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.002,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "7f32c0646160373c9bd9d05548c502222ff919eb7933e10ee01a552045d47cb4",
+          "crit_immune": true,
+          "tmi_max": 46,
+          "tmi_margin_pct": 15
+        }
+      },
+      "change": {
+        "dps_pct": 0,
+        "error_pct": 0.4419417382415922,
+        "tie_with_bis": true,
+        "tps_pct": 0,
+        "tmi_pct": 0,
+        "chance_of_death_delta": 0,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      },
+      "unavailable_items": [
+        {
+          "quality": "epic",
+          "icon": "inv_helmet_41",
+          "identical": [],
+          "stats": {
+            "StatStamina": 12
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 0,
+          "slot": "ItemSlotHead",
+          "id": 11,
+          "random_suffix_id": 4,
+          "suffix_name": "of the Owl",
+          "name": "Crown of the Owl",
+          "ilvl": 50,
+          "enchant": 0,
+          "sources": [
+            {
+              "category": "raid",
+              "zone": "Vault",
+              "npc": "Keeper"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ],
+          "new_item": false,
+          "unsimulated_effect": true
+        }
+      ]
     }
   ],
   "restricted_alternatives": [
@@ -495,6 +690,705 @@
         "error_pct": 0.5,
         "tie_with_bis": true,
         "tps_pct": 0,
+        "tmi_pct": 0,
+        "chance_of_death_delta": 0,
+        "mana_left_delta": 0,
+        "seconds_oom_delta": 0
+      }
+    },
+    {
+      "stat_weights": {
+        "tmi": {
+          "StatStamina": {
+            "weight": -2,
+            "error": 0.3
+          }
+        },
+        "tps": {
+          "StatStrength": {
+            "weight": 2,
+            "error": 0.2
+          }
+        }
+      },
+      "alternatives": {
+        "ItemSlotHead": []
+      },
+      "alternative_slots": {
+        "ItemSlotHead": {
+          "candidates": 2,
+          "floor_pct": -10
+        }
+      },
+      "restricted_alternatives": [
+        {
+          "slot": "ItemSlotHead",
+          "restriction": {
+            "kind": "faction",
+            "faction": "Alliance"
+          },
+          "best_without": {
+            "item": {
+              "quality": "epic",
+              "icon": "inv_helmet_41",
+              "identical": [],
+              "stats": {
+                "StatStamina": 12
+              },
+              "armor_type": "ArmorTypeCloth",
+              "enchant_spell_id": 0,
+              "slot": "ItemSlotHead",
+              "id": 22,
+              "name": "Crown",
+              "ilvl": 50,
+              "enchant": 0,
+              "sources": [
+                {
+                  "category": "raid",
+                  "zone": "Vault",
+                  "npc": "Keeper"
+                }
+              ],
+              "restrictions": [],
+              "new_item": false,
+              "unsimulated_effect": true
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 100,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tps": {
+                "Mean": 160,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tmi": {
+                "Mean": 40,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "chance_of_death": 0.002,
+              "mana_left": 100,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": 0,
+              "error_pct": 0.5,
+              "tie_with_bis": true,
+              "tps_pct": 0,
+              "tmi_pct": 0,
+              "chance_of_death_delta": 0,
+              "mana_left_delta": 0,
+              "seconds_oom_delta": 0
+            }
+          }
+        }
+      ],
+      "ties": [
+        {
+          "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01o1FoUx3NuPubkzOtreul7bS+PvumoZVqc8SYxWLtJ2pWiSBRxIS6moLWzK1ZBXHVEoYoodCHUxbS2LqTg1+hCiwUp1NJid9WFUK1FwYWLgvixlGQ6iuJS/RHIvf9zfyfJgdB/CBY0QgoykIc+6IdBgCGAMYDrABzjKusAMaShZjFhkIZJS0sL63Ehs3S1Vi7uDC+OwyToFwovJ2pX4EyhuyJBAFPsf+nJ6JJOVnqudGzpuLbrSnura2c96ayyVUb1hHHfe/OQRjJIyzpygBrIFAnSMzpOh2kiJCNrd+S8qEACycgYuFSCtEkJ0rN2zhvgmmCdCidR6XarBNwRklrbN6LGzUlYD8U/ZcaRcXM8UU3UKU2JneHTIXeFTZv4Bvq3vR5Vbk7F3twoCH2GMVTJfG5Uk+gtEjg3CtxD+Jk2W/pRi5JIQ5wtAf9LVD5Fx4cTwHNiM6VEM9Wkk2SuYnT8QTGkmjIQafhqeA9nlh6f1/Dmwjdbw+GlXTwpKvNCXA6/bgxcCBvVt+wyfGZQVJWY+uC8usWMVoosBnVthy7NfMi89huNFjfmk9+2e9u5rvybMd/+mImqK/6a+oKVQSNGSvq2WpEHe4O66K4ouaDpykjEvN/SG/PMd4pqym9/xJQ/zLu995vPNpwIqvvfSuuN755zbdHrqq5/FdujcbYu3w3WO2OQh/7J93Aqua+ncDi1v+fY0SPHhwBGoEk78He2PO3fgcUnEWv+QQYs/7QIncyCboFgscqfLqEDAtgBIeShD/rhpP5lAC9tl9A=",
+          "gear": [
+            {
+              "quality": "epic",
+              "icon": "inv_helmet_41",
+              "identical": [],
+              "stats": {
+                "StatStamina": 12
+              },
+              "armor_type": "ArmorTypeCloth",
+              "enchant_spell_id": 0,
+              "slot": "ItemSlotHead",
+              "id": 11,
+              "random_suffix_id": 4,
+              "suffix_name": "of the Owl",
+              "name": "Crown of the Owl",
+              "ilvl": 50,
+              "enchant": 0,
+              "sources": [
+                {
+                  "category": "raid",
+                  "zone": "Vault",
+                  "npc": "Keeper"
+                }
+              ],
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Alliance"
+                }
+              ],
+              "new_item": false,
+              "unsimulated_effect": true
+            }
+          ],
+          "professions": null,
+          "metrics": {
+            "dps": {
+              "Mean": 97,
+              "Error95": 0.5,
+              "Samples": 200
+            },
+            "tps": {
+              "Mean": 155.2,
+              "Error95": 0.5,
+              "Samples": 200
+            },
+            "tmi": {
+              "Mean": 40,
+              "Error95": 0.5,
+              "Samples": 200
+            },
+            "chance_of_death": 0.002,
+            "mana_left": 100,
+            "mana_left_samples": 0,
+            "seconds_oom": 0,
+            "met_precision": true
+          },
+          "set_bonuses": null,
+          "constraints": {
+            "setup_sha256": "7993896772f2b51052b8115898e488b0ff277682b189f3e40fde72818b968b61",
+            "crit_immune": true,
+            "tmi_max": 46,
+            "tmi_margin_pct": 15
+          }
+        }
+      ],
+      "race_comparison": [
+        {
+          "change_from_bis": {
+            "dps_pct": -3.0000000000000027,
+            "error_pct": 0.4419417382415922,
+            "tie_with_bis": false,
+            "tps_pct": -3.0000000000000027,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "race": "RaceHuman",
+          "set": {
+            "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01o1FoUx3NuPubkzOtreul7bS+PvumoZVqc8SYxWLtJ2pWiSBRxIS6moLWzK1ZBXHVEoYoodCHUxbS2LqTg1+hCiwUp1NJid9WFUK1FwYWLgvixlGQ6iuJS/RHIvf9zfyfJgdB/CBY0QgoykIc+6IdBgCGAMYDrABzjKusAMaShZjFhkIZJS0sL63Ehs3S1Vi7uDC+OwyToFwovJ2pX4EyhuyJBAFPsf+nJ6JJOVnqudGzpuLbrSnura2c96ayyVUb1hHHfe/OQRjJIyzpygBrIFAnSMzpOh2kiJCNrd+S8qEACycgYuFSCtEkJ0rN2zhvgmmCdCidR6XarBNwRklrbN6LGzUlYD8U/ZcaRcXM8UU3UKU2JneHTIXeFTZv4Bvq3vR5Vbk7F3twoCH2GMVTJfG5Uk+gtEjg3CtxD+Jk2W/pRi5JIQ5wtAf9LVD5Fx4cTwHNiM6VEM9Wkk2SuYnT8QTGkmjIQafhqeA9nlh6f1/Dmwjdbw+GlXTwpKvNCXA6/bgxcCBvVt+wyfGZQVJWY+uC8usWMVoosBnVthy7NfMi89huNFjfmk9+2e9u5rvybMd/+mImqK/6a+oKVQSNGSvq2WpEHe4O66K4ouaDpykjEvN/SG/PMd4pqym9/xJQ/zLu995vPNpwIqvvfSuuN755zbdHrqq5/FdujcbYu3w3WO2OQh/7J93Aqua+ncDi1v+fY0SPHhwBGoEk78He2PO3fgcUnEWv+QQYs/7QIncyCboFgscqfLqEDAtgBIeShD/rhpP5lAC9tl9A=",
+            "gear": [
+              {
+                "quality": "epic",
+                "icon": "inv_helmet_41",
+                "identical": [],
+                "stats": {
+                  "StatStamina": 12
+                },
+                "armor_type": "ArmorTypeCloth",
+                "enchant_spell_id": 0,
+                "slot": "ItemSlotHead",
+                "id": 11,
+                "random_suffix_id": 4,
+                "suffix_name": "of the Owl",
+                "name": "Crown of the Owl",
+                "ilvl": 50,
+                "enchant": 0,
+                "sources": [
+                  {
+                    "category": "raid",
+                    "zone": "Vault",
+                    "npc": "Keeper"
+                  }
+                ],
+                "restrictions": [
+                  {
+                    "kind": "faction",
+                    "faction": "Alliance"
+                  }
+                ],
+                "new_item": false,
+                "unsimulated_effect": true
+              }
+            ],
+            "professions": null,
+            "metrics": {
+              "dps": {
+                "Mean": 97,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tps": {
+                "Mean": 155.2,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tmi": {
+                "Mean": 40,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "chance_of_death": 0.002,
+              "mana_left": 100,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "7993896772f2b51052b8115898e488b0ff277682b189f3e40fde72818b968b61",
+              "crit_immune": true,
+              "tmi_max": 46,
+              "tmi_margin_pct": 15
+            }
+          },
+          "change": {
+            "dps_pct": 0,
+            "error_pct": 0.45561003942432193,
+            "tie_with_bis": true,
+            "tps_pct": 0,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "unavailable_items": null
+        },
+        {
+          "change_from_bis": {
+            "dps_pct": -3.0000000000000027,
+            "error_pct": 0.4419417382415922,
+            "tie_with_bis": false,
+            "tps_pct": -3.0000000000000027,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "race": "RaceDwarf",
+          "set": {
+            "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01o1FoUx3NuPubkzOtreul7bS+PvumoZVqc8SYxWLtJ2pWiSBRxIS6moLWzK1ZBXHVEoYoodCHUxbS2LqTg1+hCiwUp1NJid9WFUK1FwYWLgvixlGQ6iuJS/RHIvf9zfyfJgdB/CBY0QgoykIc+6IdBgCGAMYDrABzjKusAMaQhs5gwSMOkpaWF9biQWbpaKxd3hhfHYRL0C4WXE7UrcKbQXZEggCn2v/RkdEknKz1XOrZ0XNt1pb3VtbOedFbZKqN6wrjvvXlIIxmkZR05QA1kigTpGR2nwzQRkpG1O3JeVCCBZGQMXCpB2qQE6Vk75w1wTbBOhZOodLtVAu4ISa3tG1Hj5iSsh+KfMuPIuDmeqCbqlKbEzvDpkLvCpk18A/3bXo8qN6dib24UhD7DGKpkPjeqSfQWCZwbBe4h/EybLf2oRUmkIc6WgP8lKp+i48MJ4DmxmVKimWrSSTJXMTr+oBhSTRmINHw1vIczS4/Pa3hz4Zut4fDSLp4UlXkhLodfNwYuhI3qW3YZPjMoqkpMfXBe3WJGK0UWg7q2Q5dmPmRe+41GixvzyW/bve1cV/7NmG9/zETVFX9NfcHKoBEjJX1brciDvUFddFeUXNB0ZSRi3m/pjXnmO0U15bc/Ysof5t3e+81nG04E1f1vpfXGd8+5tuh1Vde/iu3ROFuX7wbrnTHIQ//keziV3NdTOJza33Ps6JHjQwAj0KQd+DtbnvbvwOKTiDX/IAOWf1qETmZBt0CwWOVPl9ABAeyAEPLQB/1wUv8yACe1l84=",
+            "gear": [
+              {
+                "quality": "epic",
+                "icon": "inv_helmet_41",
+                "identical": [],
+                "stats": {
+                  "StatStamina": 12
+                },
+                "armor_type": "ArmorTypeCloth",
+                "enchant_spell_id": 0,
+                "slot": "ItemSlotHead",
+                "id": 11,
+                "random_suffix_id": 4,
+                "suffix_name": "of the Owl",
+                "name": "Crown of the Owl",
+                "ilvl": 50,
+                "enchant": 0,
+                "sources": [
+                  {
+                    "category": "raid",
+                    "zone": "Vault",
+                    "npc": "Keeper"
+                  }
+                ],
+                "restrictions": [
+                  {
+                    "kind": "faction",
+                    "faction": "Alliance"
+                  }
+                ],
+                "new_item": false,
+                "unsimulated_effect": true
+              }
+            ],
+            "professions": null,
+            "metrics": {
+              "dps": {
+                "Mean": 97,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tps": {
+                "Mean": 155.2,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tmi": {
+                "Mean": 40,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "chance_of_death": 0.002,
+              "mana_left": 100,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "e0ce498532c158a9037bc060b1b560afa85e4ece5a8e4c6bdc162b9a64f622de",
+              "crit_immune": true,
+              "tmi_max": 46,
+              "tmi_margin_pct": 15
+            }
+          },
+          "change": {
+            "dps_pct": 0,
+            "error_pct": 0.45561003942432193,
+            "tie_with_bis": true,
+            "tps_pct": 0,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "unavailable_items": null
+        },
+        {
+          "change_from_bis": {
+            "dps_pct": -3.0000000000000027,
+            "error_pct": 0.4419417382415922,
+            "tie_with_bis": false,
+            "tps_pct": -3.0000000000000027,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "race": "RaceUndead",
+          "set": {
+            "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01o1FoUx3NuPubkzOtreul7bS+PvumoZVqc8SYxWLtJ2pWiSBRxIS6moLWzK1ZBXHVEoYoodCHUxbS2LqTg1+hCiwUp1NJid9WFUK1FwYWLgvixlGQ6iuJS/RHIvf9zfyfJgdB/CBY0QgoykIc+6IdBgCGAMYDrABzjKusAMaShaTFhkIZJS0sL63Ehs3S1Vi7uDC+OwyToFwovJ2pX4EyhuyJBAFPsf+nJ6JJOVnqudGzpuLbrSnura2c96ayyVUb1hHHfe/OQRjJIyzpygBrIFAnSMzpOh2kiJCNrd+S8qEACycgYuFSCtEkJ0rN2zhvgmmCdCidR6XarBNwRklrbN6LGzUlYD8U/ZcaRcXM8UU3UKU2JneHTIXeFTZv4Bvq3vR5Vbk7F3twoCH2GMVTJfG5Uk+gtEjg3CtxD+Jk2W/pRi5JIQ5wtAf9LVD5Fx4cTwHNiM6VEM9Wkk2SuYnT8QTGkmjIQafhqeA9nlh6f1/Dmwjdbw+GlXTwpKvNCXA6/bgxcCBvVt+wyfGZQVJWY+uC8usWMVoosBnVthy7NfMi89huNFjfmk9+2e9u5rvybMd/+mImqK/6a+oKVQSNGSvq2WpEHe4O66K4ouaDpykjEvN/SG/PMd4pqym9/xJQ/zLu995vPNpwIqvvfSuuN755zbdHrqq5/FdujcbYu3w3WO2OQh/7J93Aqua+ncDi1v+fY0SPHhwBGoEk78He2PO3fgcUnEWv+QQYs/7QIncyCboFgscqfLqEDAtgBIeShD/rhpP5lAEK5l9U=",
+            "gear": [
+              {
+                "quality": "epic",
+                "icon": "inv_helmet_41",
+                "identical": [],
+                "stats": {
+                  "StatStamina": 12
+                },
+                "armor_type": "ArmorTypeCloth",
+                "enchant_spell_id": 0,
+                "slot": "ItemSlotHead",
+                "id": 11,
+                "random_suffix_id": 4,
+                "suffix_name": "of the Owl",
+                "name": "Crown of the Owl",
+                "ilvl": 50,
+                "enchant": 0,
+                "sources": [
+                  {
+                    "category": "raid",
+                    "zone": "Vault",
+                    "npc": "Keeper"
+                  }
+                ],
+                "restrictions": [
+                  {
+                    "kind": "faction",
+                    "faction": "Alliance"
+                  }
+                ],
+                "new_item": false,
+                "unsimulated_effect": true
+              }
+            ],
+            "professions": null,
+            "metrics": {
+              "dps": {
+                "Mean": 97,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tps": {
+                "Mean": 155.2,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "tmi": {
+                "Mean": 40,
+                "Error95": 0.5,
+                "Samples": 200
+              },
+              "chance_of_death": 0.002,
+              "mana_left": 100,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "set_bonuses": null,
+            "constraints": {
+              "setup_sha256": "5e96be1a42105645731f7ba72f1b2d3646cb2da90b4bf767d8bbadaa86788ef4",
+              "crit_immune": true,
+              "tmi_max": 46,
+              "tmi_margin_pct": 15
+            }
+          },
+          "change": {
+            "dps_pct": 0,
+            "error_pct": 0.45561003942432193,
+            "tie_with_bis": true,
+            "tps_pct": 0,
+            "tmi_pct": 0,
+            "chance_of_death_delta": 0,
+            "mana_left_delta": 0,
+            "seconds_oom_delta": 0
+          },
+          "unavailable_items": [
+            {
+              "quality": "epic",
+              "icon": "inv_helmet_41",
+              "identical": [],
+              "stats": {
+                "StatStamina": 12
+              },
+              "armor_type": "ArmorTypeCloth",
+              "enchant_spell_id": 0,
+              "slot": "ItemSlotHead",
+              "id": 11,
+              "random_suffix_id": 4,
+              "suffix_name": "of the Owl",
+              "name": "Crown of the Owl",
+              "ilvl": 50,
+              "enchant": 0,
+              "sources": [
+                {
+                  "category": "raid",
+                  "zone": "Vault",
+                  "npc": "Keeper"
+                }
+              ],
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Alliance"
+                }
+              ],
+              "new_item": false,
+              "unsimulated_effect": true
+            }
+          ]
+        }
+      ],
+      "talents": {
+        "string": "050050002-05302102313301431-502",
+        "trees": [
+          {
+            "name": "Holy",
+            "points": 12
+          },
+          {
+            "name": "Protection",
+            "points": 32
+          },
+          {
+            "name": "Retribution",
+            "points": 7
+          }
+        ],
+        "picks": [
+          {
+            "tree": "Holy",
+            "name": "Divine Strength",
+            "spell_id": 20262,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Holy",
+            "name": "Improved Seals",
+            "spell_id": 20224,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Holy",
+            "name": "Holy Conduit",
+            "spell_id": 1237268,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Protection",
+            "name": "Redoubt",
+            "spell_id": 20127,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Precision",
+            "spell_id": 20189,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Sacred Duty",
+            "spell_id": 1224697,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Protection",
+            "name": "Templar's Bulwark",
+            "spell_id": 1311015,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Protection",
+            "name": "Shield Specialization",
+            "spell_id": 20150,
+            "rank": 2,
+            "max_rank": 2
+          },
+          {
+            "tree": "Protection",
+            "name": "Toughness",
+            "spell_id": 20143,
+            "rank": 3,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Swift Judgement",
+            "spell_id": 1310994,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Protection",
+            "name": "Improved Righteous Fury",
+            "spell_id": 20468,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Anticipation",
+            "spell_id": 20096,
+            "rank": 3,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Holy Shield",
+            "spell_id": 20925,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Protection",
+            "name": "Reckoning",
+            "spell_id": 20177,
+            "rank": 4,
+            "max_rank": 5
+          },
+          {
+            "tree": "Protection",
+            "name": "Iron Creed",
+            "spell_id": 1311034,
+            "rank": 3,
+            "max_rank": 3
+          },
+          {
+            "tree": "Protection",
+            "name": "Shieldsworn",
+            "spell_id": 1328544,
+            "rank": 1,
+            "max_rank": 1
+          },
+          {
+            "tree": "Retribution",
+            "name": "Deflection",
+            "spell_id": 20060,
+            "rank": 5,
+            "max_rank": 5
+          },
+          {
+            "tree": "Retribution",
+            "name": "Improved Judgement",
+            "spell_id": 25956,
+            "rank": 2,
+            "max_rank": 2
+          }
+        ]
+      },
+      "rotation": {
+        "upstream_file": "ui/specs/paladin/protection/apls/default.apl.siml"
+      },
+      "screened": false,
+      "id": "toughness",
+      "name": "Toughness",
+      "purpose": "Trade one Reckoning point for more armor.",
+      "best": {
+        "wowsims_link": "https://wowsims.com/forever/paladin/protection/#eJy8k01o1FoUx3NuPubkzOtreul7bS+PvumoZVqc8SYxWLtJ2pWiSBRxIS6moLWzK1ZBXHVEoYoodCHUxbS2LqTg1+hCiwUp1NJid9WFUK1FwYWLgvixlGQ6iuJS/RHIvf9zfyfJgdB/CBY0QgoykIc+6IdBgCGAMYDrABzjKusAMaShZjFhkIZJS0sL63Ehs3S1Vi7uDC+OwyToFwovJ2pX4EyhuyJBAFPsf+nJ6JJOVnqudGzpuLbrSnura2c96ayyVUb1hHHfe/OQRjJIyzpygBrIFAnSMzpOh2kiJCNrd+S8qEACycgYuFSCtEkJ0rN2zhvgmmCdCidR6XarBNwRklrbN6LGzUlYD8U/ZcaRcXM8UU3UKU2JneHTIXeFTZv4Bvq3vR5Vbk7F3twoCH2GMVTJfG5Uk+gtEjg3CtxD+Jk2W/pRi5JIQ5wtAf9LVD5Fx4cTwHNiM6VEM9Wkk2SuYnT8QTGkmjIQafhqeA9nlh6f1/Dmwjdbw+GlXTwpKvNCXA6/bgxcCBvVt+wyfGZQVJWY+uC8usWMVoosBnVthy7NfMi89huNFjfmk9+2e9u5rvybMd/+mImqK/6a+oKVQSNGSvq2WpEHe4O66K4ouaDpykjEvN/SG/PMd4pqym9/xJQ/zLu995vPNpwIqvvfSuuN755zbdHrqq5/FdujcbYu3w3WO2OQh/7J93Aqua+ncDi1v+fY0SPHhwBGoEk78He2PO3fgcUnEWv+QQYs/7QIncyCboFgscqfLqEDAtgBIeShD/rhpP5lAC9tl9A=",
+        "gear": [
+          {
+            "quality": "epic",
+            "icon": "inv_helmet_41",
+            "identical": [],
+            "stats": {
+              "StatStamina": 12
+            },
+            "armor_type": "ArmorTypeCloth",
+            "enchant_spell_id": 0,
+            "slot": "ItemSlotHead",
+            "id": 11,
+            "random_suffix_id": 4,
+            "suffix_name": "of the Owl",
+            "name": "Crown of the Owl",
+            "ilvl": 50,
+            "enchant": 0,
+            "sources": [
+              {
+                "category": "raid",
+                "zone": "Vault",
+                "npc": "Keeper"
+              }
+            ],
+            "restrictions": [
+              {
+                "kind": "faction",
+                "faction": "Alliance"
+              }
+            ],
+            "new_item": false,
+            "unsimulated_effect": true
+          }
+        ],
+        "professions": null,
+        "metrics": {
+          "dps": {
+            "Mean": 97,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tps": {
+            "Mean": 155.2,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "tmi": {
+            "Mean": 40,
+            "Error95": 0.5,
+            "Samples": 200
+          },
+          "chance_of_death": 0.002,
+          "mana_left": 100,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "set_bonuses": null,
+        "constraints": {
+          "setup_sha256": "7993896772f2b51052b8115898e488b0ff277682b189f3e40fde72818b968b61",
+          "crit_immune": true,
+          "tmi_max": 46,
+          "tmi_margin_pct": 15
+        }
+      },
+      "change": {
+        "dps_pct": -3.0000000000000027,
+        "error_pct": 0.4419417382415922,
+        "tie_with_bis": false,
+        "tps_pct": -3.0000000000000027,
         "tmi_pct": 0,
         "chance_of_death_delta": 0,
         "mana_left_delta": 0,

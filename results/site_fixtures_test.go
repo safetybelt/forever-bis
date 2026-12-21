@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -112,8 +113,8 @@ func TestSiteFixtures(t *testing.T) {
 					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, Stats: map[string]float64{"StatStamina": 18}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					r.Alternatives[best.Slot] = []search.Alternative{row}
 				}
-				if scenario.Spec == "mage" || scenario.Spec == "protection_warrior" {
-					addPickerFixture(&r, scenario)
+				if scenario.Spec == "mage" || scenario.Role == config.Tank {
+					addPickerFixture(&r, scenario, list)
 				}
 				if name == "dps-only" {
 					for _, b := range scenario.Builds {
@@ -145,6 +146,9 @@ func TestSiteFixtures(t *testing.T) {
 					}
 				}
 				applyFixtureBuilds(t, &r, scenario)
+				if list == TankThreat {
+					setTierFixtureThreat(&r)
+				}
 				if list == DPS {
 					addDurationFixture(t, &r, scenario)
 				}
@@ -181,6 +185,64 @@ func TestSiteFixtures(t *testing.T) {
 		}
 		input.Previous = input.Output
 		input.Metadata.Timestamp = input.Metadata.Timestamp.Add(24 * time.Hour)
+	}
+}
+
+// The fixture's tank comparisons use the same two reference sets as composition:
+// the build's searched race for change, and the published winner for change_from_bis.
+func fixtureTankChange(measured, base search.Metrics, list List) search.Change {
+	pct := func(value, baseline float64) float64 { return 100 * (value/baseline - 1) }
+	tps := pct(measured.TPS.Mean, base.TPS.Mean)
+	tmi := pct(measured.TMI.Mean, base.TMI.Mean)
+	death := *measured.ChanceOfDeath - *base.ChanceOfDeath
+	score, baseline := measured.TPS, base.TPS
+	if list == TankSurvival {
+		score, baseline = *measured.TMI, *base.TMI
+	}
+	margin := math.Hypot(score.Error95, baseline.Error95)
+	return search.Change{
+		DPSPct: pct(measured.DPS.Mean, base.DPS.Mean), TPSPct: &tps, TMIPct: &tmi,
+		DeathChanceDelta: &death, ErrorPct: 100 * margin / baseline.Mean,
+		Tie: math.Abs(score.Mean-baseline.Mean) <= margin,
+	}
+}
+
+// Distinct fixed-race scores expose selection mistakes across specs and builds.
+// The Warrior's raw 180 would lead the ranking, but exceeds the shared ceiling.
+func setTierFixtureThreat(r *search.Result) {
+	measure := func(rows []search.RaceResult, race string, tps, tmi, death float64, baseline search.Metrics) {
+		for i := range rows {
+			row := &rows[i]
+			if row.Race != race {
+				continue
+			}
+			m := &row.Gear.Metrics
+			m.TPS.Mean = tps
+			estimate := *m.TMI
+			estimate.Mean = tmi
+			m.TMI, m.ChanceOfDeath = &estimate, &death
+			row.Change = fixtureTankChange(*m, baseline, TankThreat)
+			if row.ChangeFromBiS != nil {
+				published := fixtureTankChange(*m, r.Best.Metrics, TankThreat)
+				row.ChangeFromBiS = &published
+			}
+			c := row.Gear.Constraints
+			if excess := tmi - *c.TMIMax; excess > 0 {
+				c.TMIExcess = &excess
+			}
+			return
+		}
+	}
+	base := r.Best.Metrics
+	switch r.Spec {
+	case "protection_paladin":
+		measure(r.Races, "RaceDwarf", 172, 43, .003, base)
+	case "feral_bear_druid":
+		measure(r.Races, "RaceNightElf", 168, 42, .004, base)
+	case "protection_warrior":
+		measure(r.Races, "RaceHuman", 180, 48, .006, base)
+		offensive := &r.Builds[1]
+		measure(offensive.Races, "RaceDwarf", 165, 45, .005, offensive.Best.Metrics)
 	}
 }
 
@@ -351,7 +413,7 @@ func addLongCooldownFixture(r *search.Result) {
 }
 
 // Keep the Troll challenger first among Horde rows for the gear comparison.
-func addPickerFixture(r *search.Result, s config.Scenario) {
+func addPickerFixture(r *search.Result, s config.Scenario, list List) {
 	rows := func(best search.Set, change search.Change, existing []search.RaceResult) []search.RaceResult {
 		for _, race := range s.EligibleRaces {
 			if slices.ContainsFunc(existing, func(row search.RaceResult) bool { return row.Race == race.String() }) {
@@ -368,6 +430,9 @@ func addPickerFixture(r *search.Result, s config.Scenario) {
 				item.Enchant, item.EnchantSpellID, item.EnchantName = 2504, 22749, "Spell Power"
 				set.Metrics.DPS.Mean *= 1.02
 				delta.DPSPct, delta.Tie = 2, false
+			}
+			if list != DPS {
+				delta = fixtureTankChange(set.Metrics, best.Metrics, list)
 			}
 			row := search.RaceResult{Race: race.String(), Gear: set, Change: delta}
 			for _, item := range set.Gear {
@@ -390,7 +455,7 @@ func addPickerFixture(r *search.Result, s config.Scenario) {
 	change.DPSPct, change.Tie = -3, false
 	if best.Metrics.TMI != nil {
 		best.Metrics.TPS.Mean *= .97
-		change.TPSPct = &change.DPSPct
+		change = fixtureTankChange(best.Metrics, r.Best.Metrics, list)
 	}
 	r.Builds = append(r.Builds, search.BuildResult{ID: build.ID, Name: build.Name, Purpose: build.Purpose, Best: best, Change: change})
 	for i := 1; i < len(r.Builds); i++ {
@@ -400,6 +465,9 @@ func addPickerFixture(r *search.Result, s config.Scenario) {
 			row := &b.Races[j]
 			delta := b.Change
 			delta.DPSPct = 100 * (row.Gear.Metrics.DPS.Mean/r.Best.Metrics.DPS.Mean - 1)
+			if list != DPS {
+				delta = fixtureTankChange(row.Gear.Metrics, r.Best.Metrics, list)
+			}
 			row.ChangeFromBiS = &delta
 		}
 	}
