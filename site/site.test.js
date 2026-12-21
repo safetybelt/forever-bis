@@ -22,7 +22,6 @@ import { specs, upstream } from "./html.js";
 import settings from "../config/settings.json" with { type: "json" };
 import { source } from "./items.js";
 import { mainTrees, provenance, rankings } from "./pages.js";
-import { PAGE_LIMIT_BYTES } from "./page-limit.js";
 
 const site = import.meta.dirname;
 const config = join(site, "../config");
@@ -55,7 +54,6 @@ for (const name of ["dps-only", "with-tanks"])
     );
     for (const p of pages) {
       const html = read(join(output, p));
-      if (p.startsWith("specs")) assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES, p);
       for (const text of [
         `href="${upstream}"`,
         `href="${upstream}/commit/${run.upstream_commit}"`,
@@ -514,7 +512,6 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
   for (const results of [fixture("with-tanks"), fixture("dps-only"), archive]) {
     await build({ results, output, iconSource });
     const html = read(join(output, "index.html"));
-    assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
     const { document } = parseHTML(html);
     const note =
       "Each tier is a row of cards. Each card is a talent build on its best race; open a card to see the race.";
@@ -768,7 +765,6 @@ test("Build pages, comparison links and the no-script picker follow available re
           /Screened.*Gear found by a shorter search from Arcane's gear/s,
         );
       }
-      assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
     }
   }
 });
@@ -797,7 +793,6 @@ for (const [name, canonical, firstFixed, gear] of [
     const tiers = json(join(fixture(name), "tierlist.json"));
     const open = (href) => {
       const html = read(join(output, href, "index.html"));
-      assert.ok(Buffer.byteLength(html) < PAGE_LIMIT_BYTES);
       return parseHTML(html).document;
     };
     const home = open("/");

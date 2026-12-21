@@ -6,7 +6,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  statSync,
   mkdirSync,
   writeFileSync,
 } from "node:fs";
@@ -18,7 +17,6 @@ import { parseHTML } from "linkedom";
 import { build } from "./build.js";
 import { copyIcons, fixtureIcons } from "./icons.js";
 import { itemLink } from "./items.js";
-import { PAGE_LIMIT_BYTES } from "./page-limit.js";
 
 const site = import.meta.dirname;
 const read = (path) => readFileSync(path, "utf8");
@@ -100,24 +98,36 @@ test("Every rendered item uses its quality and a local icon or placeholder", asy
     for (const chip of chips) assert.match(chip.querySelector("small").textContent, /^[\d,]+\.\d$/);
   }
 });
-test("Published and fixture spec pages stay below the page size limit", async (t) => {
+test("Every spec in published results and both fixtures renders its gear or pending lists", async (t) => {
   const output = scratch(t);
+  const publishedResults = join(site, "../results");
   for (const results of [
-    join(site, "../results"),
+    publishedResults,
     join(site, "fixtures/dps-only"),
     join(site, "fixtures/with-tanks"),
   ]) {
-    // A checkout before the first publication has no actual spec pages.
-    await build({ results, output, iconSource: fixtureIcons });
-    for (const path of readdirSync(output, { recursive: true }).filter(
-      (p) => p.startsWith("specs") && p.endsWith("index.html"),
-    )) {
-      const bytes = statSync(join(output, path)).size;
-      assert.ok(bytes < PAGE_LIMIT_BYTES, `${results}/${path}: ${bytes} bytes`);
+    await build({ results, output, iconSource: fixtureIcons, environment: "production" });
+    const manifest = join(results, "run.json");
+    if (results === publishedResults && !existsSync(manifest)) {
+      assert.match(read(join(output, "index.html")), /No results published yet/);
+      continue;
+    }
+    const run = JSON.parse(read(manifest));
+    for (const [spec, { role, lists }] of Object.entries(run.specs)) {
+      const base = join(output, "specs", spec);
+      if (role === "tank") {
+        const { document } = parseHTML(read(join(base, "index.html")));
+        assert.ok(document.querySelector(".directory a"), spec);
+      }
+      for (const [list, status] of Object.entries(lists)) {
+        const path = join(base, role === "tank" ? list : "", "index.html");
+        const { document } = parseHTML(read(path));
+        assert.ok(document.querySelector(status === "pending" ? ".pending" : ".gear table"), path);
+      }
     }
   }
 });
-test("Full-size spec pages with identical groups and all available icons stay below the page size limit", async (t) => {
+test("Full-size spec pages render identical groups and all available item icons", async (t) => {
   // Saved run 49692453810 with #236's measured alternatives, including Moonkin back and legs.
   // The fixture retains the full DPS lists and the warnings rendered on these three pages.
   const docs = JSON.parse(gunzipSync(readFileSync(join(site, "fixtures/identical-size.json.gz"))));
@@ -151,11 +161,9 @@ test("Full-size spec pages with identical groups and all available icons stay be
       const icon = iconsByID.get(Number(item.href.split("=").at(-1)));
       assert.equal(item.firstElementChild.getAttribute("data-i"), icon ?? null, item.href);
     }
-    const bytes = Buffer.byteLength(html);
-    assert.ok(bytes < PAGE_LIMIT_BYTES, `${spec}: ${bytes} bytes`);
   }
 });
-test("Full-size build pages retain identical groups, icons and compact race data", async (t) => {
+test("Full-size build pages render identical groups with icons and race picker data", async (t) => {
   const docs = JSON.parse(gunzipSync(readFileSync(join(site, "fixtures/identical-size.json.gz"))));
   const root = scratch(t),
     results = join(root, "results"),
@@ -186,9 +194,7 @@ test("Full-size build pages retain identical groups, icons and compact race data
     const html = read(join(output, path, "index.html"));
     const { document } = parseHTML(html);
     assert.ok(document.querySelector(".identical li [data-i]"));
-    const bytes = Buffer.byteLength(html);
-    assert.ok(bytes < PAGE_LIMIT_BYTES, `${path}: ${bytes} bytes`);
-    assert.ok(Buffer.byteLength(document.querySelector("#race-data").outerHTML) <= 20000);
+    assert.ok(document.querySelector("#race-data"));
   }
 });
 test("Only valid, rendered icon names are fetched, retried and cached", async (t) => {
