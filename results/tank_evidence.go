@@ -3,9 +3,11 @@ package results
 import (
 	"crypto/sha256"
 	"fmt"
+	"maps"
 	"math"
 
 	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
 	"github.com/safetybelt/forever-bis/search"
 )
 
@@ -80,9 +82,14 @@ func validateNestedTankSets(list List, r search.Result, scenario config.Scenario
 		}
 		return nil
 	}
-	races := func(path string, rows []search.RaceResult, buildID string) error {
+	races := func(path string, rows []search.RaceResult, buildID string, winner search.Set) error {
+		items := raceItemsBySlot(winner)
 		for i, row := range rows {
-			if err := check(fmt.Sprintf("%srace_comparison[%d].set", path, i), row.Gear, buildID, row.Race, true); err != nil {
+			rowPath := fmt.Sprintf("%srace_comparison[%d].set", path, i)
+			if !maps.Equal(items, raceItemsBySlot(row.Gear)) {
+				return fmt.Errorf("%s: items differ from the build winner", rowPath)
+			}
+			if err := check(rowPath, row.Gear, buildID, row.Race, true); err != nil {
 				return err
 			}
 		}
@@ -97,7 +104,7 @@ func validateNestedTankSets(list List, r search.Result, scenario config.Scenario
 	if err := ties("", r.Ties, r.Build, r.Race); err != nil {
 		return err
 	}
-	if err := races("", r.Races, r.Build); err != nil {
+	if err := races("", r.Races, r.Build, r.Best); err != nil {
 		return err
 	}
 	for i, build := range r.Builds {
@@ -112,7 +119,7 @@ func validateNestedTankSets(list List, r search.Result, scenario config.Scenario
 			if err := ties(path, build.Ties, build.ID, r.Race); err != nil {
 				return err
 			}
-			if err := races(path, build.Races, build.ID); err != nil {
+			if err := races(path, build.Races, build.ID, build.Best); err != nil {
 				return err
 			}
 		}
@@ -124,4 +131,13 @@ func validateNestedTankSets(list List, r search.Result, scenario config.Scenario
 		return ties("other_race_bis.", other.Ties, other.Build, other.Race)
 	}
 	return nil
+}
+
+// Fixed-gear race measurements may re-enchant each slot on the parent's items.
+func raceItemsBySlot(set search.Set) map[string]pool.ItemKey {
+	items := make(map[string]pool.ItemKey, len(set.Gear))
+	for _, item := range set.Gear {
+		items[item.Slot] = itemKey(item)
+	}
+	return items
 }

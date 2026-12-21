@@ -230,3 +230,47 @@ func TestTankShortfallPrecision(t *testing.T) {
 		})
 	}
 }
+
+func TestFixedGearRaceItems(t *testing.T) {
+	for _, nested := range []bool{false, true} {
+		for _, mutation := range []string{"changed item", "changed suffix", "missing item", "extra item", "swapped slots", "reordered and re-enchanted"} {
+			path := "race_comparison[0].set"
+			if nested {
+				path = "talent_comparison[1]." + path
+			}
+			t.Run(path+"/"+mutation, func(t *testing.T) {
+				r := nestedTankFixture(t, TankSurvival)
+				parent, row := &r.Best, &r.Races[0].Gear
+				if nested {
+					parent, row = &r.Builds[1].Best, &r.Builds[1].Races[0].Gear
+				}
+				neck := fixtureItem(31, 0)
+				neck.Slot = "ItemSlotNeck"
+				parent.Gear = append(slices.Clone(parent.Gear), neck)
+				row.Gear = slices.Clone(parent.Gear)
+				want := path + ": items differ from the build winner"
+				switch mutation {
+				case "changed item":
+					row.Gear[0].ID++
+				case "changed suffix":
+					row.Gear[0].SuffixID = 4
+					row.Gear[0].SuffixName = "of the Owl"
+				case "missing item":
+					row.Gear = row.Gear[:1]
+				case "extra item":
+					extra := fixtureItem(35, 0)
+					extra.Slot = "ItemSlotChest"
+					row.Gear = append(row.Gear, extra)
+				case "swapped slots":
+					row.Gear[0].Slot, row.Gear[1].Slot = row.Gear[1].Slot, row.Gear[0].Slot
+				case "reordered and re-enchanted":
+					slices.Reverse(row.Gear)
+					row.Gear[0].Enchant, row.Gear[0].EnchantName = 2504, "Spell Power"
+					want = ""
+				}
+				applyFixtureBuilds(t, &r, fixtureScenario(t, r.Spec))
+				assembleTankFixture(t, TankSurvival, r, want)
+			})
+		}
+	}
+}
