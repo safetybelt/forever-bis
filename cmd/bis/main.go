@@ -14,6 +14,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/results"
 	"github.com/safetybelt/forever-bis/search"
 )
 
@@ -28,8 +29,9 @@ func main() {
 	floor := flag.String("tank-survival-floor", "", "read the assembled DPS run directory and print the tank target threat floor as JSON")
 	target := flag.String("target", "", "run a search target described by JSON")
 	dir := flag.String("dir", "", "target checkpoint directory")
-	compose := flag.String("compose", "", "compose a DPS list or tank threat dependency from finished target artifacts")
+	compose := flag.String("compose", "", "compose a canonical list or tank threat dependency from finished target artifacts")
 	dpsRun := flag.String("dps-run", "", "frozen assembled DPS run for tank composition")
+	survivalRun := flag.String("survival-run", "", "composed tank survivability run for the canonical threat list")
 	targets := flag.String("targets", "", "directory containing target artifacts by ID")
 	flag.Parse()
 	log.SetFlags(0)
@@ -39,7 +41,7 @@ func main() {
 			modes++
 		}
 	}
-	if (*dpsRun != "" && *compose == "") || modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
+	if ((*dpsRun != "" || *survivalRun != "") && *compose == "") || modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -95,26 +97,31 @@ func main() {
 				continue
 			}
 			if s.Role == config.Tank {
-				if *dpsRun == "" || *previous != "" {
-					log.Fatal("tank composition requires -dps-run and cannot compare a previous DPS list")
+				if (*dpsRun == "") == (*survivalRun == "") || *previous != "" {
+					log.Fatal("tank composition requires exactly one of -dps-run or -survival-run and cannot compare a previous DPS list")
 				}
-				floor, err := tankSurvivalFloor(os.DirFS(*dpsRun), os.DirFS(*configDir), upstream, true)
-				if err != nil {
-					log.Fatal(err)
-				}
-				// tankSurvivalFloor verified the linked pin against the frozen run.
 				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
 				if err != nil {
 					log.Fatal(err)
 				}
 				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
+				if *survivalRun != "" {
+					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator); err != nil {
+						log.Fatal(err)
+					}
+					return
+				}
+				floor, err := tankSurvivalFloor(os.DirFS(*dpsRun), os.DirFS(*configDir), upstream, true)
+				if err != nil {
+					log.Fatal(err)
+				}
 				if err := composeThreatInput(s, *targets, *outputDir, floor, simulator); err != nil {
 					log.Fatal(err)
 				}
 				return
 			}
-			if *dpsRun != "" {
-				log.Fatal("-dps-run is only used for tank composition")
+			if *dpsRun != "" || *survivalRun != "" {
+				log.Fatal("-dps-run and -survival-run are only used for tank composition")
 			}
 			if s.Role == config.DPS {
 				result, err := search.Compose(s, *targets)
@@ -216,6 +223,22 @@ func writeDPS(c *config.Catalog, upstream adapter.Presets, spec, dir, timestamp 
 
 func writeList(dir string, result *search.Result) error {
 	return writeSpecJSON(dir, result.Spec, "dps.json", result)
+}
+
+func composeTankThreat(s config.Scenario, targets, survivalRun, output string, simulator search.SurvivalSimulator) error {
+	result, err := search.ComposeTankThreat(s, targets, survivalRun, simulator)
+	if err != nil {
+		return err
+	}
+	data, err := json.Marshal(result)
+	if err != nil {
+		return err
+	}
+	validated, err := results.ValidatedList(data, results.TankThreat)
+	if err != nil {
+		return err
+	}
+	return writeSpecJSON(output, s.Spec, "tank-threat.json", validated)
 }
 
 func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator) error {

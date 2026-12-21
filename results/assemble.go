@@ -188,11 +188,8 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		if err != nil {
 			return 0, err
 		}
-		versioned, err := versionList(data, list)
+		versioned, err := ValidatedList(data, list)
 		if err != nil {
-			return 0, fmt.Errorf("%s: %w", filename, err)
-		}
-		if err := Validate(string(list)+".json", versioned); err != nil {
 			return 0, fmt.Errorf("%s: %w", filename, err)
 		}
 		var result search.Result
@@ -226,6 +223,18 @@ func readLists(dir, expectedSpec string, specs map[string]Spec, files tree, resu
 		count++
 	}
 	return count, nil
+}
+
+// ValidatedList applies the current list version and validates its publication schema.
+func ValidatedList(data []byte, list List) (json.RawMessage, error) {
+	versioned, err := versionList(data, list)
+	if err != nil {
+		return nil, err
+	}
+	if err := Validate(string(list)+".json", versioned); err != nil {
+		return nil, err
+	}
+	return versioned, nil
 }
 
 func versionList(data []byte, list List) ([]byte, error) {

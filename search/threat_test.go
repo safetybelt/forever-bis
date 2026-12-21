@@ -150,10 +150,14 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 	if !checkedRefinement {
 		t.Fatal("refinement escaped immunity check")
 	}
-	var result BuildSearch
-	if err := readTarget(filepath.Join(run, "output"), "result.json", &result); err != nil {
+	var artifact TankBuildResult
+	if err := readTarget(filepath.Join(run, "output"), "result.json", &artifact); err != nil {
 		t.Fatal(err)
 	}
+	if artifact.Simulator != simulator {
+		t.Fatal("threat artifact lost simulator identity")
+	}
+	result := artifact.BuildSearch
 	for _, set := range append([]Set{result.Best}, result.Ties...) {
 		if _, err := set.VerifiedSimLinkID(s.UpstreamDirectory, b, result.Race); err != nil {
 			t.Fatal(err)

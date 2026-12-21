@@ -157,10 +157,7 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 	if err != nil {
 		return fmt.Errorf("%s %s: %w", task.Kind, e.id, err)
 	}
-	if task.Kind == TankThreatTarget {
-		return saveTarget(dir, "result.json", result)
-	}
-	return saveTarget(dir, "result.json", SurvivalBuildResult{BuildSearch: result, Simulator: task.simulator})
+	return saveTarget(dir, "result.json", TankBuildResult{BuildSearch: result, Simulator: task.simulator})
 }
 
 // measureFinal resolves professions and checks the exact setup that will be exported.
@@ -315,7 +312,7 @@ func (s tankSearch) finish(e *engine, build string, beam []contender) (BuildSear
 		}
 		seen[row.gear] = true
 		m := e.measured[row.gear]
-		if math.Abs(best.Mean-row.score) > math.Hypot(s.score(m.metrics.TPS, *m.metrics.TMI).Error95, best.Error95) {
+		if !tankEstimatesTied(best, s.score(m.metrics.TPS, *m.metrics.TMI)) {
 			continue
 		}
 		_, sets, err := adapter.GearDetails(withGear(e.base, row.gear, m.pair))
