@@ -156,8 +156,8 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   for (const [spec,s] of Object.entries(run.specs)) {
     if (s.status==="pending") { body.push(`| ${spec} | Coming soon | | | | | Pending |`); continue; }
     const list = lists[spec];
-    const tier = tiers.find(r=>r.spec===spec && (r.build===list.build || !r.build));
-    body.push("| "+[spec,list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
+    const tier = tiers.find(r=>r.spec===spec);
+    body.push("| "+[spec,tier.build ?? list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
   body.push("","## Checks","");
   if (Object.keys(previous).length) {
