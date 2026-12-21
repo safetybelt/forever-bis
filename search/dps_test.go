@@ -185,20 +185,24 @@ func TestZeroDPSBaselineComparison(t *testing.T) {
 }
 
 func TestPairedZeroBaselinePrefix(t *testing.T) {
-	base := Metrics{scenario: "fixture", iterations: []float64{0, 0, 6}, DPS: adapter.Estimate{Mean: 2}}
-	candidate := Metrics{scenario: base.scenario, iterations: []float64{4, 4}, DPS: adapter.Estimate{Mean: 4}}
-	change := difference(candidate, base)
-	data, err := json.Marshal(change)
+	base := Metrics{scenario: "fixture", iterations: []float64{0, 0, 600}, DPS: adapter.Estimate{Mean: 200, Samples: 3}}
+	candidate := Metrics{scenario: base.scenario, iterations: []float64{100, 100}, DPS: adapter.Estimate{Mean: 100, Samples: 2}}
+	race := RaceResult{Race: "RaceGnome", Gear: Set{Metrics: candidate}, Change: difference(candidate, base)}
+	data, err := json.Marshal(race)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var loaded Change
+	var loaded RaceResult
 	if err := json.Unmarshal(data, &loaded); err != nil {
 		t.Fatal(err)
 	}
 	d := compareDPS(candidate, base)
-	if !d.absolute || d.gap != 4 || d.margin != 0 || loaded.Tie || loaded.DPSPct != 0 || loaded.ErrorPct != 0 || !promotes(candidate, base) {
+	c := loaded.Change
+	if !d.absolute || d.gap != 100 || d.margin != 0 || c.DPSDelta == nil || *c.DPSDelta != 100 || c.Tie || c.DPSPct != 0 || c.ErrorPct != 0 {
 		t.Fatalf("paired comparison %+v, serialized %s", d, data)
+	}
+	if !promotes(candidate, base) || !race.ImprovesDPS(base.DPS.Mean) || !loaded.ImprovesDPS(base.DPS.Mean) {
+		t.Fatal("lost the positive paired gain over the zero baseline prefix")
 	}
 }
 

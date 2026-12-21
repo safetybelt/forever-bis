@@ -386,20 +386,13 @@ func rankedSet(result search.Result, build search.BuildResult, list List) (tierl
 	}
 	var highest float64
 	for _, row := range build.Races {
-		gain := row.Change.DPSPct
+		improves := false
 		if list == TankThreat {
-			if row.Change.TPSPct == nil {
-				continue
-			}
-			gain = *row.Change.TPSPct
+			improves = row.Change.TPSPct != nil && *row.Change.TPSPct > row.Change.ErrorPct
+		} else {
+			improves = row.ImprovesDPS(build.Best.Metrics.DPS.Mean)
 		}
 		candidate := estimate(row.Gear)
-		improves := gain > row.Change.ErrorPct
-		// An absolute comparison serializes zero percentage fields. Its tie
-		// decision retains the measured uncertainty, even after a round trip.
-		if list == DPS && (build.Best.Metrics.DPS.Mean == 0 || gain == 0 && row.Change.ErrorPct == 0) {
-			improves = !row.Change.Tie && candidate.Mean > build.Best.Metrics.DPS.Mean
-		}
 		if improves && candidate.Mean > highest {
 			selectSet(row.Race, row.Gear)
 			highest = candidate.Mean

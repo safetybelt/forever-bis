@@ -43,6 +43,7 @@ func compareDPS(m, base Metrics) dpsComparison {
 }
 
 type Change struct {
+	DPSDelta         *float64 `json:"dps_delta,omitempty"` // Signed DPS gap when the comparison baseline cannot support a percentage.
 	DPSPct           float64  `json:"dps_pct"`
 	ErrorPct         float64  `json:"error_pct"`
 	Tie              bool     `json:"tie_with_bis"`
@@ -62,7 +63,9 @@ func difference(m, base Metrics) Change {
 func formatChange(m, base Metrics, d dpsComparison) Change {
 	change := Change{ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM, Tie: math.Abs(d.gap) <= d.margin}
 	// The output schema requires numbers even when a percentage is undefined.
-	if !d.absolute {
+	if d.absolute {
+		change.DPSDelta = &d.gap
+	} else {
 		change.DPSPct, change.ErrorPct = d.gap, d.margin
 	}
 	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)
@@ -336,6 +339,20 @@ type RaceResult struct {
 	Gear          Set     `json:"set"`
 	Change        Change  `json:"change"`
 	Unavailable   []Item  `json:"unavailable_items"`
+}
+
+// ImprovesDPS reports whether this race beat the searched race by more than
+// the comparison margin. Paired samples can have different full-run means.
+func (r RaceResult) ImprovesDPS(searchedMean float64) bool {
+	c := r.Change
+	if c.DPSDelta != nil {
+		return !c.Tie && *c.DPSDelta > 0
+	}
+	// Older lists omitted the signed gap for absolute comparisons.
+	if searchedMean == 0 || (c.DPSPct == 0 && c.ErrorPct == 0) {
+		return !c.Tie && r.Gear.Metrics.DPS.Mean > searchedMean
+	}
+	return c.DPSPct > c.ErrorPct
 }
 
 type AlternativeSlot struct {
