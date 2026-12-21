@@ -15,6 +15,16 @@ import (
 type measuredTankSet struct{ Set }
 
 func (m *measuredTankSet) UnmarshalJSON(data []byte) error {
+	// A measured zero or false is valid. A missing or null field is not a measurement.
+	var wire struct{ Metrics map[string]*json.RawMessage }
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	for _, field := range []string{"dps", "tps", "tmi", "chance_of_death", "mana_left", "mana_left_samples", "seconds_oom", "met_precision"} {
+		if wire.Metrics[field] == nil {
+			return fmt.Errorf("missing tank measurement metrics.%s", field)
+		}
+	}
 	m.Set = unreadSurvivalWinner().Best
 	m.Metrics.DPS = m.Metrics.TPS
 	if err := json.Unmarshal(data, &m.Set); err != nil {

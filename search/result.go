@@ -37,11 +37,16 @@ type Change struct {
 }
 
 func difference(m, base Metrics) Change {
-	ratio := m.DPS.Mean / base.DPS.Mean
-	change := Change{DPSPct: 100 * (ratio - 1), ErrorPct: 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean,
-		ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
-	if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
-		change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
+	change := Change{ManaLeft: m.ManaLeft - base.ManaLeft, SecondsOOM: m.SecondsOOM - base.SecondsOOM}
+	// A tank TPS winner can deal zero damage. The schema requires numeric DPS
+	// change, so leave it at zero when relative damage cannot be expressed.
+	if base.DPS.Mean != 0 {
+		ratio := m.DPS.Mean / base.DPS.Mean
+		change.DPSPct = 100 * (ratio - 1)
+		change.ErrorPct = 100 * math.Hypot(m.DPS.Error95, ratio*base.DPS.Error95) / base.DPS.Mean
+		if m.scenario != "" && m.scenario == base.scenario && min(len(m.iterations), len(base.iterations)) >= 2 {
+			change.DPSPct, change.ErrorPct = pairedDifference(m.iterations, base.iterations)
+		}
 	}
 	change.Tie = math.Abs(change.DPSPct) <= change.ErrorPct
 	change.TPSPct = percentChange(m.TPS.Mean, base.TPS.Mean)

@@ -269,6 +269,23 @@ func TestComposeTankThreat(t *testing.T) {
 		reject()
 	}
 	save(*second)
+	path := artifactPath(second.Build, search.TankThreatTarget)
+	var raw map[string]any
+	load(path, &raw)
+	for _, set := range []any{raw["best"], raw["ties"].([]any)[0]} {
+		metrics := set.(map[string]any)["metrics"].(map[string]any)
+		for _, key := range []string{"mana_left", "mana_left_samples", "seconds_oom", "met_precision", "chance_of_death", "tmi", "tps", "dps"} {
+			original := metrics[key]
+			delete(metrics, key)
+			write(path, raw)
+			reject()
+			metrics[key] = nil
+			write(path, raw)
+			reject()
+			metrics[key] = original
+		}
+	}
+	save(*second)
 	check := func(winner int, tied bool) {
 		t.Helper()
 		out := t.TempDir()
@@ -296,6 +313,9 @@ func TestComposeTankThreat(t *testing.T) {
 			evidence := *expected.Constraints
 			evidence.SetupSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(expected.WowsimsLink)))
 			expected.Constraints = &evidence
+			if want.Best.Metrics.DPS.Mean == 0 && row.Change.DPSPct != 0 {
+				t.Fatalf("%s DPS change with zero baseline: %g", row.ID, row.Change.DPSPct)
+			}
 			if row.Change.ErrorPct != 100*math.Hypot(expected.Metrics.TPS.Error95, want.Best.Metrics.TPS.Error95)/want.Best.Metrics.TPS.Mean || row.ID != reports[i].Build || !reflect.DeepEqual(row.Best, expected) || row.Change.Tie != (i == winner || tied) {
 				t.Fatalf("wrong build evidence or TPS tie on %s", row.ID)
 			}
@@ -304,6 +324,10 @@ func TestComposeTankThreat(t *testing.T) {
 			}
 		}
 	}
+	check(1, false)
+	second.Best.Metrics.DPS.Mean = 0
+	second.Best.Metrics.MetPrecision = false
+	save(*second)
 	check(1, false)
 	first.Best.Metrics.TPS.Mean = 199.5
 	first.Ties[0].Metrics.TPS.Mean = 199.4
