@@ -13,7 +13,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-const enchantFixturePin = "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+const enchantFixturePin = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
 
 func TestInactiveWeaponAlternativeScreens(t *testing.T) {
 	const normal = `{"id":31146,"swingSpeed":3}`

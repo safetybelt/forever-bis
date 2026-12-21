@@ -59,7 +59,7 @@ func TestPoolDatabaseRejectsInvalidSplit(t *testing.T) {
 	const mainFile = "assets/database/db.bin"
 	const leftoverFile = "assets/database/leftover_db.bin"
 	files := fstest.MapFS{}
-	for name, counts := range map[string][2]int{mainFile: {7894, 248}, leftoverFile: {3724, 20}} {
+	for name, counts := range map[string][2]int{mainFile: {7899, 248}, leftoverFile: {3724, 20}} {
 		data, err := fs.ReadFile(pin.FS, name)
 		if err != nil {
 			t.Fatal(err)

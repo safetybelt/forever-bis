@@ -29,7 +29,8 @@ func compareItemKeys(a, b ItemKey) int {
 // ValidateLoadout checks slot membership and equip limits across a partial or
 // complete loadout. Omitted slots and zero keys both mean an empty slot.
 func (p Pool) ValidateLoadout(gear map[adapter.ItemSlot]ItemKey) error {
-	itemSlots, categories := map[int32]adapter.ItemSlot{}, map[int32]adapter.ItemSlot{}
+	itemSlots := map[int32]adapter.ItemSlot{}
+	categories := map[int32]int32{}
 	for _, slot := range slices.Sorted(maps.Keys(gear)) {
 		key := gear[slot]
 		if key == (ItemKey{}) {
@@ -51,10 +52,11 @@ func (p Pool) ValidateLoadout(gear map[adapter.ItemSlot]ItemKey) error {
 			itemSlots[id] = slot
 		}
 		if category := item.GetLimitCategory(); category != 0 {
-			if previous, exists := categories[category]; exists {
-				return fmt.Errorf("unique category %d occupies %s and %s", category, previous, slot)
+			categories[category]++
+			limit := max(item.GetLimitQuantity(), 1)
+			if categories[category] > limit {
+				return fmt.Errorf("unique category %d exceeds its limit of %d at %s", category, limit, slot)
 			}
-			categories[category] = slot
 		}
 		if slot == adapter.MainHand && adapter.IsTwoHanded(item) && gear[adapter.OffHand] != (ItemKey{}) {
 			return fmt.Errorf("two-handed item %d cannot be equipped with an off-hand item", id)
