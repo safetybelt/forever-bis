@@ -330,6 +330,14 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
   for (const [side, changes] of factionGear) {
     if (changes.has(slot)) replacements.set(side, changes.get(slot));
   }
+  const other = references.Challenger?.reference;
+  const base = references.Any.reference;
+  const offHandChanged =
+    slot === offHand &&
+    references.Challenger &&
+    (base?.id !== other?.id ||
+      (base?.random_suffix_id || 0) !== (other?.random_suffix_id || 0) ||
+      base?.enchant !== other?.enchant);
   const view = (render) => views(original, replacements, render);
   const unavailable = "No usable alternative published.";
   const restrictions = (r.restricted_alternatives ?? []).filter((opt) => opt.slot === slot);
@@ -387,7 +395,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
         : ""),
   );
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
-    <details class="slot-panel" data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
+    <details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
@@ -428,7 +436,7 @@ function challengerView(r, objective, factionGear, challenger) {
       identical: row.item.identical?.filter((i) => usable({ item: i }, faction)),
     };
     const label = item
-      ? itemName(item) + identicalChip(item)
+      ? choice(item, "name") + identicalChip(item)
       : row?.staff
         ? "Two-hander equipped"
         : row
@@ -439,7 +447,7 @@ function challengerView(r, objective, factionGear, challenger) {
       : row?.change
         ? `<small>Change from BiS · ${change(row.change, objective)}</small>`
         : "";
-    return `<template${companion ? ` data-companion-hand="${slot}"` : ""}><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></template>`;
+    return `<template${companion ? ` data-companion-hand="${slot}"` : ""}><span>${label}${note}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? choice(item, "sources") : ""}</span></template>`;
   };
 }
 function setSummary(result, tag, describe) {

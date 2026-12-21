@@ -1182,3 +1182,51 @@ test("Long-cooldown trinkets have separate rows, counts and searched-race notes"
     null,
   );
 });
+
+test("Challenger weapon change hides the stale off-hand comparison until Human is selected", () => {
+  const { document, panel, pick } = browser(fixture());
+  const off = panel("OffHand");
+  document.querySelector("#expand").click();
+  assert.ok(off.hasAttribute("open"));
+  const row = off.closest("tr").previousElementSibling;
+  pick("race", "troll");
+  assert.match(displayedText(row), /Empty/);
+  assert.equal(off.querySelector(".measured").textContent, "Measured on Human");
+  assert.ok(off.classList.contains("challenger"));
+  pick("race", "human");
+  assert.ok(!off.classList.contains("challenger"));
+  assert.equal(off.querySelector(".measured"), null);
+  assert.match(displayedText(row), /Two-hander equipped/);
+  assert.match(displayedText(off), /Vault Sword.*Vault Tome/);
+});
+
+test("Picker clears the searched race's only effect warning on Troll and restores it on Human", () => {
+  const r = fixture();
+  r.other_race_bis.best.gear[0].unsimulated_effect = false;
+  const { document, pick } = browser(r);
+  const summary = document.querySelector("#warnings summary");
+  assert.match(displayedText(summary), /1 item in this BiS/);
+  pick("race", "troll");
+  assert.equal(displayedText(summary), "2 known issues");
+  pick("race", "human");
+  assert.match(displayedText(summary), /1 item in this BiS/);
+});
+
+test("Quest selects the identical challenger crown and Human restores its equipped item", () => {
+  const r = fixture();
+  const crown = r.other_race_bis.best.gear[0];
+  Object.assign(crown, { name: "Raid Crown", sources: [{ category: "raid" }] });
+  crown.identical = [{ ...crown, id: 282, name: "Quest Crown", sources: [{ category: "quest" }] }];
+  const { panel, pick } = browser(r);
+  const row = panel("Head").closest("tr").previousElementSibling;
+  const name = () => row.querySelector("td a.item").textContent;
+  pick("race", "troll");
+  assert.equal(name(), "Raid Crown");
+  pick("source", "quest");
+  assert.equal(name(), "Quest Crown");
+  assert.match(row.lastElementChild.textContent, /Quest/);
+  pick("source", "");
+  assert.equal(name(), "Raid Crown");
+  pick("race", "human");
+  assert.equal(name(), r.best.gear[0].name);
+});
