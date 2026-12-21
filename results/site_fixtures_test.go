@@ -112,7 +112,7 @@ func TestSiteFixtures(t *testing.T) {
 					row.Item.Identical = []search.IdenticalItem{{ItemAppearance: adapter.ItemAppearance{Quality: "rare", Icon: "inv_helmet_03"}, Stats: map[string]float64{"StatStamina": 18}, ID: 24, Name: "Scout Cap", ArmorType: "ArmorTypeLeather", Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: adapter.Horde}}}}
 					r.Alternatives[best.Slot] = []search.Alternative{row}
 				}
-				if scenario.Spec == "mage" || scenario.Spec == "protection_warrior" {
+				if scenario.Spec == "mage" || scenario.Role == config.Tank {
 					addPickerFixture(&r, scenario)
 				}
 				if name == "dps-only" {
@@ -145,6 +145,9 @@ func TestSiteFixtures(t *testing.T) {
 					}
 				}
 				applyFixtureBuilds(t, &r, scenario)
+				if list == TankThreat {
+					setTierFixtureThreat(&r)
+				}
 				if list == DPS {
 					addDurationFixture(t, &r, scenario)
 				}
@@ -181,6 +184,50 @@ func TestSiteFixtures(t *testing.T) {
 		}
 		input.Previous = input.Output
 		input.Metadata.Timestamp = input.Metadata.Timestamp.Add(24 * time.Hour)
+	}
+}
+
+// Distinct fixed-race scores expose selection mistakes across specs and builds.
+// The Warrior's raw 180 would lead the ranking, but exceeds the shared ceiling.
+func setTierFixtureThreat(r *search.Result) {
+	measure := func(rows []search.RaceResult, race string, tps, tmi, death, baseline float64) {
+		for i := range rows {
+			row := &rows[i]
+			if row.Race != race {
+				continue
+			}
+			m := &row.Gear.Metrics
+			m.TPS.Mean = tps
+			estimate := *m.TMI
+			estimate.Mean = tmi
+			m.TMI, m.ChanceOfDeath = &estimate, &death
+			change := func(delta *search.Change, base float64) {
+				gain := 100 * (tps/base - 1)
+				tmiGain := 100 * (tmi/r.Best.Metrics.TMI.Mean - 1)
+				deathDelta := death - *r.Best.Metrics.ChanceOfDeath
+				delta.TPSPct, delta.TMIPct, delta.DeathChanceDelta, delta.Tie = &gain, &tmiGain, &deathDelta, false
+			}
+			change(&row.Change, baseline)
+			if row.ChangeFromBiS != nil {
+				change(row.ChangeFromBiS, r.Best.Metrics.TPS.Mean)
+			}
+			c := row.Gear.Constraints
+			if excess := tmi - *c.TMIMax; excess > 0 {
+				c.TMIExcess = &excess
+			}
+			return
+		}
+	}
+	base := r.Best.Metrics.TPS.Mean
+	switch r.Spec {
+	case "protection_paladin":
+		measure(r.Races, "RaceDwarf", 172, 43, .003, base)
+	case "feral_bear_druid":
+		measure(r.Races, "RaceNightElf", 168, 42, .004, base)
+	case "protection_warrior":
+		measure(r.Races, "RaceHuman", 180, 48, .006, base)
+		offensive := &r.Builds[1]
+		measure(offensive.Races, "RaceDwarf", 165, 45, .005, offensive.Best.Metrics.TPS.Mean)
 	}
 }
 

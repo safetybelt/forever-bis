@@ -147,23 +147,36 @@ for (const name of ["dps-only", "with-tanks"])
     }
     for (const id of tankIDs)
       for (const list of ["tank-threat", "tank-survival"]) {
-        const html = page(`specs/${id}/${list}`);
+        const dir = parseHTML(page(`specs/${id}`)).document;
+        const href = `/specs/${id}/${list}/`;
+        assert.ok(dir.querySelector(`.directory a[href="${href}"]`));
+        const html = page(href);
+        const status = name === "with-tanks" ? "complete" : "pending";
+        assert.equal(run.specs[id].status, status);
+        assert.equal(run.specs[id].lists[list], status);
         contains(html, "Threat partly unverified");
         if (name === "dps-only") {
           contains(html, "Coming soon");
           contains(page(`specs/${id}`), "Coming soon");
         } else {
-          for (const text of [
-            "TPS",
-            "TMI",
-            "Chance of death",
-            "0.20%",
-            "Crit immune",
+          const doc = parseHTML(html).document;
+          const metrics = doc.querySelectorAll(".actions .metric");
+          assert.deepEqual(
+            Array.from(metrics, (el) => el.querySelector("small").textContent),
+            list === "tank-threat"
+              ? ["TPS", "TMI", "DPS", "Chance of death"]
+              : ["TMI", "TPS", "DPS", "Chance of death"],
+          );
+          assert.equal(metrics[3].textContent, "Chance of death 0.20%");
+          const constraint = doc.querySelector("#tank-constraints");
+          assert.ok(!constraint.hidden);
+          contains(constraint.textContent, "Crit immune");
+          contains(
+            constraint.textContent,
             list === "tank-threat"
               ? "TMI ceiling 46.0 (15.00% margin)"
               : "TPS floor 150.0 (110.00% melee)",
-          ])
-            contains(html, text);
+          );
         }
       }
     const changes = page("changes");
@@ -522,6 +535,31 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
     for (const card of document.querySelectorAll(".chip"))
       assert.doesNotMatch(card.textContent, /±/);
     const tiers = json(join(results, "tierlist.json"));
+    if (results === fixture("with-tanks")) {
+      assert.equal(tiers.tank.status, "complete");
+      assert.deepEqual(
+        tiers.tank.entries.map((e) => [e.rank, e.spec, e.build, e.race, e.value]),
+        [
+          [1, "protection_paladin", "shieldsworn", "RaceDwarf", 172],
+          [2, "feral_bear_druid", "bear", "RaceNightElf", 168],
+          [3, "protection_warrior", "offensive", "RaceDwarf", 165],
+          [4, "protection_warrior", "balanced", "RaceOrc", 160],
+          [5, "feral_bear_druid", "hybrid", "RaceTauren", 155.2],
+          [5, "protection_paladin", "toughness", "RaceHuman", 155.2],
+        ],
+      );
+      const warrior = json(join(results, "specs/protection_warrior/tank-threat.json"));
+      const failed = warrior.race_comparison.find((row) => row.race === "RaceHuman").set;
+      assert.deepEqual(
+        [
+          failed.metrics.tps.Mean,
+          failed.metrics.tmi.Mean,
+          failed.constraints.tmi_max,
+          failed.constraints.tmi_excess,
+        ],
+        [180, 48, 46, 2],
+      );
+    }
     // Expected card icon: the build's main tree icon for tree_icons scenarios, else
     // upstream's spec icon (#301).
     const expectedIcon = (e) => {
@@ -586,7 +624,45 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
         const path = e.build && !e.published_build ? `${base}builds/${e.build}/` : base;
         const key = e.race !== e.searched_race ? e.race.slice(4).toLowerCase() : "";
         assert.equal(chip.href, path + (key ? "#race=" + key : ""));
-        const target = parseHTML(read(join(output, path, "index.html"))).document;
+        const location = new URL(chip.href, "https://fixture.test");
+        const { document: target, window } = parseHTML(
+          read(join(output, location.pathname, "index.html")),
+        );
+        if (role === "tank" && e.build) {
+          runInNewContext(read(join(output, "filter.js")), {
+            document: target,
+            window,
+            location,
+            URL,
+            URLSearchParams,
+            atob,
+            btoa,
+          });
+          assert.equal(target.querySelector("h1").textContent, fullName + " · Tank threat");
+          assert.equal(target.querySelector("#build option[selected]").textContent, e.build_name);
+          assert.equal(
+            target.querySelector("#race-name").textContent,
+            e.race.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2"),
+          );
+          const metrics = target.querySelectorAll(".actions .metric");
+          assert.equal(
+            metrics[0].textContent,
+            `TPS ${decimal(e.value)} ± ${e.error_95.toFixed(1)}`,
+          );
+          const result = json(join(results, "specs", e.spec, "tank-threat.json"));
+          const build = result.talent_comparison.find((b) => b.id === e.build);
+          const rows = e.published_build ? result.race_comparison : build.race_comparison;
+          const set =
+            e.race === e.searched_race ? build.best : rows.find((row) => row.race === e.race).set;
+          assert.equal(
+            metrics[3].textContent,
+            `Chance of death ${(100 * set.metrics.chance_of_death).toFixed(2)}%`,
+          );
+          const constraint = target.querySelector("#tank-constraints");
+          assert.ok(!constraint.hidden);
+          contains(constraint.textContent, "Crit immune · TMI ceiling 46.0");
+          assert.ok(target.querySelector(`main a.spec[href="/specs/${e.spec}/"]`));
+        }
         if (key) assert.ok(target.querySelector(`#race option[value="${key}"]`), chip.href);
       }
     }
@@ -711,7 +787,12 @@ test("Build pages, comparison links and the no-script picker follow available re
     ];
     if (results === fixture("with-tanks"))
       for (const list of ["tank-threat", "tank-survival"])
-        pathsExpected.push(`specs/protection_warrior/${list}/builds/offensive/index.html`);
+        for (const [spec, build] of [
+          ["protection_warrior", "offensive"],
+          ["protection_paladin", "toughness"],
+          ["feral_bear_druid", "hybrid"],
+        ])
+          pathsExpected.push(`specs/${spec}/${list}/builds/${build}/index.html`);
     if (results === fixture("dps-only")) {
       const home = parseHTML(read(join(output, "index.html"))).document;
       for (const [spec, id, name] of [

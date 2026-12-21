@@ -205,16 +205,16 @@
             "Samples": 200
           },
           "tps": {
-            "Mean": 160,
+            "Mean": 180,
             "Error95": 0.5,
             "Samples": 200
           },
           "tmi": {
-            "Mean": 40,
+            "Mean": 48,
             "Error95": 0.5,
             "Samples": 200
           },
-          "chance_of_death": 0.002,
+          "chance_of_death": 0.006,
           "mana_left": 100,
           "mana_left_samples": 0,
           "seconds_oom": 0,
@@ -223,6 +223,7 @@
         "set_bonuses": null,
         "constraints": {
           "setup_sha256": "e455a2f8b3699993d576d607dbff8224c1523fb0fe52db0c843a2046d81e2928",
+          "tmi_excess": 2,
           "crit_immune": true,
           "tmi_max": 46,
           "tmi_margin_pct": 15
@@ -231,10 +232,10 @@
       "change": {
         "dps_pct": 0,
         "error_pct": 0.5,
-        "tie_with_bis": true,
-        "tps_pct": 0,
-        "tmi_pct": 0,
-        "chance_of_death_delta": 0,
+        "tie_with_bis": false,
+        "tps_pct": 12.5,
+        "tmi_pct": 19.999999999999996,
+        "chance_of_death_delta": 0.004,
         "mana_left_delta": 0,
         "seconds_oom_delta": 0
       },
@@ -1599,9 +1600,9 @@
             "dps_pct": -3.0000000000000027,
             "error_pct": 0.5,
             "tie_with_bis": false,
-            "tps_pct": -3,
-            "tmi_pct": 0,
-            "chance_of_death_delta": 0,
+            "tps_pct": 3.125,
+            "tmi_pct": 12.5,
+            "chance_of_death_delta": 0.003,
             "mana_left_delta": 0,
             "seconds_oom_delta": 0
           },
@@ -1650,16 +1651,16 @@
                 "Samples": 200
               },
               "tps": {
-                "Mean": 155.2,
+                "Mean": 165,
                 "Error95": 0.5,
                 "Samples": 200
               },
               "tmi": {
-                "Mean": 40,
+                "Mean": 45,
                 "Error95": 0.5,
                 "Samples": 200
               },
-              "chance_of_death": 0.002,
+              "chance_of_death": 0.005,
               "mana_left": 100,
               "mana_left_samples": 0,
               "seconds_oom": 0,
@@ -1676,10 +1677,10 @@
           "change": {
             "dps_pct": 0,
             "error_pct": 0.5,
-            "tie_with_bis": true,
-            "tps_pct": -3,
-            "tmi_pct": 0,
-            "chance_of_death_delta": 0,
+            "tie_with_bis": false,
+            "tps_pct": 6.314432989690721,
+            "tmi_pct": 12.5,
+            "chance_of_death_delta": 0.003,
             "mana_left_delta": 0,
             "seconds_oom_delta": 0
           },

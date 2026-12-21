@@ -738,32 +738,46 @@
     "status": "complete",
     "entries": [
       {
-        "spec": "feral_bear_druid",
-        "build": "bear",
-        "build_name": "Bear",
-        "race": "RaceTauren",
-        "searched_race": "RaceTauren",
-        "screened": false,
-        "published_build": true,
-        "value": 160,
-        "error_95": 0.5,
-        "rank": 1,
-        "tier": "S",
-        "tie": true
-      },
-      {
         "spec": "protection_paladin",
         "build": "shieldsworn",
         "build_name": "Shieldsworn",
-        "race": "RaceHuman",
+        "race": "RaceDwarf",
         "searched_race": "RaceHuman",
         "screened": false,
         "published_build": true,
-        "value": 160,
+        "value": 172,
         "error_95": 0.5,
         "rank": 1,
         "tier": "S",
-        "tie": true
+        "tie": false
+      },
+      {
+        "spec": "feral_bear_druid",
+        "build": "bear",
+        "build_name": "Bear",
+        "race": "RaceNightElf",
+        "searched_race": "RaceTauren",
+        "screened": false,
+        "published_build": true,
+        "value": 168,
+        "error_95": 0.5,
+        "rank": 2,
+        "tier": "S",
+        "tie": false
+      },
+      {
+        "spec": "protection_warrior",
+        "build": "offensive",
+        "build_name": "Offensive",
+        "race": "RaceDwarf",
+        "searched_race": "RaceOrc",
+        "screened": false,
+        "published_build": false,
+        "value": 165,
+        "error_95": 0.5,
+        "rank": 3,
+        "tier": "A",
+        "tie": false
       },
       {
         "spec": "protection_warrior",
@@ -775,23 +789,37 @@
         "published_build": true,
         "value": 160,
         "error_95": 0.5,
-        "rank": 1,
-        "tier": "S",
-        "tie": true
+        "rank": 4,
+        "tier": "A",
+        "tie": false
       },
       {
-        "spec": "protection_warrior",
-        "build": "offensive",
-        "build_name": "Offensive",
-        "race": "RaceOrc",
-        "searched_race": "RaceOrc",
+        "spec": "feral_bear_druid",
+        "build": "hybrid",
+        "build_name": "Hybrid",
+        "race": "RaceTauren",
+        "searched_race": "RaceTauren",
         "screened": false,
         "published_build": false,
         "value": 155.2,
         "error_95": 0.5,
-        "rank": 4,
+        "rank": 5,
         "tier": "A",
-        "tie": false
+        "tie": true
+      },
+      {
+        "spec": "protection_paladin",
+        "build": "toughness",
+        "build_name": "Toughness",
+        "race": "RaceHuman",
+        "searched_race": "RaceHuman",
+        "screened": false,
+        "published_build": false,
+        "value": 155.2,
+        "error_95": 0.5,
+        "rank": 5,
+        "tier": "A",
+        "tie": true
       }
     ]
   }
