@@ -19,6 +19,7 @@ import {
   itemLink,
   itemName,
   restriction,
+  sameEquippedItem,
   sources,
   statChanges,
   usable,
@@ -359,11 +360,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
   const other = references.Challenger?.reference;
   const base = references.Any.reference;
   const offHandChanged =
-    slot === offHand &&
-    references.Challenger &&
-    (base?.id !== other?.id ||
-      (base?.random_suffix_id || 0) !== (other?.random_suffix_id || 0) ||
-      base?.enchant !== other?.enchant);
+    slot === offHand && references.Challenger && !sameEquippedItem(base, other);
   const view = (render) => views(original, replacements, render);
   const unavailable = "No usable alternative published.";
   const restrictions = (r.restricted_alternatives ?? []).filter((opt) => opt.slot === slot);
@@ -446,7 +443,8 @@ function challengerView(r, objective, factionGear, challenger) {
   const { gear, replacements } = challenger;
   const searchedStaff =
     r.best.gear.find((i) => i.slot === mainHand)?.hand_type === "HandTypeTwoHand";
-  return (slot, original, companion = false) => {
+  return (slot, companion = false) => {
+    const original = gear.get(slot);
     const staff = slot === offHand && gear.get(mainHand)?.hand_type === "HandTypeTwoHand";
     if (
       companion &&
@@ -507,7 +505,14 @@ export function renderList(
   );
   let challenger;
   if (r.other_race_bis) {
-    const set = new Map(r.other_race_bis.best.gear.map((i) => [i.slot, i]));
+    // The picker reuses the searched gear row for an unchanged slot, including
+    // its identical members. Use that same record for projections and stat differences.
+    const set = new Map(
+      r.other_race_bis.best.gear.map((item) => {
+        const searched = gear.get(item.slot);
+        return [item.slot, sameEquippedItem(item, searched) ? searched : item];
+      }),
+    );
     challenger = {
       gear: set,
       replacements: factionReplacements(

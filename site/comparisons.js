@@ -13,7 +13,7 @@ import {
   upstream,
   words,
 } from "./html.js";
-import { enchant, sources, itemName, itemLink, wowhead } from "./items.js";
+import { enchant, sources, itemName, itemLink, sameEquippedItem, wowhead } from "./items.js";
 
 export const percent = (n) => `${n.toFixed(2)}%`;
 export const simLink = (set) =>
@@ -94,15 +94,9 @@ export function talentComparison(r, objective, published, list) {
 function raceGear(best, challenger, factionView) {
   const old = new Map(best.gear.map((i) => [i.slot, i]));
   const next = new Map(challenger.gear.map((i) => [i.slot, i]));
-  const slots = [...new Set([...old.keys(), ...next.keys()])].filter((slot) => {
-    const a = old.get(slot),
-      b = next.get(slot);
-    return (
-      a?.id !== b?.id ||
-      (a?.random_suffix_id || 0) !== (b?.random_suffix_id || 0) ||
-      a?.enchant !== b?.enchant
-    );
-  });
+  const slots = [...new Set([...old.keys(), ...next.keys()])].filter(
+    (slot) => !sameEquippedItem(old.get(slot), next.get(slot)),
+  );
   const hands = ["ItemSlotMainHand", "ItemSlotOffHand"];
   const setupChanged = hands.some((slot) => old.get(slot)?.id !== next.get(slot)?.id);
   // A paired faction replacement or the two-hander placeholder can change in
@@ -110,13 +104,13 @@ function raceGear(best, challenger, factionView) {
   const companion = setupChanged
     ? rows(
         hands.filter((slot) => !slots.includes(slot)),
-        (slot) => factionView(slot, next.get(slot), true),
+        (slot) => factionView(slot, true),
       )
     : "";
   if (!slots.length) return `Same gear as BiS ${simLink(challenger)}`;
   return `<details><summary>Gear changes (${slots.length})</summary><dl>${rows(slots, (slot) => {
     const item = next.get(slot);
-    return `<div data-changed="${escapeHtml(slot)}"><dt>${escapeHtml(words(slot))}</dt><dd><span>${item ? itemName(item) : "Empty"}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></dd>${factionView(slot, item)}</div>`;
+    return `<div data-changed="${escapeHtml(slot)}"><dt>${escapeHtml(words(slot))}</dt><dd><span>${item ? itemName(item) : "Empty"}</span><small>${item ? enchant(item) || "No enchant" : ""}</small><span>${item ? sources(item) : ""}</span></dd>${factionView(slot)}</div>`;
   })}</dl>${simLink(challenger)}</details>${companion}`;
 }
 export function raceComparison(r, objective, factions, isBuild, factionView) {

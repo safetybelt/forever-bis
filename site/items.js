@@ -73,6 +73,13 @@ const qualities = [
   "heirloom",
 ];
 export const itemKey = (i) => `${i.id}s${i.random_suffix_id || 0}`;
+export function sameEquippedItem(a, b) {
+  return (
+    a?.id === b?.id &&
+    (a?.random_suffix_id || 0) === (b?.random_suffix_id || 0) &&
+    a?.enchant === b?.enchant
+  );
+}
 export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.id) {
   const known = qualities.indexOf(i.quality);
   const quality = known >= 0 && typeof i.icon === "string" ? known : 1;

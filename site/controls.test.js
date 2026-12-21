@@ -1294,3 +1294,30 @@ test("A source-selected identical member can introduce its own warning link", ()
   assert.equal(link.textContent, "Outrider Crown");
   assert.equal(link.href, "https://www.wowhead.com/forever/item=23");
 });
+
+test("An unchanged challenger slot compares against the source-selected member of the reused row", () => {
+  const r = fixture();
+  const rogue = fixture("rogue");
+  const crown = rogue.best.gear[0];
+  crown.restrictions = [];
+  r.best.gear[0] = crown;
+  r.other_race_bis.best.gear[0] = { ...crown, identical: [] };
+  r.alternatives.ItemSlotHead = rogue.alternatives.ItemSlotHead;
+  const { document, panel, pick, visible } = browser(r);
+  const raid = document.querySelector('[data-source="raid"]');
+  const gearRow = panel("Head").closest("tr").previousElementSibling;
+  const name = () => gearRow.querySelector("td a.item").textContent;
+  pick("race", "troll");
+  assert.equal(name(), "Crown of the Owl");
+  raid.click();
+  assert.equal(name(), "Outrider Crown");
+  const option = () => visible("Head")[0];
+  assert.equal(option().querySelector("td a.item").textContent, "Scout Cap");
+  assert.equal(option().lastElementChild.textContent, "+4 Stamina");
+  pick("race", "human");
+  assert.equal(name(), "Outrider Crown");
+  assert.equal(option().lastElementChild.textContent, "+4 Stamina");
+  raid.click();
+  assert.equal(name(), "Crown of the Owl");
+  assert.equal(option().lastElementChild.textContent, "Same stats");
+});
