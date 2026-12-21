@@ -21,24 +21,48 @@ func ParseProfession(name string) (Profession, bool) {
 // GearDetails reads the player's starting mana and actual active bonus names
 // from the same player and encounter used for the DPS measurement.
 func GearDetails(settings *Settings) (float64, []string, error) {
-	base := SoloRaidRequest(settings, 0)
-	result := computeStats(&proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true})
-	if failure := result.GetErrorResult(); failure != "" {
-		return 0, nil, fmt.Errorf("gear stats: %s", failure)
+	player, err := gearPlayerStats(SoloRaidRequest(settings, 0))
+	if err != nil {
+		return 0, nil, err
 	}
-	parties := result.GetRaidStats().GetParties()
-	if len(parties) == 0 || len(parties[0].GetPlayers()) == 0 || parties[0].Players[0] == nil {
-		return 0, nil, fmt.Errorf("gear stats: missing solo player")
-	}
-	player := parties[0].Players[0]
 	stats := player.GetFinalStats().GetStats()
 	if len(stats) <= int(proto.Stat_StatMana) {
 		return 0, nil, fmt.Errorf("gear stats: missing mana stat")
 	}
-	// Protobuf round trips omit empty repeated fields. Keep the published JSON array.
 	sets := append([]string{}, player.GetSets()...)
 	slices.Sort(sets)
 	return stats[proto.Stat_StatMana], sets, nil
+}
+
+// RaidBossCritImmune uses the final character sheet on the measured loadout.
+// The pinned simulator's getCritImmunityInfo uses 5.6% for a raid boss.
+func RaidBossCritImmune(settings *Settings) (bool, error) {
+	gear := settings.GetPlayer().GetEquipment()
+	if gear == nil || settings.GetEncounter() == nil {
+		return false, fmt.Errorf("crit immunity requires equipment and encounter")
+	}
+	player, err := gearPlayerStats(loadoutRequest(settings, gear, 0))
+	if err != nil {
+		return false, err
+	}
+	stats := player.GetFinalStats().GetPseudoStats()
+	const index = proto.PseudoStat_PseudoStatReducedCritTakenPercent
+	if len(stats) <= int(index) {
+		return false, fmt.Errorf("gear stats: missing reduced crit taken percent")
+	}
+	return stats[index] >= 5.6, nil
+}
+
+func gearPlayerStats(base *RaidSimRequest) (*proto.PlayerStats, error) {
+	result := computeStats(&proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true})
+	if failure := result.GetErrorResult(); failure != "" {
+		return nil, fmt.Errorf("gear stats: %s", failure)
+	}
+	parties := result.GetRaidStats().GetParties()
+	if len(parties) == 0 || len(parties[0].GetPlayers()) == 0 || parties[0].Players[0] == nil {
+		return nil, fmt.Errorf("gear stats: missing solo player")
+	}
+	return parties[0].Players[0], nil
 }
 
 var manaBalance = regexp.MustCompile(` --> (-?[0-9]+(?:\.[0-9]+)?)\) of `)

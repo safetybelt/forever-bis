@@ -21,6 +21,11 @@ type SuccessiveHalving struct {
 var _ Ranker = SuccessiveHalving{}
 
 func (r SuccessiveHalving) Rank(candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints) ([]Result, error) {
+	return r.RankWith(candidates, metric, constraints, adapter.SimulateLoadout)
+}
+
+// RankWith runs the same ranking stages with the supplied loadout measurement.
+func (r SuccessiveHalving) RankWith(candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints, simulate func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)) ([]Result, error) {
 	if metric != DPS && metric != TPS && metric != TMI {
 		return nil, fmt.Errorf("unsupported ranking metric %s", metric)
 	}
@@ -31,7 +36,7 @@ func (r SuccessiveHalving) Rank(candidates []*adapter.EquipmentSpec, metric Metr
 		return nil, err
 	}
 	results, err := halve(candidates, metric, constraints, r.Config, func(gear *adapter.EquipmentSpec, iterations int32, targetErrorPct float64) (adapter.RankMetrics, error) {
-		return adapter.SimulateLoadout(r.ScenarioID, r.Settings, gear, metric, iterations, targetErrorPct)
+		return simulate(r.ScenarioID, r.Settings, gear, metric, iterations, targetErrorPct)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("rank %s: %w", r.ScenarioID, err)

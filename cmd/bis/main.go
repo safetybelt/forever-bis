@@ -26,7 +26,7 @@ func main() {
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
 	floor := flag.String("tank-survival-floor", "", "read the assembled DPS run directory and print the tank target threat floor as JSON")
-	target := flag.String("target", "", "run a DPS target described by JSON")
+	target := flag.String("target", "", "run a search target described by JSON")
 	dir := flag.String("dir", "", "target checkpoint directory")
 	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
 	targets := flag.String("targets", "", "directory containing target artifacts by ID")
@@ -68,6 +68,16 @@ func main() {
 		var job search.Target
 		if err := json.Unmarshal([]byte(*target), &job); err != nil {
 			log.Fatal(err)
+		}
+		if job.Kind == search.TankSurvivalTarget {
+			if job.DPSRun == "" {
+				log.Fatal("tank-survival target requires DPSRun")
+			}
+			dependency, err := tankSurvivalFloor(os.DirFS(job.DPSRun), os.DirFS(*configDir), upstream)
+			if err != nil {
+				log.Fatal(err)
+			}
+			job.SurvivalFloor = &dependency
 		}
 		when, err := time.Parse(time.RFC3339, *asOf)
 		if err != nil {

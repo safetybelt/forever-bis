@@ -1,0 +1,125 @@
+package search
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/safetybelt/forever-bis/adapter"
+	"github.com/safetybelt/forever-bis/config"
+	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/rank"
+)
+
+type survivalFixtureSim struct {
+	archivedScorer
+	ops survivalOps
+}
+
+func (f survivalFixtureSim) survivalOps() survivalOps { return f.ops }
+
+// SurvivalFixture runs the target with real pruning, halving and result export,
+// substituting deterministic measurements and an enchant refinement.
+func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSearch, error) {
+	t.Helper()
+	up, err := adapter.PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(os.DirFS("../config"), up)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := cfg.Scenarios[slices.IndexFunc(cfg.Scenarios, func(s config.Scenario) bool { return s.Spec == "protection_warrior" })]
+	b := s.Builds[0]
+	cfg.Pruning.DisableRelevanceFilters = true
+	cfg.Ranking.Finalists = 3
+	db := adapter.LoadItemDatabase()
+	var items []*pool.Item
+	for _, id := range []int32{11729, 11735, 12427, 12587, 12640} {
+		i := slices.IndexFunc(db.Items, func(g *adapter.GearItem) bool { return g.Id == id })
+		gear := db.Items[i]
+		items = append(items, &pool.Item{Gear: gear, DisplayName: gear.Name, Sources: []adapter.ItemSource{{Category: adapter.SourceRaid}}, Restrictions: []pool.Restriction{}})
+	}
+	all := indexPool(pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{0: items}})
+	refinedChecked := false
+	sim := survivalFixtureSim{}
+	sim.ops.immune = func(settings *adapter.Settings) (bool, error) {
+		if settings.Player.Race != s.DefaultRace || settings.Player.TalentsString != b.Settings.Player.TalentsString || settings.Encounter.Duration != b.Settings.Encounter.Duration {
+			t.Fatal("wrong final setup")
+		}
+		g := fromProto(settings.Player.Equipment)
+		return g[0].ID != 0 && g[0].ID != 11735, nil
+	}
+	sim.ops.measure = func(_ string, settings *adapter.Settings, gear *adapter.EquipmentSpec, metric adapter.RankMetric, _ int32, _ float64) (adapter.RankMetrics, error) {
+		if metric != rank.TMI {
+			t.Fatal("wrong ranking objective")
+		}
+		head := fromProto(gear)[0]
+		tps, tmi := 170.0, 99.0
+		switch head.ID {
+		case 11729:
+			tps, tmi = 149.99, 19.9
+		case 11735:
+			tmi = 19.8
+		case 12427:
+			tps, tmi = 150, 20
+		case 12587:
+			tmi = 20.1
+		case 12640:
+			tmi = 30
+		}
+		if head.enchant != 0 {
+			if fromProto(settings.Player.Equipment)[0] != head {
+				t.Fatal("refinement measured on different gear")
+			}
+			refinedChecked = true
+			tps, tmi = refinedTPS, 18
+		}
+		return adapter.RankMetrics{DPS: adapter.Estimate{Mean: 100, Samples: 2}, TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Error95: .1, Samples: 2}, ChanceOfDeath: .03}, nil
+	}
+	sim.ops.refine = func(_ *engine, g loadout, _ []adapter.ItemSlot) (loadout, error) {
+		if g[0].ID == 12427 {
+			g[0].enchant = 1503
+		}
+		return g, nil
+	}
+	task := Target{Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
+	dir := t.TempDir()
+	err = executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
+	if err != nil {
+		if _, statErr := os.Stat(filepath.Join(dir, "output", "result.json")); !os.IsNotExist(statErr) {
+			t.Fatal("failure published result")
+		}
+		return BuildSearch{}, err
+	}
+	if !refinedChecked {
+		t.Fatal("changed gear never checked")
+	}
+	var result BuildSearch
+	if err := readTarget(filepath.Join(dir, "output"), "result.json", &result); err != nil {
+		t.Fatal(err)
+	}
+	for _, set := range append([]Set{result.Best}, result.Ties...) {
+		if _, err := set.VerifiedSimLinkID(s.UpstreamDirectory, b, result.Race); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return result, nil
+}
+
+func TestTankSurvivalRefinementAndFailure(t *testing.T) {
+	result, err := SurvivalFixture(t, 150, 155)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Best.Gear[0].Enchant != 1503 || result.Best.Metrics.TMI.Mean != 18 || result.Best.Metrics.TPS.Mean != 155 || len(result.Ties) > 0 {
+		t.Fatalf("refined winner %+v", result)
+	}
+	_, err = SurvivalFixture(t, 200, 155)
+	if !errors.Is(err, rank.ErrNoFeasibleCandidates) {
+		t.Fatalf("expected identifiable failed target, got %v", err)
+	}
+}
