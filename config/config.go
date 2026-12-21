@@ -104,6 +104,7 @@ type Catalog struct {
 }
 
 type Scenario struct {
+	TMIMarginPct           *float64
 	FixedTierSeconds       []int
 	PageNotes              []PageNote
 	UpstreamDirectory      string
@@ -146,6 +147,7 @@ type ItemOverride struct {
 }
 
 type projectSettings struct {
+	TMIMarginPct *float64     `json:"tmi_margin_pct"`
 	Alternatives Alternatives `json:"alternatives"`
 	SearchPolicy
 	Nightly struct {
@@ -243,6 +245,9 @@ func Load(files fs.FS, upstream adapter.Presets) (*Catalog, error) {
 		scenario, err := loadScenario(upstream, def, cfg, profiles, settings.EligibleRaces[def.class], factions)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		if scenario.Role == Tank {
+			scenario.TMIMarginPct = settings.TMIMarginPct
 		}
 		scenario.Policy = &settings.SearchPolicy
 		scenario.Alternatives = settings.Alternatives

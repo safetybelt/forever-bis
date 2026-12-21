@@ -28,7 +28,8 @@ func main() {
 	floor := flag.String("tank-survival-floor", "", "read the assembled DPS run directory and print the tank target threat floor as JSON")
 	target := flag.String("target", "", "run a search target described by JSON")
 	dir := flag.String("dir", "", "target checkpoint directory")
-	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
+	compose := flag.String("compose", "", "compose a DPS list or tank threat dependency from finished target artifacts")
+	dpsRun := flag.String("dps-run", "", "frozen assembled DPS run for tank composition")
 	targets := flag.String("targets", "", "directory containing target artifacts by ID")
 	flag.Parse()
 	log.SetFlags(0)
@@ -38,7 +39,7 @@ func main() {
 			modes++
 		}
 	}
-	if modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
+	if (*dpsRun != "" && *compose == "") || modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -90,7 +91,32 @@ func main() {
 	}
 	if *compose != "" {
 		for _, s := range catalog.Scenarios {
-			if s.Role == config.DPS && s.Spec == *compose {
+			if s.Spec != *compose {
+				continue
+			}
+			if s.Role == config.Tank {
+				if *dpsRun == "" || *previous != "" {
+					log.Fatal("tank composition requires -dps-run and cannot compare a previous DPS list")
+				}
+				floor, err := tankSurvivalFloor(os.DirFS(*dpsRun), os.DirFS(*configDir), upstream, true)
+				if err != nil {
+					log.Fatal(err)
+				}
+				// tankSurvivalFloor verified the linked pin against the frozen run.
+				identity, err := adapter.FingerprintSim(upstream, adapter.LoadItemDatabase(), s.Builds[0].Settings.Player.Class.String(), catalog.ClassDirectories)
+				if err != nil {
+					log.Fatal(err)
+				}
+				simulator := search.SurvivalSimulator{UpstreamCommit: upstream.Commit, Fingerprint: identity.Fingerprint}
+				if err := composeThreatInput(s, *targets, *outputDir, floor, simulator); err != nil {
+					log.Fatal(err)
+				}
+				return
+			}
+			if *dpsRun != "" {
+				log.Fatal("-dps-run is only used for tank composition")
+			}
+			if s.Role == config.DPS {
 				result, err := search.Compose(s, *targets)
 				if err != nil {
 					log.Fatal(err)
@@ -114,7 +140,7 @@ func main() {
 				return
 			}
 		}
-		log.Fatalf("unknown DPS spec %q", *compose)
+		log.Fatalf("unknown spec %q", *compose)
 	}
 	if *assemble != "" {
 		if err := assembleRun(os.DirFS(*configDir), catalog, upstream, *assemble, *outputDir, *previous, flag.Args()); err != nil {
@@ -189,13 +215,25 @@ func writeDPS(c *config.Catalog, upstream adapter.Presets, spec, dir, timestamp 
 }
 
 func writeList(dir string, result *search.Result) error {
-	data, err := json.MarshalIndent(result, "", "  ")
+	return writeSpecJSON(dir, result.Spec, "dps.json", result)
+}
+
+func composeThreatInput(s config.Scenario, targets, output string, floor search.ThreatFloor, simulator search.SurvivalSimulator) error {
+	dependency, err := search.ComposeThreatInput(s, targets, floor, simulator)
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(dir, "specs", result.Spec)
+	return writeSpecJSON(output, s.Spec, "tank-threat-input.json", dependency)
+}
+
+func writeSpecJSON(dir, spec, name string, value any) error {
+	data, err := json.MarshalIndent(value, "", "  ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "specs", spec)
 	if err := os.MkdirAll(path, 0755); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(path, "dps.json"), append(data, '\n'), 0644)
+	return os.WriteFile(filepath.Join(path, name), append(data, '\n'), 0644)
 }
