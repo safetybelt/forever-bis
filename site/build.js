@@ -14,6 +14,8 @@ import { itemLink } from "./items.js";
 import { renderList } from "./gear.js";
 import {
   buildPath,
+  buildRowId,
+  listPath,
   escapeHtml,
   heading,
   link,
@@ -117,15 +119,7 @@ export async function build({
           .map(([id, path]) => [id, json(path)]),
       ),
     );
-    page("", "Tier list", rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees));
-    pages.set(`duration/${canonicalSeconds}`, pages.get(""));
-    for (const view of tiers.fixed_dps ?? []) {
-      page(
-        "duration/" + view.duration_seconds,
-        "Tier list",
-        rankings(tiers, run, boundaries, view, dpsFight, trees),
-      );
-    }
+    const comparisonLinks = new Map();
     page("changes", "Changes", changes(read("changes.json")));
     const longTrinkets = new Map();
     let hasCooldownRule = false;
@@ -204,7 +198,12 @@ export async function build({
         }
         listPage(route, result, title);
         for (const build of result?.talent_comparison ?? []) {
-          if (build.id === result.build || !build.race_comparison) continue;
+          if (build.id === result.build) continue;
+          const path = buildPath(result, list, build);
+          if (!path) {
+            comparisonLinks.set(listPath(id, list, build.id), `/${route}/#${buildRowId(build.id)}`);
+            continue;
+          }
           const view = {
             ...build,
             spec: id,
@@ -213,9 +212,22 @@ export async function build({
             page_notes: result.page_notes,
             talent_comparison: result.talent_comparison,
           };
-          listPage(buildPath(result, list, build).slice(1, -1), view, `${title} · ${build.name}`);
+          listPage(path.slice(1, -1), view, `${title} · ${build.name}`);
         }
       }
+    }
+    page(
+      "",
+      "Tier list",
+      rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees, comparisonLinks),
+    );
+    pages.set(`duration/${canonicalSeconds}`, pages.get(""));
+    for (const view of tiers.fixed_dps ?? []) {
+      page(
+        "duration/" + view.duration_seconds,
+        "Tier list",
+        rankings(tiers, run, boundaries, view, dpsFight, trees, comparisonLinks),
+      );
     }
     const minutes =
       json(join(config, "settings.json")).long_cooldown_trinkets.min_cooldown_seconds / 60;

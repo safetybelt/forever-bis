@@ -48,7 +48,7 @@ function cardIcon(entry, trees) {
 // meaning is in its label, its title and the ranking's legend.
 const screenedMeaning = "Screened: gear found by a shorter search; may be slightly low";
 
-function tierChip(entry, list, showBuild, trees) {
+function tierChip(entry, list, showBuild, trees, comparisonLinks) {
   const [fullName, color] = specs[entry.spec];
   // DPS is implied on the DPS rankings; tank rankings and other pages keep full names.
   const name = list === "dps" ? fullName.replace(/^DPS /, "") : fullName;
@@ -65,13 +65,13 @@ function tierChip(entry, list, showBuild, trees) {
     ? `<span class="screened" role="img" aria-label="${screenedMeaning}" title="${screenedMeaning}"></span>`
     : "";
   const preset = entry.gear_source === "pinned_preset" ? badge("Upstream preset") : "";
-  const chip = `<a href="${escapeHtml(path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span>${icon}<span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
+  const chip = `<a href="${escapeHtml(comparisonLinks.get(path) ?? path + hash)}" class="chip ${color}"><span class="rank">${entry.rank}</span>${icon}<span><span class="spec">${name}</span>${label}</span>${screened}${preset}<small>${decimal(entry.value)}</small></a>`;
   return entry.wowsims_link
     ? `<div class="tier-entry">${chip}${externalLink(entry.wowsims_link, "Wowsims")}</div>`
     : chip;
 }
 
-function tierLanes(ranking, boundaries, list, trees) {
+function tierLanes(ranking, boundaries, list, trees, comparisonLinks) {
   const ranked = ranking.entries.toSorted((a, b) => a.rank - b.rank);
   const bySpec = Object.groupBy(ranked, (e) => e.spec);
   const perBuild = ranked.some((e) => e.build);
@@ -88,7 +88,7 @@ function tierLanes(ranking, boundaries, list, trees) {
     }</p>` +
     rows(labels, (tier) => {
       const entries = ranked.filter((e) => e.tier === tier);
-      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1, trees)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
+      return `<div class="lane"><strong class="tier">${escapeHtml(tier)}</strong><div>${rows(entries, (e) => tierChip(e, list, e.build && bySpec[e.spec].length > 1, trees, comparisonLinks)) || `<small>No ${perBuild ? "build" : "spec"} in this tier</small>`}</div></div>`;
     })
   );
 }
@@ -99,6 +99,7 @@ export function rankings(
   selected = tiers.dps,
   legacyFight,
   trees = {},
+  comparisonLinks = new Map(),
 ) {
   const fixed = tiers.fixed_dps ?? [];
   const canonicalSeconds = tiers.dps.duration_seconds ?? legacyFight?.duration_seconds;
@@ -140,7 +141,13 @@ export function rankings(
       return `<section><h2>${role === "dps" ? "DPS" : "Tank"} ranking</h2>${role === "dps" ? picker + description + explanation : ""}${
         ranking.status === "pending"
           ? soon
-          : tierLanes(ranking, boundaries, role === "dps" ? "dps" : "tank-threat", trees)
+          : tierLanes(
+              ranking,
+              boundaries,
+              role === "dps" ? "dps" : "tank-threat",
+              trees,
+              comparisonLinks,
+            )
       }
       ${unranked.length ? `<ul class="directory">${rows(unranked, ([id, s]) => `<li>${specLink(id)}${s.status === "pending" ? " · Coming soon" : ""}</li>`)}</ul>` : ""}</section>`;
     })
