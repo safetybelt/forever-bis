@@ -23,7 +23,7 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 	if expected := os.Getenv("SIM_FINGERPRINT"); expected != "" && expected != identity.Fingerprint {
 		return fmt.Errorf("restored fingerprint %q, loaded %q", expected, identity.Fingerprint)
 	}
-	if task.Kind == TankSurvivalTarget {
+	if task.Kind == TankSurvivalTarget || task.Kind == TankThreatTarget {
 		task.simulator = SurvivalSimulator{UpstreamCommit: tree.Commit, Fingerprint: identity.Fingerprint}
 	}
 	identity.Fingerprint += "/" + scenario.FightProfileVersion

@@ -163,3 +163,22 @@ func readSurvivalWinner(s config.Scenario, b config.TalentBuild, dir string, flo
 	_, err := best.VerifiedSimLinkID(s.UpstreamDirectory, b, report.Race)
 	return report, err
 }
+
+// loadThreatCeiling binds the composed handoff to this target's simulator and configuration.
+func (task Target) loadThreatCeiling(s config.Scenario, race string) (ThreatCeiling, error) {
+	if task.SurvivalRun == "" {
+		return ThreatCeiling{}, fmt.Errorf("%w: missing SurvivalRun", ErrSurvivalDependency)
+	}
+	var input ThreatInput
+	if err := readTarget(filepath.Join(task.SurvivalRun, "specs", s.Spec), "tank-threat-input.json", &input); err != nil {
+		return ThreatCeiling{}, fmt.Errorf("%w: %w", ErrSurvivalDependency, err)
+	}
+	ceiling, err := input.CeilingFor(s.Spec, task.Build, race)
+	if err != nil {
+		return ThreatCeiling{}, err
+	}
+	if input.Winner.Simulator != task.simulator || s.TMIMarginPct == nil || ceiling.TMIMarginPct != *s.TMIMarginPct {
+		return ThreatCeiling{}, fmt.Errorf("%w: stale simulator or configured TMI margin for %s", ErrSurvivalDependency, s.Spec)
+	}
+	return ceiling, nil
+}

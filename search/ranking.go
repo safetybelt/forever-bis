@@ -17,7 +17,7 @@ type contender struct {
 }
 
 type engine struct {
-	survival        *survivalSearch
+	tank            *tankSearch
 	prior           *Metrics
 	priorStats      *PriorComparison
 	finishOffHand   func([]swapResult) ([]swapResult, error)
@@ -56,7 +56,7 @@ type simulations interface {
 }
 
 type buildSimulations interface {
-	survivalOps() survivalOps
+	tankOps() tankOps
 	simulations
 	weights(string, *adapter.Settings, int32, []adapter.GearStats) (adapter.MetricWeights, error)
 }
@@ -112,8 +112,8 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 		}
 		groups[pair] = append(groups[pair], g)
 	}
-	if e.survival != nil {
-		return e.survival.screen(e, groups, order, cfg)
+	if e.tank != nil {
+		return e.tank.screen(e, groups, order, cfg)
 	}
 	var results []contender
 	for _, pair := range order {
