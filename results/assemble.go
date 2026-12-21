@@ -324,6 +324,11 @@ func buildTierList(results map[listKey]search.Result, boundaries []config.TierBo
 }
 
 func buildScore(result search.Result, build search.BuildResult, list List) tierlist.Score {
+	score, _ := rankedSet(result, build, list)
+	return score
+}
+
+func rankedSet(result search.Result, build search.BuildResult, list List) (tierlist.Score, search.Set) {
 	estimate := func(set search.Set) adapter.Estimate {
 		if list == TankThreat {
 			return set.Metrics.TPS
@@ -337,7 +342,9 @@ func buildScore(result search.Result, build search.BuildResult, list List) tierl
 		},
 		Estimate: estimate(build.Best),
 	}
+	var selected search.Set
 	selectSet := func(race string, set search.Set) {
+		selected = set
 		score.Race, score.Estimate = race, estimate(set)
 		if list == DPS && result.Fight != nil {
 			score.GearSource = &search.GearSource{Source: "searched", WowsimsLink: set.WowsimsLink}
@@ -350,10 +357,10 @@ func buildScore(result search.Result, build search.BuildResult, list List) tierl
 		if other := result.OtherRace; other != nil {
 			selectSet(other.Race, other.Best)
 		}
-		return score
+		return score, selected
 	}
 	if build.BuildComparison == nil {
-		return score
+		return score, selected
 	}
 	var highest float64
 	for _, row := range build.Races {
@@ -370,5 +377,5 @@ func buildScore(result search.Result, build search.BuildResult, list List) tierl
 			highest = candidate.Mean
 		}
 	}
-	return score
+	return score, selected
 }

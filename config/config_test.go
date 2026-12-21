@@ -493,6 +493,11 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 	if scenarios != 11 || len(builds) != 29 {
 		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 29", scenarios, len(builds))
 	}
+	for build, want := range map[string]AggroRule{"hunter/survival-weave": "melee_110", "hunter/marksman": "ranged_130", "hunter/beast-mastery": "ranged_130"} {
+		if got := builds[build].TPSRule; got != want {
+			t.Errorf("%s tps_rule = %q, want %q", build, got, want)
+		}
+	}
 	t.Run("Human Arcane Wrath threat", func(t *testing.T) {
 		settings := builds["mage/arcane"].Settings
 		if settings.GetPlayer().GetRace().String() != "RaceHuman" {

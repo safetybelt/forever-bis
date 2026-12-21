@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "arcane",
+      "tps_rule": "ranged_130",
       "name": "Arcane",
       "purpose": "Use the standard Arcane build and its mana management rotation."
     },
     {
       "id": "fire",
+      "tps_rule": "ranged_130",
       "preset_gear": "gear_sets/preraidFire.gear.json",
       "name": "Fire",
       "purpose": "Compare sustained Fire damage with the matching APL.",
@@ -19,6 +21,7 @@
     },
     {
       "id": "frost",
+      "tps_rule": "ranged_130",
       "preset_gear": "gear_sets/preraidFrost.gear.json",
       "name": "Frost",
       "purpose": "Compare the Frost Meditation build for mana efficiency.",

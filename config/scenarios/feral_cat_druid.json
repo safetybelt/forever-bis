@@ -6,11 +6,13 @@
   "builds": [
     {
       "id": "cat",
+      "tps_rule": "melee_110",
       "name": "Cat",
       "purpose": "Maximize sustained Cat Form damage."
     },
     {
       "id": "hybrid",
+      "tps_rule": "melee_110",
       "preset_gear": "gear_sets/hybrid.gear.siml",
       "name": "Hybrid",
       "purpose": "Keep a Cat rotation while investing in Bear Form tools.",

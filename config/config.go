@@ -68,13 +68,14 @@ type scenarioConfig struct {
 }
 
 type buildConfig struct {
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	Purpose    string `json:"purpose"`
-	Talents    string `json:"talents,omitempty"`
-	BuildFile  string `json:"build_file,omitempty"`
-	PresetGear string `json:"preset_gear,omitempty"`
-	Rotation   string `json:"rotation,omitempty"`
+	TPSRule    AggroRule `json:"tps_rule,omitempty"`
+	ID         string    `json:"id"`
+	Name       string    `json:"name"`
+	Purpose    string    `json:"purpose"`
+	Talents    string    `json:"talents,omitempty"`
+	BuildFile  string    `json:"build_file,omitempty"`
+	PresetGear string    `json:"preset_gear,omitempty"`
+	Rotation   string    `json:"rotation,omitempty"`
 }
 
 type Cache struct {
@@ -126,6 +127,7 @@ type Scenario struct {
 }
 
 type TalentBuild struct {
+	TPSRule AggroRule
 	BuildDetails
 	ID            string
 	Name          string
@@ -481,6 +483,11 @@ func resolveBuilds(upstream adapter.Presets, def specDefinition, configs []build
 		if cfg.ID == "" || strings.TrimSpace(cfg.Name) == "" || strings.TrimSpace(cfg.Purpose) == "" || strings.ContainsAny(cfg.Purpose, "\r\n") {
 			return nil, fmt.Errorf("each build needs an id, name and one-line purpose")
 		}
+		if def.role == DPS {
+			if _, err := cfg.TPSRule.Divisor(); err != nil {
+				return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
+			}
+		}
 		build, err := resolveBuild(upstream, def, cfg, base)
 		if err != nil {
 			return nil, fmt.Errorf("build %s: %w", cfg.ID, err)
@@ -564,7 +571,7 @@ func resolveBuild(upstream adapter.Presets, def specDefinition, cfg buildConfig,
 		}
 		files = uniqueFiles(files, gearFiles)
 	}
-	return TalentBuild{BuildDetails: BuildDetails{Rotation: Rotation{UpstreamFile: rotationPath}}, PresetGear: preset, PresetPath: presetPath, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
+	return TalentBuild{TPSRule: cfg.TPSRule, BuildDetails: BuildDetails{Rotation: Rotation{UpstreamFile: rotationPath}}, PresetGear: preset, PresetPath: presetPath, ID: cfg.ID, Name: cfg.Name, Purpose: cfg.Purpose, Settings: settings, UpstreamFiles: files}, nil
 }
 
 func validateOverrides(overrides []ItemOverride) error {

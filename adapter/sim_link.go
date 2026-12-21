@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"compress/zlib"
 	"encoding/base64"
+	"errors"
+	"fmt"
+	"io"
 	"strings"
 
 	"github.com/wowsims/forever/sim/core"
@@ -34,4 +37,29 @@ func SimLink(directory string, settings *Settings) (string, error) {
 		return "", err
 	}
 	return "https://wowsims.com/forever/" + strings.TrimPrefix(directory, "ui/specs/") + "/#" + base64.StdEncoding.EncodeToString(compressed.Bytes()), nil
+}
+
+// ReadSimLink restores the final player and encounter exported with a measured set.
+func ReadSimLink(directory, link string) (*Settings, error) {
+	encoded, ok := strings.CutPrefix(link, "https://wowsims.com/forever/"+strings.TrimPrefix(directory, "ui/specs/")+"/#")
+	if !ok {
+		return nil, fmt.Errorf("unexpected sim link for %s", directory)
+	}
+	r, err := zlib.NewReader(base64.NewDecoder(base64.StdEncoding, strings.NewReader(encoded)))
+	if err != nil {
+		return nil, err
+	}
+	const limit = 16 << 20
+	data, readErr := io.ReadAll(io.LimitReader(r, limit+1))
+	if err := errors.Join(readErr, r.Close()); err != nil {
+		return nil, err
+	}
+	if len(data) > limit {
+		return nil, fmt.Errorf("sim link exceeds %d bytes", limit)
+	}
+	var settings Settings
+	if err := pb.Unmarshal(data, &settings); err != nil {
+		return nil, err
+	}
+	return &settings, nil
 }

@@ -7,17 +7,20 @@
   "builds": [
     {
       "id": "survival-weave",
+      "tps_rule": "melee_110",
       "name": "Survival Weave",
       "purpose": "Use the default melee-weaving Survival build."
     },
     {
       "id": "marksman",
+      "tps_rule": "ranged_130",
       "name": "Marksmanship",
       "purpose": "Compare a ranged turret build focused on shot damage.",
       "build_file": "builds/mm.siml"
     },
     {
       "id": "beast-mastery",
+      "tps_rule": "ranged_130",
       "name": "Beast Mastery",
       "purpose": "Shift damage toward the pet and a ranged turret rotation.",
       "build_file": "builds/bm.siml"

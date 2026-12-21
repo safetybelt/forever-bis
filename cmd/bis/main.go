@@ -14,6 +14,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	"github.com/safetybelt/forever-bis/results"
 	"github.com/safetybelt/forever-bis/search"
 )
 
@@ -25,6 +26,7 @@ func main() {
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
+	floor := flag.String("tank-survival-floor", "", "read the assembled DPS run directory and print the tank target threat floor as JSON")
 	target := flag.String("target", "", "run a DPS target described by JSON")
 	dir := flag.String("dir", "", "target checkpoint directory")
 	compose := flag.String("compose", "", "compose a DPS spec from finished target artifacts")
@@ -32,7 +34,7 @@ func main() {
 	flag.Parse()
 	log.SetFlags(0)
 	modes := 0
-	for _, mode := range []string{*target, *compose, *dps, *assemble, *fingerprint} {
+	for _, mode := range []string{*target, *compose, *dps, *assemble, *fingerprint, *floor} {
 		if mode != "" {
 			modes++
 		}
@@ -52,6 +54,16 @@ func main() {
 	catalog, err := config.Load(os.DirFS(*configDir), upstream)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *floor != "" {
+		f, err := results.TankSurvivalFloor(os.DirFS(*floor), catalog)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err := json.NewEncoder(os.Stdout).Encode(f); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 	if *target != "" {
 		var job search.Target
