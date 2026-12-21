@@ -248,6 +248,24 @@ func TestRandomSuffixPool(t *testing.T) {
 	}
 }
 
+func TestLoadoutCategoryAllowsTwoPieces(t *testing.T) {
+	slots := []adapter.ItemSlot{adapter.Ranged, adapter.MainHand, adapter.OffHand}
+	p := Pool{BySlot: map[adapter.ItemSlot][]*Item{}}
+	gear := map[adapter.ItemSlot]ItemKey{}
+	for i, slot := range slots {
+		item := &Item{Gear: &adapter.GearItem{Id: int32(i + 1), LimitCategory: 7, LimitQuantity: 2}}
+		p.BySlot[slot] = []*Item{item}
+		gear[slot] = item.Key()
+		err := p.ValidateLoadout(gear)
+		if i < 2 && err != nil {
+			t.Fatalf("%d pieces should fit: %v", i+1, err)
+		}
+		if i == 2 && (err == nil || !strings.Contains(err.Error(), "unique category 7 exceeds its limit of 2")) {
+			t.Fatalf("third piece: got %v", err)
+		}
+	}
+}
+
 func TestPinnedPools(t *testing.T) {
 	upstream, err := adapter.PinnedPresets()
 	if err != nil {
