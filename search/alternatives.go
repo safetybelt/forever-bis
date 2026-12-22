@@ -91,6 +91,11 @@ func (e *engine) selectionGroups(item, winner *pool.Item, restrictions []pool.Re
 	for _, faction := range []adapter.Faction{adapter.Alliance, adapter.Horde} {
 		if !slices.ContainsFunc(restrictions, func(r pool.Restriction) bool { return r.Faction != "" && r.Faction != faction }) {
 			groups["faction/"+string(faction)] = e.selection.Top
+			if e.finalPolicy {
+				for _, source := range item.Sources {
+					groups["intersection/"+string(source.Category)+"/"+string(faction)] = e.selection.PerSource
+				}
+			}
 		}
 	}
 	if winner != nil {
@@ -419,6 +424,9 @@ func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swap
 	if e.twoHand(winner) {
 		if pair[adapter.OffHand].ID == 0 {
 			bySlot[adapter.MainHand], err = e.slotAlternatives(winner, adapter.MainHand, promotion)
+			if err == nil && e.finalPolicy && len(e.history[adapter.OffHand.String()]) > 0 {
+				bySlot[adapter.OffHand], err = e.slotAlternatives(winner, adapter.OffHand, promotion)
+			}
 		} else {
 			err = e.ascendPair(winner, bySlot, promotion)
 			if err == nil && e.finishOffHand != nil {
@@ -480,9 +488,10 @@ func (e *engine) comparePiece(slot adapter.ItemSlot, a, b piece) int {
 	return cmp.Or(cmp.Compare(e.all.entry(slot, a).EnchantSpellID, e.all.entry(slot, b).EnchantSpellID), cmp.Compare(a.enchant, b.enchant))
 }
 
-// Only a one-hand setup measured against a two-hander has a paired row.
+// Canonical rows carry their actual partner. Earlier selectors only record
+// one-hand alternatives to a two-handed winner.
 func (e *engine) pairedItem(winner, gear loadout, slot adapter.ItemSlot) *pool.Item {
-	if (slot != adapter.MainHand && slot != adapter.OffHand) || !e.twoHand(winner) || e.twoHand(gear) {
+	if (slot != adapter.MainHand && slot != adapter.OffHand) || !e.finalPolicy && (!e.twoHand(winner) || e.twoHand(gear)) {
 		return nil
 	}
 	other := otherHand(slot)
@@ -495,11 +504,24 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
 	procOptions := make(map[int32][]*adapter.Enchant)
 	e.screened[slot] = make(map[pool.ItemKey]bool)
-	for _, item := range e.selected.BySlot[slot] {
-		if e.policy != nil && item.Key() == winner[slot].ItemKey {
-			continue
+	items := e.selected.BySlot[slot]
+	history := map[pool.ItemKey][]loadout{}
+	if e.finalPolicy {
+		items, history = e.admitAlternatives(winner, slot)
+		if e.admitted == nil {
+			e.admitted = map[adapter.ItemSlot][]*pool.Item{}
 		}
-		if e.twoHand(winner) && e.bestPair[adapter.OffHand].ID == 0 && slot == adapter.OffHand {
+		e.admitted[slot] = items
+	}
+	if journal := e.journal; journal != nil {
+		var admitted []pool.ItemKey
+		for _, it := range items {
+			admitted = append(admitted, it.Key())
+		}
+		journal(map[string]any{"pass": len(e.passCounts), "slot": slot.String(), "admitted": admitted, "reference": winner.equipment(), "pair": e.bestPair.equipment()})
+	}
+	for _, item := range items {
+		if e.policy != nil && item.Key() == winner[slot].ItemKey && len(history[item.Key()]) == 0 {
 			continue
 		}
 		base := e.alternativeBase(winner, slot, item)
@@ -515,6 +537,14 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		if err != nil {
 			return nil, err
 		}
+		if e.twoHand(winner) && e.bestPair[adapter.OffHand].ID == 0 && slot == adapter.OffHand || item.Key() == winner[slot].ItemKey && e.policy != nil {
+			variants = nil
+		}
+		for _, g := range history[item.Key()] {
+			if g != winner && !slices.Contains(variants, g) {
+				variants = append(variants, g)
+			}
+		}
 		if len(variants) == 0 {
 			continue
 		}
@@ -527,22 +557,26 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		if e.policy == nil {
 			continue
 		}
-		restrictions := item.Restrictions
-		if partner := e.pairedItem(winner, variants[0], slot); partner != nil {
-			restrictions = slices.Concat(restrictions, partner.Restrictions)
-		}
-		sizes := e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey], restrictions)
-		if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) {
-			sizes["two-hand"] = 1
-		}
-		for name, size := range sizes {
-			g := groups[name]
-			if g == nil {
-				g = &selectionGroup{size: size}
-				groups[name] = g
+		for _, variant := range variants {
+			restrictions := item.Restrictions
+			if partner := e.pairedItem(winner, variant, slot); partner != nil {
+				restrictions = slices.Concat(restrictions, partner.Restrictions)
 			}
-			g.variants = append(g.variants, variants...)
-			g.candidates++
+			sizes := e.selectionGroups(item, e.all.items[slot][winner[slot].ItemKey], restrictions)
+			if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) {
+				sizes["two-hand"] = 1
+			}
+			for name, size := range sizes {
+				g := groups[name]
+				if g == nil {
+					g = &selectionGroup{size: size}
+					groups[name] = g
+				}
+				g.variants = append(g.variants, variant)
+				if variant == variants[0] {
+					g.candidates++
+				}
+			}
 		}
 	}
 
@@ -612,21 +646,39 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 
 func (e *engine) measuredSlot(winner loadout, slot adapter.ItemSlot, pair loadout, promotion *promotionCheck, twins twinMeasurements, candidates map[pool.ItemKey][]loadout) ([]swapResult, error) {
 	var results []swapResult
-	for _, item := range e.selected.BySlot[slot] {
+	items := e.selected.BySlot[slot]
+	if e.finalPolicy {
+		// A deferred pair refresh can finish an earlier admission generation.
+		// The candidate map selects precisely its items in catalog order.
+		items = e.all.BySlot[slot]
+	}
+	for _, item := range items {
 		key := item.Key()
-		var best contender
+		bests := map[piece]contender{}
+		var partners []piece
 		for _, variant := range candidates[key] {
 			m, err := twins.measure(e, slot, item, variant)
 			if err != nil {
 				return nil, err
 			}
 			promotion.consider(slot, variant, m.metrics)
-			if m.metrics.DPS.Mean > best.score || m.metrics.DPS.Mean == best.score && pair[adapter.OffHand].ID != 0 && (slot == adapter.MainHand || slot == adapter.OffHand) && (variant == pair || best.gear != pair && e.comparePiece(slot, variant[slot], best.gear[slot]) < 0) {
-				best = contender{variant, m.metrics.DPS.Mean}
+			partner := piece{}
+			if e.finalPolicy && (slot == adapter.MainHand || slot == adapter.OffHand) {
+				partner = variant[otherHand(slot)]
+			}
+			best, seen := bests[partner]
+			if !seen {
+				partners = append(partners, partner)
+			}
+			if !seen || m.metrics.DPS.Mean > best.score || m.metrics.DPS.Mean == best.score && pair[adapter.OffHand].ID != 0 && (slot == adapter.MainHand || slot == adapter.OffHand) && (variant == pair || best.gear != pair && e.comparePiece(slot, variant[slot], best.gear[slot]) < 0) {
+				bests[partner] = contender{variant, m.metrics.DPS.Mean}
 			}
 		}
-		if len(candidates[key]) > 0 && best.gear != winner {
-			results = append(results, swapResult{slot, best})
+		for _, partner := range partners {
+			best := bests[partner]
+			if best.gear != winner {
+				results = append(results, swapResult{slot, best})
+			}
 		}
 	}
 	return results, nil
@@ -680,6 +732,9 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 			return loadout{}, nil, err
 		}
 		best := promotion.best
+		if journal := e.journal; journal != nil {
+			journal(map[string]any{"pass": round, "reference": winner.equipment(), "candidate": best.gear.equipment(), "candidate_mean": best.score, "comparison": promotion.change.gap, "margin": promotion.change.margin, "repeat": best.score != 0 && (e.policy == nil || round < e.policy.Search.RefineRounds)})
+		}
 		// Paired wins on different sample prefixes can cycle. Exhaustive
 		// refine has no round cap, so its full-sample mean must rise.
 		if best.score == 0 || (e.policy == nil && best.score <= base.metrics.DPS.Mean) {
@@ -759,9 +814,12 @@ func (e *engine) measureSlotFloor(winner loadout, slot adapter.ItemSlot) (Metric
 	if err != nil {
 		return Metrics{}, err
 	}
-	best := e.measured[winner].metrics
 	if bare == winner {
 		return emptySlot, nil
+	}
+	best, err := e.objectiveMetrics(winner)
+	if err != nil {
+		return Metrics{}, err
 	}
 	floor := Metrics{scenario: best.scenario}
 	floor.DPS.Mean = emptySlot.DPS.Mean + (best.DPS.Mean - withoutEnchant.DPS.Mean)
@@ -822,9 +880,16 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		return r, nil
 	}
 	r.LongCooldownAlternatives = map[string][]Alternative{adapter.Trinket1.String(): {}, adapter.Trinket2.String(): {}}
+	if e.finalPolicy {
+		r.AlternativesPolicy = 1
+	}
 	for i, p := range winner {
 		slot := adapter.ItemSlot(i)
-		if len(e.selected.BySlot[slot]) == 0 && p.ID == 0 && len(e.all.LongCooldown[slot]) == 0 {
+		items := e.selected.BySlot[slot]
+		if e.finalPolicy {
+			items = e.admitted[slot]
+		}
+		if len(items) == 0 && p.ID == 0 && len(e.all.LongCooldown[slot]) == 0 {
 			continue
 		}
 		floorBase := winner
@@ -849,29 +914,54 @@ func (e *engine) report(build string, winner loadout, finalists []contender, swa
 		var options []Alternative
 		required := e.requiredWeaponRow(winner, slot, swaps)
 		for _, swap := range swaps {
-			if swap.slot != slot || swap.gear[i].ItemKey == p.ItemKey {
+			partnerChanged := e.finalPolicy && (slot == adapter.MainHand || slot == adapter.OffHand) && swap.gear[otherHand(slot)] != winner[otherHand(slot)]
+			if swap.slot != slot || swap.gear[i].ItemKey == p.ItemKey && !partnerChanged {
 				continue
 			}
 			m := e.measured[swap.gear]
 			// Compare in units of DPS so even a zero or negative synthetic floor
 			// has a well-defined margin.
-			if swap.gear != required && !aboveFloor(m.metrics, floor) {
+			qualifies := aboveFloor(m.metrics, floor)
+			if swap.gear != required && !qualifies {
+				if e.journal != nil {
+					e.journal(map[string]any{"floor_reject": gearDelta(winner, swap.gear), "slot": name, "floor": floor.DPS, "candidate": m.metrics.DPS})
+				}
 				continue
 			}
 			item := e.all.entry(slot, swap.gear[i])
-			row := Alternative{Item: item, Metrics: m.metrics, Change: difference(m.metrics, best.Metrics), Lost: lost(best.Bonuses, m.sets)}
+			row := Alternative{belowFloor: e.finalPolicy && !qualifies, Item: item, Metrics: m.metrics, Change: difference(m.metrics, best.Metrics), Lost: lost(best.Bonuses, m.sets)}
 			if slot == adapter.MainHand || slot == adapter.OffHand {
 				other := otherHand(slot)
 				if e.pairedItem(winner, swap.gear, slot) != nil {
 					partner := e.all.entry(other, swap.gear[other])
 					row.PairedWith = &partner
 				}
+				row.EmptyPartner = e.finalPolicy && swap.gear[other].ID == 0
 				row.ReplacesOffHand = winner[adapter.OffHand].ID != 0 && e.twoHand(swap.gear)
 			}
 			options = append(options, row)
 		}
 		slices.SortStableFunc(options, func(a, b Alternative) int { return cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean) })
 		e.publishSlot(&r, slot, e.all.items[i][p.ItemKey], options, required)
+		if e.finalPolicy && (slot == adapter.MainHand || slot == adapter.OffHand) {
+			for j := range r.Alternatives[name] {
+				row := &r.Alternatives[name][j]
+				gear := winner
+				gear[slot] = auditPiece(&row.Item)
+				gear[otherHand(slot)] = auditPiece(row.PairedWith)
+				if e.weaponFinals != nil {
+					if e.rankedWeapons == nil {
+						e.rankedWeapons = map[loadout]bool{}
+					}
+					e.rankedWeapons[gear] = true
+				}
+				link, err := adapter.SimLink(e.directory, withGear(e.base, gear, e.measured[gear].pair))
+				if err != nil {
+					return BuildSearch{}, err
+				}
+				row.WowsimsLink = link
+			}
+		}
 	}
 	return r, nil
 }

@@ -45,24 +45,24 @@ type slotWindow struct {
 func (w *slotWindow) foldKey(g loadout) measurementKey {
 	m := w.e.measured[g].metrics
 	row := Alternative{Metrics: m, Change: difference(m, w.base), Item: Item{Enchant: g[w.slot].enchant}}
-	if g != w.winner && (w.slot == adapter.MainHand || w.slot == adapter.OffHand) {
+	if (g != w.winner || w.e.finalPolicy) && (w.slot == adapter.MainHand || w.slot == adapter.OffHand) {
 		if w.e.pairedItem(w.winner, g, w.slot) != nil {
 			p := g[otherHand(w.slot)]
 			row.PairedWith = &Item{ID: p.ID, SuffixID: p.SuffixID, Enchant: p.enchant}
 		}
-		row.ReplacesOffHand = w.winner[adapter.OffHand].ID != 0 && w.e.twoHand(g)
+		row.ReplacesOffHand = g != w.winner && w.winner[adapter.OffHand].ID != 0 && w.e.twoHand(g)
 	}
 	return identicalKey(row)
 }
 
-func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, members map[pool.ItemKey]bool) (bool, error) {
+func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, members map[loadout]bool) (bool, error) {
 	limit := group.size + w.e.selection.ScreenMargin
 	precision := w.e.policy.Search.ScreenErrorPct / 100
 	seen := map[pool.ItemKey]bool{}
 	var leaders []contender
 	for _, r := range ranking.rows {
 		k := r.gear[w.slot].ItemKey
-		if (members == nil || members[k]) && !seen[k] {
+		if (members == nil || members[r.gear]) && !seen[k] {
 			leaders = append(leaders, r)
 			seen[k] = true
 		}
@@ -91,7 +91,7 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 		unresolved := map[pool.ItemKey]bool{}
 		for _, r := range ranking.rows {
 			key := r.gear[w.slot].ItemKey
-			if (members == nil || members[key]) && !measuredVariants[r.gear] && r.score >= measured[key].score*(1-precision) {
+			if (members == nil || members[r.gear]) && !measuredVariants[r.gear] && r.score >= measured[key].score*(1-precision) {
 				unresolved[key] = true
 			}
 		}
@@ -146,7 +146,7 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 			g := r.gear
 			k := g[w.slot].ItemKey
 			inPairWindow := r.score >= pairEdge && g[adapter.OffHand].ID != 0 && g[adapter.MainHand].ID != 0 && !w.e.twoHand(g)
-			if members != nil && !members[k] || !baseline[g] && r.score < edge && !inPairWindow {
+			if members != nil && !members[r.gear] || !baseline[g] && r.score < edge && !inPairWindow {
 				continue
 			}
 			if !slices.Contains(w.candidates[k], g) {
@@ -181,6 +181,9 @@ func (w *slotWindow) selectRows(ranking variantRanking, group *selectionGroup, m
 					changed = true
 				}
 			}
+		}
+		if journal := w.e.journal; journal != nil && !changed {
+			journal(map[string]any{"slot": w.slot.String(), "quota": group.size, "anchor": fmt.Sprint(anchor), "cutoff": fmt.Sprint(cutoff), "tie_edge": w.tieEdge, "exhausted": ranking.exhausted, "final_variants": len(measuredVariants)})
 		}
 		if !changed {
 			return true, nil
@@ -235,6 +238,15 @@ func (w *slotWindow) screen(groups map[string]*selectionGroup, eq enchantEquival
 	if (w.slot == adapter.MainHand || w.slot == adapter.OffHand) && w.pair[adapter.OffHand].ID != 0 {
 		w.pairGroup = allGroup
 	}
+	if journal := w.e.journal; journal != nil {
+		for name, g := range groups {
+			members := make([][][4]int32, len(g.variants))
+			for i, v := range g.variants {
+				members[i] = gearDelta(w.winner, v)
+			}
+			journal(map[string]any{"group": name, "slot": w.slot.String(), "quota": g.size, "members": members})
+		}
+	}
 	all, err := w.rankGroup(allGroup, eq)
 	if err != nil {
 		return err
@@ -246,27 +258,51 @@ func (w *slotWindow) screen(groups map[string]*selectionGroup, eq enchantEquival
 		}
 	}
 	slices.SortFunc(names, func(a, b string) int {
+		ai, bi := strings.HasPrefix(a, "intersection/"), strings.HasPrefix(b, "intersection/")
+		if ai != bi {
+			if ai {
+				return 1
+			}
+			return -1
+		}
 		return cmp.Or(cmp.Compare(groups[b].candidates, groups[a].candidates), cmp.Compare(a, b))
 	})
+	bySource := map[string]variantRanking{}
 	for _, name := range names {
 		g := groups[name]
-		if strings.HasPrefix(name, "faction/") {
-			members := make(map[pool.ItemKey]bool, g.candidates)
+		if strings.HasPrefix(name, "faction/") || strings.HasPrefix(name, "intersection/") {
+			members := make(map[loadout]bool, g.candidates)
 			for _, v := range g.variants {
-				members[v[w.slot].ItemKey] = true
+				members[v] = true
 			}
-			covered, err := w.selectRows(all, g, members)
+			parent := "all"
+			ranking := all
+			if suffix, ok := strings.CutPrefix(name, "intersection/"); ok {
+				source, _, _ := strings.Cut(suffix, "/")
+				if ranked, ok := bySource["source/"+source]; ok {
+					parent = "source/" + source
+					ranking = ranked
+				}
+			}
+			covered, err := w.selectRows(ranking, g, members)
 			if err != nil {
 				return err
 			}
 			if covered {
+				if journal := w.e.journal; journal != nil {
+					journal(map[string]any{"reuse": parent, "group": name, "slot": w.slot.String()})
+				}
 				w.reused++
 				w.counts.ReusedFactions++
 				continue
 			}
 		}
-		if _, err := w.rankGroup(g, eq); err != nil {
+		ranked, err := w.rankGroup(g, eq)
+		if err != nil {
 			return err
+		}
+		if strings.HasPrefix(name, "source/") {
+			bySource[name] = ranked
 		}
 	}
 	return nil

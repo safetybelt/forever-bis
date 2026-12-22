@@ -3,8 +3,10 @@ package search
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
+	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 )
 
@@ -13,16 +15,23 @@ func TestAuditIdentityIncludesEnchantPartnerAndFoldedMembers(t *testing.T) {
 	current := row
 	current.Item.ID = 12
 	current.Item.Identical = []IdenticalItem{{ID: 11, SuffixID: 2}}
-	if !containsAuditRow([]Alternative{current}, row) {
+	contains := func(current, old Alternative) bool {
+		var winner loadout
+		e := engine{}
+		ref := e.auditRowGear(winner, adapter.MainHand, current)
+		goal := e.auditRowGear(winner, adapter.MainHand, old)
+		return slices.Contains(auditAliases(ref, adapter.MainHand, current.Item), goal)
+	}
+	if !contains(current, row) {
 		t.Fatal("audited a retained identical member")
 	}
 	current.Item.Enchant++
-	if containsAuditRow([]Alternative{current}, row) {
+	if contains(current, row) {
 		t.Fatal("changed enchant hid a dropped row")
 	}
 	current = row
 	current.PairedWith = &Item{ID: 21, Enchant: 3}
-	if containsAuditRow([]Alternative{current}, row) {
+	if contains(current, row) {
 		t.Fatal("changed partner hid a dropped row")
 	}
 }

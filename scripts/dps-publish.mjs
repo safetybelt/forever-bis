@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import {alternativesBudget} from "./alternatives-budget.mjs";
 import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
@@ -111,6 +112,16 @@ export function saveAudits(directory,audits) {
 
 const bisCommand = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
 
+function preChangeCalibration(report, currentRun) {
+  const builds=report.targets.map(t=>t.target).filter(id=>id.endsWith("-build")).sort();
+  const archive=join(output,"runs");
+  const candidates=readdirSync(archive,{withFileTypes:true}).filter(e=>e.isDirectory() && e.name!==currentRun &&
+    existsSync(join(archive,e.name,"run.json")) && !existsSync(join(archive,e.name,"alternatives-budget.json")))
+    .map(e=>json(join(archive,e.name,"run.json"))).filter(r=>r.status==="complete" && r.duration_runner_seconds)
+    .sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  return candidates.find(r=>JSON.stringify(Object.keys(r.targets ?? {}).filter(id=>id.endsWith("-build")).sort())===JSON.stringify(builds));
+}
+
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
@@ -205,14 +216,28 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
   }
   saveAudits(join(output,"runs",run.run_id),audits);
+  if (dps.length) {
+    // The handoff is frozen before assembly so retrying publication reproduces
+    // the same results tree. The assembly job records its actual finish time.
+    const ready=Date.parse(report.dispatch_at)+1000*report.wall_seconds;
+    report.alternatives_budget=alternativesBudget(report,preChangeCalibration(report,run.run_id),report.job_intervals ?? [],ready);
+    save(join(output,"runs",run.run_id,"alternatives-budget.json"),report.alternatives_budget);
+  }
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
     const lines = failed.map(failureLine);
     writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
   }
+
   const {fullBody,...pr} = resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits);
   if (fullBody) writeFileSync(join(output,"runs",run.run_id,"publish-summary.md"),fullBody);
   save(join(root,"pull-request.json"),pr);
+  if (report.alternatives_budget) {
+    const done=Date.now(), elapsed=(done-Date.parse(report.dispatch_at))/1000;
+    const line="Publish-ready at "+new Date(done).toISOString()+"; dispatch-to-publish-ready "+elapsed.toFixed(1)+" seconds.";
+    console.log(line);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n");
+  }
 }
 
 // Publish the next phase only after composition and prerequisite validation.
@@ -261,6 +286,11 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   const details = `https://github.com/${repository}/blob/results/${run.run_id}/results/runs/${run.run_id}`;
   const {body:audit,misses}=auditSummary(audits,details);
   const body = misses ? [...audit] : [];
+  if (report.alternatives_budget) {
+    const b=report.alternatives_budget;
+    body.push("## Alternatives rollout budget","",
+      `Additional runner time (3% limit): ${b.runner}. Attributable publish elapsed (15 min limit): ${b.elapsed}. [Evidence](${details}/alternatives-budget.json).`,"");
+  }
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {
     const severity = c => Math.abs(c.numbers.change_pct ?? 0);

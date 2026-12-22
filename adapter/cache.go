@@ -21,6 +21,8 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
+	replay           bool
+	PolicyEvidence   func(any)
 	Identity         *SimIdentity
 	Directory, RunID string
 	Deadline         time.Time
@@ -77,6 +79,30 @@ func SimulationStage(name string) {
 			s.OnStage(name)
 		}
 	}
+}
+
+// PolicyJournal is installed only for an ordinary DPS publication.
+func PolicyJournal() func(any) {
+	if s := currentSession.Load(); s != nil {
+		return s.PolicyEvidence
+	}
+	return nil
+}
+
+// ReplayCached runs the counterfactual search using the exact saved requests.
+// A cache miss terminates replay at the missing sample block, before simulation.
+func ReplayCached(f func() error) error {
+	session := currentSession.Load()
+	if session == nil || session.PolicyEvidence == nil {
+		return errors.New("replay requires a simulation journal")
+	}
+	replay := *session
+	replay.replay = true
+	replay.OnStage = nil
+	replay.Observe = nil
+	currentSession.Store(&replay)
+	defer currentSession.Store(session)
+	return f()
 }
 
 type entryHeader struct {
@@ -159,6 +185,11 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 	if err == nil {
 		h, compressed, decodeErr := decodeEntry(data, key, blank)
 		if decodeErr == nil {
+			if s.replay {
+				s.PolicyEvidence(map[string]any{"branch": "off", "request": key, "kind": kind, "sample_iterations": iterations(blank), "execution_seconds": h.Duration.Seconds(), "created_run": h.Created})
+				s.lastDuration = h.Duration
+				return blank, nil
+			}
 			if h.LastUsed != s.RunID {
 				h.LastUsed = s.RunID
 				if err := storeEntry(path, h, compressed); err != nil {
@@ -169,6 +200,9 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 			observe(true, h.Created, 0)
 			return blank, nil
 		}
+		if s.replay {
+			return blank, fmt.Errorf("unreadable policy-off sample block %s: %w", key, decodeErr)
+		}
 		log.Printf("warning: deleting corrupt %s entry %s: %v", kind, key, decodeErr)
 		if err := os.Remove(path); err != nil {
 			return blank, err
@@ -177,6 +211,9 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, err
 	}
 
+	if s.replay {
+		return blank, fmt.Errorf("missing policy-off %s sample block %s (%d planned iterations)", kind, key, planned)
+	}
 	if estimate > s.MaxCall {
 		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
 	}

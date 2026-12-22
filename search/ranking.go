@@ -17,6 +17,11 @@ type contender struct {
 }
 
 type engine struct {
+	rankedWeapons   map[loadout]bool
+	journal         func(any)
+	admitted        map[adapter.ItemSlot][]*pool.Item
+	finalPolicy     bool
+	history         map[string][]priorAlternative
 	tank            *tankSearch
 	prior           *Metrics
 	priorStats      *PriorComparison
@@ -124,9 +129,19 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 			input[i] = g.equipment()
 		}
 		r := rank.Bulk{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
+		if journal := e.journal; journal != nil {
+			variants := make([][][4]int32, len(candidates))
+			for i, g := range candidates {
+				variants[i] = gearDelta(candidates[0], g)
+			}
+			journal(map[string]any{"batch_base": candidates[0].equipment(), "batch": variants, "configuration": cfg, "professions": pair, "scenario": e.id})
+		}
 		rows, err := e.sims.bulk(r, input)
 		if err != nil {
 			return nil, err
+		}
+		if e.journal != nil {
+			e.journal(map[string]any{"ranked": rows})
 		}
 		for _, row := range rows {
 			results = append(results, contender{candidates[row.Index], row.Metrics.DPS.Mean})
@@ -165,6 +180,9 @@ func (e *engine) measure(g loadout) (measurement, error) {
 	end, err := adapter.EndMana(e.id, settings, mana)
 	if err != nil {
 		return measurement{}, err
+	}
+	if journal := e.journal; journal != nil {
+		journal(map[string]any{"final": g.equipment(), "mean": m.DPS, "sample_count": len(m.Iterations), "professions": pair})
 	}
 	result := measurement{metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets: sets, pair: pair}
 	e.measured[g] = result

@@ -1,11 +1,13 @@
 package search
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -13,16 +15,22 @@ import (
 	pb "google.golang.org/protobuf/proto"
 )
 
+type auditCutoff struct {
+	Count     int     `json:"count"`
+	Threshold float64 `json:"threshold"`
+	Floor     bool    `json:"floor,omitempty"`
+}
 type auditEntry struct {
-	Build     string   `json:"build"`
-	Slot      string   `json:"slot"`
-	Item      *Item    `json:"item,omitempty"`
-	Partner   *Item    `json:"partner,omitempty"`
-	Original  *Metrics `json:"original,omitempty"`
-	Optimized *Metrics `json:"optimized,omitempty"`
-	Miss      bool     `json:"miss"`
-	LeftPool  bool     `json:"left_pool,omitempty"`
-	Skipped   string   `json:"skipped,omitempty"`
+	Cutoffs   map[string]auditCutoff `json:"intersection_cutoffs,omitempty"`
+	Build     string                 `json:"build"`
+	Slot      string                 `json:"slot"`
+	Item      *Item                  `json:"item,omitempty"`
+	Partner   *Item                  `json:"partner,omitempty"`
+	Original  *Metrics               `json:"original,omitempty"`
+	Optimized *Metrics               `json:"optimized,omitempty"`
+	Miss      bool                   `json:"miss"`
+	LeftPool  bool                   `json:"left_pool,omitempty"`
+	Skipped   string                 `json:"skipped,omitempty"`
 }
 
 type auditReport struct {
@@ -35,15 +43,6 @@ func auditPiece(it *Item) piece {
 		return piece{}
 	}
 	return piece{pool.ItemKey{ID: it.ID, SuffixID: it.SuffixID}, it.Enchant}
-}
-
-func containsAuditRow(rows []Alternative, old Alternative) bool {
-	return slices.ContainsFunc(rows, func(row Alternative) bool {
-		if row.Item.Enchant != old.Item.Enchant || auditPiece(row.PairedWith) != auditPiece(old.PairedWith) {
-			return false
-		}
-		return row.Item.ID == old.Item.ID && row.Item.SuffixID == old.Item.SuffixID || slices.ContainsFunc(row.Item.Identical, func(i IdenticalItem) bool { return i.ID == old.Item.ID && i.SuffixID == old.Item.SuffixID })
-	})
 }
 
 func (e *engine) unavailable(g loadout) string {
@@ -69,46 +68,84 @@ func (e *engine) unavailable(g loadout) string {
 
 func (e *engine) auditGroups(winner, g loadout, slot adapter.ItemSlot) map[string]int {
 	it := e.all.items[slot][g[slot].ItemKey]
-	restrictions := it.Restrictions
-	if partner := e.pairedItem(winner, g, slot); partner != nil {
-		restrictions = slices.Concat(restrictions, partner.Restrictions)
+	groups := map[string]int{"all": e.selection.Top}
+	rs := it.Restrictions
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		if other := e.all.items[otherHand(slot)][g[otherHand(slot)].ItemKey]; other != nil {
+			rs = slices.Concat(rs, other.Restrictions)
+		}
 	}
-	return e.selectionGroups(it, e.all.items[slot][winner[slot].ItemKey], restrictions)
+	for _, source := range it.Sources {
+		groups["source/"+string(source.Category)] = e.selection.PerSource
+	}
+	for _, side := range []adapter.Faction{adapter.Alliance, adapter.Horde} {
+		if slices.ContainsFunc(rs, func(r pool.Restriction) bool { return r.Faction != "" && r.Faction != side }) {
+			continue
+		}
+		groups["faction/"+string(side)] = e.selection.Top
+		for _, source := range it.Sources {
+			groups["intersection/"+string(source.Category)+"/"+string(side)] = e.selection.PerSource
+		}
+	}
+	if equipped := e.all.items[slot][winner[slot].ItemKey]; equipped != nil {
+		for _, r := range equipped.Restrictions {
+			if r.Kind == pool.ProfessionRestriction && usableWithout(rs, r) {
+				groups["without/"+r.Profession] = 1
+			}
+		}
+	}
+	return groups
 }
 
-// A published identical group's members can confer different sources and factions.
+// Read each published row once in measured order. A folded member must supply
+// both its source and faction in the same legal setup.
 func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winner loadout) map[string][]loadout {
+	rows = slices.Clone(rows)
+	slices.SortStableFunc(rows, func(a, b Alternative) int { return cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean) })
 	thresholds := map[string][]loadout{}
 	for _, row := range rows {
-		groups := map[string]bool{}
-		add := func(key pool.ItemKey, restrictions []pool.Restriction) {
-			if row.PairedWith != nil {
-				restrictions = slices.Concat(restrictions, row.PairedWith.Restrictions)
+		g := e.auditRowGear(winner, slot, row)
+		add := func(p piece) {
+			alias := g
+			alias[slot] = p
+			if e.unavailable(alias) != "" {
+				return
 			}
-			for name := range e.selectionGroups(e.all.items[slot][key], e.all.items[slot][winner[slot].ItemKey], restrictions) {
-				groups[name] = true
+			for group := range e.auditGroups(winner, alias, slot) {
+				if !slices.Contains(thresholds[group], g) {
+					thresholds[group] = append(thresholds[group], g)
+				}
 			}
 		}
-		add(auditPiece(&row.Item).ItemKey, row.Item.Restrictions)
-		for _, it := range row.Item.Identical {
-			add(pool.ItemKey{ID: it.ID, SuffixID: it.SuffixID}, it.Restrictions)
-		}
-		gear := e.auditRowGear(winner, slot, row)
-		for name := range groups {
-			thresholds[name] = append(thresholds[name], gear)
+		add(g[slot])
+		for _, member := range row.Item.Identical {
+			add(piece{pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}, row.Item.Enchant})
 		}
 	}
 	return thresholds
 }
 
 func (e *engine) auditRowGear(winner loadout, slot adapter.ItemSlot, row Alternative) loadout {
-	p := auditPiece(&row.Item)
-	g := e.all.swapItem(winner, slot, e.all.items[slot][p.ItemKey])
-	g[slot] = p
-	if row.PairedWith != nil {
-		g[otherHand(slot)] = auditPiece(row.PairedWith)
+	g := winner
+	g[slot] = auditPiece(&row.Item)
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		if row.PairedWith != nil || row.EmptyPartner || row.ReplacesOffHand || row.Item.HandType == "HandTypeTwoHand" {
+			g[otherHand(slot)] = auditPiece(row.PairedWith)
+		} else if it := e.all.items[slot][g[slot].ItemKey]; slot == adapter.MainHand && it != nil && adapter.IsTwoHanded(it.Gear) {
+			g[adapter.OffHand] = piece{}
+		}
 	}
 	return g
+}
+
+func auditAliases(g loadout, slot adapter.ItemSlot, it Item) []loadout {
+	out := []loadout{g}
+	for _, m := range it.Identical {
+		alias := g
+		alias[slot].ItemKey = pool.ItemKey{ID: m.ID, SuffixID: m.SuffixID}
+		out = append(out, alias)
+	}
+	return out
 }
 
 func (e *engine) auditBuild(build string, old, current BuildSearch, winner loadout) ([]auditEntry, error) {
@@ -128,17 +165,19 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 	}
 	entries := []auditEntry{bis}
 	comparisons := map[loadout]Metrics{}
-	beats := func(m Metrics, reference loadout) (bool, error) {
-		base, ok := comparisons[reference]
-		if !ok {
-			var err error
-			base, err = e.objectiveMetrics(reference)
-			if err != nil {
-				return false, err
-			}
-			comparisons[reference] = base
+	measurementFor := func(g loadout) (Metrics, error) {
+		if m, ok := comparisons[g]; ok {
+			return m, nil
 		}
-		return promotes(m, base), nil
+		m, err := e.objectiveMetrics(g)
+		if err == nil {
+			comparisons[g] = m
+		}
+		return m, err
+	}
+	beats := func(m Metrics, reference loadout) (bool, error) {
+		base, err := measurementFor(reference)
+		return err == nil && promotes(m, base), err
 	}
 	for i := range winner {
 		slot := adapter.ItemSlot(i)
@@ -168,16 +207,18 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		record(winner, winner)
 		for _, r := range published {
 			gear := e.auditRowGear(winner, slot, r)
-			record(gear, gear)
-			for _, member := range r.Item.Identical {
-				alias := gear
-				alias[slot].ItemKey = pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}
+			for _, alias := range auditAliases(gear, slot, r.Item) {
 				record(alias, gear)
 			}
 		}
+		qualified := map[string][]loadout{}
 		var floor *Metrics
 		for _, row := range old.Alternatives[name] {
-			if containsAuditRow(published, row) {
+			if slot == adapter.MainHand || slot == adapter.OffHand {
+				row.PairedWith = historicalPartner(name, row, old.Best.Gear)
+				row.EmptyPartner = row.PairedWith == nil
+			}
+			if represented[e.auditRowGear(winner, slot, row)] {
 				continue
 			}
 			p := auditPiece(&row.Item)
@@ -206,7 +247,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				if variant == 1 && gear == g && entry.Original != nil {
 					m = *entry.Original
 				} else {
-					m, err = e.objectiveMetrics(gear)
+					m, err = measurementFor(gear)
 					if err != nil {
 						return nil, err
 					}
@@ -230,14 +271,6 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 					continue
 				}
 				for group, size := range e.auditGroups(winner, gear, slot) {
-					if last := thresholds[group]; len(last) >= size {
-						miss, err := beats(m, last[size-1])
-						if err != nil {
-							return nil, err
-						}
-						entry.Miss = entry.Miss || miss
-						continue
-					}
 					if floor == nil {
 						base := winner
 						if slot == adapter.OffHand && e.bestPair[slot].ID != 0 {
@@ -248,6 +281,48 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 							return nil, err
 						}
 						floor = &f
+					}
+					last := thresholds[group]
+					if strings.HasPrefix(group, "intersection/") {
+						if _, ok := qualified[group]; !ok {
+							qualified[group] = nil
+							seen := map[pool.ItemKey]bool{}
+							for _, g := range last {
+								if seen[g[slot].ItemKey] {
+									continue
+								}
+								measured, err := measurementFor(g)
+								if err != nil {
+									return nil, err
+								}
+								if aboveFloor(measured, *floor) {
+									qualified[group] = append(qualified[group], g)
+									seen[g[slot].ItemKey] = true
+								}
+							}
+							slices.SortStableFunc(qualified[group], func(a, b loadout) int { return cmp.Compare(comparisons[b].DPS.Mean, comparisons[a].DPS.Mean) })
+						}
+						last = qualified[group]
+						if entry.Cutoffs == nil {
+							entry.Cutoffs = map[string]auditCutoff{}
+						}
+						cutoff := auditCutoff{Count: len(last), Threshold: floor.DPS.Mean, Floor: len(last) < size}
+						if !cutoff.Floor {
+							threshold, err := measurementFor(last[size-1])
+							if err != nil {
+								return nil, err
+							}
+							cutoff.Threshold = threshold.DPS.Mean
+						}
+						entry.Cutoffs[group] = cutoff
+					}
+					if len(last) >= size {
+						miss, err := beats(m, last[size-1])
+						if err != nil {
+							return nil, err
+						}
+						entry.Miss = entry.Miss || miss
+						continue
 					}
 					entry.Miss = entry.Miss || aboveFloor(m, *floor)
 				}
@@ -261,6 +336,10 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations) error {
 	var previous Result
 	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	sidecar, err := readProvisional(filepath.Join(dir, "input"))
+	if err != nil {
 		return err
 	}
 	report := auditReport{Spec: s.Spec, Entries: []auditEntry{}}
@@ -303,6 +382,14 @@ func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir str
 				return fmt.Errorf("missing historical rows for %s", b.ID)
 			}
 			old.Best, old.Alternatives = p.Best, p.Alternatives
+		}
+		for name, opts := range sidecar[s.Spec+"/"+b.ID] {
+			if old.Alternatives == nil {
+				old.Alternatives = map[string][]Alternative{}
+			}
+			for _, opt := range opts {
+				old.Alternatives[name] = append(old.Alternatives[name], Alternative{Item: opt.Item, PairedWith: opt.Partner, EmptyPartner: opt.Partner == nil})
+			}
 		}
 		rows, err := e.auditBuild(b.ID, old, current, winner)
 		if err != nil {

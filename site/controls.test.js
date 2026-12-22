@@ -1485,3 +1485,40 @@ test("provisional audit uses the searched race measurement and item acquisition 
   assert.ok(row.hidden);
   assert.equal(panel("Waist").querySelector("[data-audit-empty]").hidden, false);
 });
+
+test("Alliance sees the ranked Sageblade with its measured Grimoire and link", () => {
+  const { result, sword, tome, change } = weaponFixture();
+  const archived = JSON.parse(read("../search/testdata/alternatives-51003459615.json")).sageblade;
+  const focal = { ...sword, ...archived.ordinary.item, identical: [] };
+  const partner = {
+    ...tome,
+    ...archived.historical_gear.find((i) => i.slot === tome.slot),
+    enchant_name: "Grimoire enchant",
+  };
+  const y = {
+    ...partner,
+    id: 19366,
+    name: "Horde partner",
+    restrictions: [{ kind: "faction", faction: "Horde" }],
+  };
+  const row = (pair, gap, link) => ({
+    item: focal,
+    paired_with: pair,
+    change: { ...change, dps_pct: gap, tie_with_bis: false },
+    wowsims_link: link,
+  });
+  result.alternatives_policy = 1;
+  const archivedLink = "https://wowsims.com/forever/warlock/dps/#R3JpbW9pcmU=";
+  result.alternatives[focal.slot] = [
+    row(y, -1, "https://wowsims.com/forever/warlock/dps/#WQ=="),
+    row(partner, -2, archivedLink),
+  ];
+  const { pick, visible } = browser(result);
+  pick("faction", "Alliance");
+  pick("source", "crafted");
+  const visibleRows = visible("MainHand");
+  assert.equal(visibleRows.length, 1);
+  assert.match(visibleRows[0].textContent, /Sageblade.*Ancient Cornerstone Grimoire/);
+  assert.match(visibleRows[0].textContent, /Grimoire enchant/);
+  assert.ok(Array.from(visibleRows[0].querySelectorAll("a")).some((a) => a.href === archivedLink));
+});

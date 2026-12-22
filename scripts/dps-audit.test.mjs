@@ -178,6 +178,12 @@ test("resuming a build reuses only the same frozen run and exact per-build gear"
   put(list,published);
   assert.deepEqual(resume(),{run:"1",gear});
   assert.equal(resume(),"reused");
+  put(results+"runs/1/provisional-options.json",{"mage/frost":{"ItemSlotHead":[{item:{id:250599,enchant:2543}}]}});
+  const carried=resume();
+  assert.deepEqual(carried.alternatives.ItemSlotHead,[{item:{id:250599,random_suffix_id:0,enchant:2543},origin:"provisional"}]);
+  assert.equal(resume(),"reused");
+  rmSync(join(dir,results+"runs/1/provisional-options.json"));
+  assert.deepEqual(resume(),{run:"1",gear});
   gear[0].enchant=4;
   put(list,published);
   assert.deepEqual(resume(),{run:"1",gear});

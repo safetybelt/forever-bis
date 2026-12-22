@@ -221,10 +221,10 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if err != nil {
 		return err
 	}
-	fingerprint = fmt.Sprintf("%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
+	fingerprint = fmt.Sprintf("alternatives-v1/%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "build" {
 		var prior *priorInput
-		if s.Policy != nil {
+		if s.Policy != nil || s.OpeningPolicy != nil {
 			err := readTarget(filepath.Join(dir, "input"), "prior.json", &prior)
 			if err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
@@ -313,6 +313,11 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	checks := run.report.checks
 	if task.Kind == "build" {
 		checks = append(checks, coverageChecks(run)...)
+	}
+	if run.policyOff != nil {
+		if err := saveTarget(dir, "policy-off.json", run.policyOff); err != nil {
+			return err
+		}
 	}
 	snap := snapshotBuild(s, run)
 	snap.SearchFingerprint = fingerprint

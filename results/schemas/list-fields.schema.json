@@ -3,6 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/list-fields.schema.json",
   "type": "object",
   "properties": {
+    "alternatives_policy": {"const": 1},
     "weapon_partners": {"$ref": "#/$defs/weaponPartners"},
     "stat_weights": {"$ref": "#/$defs/statWeights"},
     "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
@@ -208,10 +209,12 @@
         "paired_with": {"$ref": "common.schema.json#/$defs/item", "$dynamicRef": "#itemDetails"},
         "better_than_bis": {"const": true},
         "replaces_off_hand": {"const": true},
+        "empty_partner": {"const": true},
+        "wowsims_link": {"type":"string","pattern":"^https://wowsims[.]com/forever/"},
         "set_bonuses_lost": {"type": "array", "items": {"type": "string", "minLength": 1}}
       },
       "required": ["item", "metrics", "change"],
-      "not": {"required": ["paired_with", "replaces_off_hand"]},
+      "not": {"anyOf":[{"required":["paired_with","empty_partner"]},{"required":["paired_with","replaces_off_hand"]}]},
       "additionalProperties": false
     },
     "restrictedOption": {
@@ -268,6 +271,7 @@
       "$dynamicRef": "#buildDetails",
       "type": "object",
       "properties": {
+        "alternatives_policy": {"const": 1},
         "weapon_partners": {"$ref": "#/$defs/weaponPartners"},
         "stat_weights": {"$ref": "#/$defs/statWeights"},
         "alternatives": {"$ref": "#/properties/alternatives"},

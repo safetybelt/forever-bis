@@ -36,7 +36,8 @@ function priorInput(t) {
 
 export function completionIdentity(t, baseline, prior) {
   if (t.dependency) return taskID(t)+"-"+digest(JSON.stringify([baseline,t.dependency]));
-  return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify([baseline,prior])) : taskID(t);
+  const inputs=t.kind==="build" ? ["alternatives-v1",baseline,prior] : [baseline,prior];
+  return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify(inputs)) : taskID(t);
 }
 
 function checkpoint() {
@@ -91,7 +92,15 @@ export function run(simulate = spawnSync) {
       mkdirSync(input,{recursive:true});
       if (t.kind === "audit") {
         const previous = join(publishedResults,"specs",t.spec,"dps.json");
-        if (existsSync(previous)) copyFileSync(previous,join(input,"previous.json"));
+        if (existsSync(previous)) {
+          copyFileSync(previous,join(input,"previous.json"));
+          const manifest = join(publishedResults,"run.json");
+          const publication = existsSync(manifest) && json(manifest);
+          const run = publication.source_runs?.[t.spec] ?? publication.run_id ?? "";
+          const sidecar = join(publishedResults,"runs",run,"provisional-options.json");
+          if (existsSync(sidecar)) copyFileSync(sidecar,join(input,"provisional-options.json"));
+          else rmSync(join(input,"provisional-options.json"),{force:true});
+        }
       }
       for (const name of readdirSync(winners)) {
         const prefix = outputName("");

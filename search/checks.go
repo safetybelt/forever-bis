@@ -50,12 +50,19 @@ func (d dpsComparison) checkNumbers(other string, winner, alternative float64) m
 func coverageChecks(run *buildRun) []Check {
 	var checks []Check
 	for _, slot := range slices.Sorted(maps.Keys(run.selected.BySlot)) {
-		seen := map[pool.ItemKey]int{}
+		seen := map[loadout]int{}
 		for _, row := range run.report.Alternatives[slot.String()] {
 			key := pool.ItemKey{ID: row.Item.ID, SuffixID: row.Item.SuffixID}
-			seen[key]++
-			if seen[key] > 1 || run.policy != nil && key == run.best[slot].ItemKey {
-				checks = append(checks, Check{"", "swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[key])}})
+			var setup loadout
+			setup[slot].ItemKey = key
+			same := key == run.best[slot].ItemKey
+			if run.finalPolicy && (slot == adapter.MainHand || slot == adapter.OffHand) {
+				setup[otherHand(slot)] = auditPiece(row.PairedWith)
+				same = same && setup[otherHand(slot)] == run.best[otherHand(slot)]
+			}
+			seen[setup]++
+			if seen[setup] > 1 || run.policy != nil && same {
+				checks = append(checks, Check{"", "swap coverage", fmt.Sprintf("%s %+v", slot, key), false, map[string]float64{"occurrences": float64(seen[setup])}})
 			}
 		}
 		required, screened := run.slotCoverage(run.best, slot)

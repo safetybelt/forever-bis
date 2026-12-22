@@ -247,3 +247,31 @@ func TestBulkChunksIgnoreRunnerSpeed(t *testing.T) {
 		t.Fatal("runner speed changed bulk partition")
 	}
 }
+
+func TestPolicyReplayUsesOnlyExactSavedCalls(t *testing.T) {
+	s := &SimulationSession{Identity: &SimIdentity{}, Directory: t.TempDir(), RunID: "fixture", MaxCall: time.Hour, PolicyEvidence: func(any) {}}
+	closeSession, err := s.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeSession()
+	executed := 0
+	call := func(req *EquipmentSpec) error {
+		_, err := cachedCall("fixture", req, &EquipmentSpec{}, 0, func(q *EquipmentSpec) *EquipmentSpec { executed++; return pb.CloneOf(q) }, func(*EquipmentSpec) int64 { return 1 })
+		return err
+	}
+	req := &EquipmentSpec{}
+	if err := call(req); err != nil {
+		t.Fatal(err)
+	}
+	if err := ReplayCached(func() error { return call(req) }); err != nil {
+		t.Fatal(err)
+	}
+	missing := &EquipmentSpec{Items: []*ItemSpec{{Id: 22383}}}
+	if err := ReplayCached(func() error { return call(missing) }); err == nil || !strings.Contains(err.Error(), "missing policy-off fixture sample block") {
+		t.Fatal(err)
+	}
+	if executed != 1 {
+		t.Fatalf("replay executed %d additional calls", executed-1)
+	}
+}

@@ -2,6 +2,7 @@ package search
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -18,6 +19,7 @@ type buildRun struct {
 	best           loadout
 	report         BuildSearch
 	breaking       map[string]contender
+	policyOff      *BuildSearch
 }
 
 type buildSearchMode int
@@ -62,6 +64,13 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	run.finalPolicy = race == s.DefaultRace && mode != challengerGearSearch && (s.Policy != nil || s.OpeningPolicy != nil)
+	if input != nil {
+		run.history = input.Alternatives
+	}
+	if s.Policy == nil {
+		input = nil
+	}
 	if capture {
 		run.weaponFinals = map[loadout]weaponFinal{}
 	}
@@ -122,10 +131,50 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	if mode == challengerGearSearch {
 		run.refineFinalists = &finalists
 	}
+	// Preserve the ordinary search state before the first final pass. The
+	// replay owns its measurement and floor caches, including on a promotion.
+	var off *engine
+	journal := adapter.PolicyJournal()
+	if run.finalPolicy && journal != nil {
+		run.journal = journal
+		saved := run.engine
+		saved.journal = func(v any) { journal(map[string]any{"branch": "off", "decision": v}) }
+		saved.finalPolicy = false
+		saved.history = nil
+		saved.measured = maps.Clone(run.measured)
+		saved.weaponFinals = nil
+		saved.floors = maps.Clone(run.floors)
+		off = &saved
+		journal(map[string]any{"ordinary_candidates": snapshotBuild(s, run).Candidates, "weights": run.weights, "spec": s.Spec, "build": b.ID, "mode": mode, "start": finalists[0].gear.equipment(), "settings": run.base, "ranking": rc, "prior": input, "policy_version": 1, "selection": s.Alternatives, "search": s.Policy, "pin": run.upstreamPin})
+	}
 	g, swaps, err := run.refineBuildTarget(mode, finalists)
 	run.refineFinalists = nil
 	if err != nil {
 		return nil, err
+	}
+	if off != nil {
+		var old loadout
+		replayErr := adapter.ReplayCached(func() error {
+			var swaps []swapResult
+			var replayErr error
+			old, swaps, replayErr = off.refine(finalists)
+			if replayErr != nil {
+				return replayErr
+			}
+			ordinary, replayErr := off.report(b.ID, old, finalists, swaps, true)
+			if replayErr == nil {
+				run.policyOff = &ordinary
+			}
+			return replayErr
+		})
+		outcome := map[string]any{"on_winner": g.equipment(), "branch": "off", "complete": replayErr == nil}
+		if replayErr != nil {
+			outcome["missing"] = replayErr.Error()
+		} else {
+			outcome["off_winner"] = old.equipment()
+			outcome["dependencies_changed"] = g != old
+		}
+		journal(outcome)
 	}
 	if !run.meetsPrior(run.measured[g].metrics) {
 		return nil, fmt.Errorf("%s: final winner loses to eligible published prior", run.id)
@@ -247,7 +296,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 				races[j].ChangeFromBiS = &change
 			}
 			result.Builds[i].StatWeights = run.report.StatWeights
-			result.Builds[i].BuildComparison = &BuildComparison{WeaponPartners: run.report.WeaponPartners, Alternatives: run.report.Alternatives, LongCooldownAlternatives: run.report.LongCooldownAlternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
+			result.Builds[i].BuildComparison = &BuildComparison{AlternativesPolicy: run.report.AlternativesPolicy, WeaponPartners: run.report.WeaponPartners, Alternatives: run.report.Alternatives, LongCooldownAlternatives: run.report.LongCooldownAlternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
 		}
 		for _, duration := range s.FixedTierSeconds {
 			tier, err := measureFixed(s, result, duration, &all, rc, sims.loadout)
