@@ -203,9 +203,22 @@ func checkProvisionalBeam(t *testing.T, kind string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, _, err := s.finish(e, "fixture", beam, fullGearSearch)
+	result, winner, err := s.finish(e, "fixture", beam, fullGearSearch)
 	if err != nil {
 		t.Fatal(err)
+	}
+	check, err := s.auditLocalWinner(e, winner)
+	if err != nil || !check.Passed {
+		t.Fatalf("winning %s audit: %+v, %v", kind, check, err)
+	}
+	worse := winner
+	worse[0] = piece{ItemKey: helms[0].Key()}
+	if ok, err := s.measureFinal(e, worse); !ok || err != nil {
+		t.Fatalf("ineligible audit fixture: %v", err)
+	}
+	check, err = s.auditLocalWinner(e, worse)
+	if err != nil || check.Passed || check.Numbers["gain"] <= check.Numbers["margin"] {
+		t.Fatalf("missed better %s swap: %+v, %v", kind, check, err)
 	}
 	wantTPS, wantTMI := 151., 10.
 	if kind == TankThreatTarget {

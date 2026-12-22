@@ -94,12 +94,13 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
   const output=join(dir,"plan-output");
   const plan = (specs, extra={}) => execFileSync(process.execPath,[resolve("scripts/dps-publish.mjs"),"plan"],{cwd:dir,stdio:"pipe",
     env:{...process.env,GITHUB_OUTPUT:output,RUN_CONTEXT:JSON.stringify({specs,publish:true,revision:"unreachable",...extra})}});
-  writeFileSync(join(results,"run.json"),JSON.stringify({...published,schema_version:0}));
+  writeFileSync(join(results,"run.json"),JSON.stringify({...published,schema_version:0,upstream_commit:"older-pin"}));
   assert.throws(()=>plan(["mage"]),/schema version.*Dispatch all specs/);
-  const all = Object.keys(published.specs).filter(spec=>published.specs[spec].role==="dps");
+  const all = Object.keys(published.specs);
   plan(all);
   const context=JSON.parse(readFileSync(output,"utf8").trim().slice("context=".length));
   assert.equal(context.published_baseline,sha);
+  assert.equal(context.compare_previous,true);
   const handoff={publish:true,pending:all,specs:all,revision:"unreachable",run_id:"42",workflow_run:"100",published_baseline:sha};
   assert.equal(resumeContext({specs:all,publish:true,logical:"42",previous:"100"},handoff).published_baseline,sha);
   git("-c","user.name=Fixture","-c","user.email=fixture@example.com","commit","--allow-empty","-qm","newer main");
@@ -118,7 +119,7 @@ test("results PR summarizes the first ranked row for each spec", () => {
   const summary = (rows, featured = mage) => resultsPullRequest({specs:{mage:{}},wall_seconds:0,runner_seconds:0},
     {segments:[],continuation:0},{mage:featured},rows,[],{},"owner/repo").body;
   assert.equal(mage.race,"RaceHuman");
-  const rankedMage = "| mage | arcane | RaceTroll | 104.00 ± 0.50 | A | 4 | Fresh |";
+  const rankedMage = "| mage | arcane | RaceTroll | 104.00 ± 0.50 DPS | A | 4 | Fresh |";
   for (const featured of [mage, {...mage, build:"frost"}]) {
     assert.deepEqual(summary(tiers,featured).split("\n").filter(line=>line.startsWith("| mage |")), [rankedMage]);
   }

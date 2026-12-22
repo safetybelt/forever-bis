@@ -1,8 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { dispatchArtifactRuns, verifyTargetCoverage } from "./dps-segment.mjs";
+import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
+
+import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
 
 const root = resolve(".build/acceptance");
 const main = resolve(".build/main");
@@ -19,16 +21,20 @@ export function publishedInputs(specs, available, published, pin, configChanges)
   const allowed = new Set(specs.map(spec => `config/scenarios/${spec}.json`));
   if (!published || published.status !== "complete" || published.upstream_commit !== pin ||
       configChanges.some(path => !allowed.has(path)) ||
-      carried.some(spec => published.specs[spec]?.lists.dps !== "complete")) {
+      carried.some(spec => {
+        const lists = published.specs[spec]?.lists;
+        return !lists || !(lists.dps==="complete" || lists["tank-survival"]==="complete" && lists["tank-threat"]==="complete");
+      })) {
     throw Error("Published results have incompatible settings, upstream pin or missing lists. Dispatch a full run.");
   }
   return Object.fromEntries(carried.map(spec => [spec,published.source_runs?.[spec] ?? published.run_id]));
 }
 
 function baseline(context) {
-  const available = readdirSync("config/scenarios").map(file => json(join("config/scenarios",file)))
-    .filter(s => s.role==="dps").map(s => s.spec);
   const published = existsSync(join(output,"run.json")) ? json(join(output,"run.json")) : null;
+  // Unrequested never-published tanks stay pending in a DPS-only or subset run.
+  const available = scenarios().filter(s=>s.role==="dps" || context.specs.includes(s.spec) ||
+    (published?.specs[s.spec] && published.specs[s.spec].status!=="pending")).map(s=>s.spec);
   const pin = readFileSync("go.mod","utf8").match(/github\.com\/wowsims\/forever .*?\/\/ (\w+)/)[1];
   let changes = [];
   if (published && available.some(spec=>!context.specs.includes(spec))) {
@@ -42,7 +48,7 @@ function baseline(context) {
       changes = git("diff","--name-only","--no-renames",published.commit,context.revision,"--","config/").split("\n").filter(Boolean);
     } catch (err) { throw Error("Cannot compare the published settings. Dispatch the subset from main, or dispatch all specs.",{cause:err}); }
   }
-  return {published, sourceRuns:publishedInputs(context.specs,available,published,pin,changes)};
+  return {published, changedPin:!!published && published.upstream_commit!==pin, sourceRuns:publishedInputs(context.specs,available,published,pin,changes)};
 }
 
 export function measurements(report) {
@@ -68,21 +74,30 @@ export function targetChecks(path,id) {
   return rows.map(c=>({...c,id}));
 }
 
-function winners(report) {
+export function verifyTankAudit(id,rows) {
+  if (!rows.some(c=>c.name==="local optimum" && !c.skipped)) throw Error("Missing local optimum for "+id);
+}
+
+function winners(report,github,kind) {
   const records = new Map();
   for (const s of report.segments) if (s.winner) records.set(s.winner.id,s.winner);
   verifyTargetCoverage(records);
   const directory = join(root,"targets");
   const checks = [];
   for (const [id,row] of records) {
+    if (kind && row.kind!==kind) continue;
     const name = "winner-"+report.run_id+"-"+id;
-    const run = dispatchArtifactRuns(name,gh).next().value;
+    const source = report.segments.findLast(s=>s.winner?.id===id);
+    const run = source.workflow_run;
     if (!run) throw Error("Missing artifact "+name);
     const path = join(directory,id);
-    gh("run","download",run,"--name",name,"--dir",path);
+    github("run","download",run,"--name",name,"--dir",path);
+    if (row.kind.startsWith("tank-") && (!row.completion || readFileSync(join(path,"done"),"utf8")!==row.completion)) throw Error("Incompatible completed tank target "+id);
     if (!report.targets.some(r=>r.target===id)) throw Error("Missing measurements for "+id);
-    if (["build","race"].includes(row.kind)) {
-      checks.push(...targetChecks(path,id));
+    if (["build","race","tank-survival","tank-threat"].includes(row.kind)) {
+      const rows = targetChecks(path,id);
+      if (row.kind.startsWith("tank-")) verifyTankAudit(id,rows);
+      checks.push(...rows);
     }
   }
   return {directory,checks};
@@ -94,34 +109,101 @@ export function saveAudits(directory,audits) {
   if (replay) save(join(directory,replayFile),replay);
 }
 
-function assemble() {
+const bisCommand = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
+
+export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
-  const {published,sourceRuns} = baseline(report);
-  const {directory,checks} = winners(report);
+  const {published,sourceRuns,changedPin} = baseline(report);
+  const {directory,checks} = winners(report,github,phaseOutput ? report.phase : undefined);
   const composed = join(root,"lists");
-  const bis = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
   const previous = {};
-  const changedPin = published && published.upstream_commit !== report.pin;
-  for (const spec of report.specs) {
-    bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin ? ["-previous",output] : []));
+  let comparisonSeconds = 0;
+  const selected = scenarios().filter(s=>report.specs.includes(s.spec));
+  const dps = selected.filter(s=>s.role==="dps").map(s=>s.spec);
+  const tanks = selected.filter(s=>s.role==="tank").map(s=>s.spec);
+  if (phaseOutput && (report.phase==="tank-survival" || report.phase==="tank-threat")) {
+    restoreDependency(report.dependency,{...report,logical:report.run_id},join(phaseOutput,"parent"),github);
+    for (const s of selected.filter(s=>s.role==="tank")) for (const build of s.builds) {
+      const id=[s.spec,build.id,report.phase].join("-");
+      const dest=join(phaseOutput,"builds",id);
+      mkdirSync(dest,{recursive:true});
+      cpSync(join(directory,id,"result.json"),join(dest,"result.json"));
+    }
+    return;
+  }
+  if (phaseOutput && report.phase==="tank-survival-races") {
+    for (const spec of tanks) {
+      const source=join(directory,spec+"-"+report.phase,"specs",spec);
+      cpSync(source,join(phaseOutput,"specs",spec),{recursive:true});
+    }
+    return;
+  }
+  const audits=dps.map(spec=>{
+    const audit=json(join(directory,spec+"-audit","audit.json"));
+    if (audit.spec!==spec || !Array.isArray(audit.entries) ||
+        audit.entries.some(row=>typeof row.miss!=="boolean")) throw Error("Invalid search audit for "+spec);
+    return audit;
+  });
+  // Historical comparisons run during timed preparation. Final assembly reuses
+  // their report rows, including skips and failed checks, on every retry.
+  for (const spec of dps) {
+    bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin && phaseOutput ? ["-previous",output] : []));
     if (changedPin) {
-      previous[spec] = json(join(composed,"specs",spec,"previous.json"));
+      let rows = report.previous_comparisons?.[spec];
+      if (phaseOutput) {
+        const measurement = json(join(composed,"specs",spec,"previous.json"));
+        if (!Number.isFinite(measurement.runner_seconds) || measurement.runner_seconds < 0) throw Error("Invalid previous-BiS timing for "+spec);
+        comparisonSeconds += measurement.runner_seconds;
+        rows = measurement.comparisons;
+      }
+      if (!Array.isArray(rows) || !rows.length || rows.some(row=>!row.source ||
+          (!row.skipped && (typeof row.check?.passed!=="boolean" || !row.check.numbers)))) {
+        throw Error("Missing or invalid previous-BiS comparisons for "+spec);
+      }
+      previous[spec] = rows;
       for (const row of previous[spec]) if (row.check) checks.push({...row.check,id:spec+" / "+row.source});
     }
   }
   const metadata = join(root,"metadata.json");
-  save(metadata,{run_id:report.run_id,timestamp:report.as_of,commit:report.revision,upstream_commit:report.pin,
+  const meta = {run_id:report.run_id,timestamp:report.as_of,commit:report.revision,upstream_commit:report.pin,
     status:report.status,wall_seconds:report.wall_seconds,runner_seconds:report.runner_seconds,
     continuations:report.continuation,duration_runner_seconds:report.duration_runner_seconds,
-    targets:measurements(report),source_runs:sourceRuns});
-  bis("-assemble",metadata,"-output",output,...(published?["-previous",output]:[]),composed,
-    ...Object.keys(sourceRuns).map(spec=>join(output,"specs",spec)));
+    targets:measurements(report),source_runs:sourceRuns};
+  save(metadata,meta);
+  const carried = Object.keys(sourceRuns).map(spec=>join(output,"specs",spec));
+  if (phaseOutput) {
+    if (!tanks.length) return {previous,comparisonSeconds};
+    const interim = join(root,"canonical");
+    bis("-assemble",metadata,"-output",interim,...(dps.length?[composed]:[]),...carried);
+    bis("-tank-survival-floor",interim);
+    const leader = json(join(interim,"tierlist.json")).dps.entries[0].spec;
+    mkdirSync(join(phaseOutput,"specs",leader),{recursive:true});
+    for (const file of ["run.json","tierlist.json",join("specs",leader,"dps.json")]) cpSync(join(interim,file),join(phaseOutput,file));
+    return {previous,comparisonSeconds};
+  }
+  for (const spec of tanks) {
+    for (const kind of ["tank-survival","tank-threat"]) {
+      const file=join("specs",spec,kind+".json");
+      mkdirSync(join(composed,"specs",spec),{recursive:true});
+      cpSync(join(directory,spec+"-"+kind+"-races",file),join(composed,file));
+    }
+  }
+  bis("-assemble",metadata,"-output",output,...(published?["-previous",output]:[]),composed,...carried);
   const run = json(join(output,"run.json"));
-  const tiers = json(join(output,"tierlist.json")).dps.entries;
+  const ranking = json(join(output,"tierlist.json"));
+  const tiers = [...ranking.dps.entries,...(ranking.tank.entries ?? [])];
   const lists = Object.fromEntries(Object.entries(run.specs).filter(([,s]) => s.status !== "pending")
-    .map(([spec]) => [spec,json(join(output,"specs",spec,"dps.json"))]));
-  const audits=report.specs.map(spec=>json(join(directory,spec+"-audit","audit.json")));
+    .map(([spec]) => [spec,json(join(output,"specs",spec,run.specs[spec].role==="tank"?"tank-threat.json":"dps.json"))]));
+
+  const carriedTanks = Object.keys(sourceRuns).filter(spec=>run.specs[spec].role==="tank");
+  if (carriedTanks.length) {
+    const floor = JSON.parse(execFileSync(resolve(".build/bis"),["-tank-survival-floor",output],{encoding:"utf8"}));
+    for (const spec of carriedTanks) {
+      const limits=json(join(output,"specs",spec,"tank-survival.json")).best.constraints;
+      if (floor.tps_min!==limits.tps_min || floor.tps_rule!==limits.tps_rule) throw Error("Carried tank "+spec+" requires a new DPS floor. Include it in the run.");
+    }
+  }
   saveAudits(join(output,"runs",run.run_id),audits);
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
@@ -131,6 +213,43 @@ function assemble() {
   const {fullBody,...pr} = resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits);
   if (fullBody) writeFileSync(join(output,"runs",run.run_id,"publish-summary.md"),fullBody);
   save(join(root,"pull-request.json"),pr);
+}
+
+// Publish the next phase only after composition and prerequisite validation.
+export function advance(compose=assemble) {
+  const started=Date.now();
+  const path=join(root,"run.json");
+  const report=json(path);
+  const next=nextTankPhase(report);
+  if (!next && !(report.publish && report.status==="complete" && !report.phase && report.compare_previous)) throw Error("No publish preparation due");
+  const dir=join(root,"handoff");
+  mkdirSync(dir,{recursive:true});
+  try {
+    const prepared=compose(dir);
+    if (prepared) {
+      report.previous_comparisons=prepared.previous;
+      report.previous_comparison_runner_seconds=prepared.comparisonSeconds;
+      report.duration_runner_seconds=durationTimes(report.targets,json("config/fight_profiles.json").raid,prepared.comparisonSeconds);
+    }
+  } catch (error) {
+    const message="Failed prerequisite for "+(next?.phase ?? "DPS publish")+": "+error.message;
+    save(path,{...report,status:"failure",failed:[...report.failed,message]});
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+"\n");
+    appendFileSync(process.env.GITHUB_OUTPUT,"failed=true\n");
+    return;
+  }
+  const seconds=(Date.now()-started)/1000;
+  report.handoff_seconds+=seconds;
+  report.runner_seconds+=seconds;
+  report.wall_seconds+=seconds;
+  if (next) {
+    const name="dependency-"+report.run_id+"-"+next.phase+"-"+process.env.GITHUB_RUN_ATTEMPT;
+    const dependency={phase:next.phase,run:report.workflow_run,name,logical:report.run_id,revision:report.revision,
+      pin:report.pin,baseline:report.published_baseline,as_of:report.as_of,digest:dependencyDigest(dir)};
+    Object.assign(report,next,{advanced:true,dependency,status:"incomplete"});
+    appendFileSync(process.env.GITHUB_OUTPUT,"name="+name+"\n");
+  }
+  save(path,report);
 }
 
 function failureLine(c) {
@@ -152,12 +271,12 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   }
   if (!misses) body.push(...audit);
   body.push("Run "+run.run_id+" at "+run.timestamp,"","Upstream pin `"+run.upstream_commit+"`. Frozen revision `"+run.commit+"`.","",
-    "| Spec | Build | Race | DPS ± error | Tier | Rank | Source |","|---|---|---|---:|---|---:|---|");
+    "| Spec | Build | Race | Output ± error | Tier | Rank | Source |","|---|---|---|---:|---|---:|---|");
   for (const [spec,s] of Object.entries(run.specs)) {
     if (s.status==="pending") { body.push(`| ${spec} | Coming soon | | | | | Pending |`); continue; }
     const list = lists[spec];
     const tier = tiers.find(r=>r.spec===spec);
-    body.push("| "+[spec,tier.build ?? list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
+    body.push("| "+[spec,tier.build ?? list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2)+" "+(s.role==="tank"?"TPS":"DPS"),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
   body.push("","## Checks","");
   if (Object.keys(previous).length) {
@@ -176,7 +295,7 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   if (run.duration_runner_seconds) {
     body.push("| DPS work | Runner seconds |","|---|---:|");
     for (const [duration,seconds] of Object.entries(run.duration_runner_seconds)) {
-      const kind = Number(duration) === lists[Object.keys(lists)[0]].fight.duration_seconds ? "canonical search" : "fixed gear";
+      const kind = Number(duration) === Object.values(lists).find(list=>list.fight)?.fight.duration_seconds ? "canonical search" : "fixed gear";
       body.push(`| ${Number(duration)/60} min ${kind} | ${seconds.toFixed(2)} |`);
     }
     body.push("");
@@ -187,7 +306,7 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   const prBody = body.join("\n");
   // Budget the entire payload, including skipped checks, tables and continuation links.
   const limit = 65_536;
-  const pr = {title:(failed.length?"[checks failed] ":"")+"DPS results for run "+run.run_id,
+  const pr = {title:(failed.length?"[checks failed] ":"")+(Object.values(run.specs).some(s=>s.role==="tank" && s.status==="complete")?"DPS and tank":"DPS")+" results for run "+run.run_id,
     head:"results/"+run.run_id,base:"main",draft:failed.length>0 || misses>0,body:prBody};
   if (prBody.length <= limit) return pr;
   const footer = `\n\n[Read the complete publish summary](${details}/publish-summary.md)`;
@@ -221,11 +340,12 @@ export function openResultsPR(pr, gitCommand = git, github = gh, summary = line 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if (process.argv[2]==="plan") {
     const context=JSON.parse(process.env.RUN_CONTEXT);
-    if (context.publish) baseline(context);
+    if (context.publish) context.compare_previous=baseline(context).changedPin;
     const sha=git("rev-parse","HEAD");
     if (context.published_baseline && context.published_baseline!==sha) throw Error("Published baseline checkout differs from the original plan");
     appendFileSync(process.env.GITHUB_OUTPUT,"context="+JSON.stringify({...context,published_baseline:sha})+"\n");
   }
+  else if (process.argv[2]==="advance") advance();
   else if (process.argv[2]==="assemble") assemble();
   else if (process.argv[2]==="open") openResultsPR(json(join(root,"pull-request.json")));
   else throw Error("Expected plan, assemble or open");

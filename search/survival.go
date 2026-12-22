@@ -136,6 +136,7 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 	}
 	b.Settings = start
 	var result BuildSearch
+	var best loadout
 	_, err = prune.RunWeighted(s, b, all.Pool, c.Pruning, metric, func(current *adapter.Settings, p pool.Pool, w adapter.GearWeights) (*adapter.Settings, error) {
 		e.selected, e.weights = p, w
 		if metric == prune.TMI {
@@ -147,7 +148,6 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 			return nil, err
 		}
 		beam = append(beam, contender{gear: seed})
-		var best loadout
 		result, best, err = search.finish(&e, b.ID, beam, fullGearSearch)
 		if err != nil {
 			return nil, err
@@ -157,7 +157,50 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 	if err != nil {
 		return fmt.Errorf("%s %s: %w", task.Kind, e.id, err)
 	}
+	check, err := search.auditLocalWinner(&e, best)
+	if err != nil {
+		return fmt.Errorf("%s %s local optimum: %w", task.Kind, e.id, err)
+	}
+	if err := saveTarget(dir, "checks.json", []Check{check}); err != nil {
+		return err
+	}
 	return saveTarget(dir, "result.json", TankBuildResult{BuildSearch: result, Simulator: task.simulator})
+}
+
+// Audit the final pruning round with the objective and hard constraints used
+// for this list. Include the coupled one-hand moves from a two-hand winner.
+func (s tankSearch) auditLocalWinner(e *engine, winner loadout) (Check, error) {
+	restore := adapter.StageScope("tank local optimum")
+	defer restore()
+	// Keep the incumbent partner for single-slot moves. confirmThreatDescent
+	// adds the shortlisted one-hand pairs when the incumbent is a two-hander.
+	audit := *e
+	var confirmed []contender
+	audit.refineFinalists = &confirmed
+	choices := []loadout{winner}
+	for i := range winner {
+		slot := adapter.ItemSlot(i)
+		for _, item := range e.selected.BySlot[slot] {
+			if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) &&
+				e.hands != nil && !slices.Contains(e.hands[slot], item) {
+				continue // Replacing both hands is a coupled move.
+			}
+			choices = append(choices, e.swaps(winner, slot, item)...)
+		}
+	}
+	swap, err := audit.confirmThreatDescent(winner, choices)
+	if err != nil {
+		return Check{}, err
+	}
+	check := Check{Name: "local optimum", Subject: e.id, Passed: swap == winner,
+		Numbers: map[string]float64{"confirmed_swaps": float64(len(confirmed))}}
+	if !check.Passed {
+		base, challenger := e.measured[winner].metrics, e.measured[swap].metrics
+		a, b := s.score(base.TPS, *base.TMI), s.score(challenger.TPS, *challenger.TMI)
+		check.Numbers["gain"] = b.Mean - a.Mean
+		check.Numbers["margin"] = math.Hypot(a.Error95, b.Error95)
+	}
+	return check, nil
 }
 
 // measureFinal resolves professions and checks the exact setup that will be exported.

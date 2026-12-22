@@ -51,6 +51,10 @@ jobs:
           persist-credentials: false
       - id: name
         run: node scripts/dps-target.mjs identify
+      - name: Verify frozen tank prerequisite
+        if: fromJSON(inputs.task).dependency
+        env: {RUN_CONTEXT: "${{ inputs.context }}"}
+        run: node scripts/dps-target.mjs dependency
       - id: state
         run: node scripts/dps-target.mjs restore
       - uses: actions/setup-go@v5

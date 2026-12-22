@@ -16,7 +16,7 @@ on:
         type: boolean
         default: true
       specs:
-        description: Comma-separated DPS spec IDs for publishing (empty runs all)
+        description: Comma-separated spec IDs for publishing (empty runs DPS and tanks)
         type: string
       as_of:
         description: Reuse an RFC3339 start time for reproducible new-item flags
@@ -97,6 +97,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       specs: ${{ steps.plan.outputs.specs }}
+      tank_tasks: ${{ steps.plan.outputs.tank_tasks }}
+      active: ${{ steps.plan.outputs.active }}
       segments: ${{ steps.plan.outputs.segments }}
       context: ${{ steps.published.outputs.context || steps.context.outputs.context }}
     steps:
@@ -173,6 +175,18 @@ jobs:
       spec: ${{ matrix.spec }}
       context: ${{ needs.plan.outputs.context }}
 
+  tank-targets:
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.tank_tasks != '[]'
+    permissions:
+      actions: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: {task: "${{ fromJSON(needs.plan.outputs.tank_tasks) }}"}
+    uses: ./.github/workflows/dps-target.yml
+    with: {task: "${{ toJSON(matrix.task) }}", context: "${{ needs.plan.outputs.context }}"}
+
   fork-specs:
     needs: plan
     if: github.event_name == 'pull_request'
@@ -190,11 +204,11 @@ jobs:
       context: ${{ needs.plan.outputs.context }}
 
   finish:
-    needs: [plan, specs, fork-specs, fast-specs]
-    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.specs != '[]'
+    needs: [plan, specs, fork-specs, fast-specs, tank-targets]
+    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.active == 'true'
     outputs:
-      next: ${{ steps.report.outputs.next }}
-      failed: ${{ steps.report.outputs.failed }}
+      next: ${{ steps.advance.outputs.name && 'dispatch' || steps.report.outputs.next }}
+      failed: ${{ steps.advance.outputs.failed || steps.report.outputs.failed }}
     env:
       RUN_CONTEXT: ${{ needs.plan.outputs.context }}
     runs-on: ubuntu-latest
@@ -217,9 +231,30 @@ jobs:
         with: {name: comparison-input, path: .build/comparison}
       - id: report
         env:
+          TANK_RESULT: ${{ needs.tank-targets.result }}
           FAST_RESULT: ${{ needs.fast-specs.result }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/dps-segment.mjs finish
+      - uses: actions/checkout@v4
+        if: steps.report.outputs.prepare == 'true'
+        with: {ref: "${{ fromJSON(env.RUN_CONTEXT).published_baseline }}", path: .build/main, fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-go@v5
+        if: steps.report.outputs.prepare == 'true'
+        with: {go-version-file: go.mod}
+      - id: advance
+        if: steps.report.outputs.prepare == 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          make prepare
+          GOWORK="$PWD/.build/go.work" go build -tags=with_db -o .build/bis ./cmd/bis
+          node scripts/dps-publish.mjs advance
+      - uses: actions/upload-artifact@v4
+        if: steps.advance.outputs.name
+        with:
+          name: ${{ steps.advance.outputs.name }}
+          path: .build/acceptance/handoff
+          include-hidden-files: true
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: run-measurements
@@ -262,7 +297,7 @@ jobs:
 
   publish:
     needs: [plan, finish, fast-specs]
-    if: always() && !cancelled() && inputs.publish && needs.fast-specs.result == 'success' && needs.finish.result == 'success' && needs.finish.outputs.failed == 'false' && needs.finish.outputs.next == 'complete'
+    if: always() && !cancelled() && inputs.publish && needs.finish.result == 'success' && needs.finish.outputs.failed == 'false' && needs.finish.outputs.next == 'complete'
     runs-on: ubuntu-latest
     permissions:
       contents: write

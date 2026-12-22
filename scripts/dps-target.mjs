@@ -5,6 +5,8 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
+import { handoffDir, restoreDependency } from "./tank-publish.mjs";
+
 const env = process.env;
 const root = resolve(".build/acceptance");
 const state = join(root, "state");
@@ -32,7 +34,8 @@ function priorInput(t) {
   return (env.PUBLISHED_BASELINE || env.PUBLISH==="true") && t.kind==="build" ? buildPrior(t) : null;
 }
 
-function completionIdentity(t, baseline, prior) {
+export function completionIdentity(t, baseline, prior) {
+  if (t.dependency) return taskID(t)+"-"+digest(JSON.stringify([baseline,t.dependency]));
   return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify([baseline,prior])) : taskID(t);
 }
 
@@ -62,7 +65,7 @@ function completed(t) {
   const marker=join(reports,"output","done");
   if (!existsSync(marker)) return false;
   const prior = priorInput(t);
-  if (!prior && !env.PUBLISHED_BASELINE) return true;
+  if (!prior && !env.PUBLISHED_BASELINE && !t.dependency) return true;
   return readFileSync(marker,"utf8")===completionIdentity(t,env.PUBLISHED_BASELINE,prior);
 }
 
@@ -97,6 +100,8 @@ export function run(simulate = spawnSync) {
     }
     const scenario = json("config/scenarios/"+t.spec+".json");
     const job = {...t, build:t.build || scenario.builds[0].id};
+    if (t.kind==="tank-survival") job.DPSRun=handoffDir;
+    if (t.kind==="tank-threat") job.SurvivalRun=handoffDir;
     let reference = "";
     if (expected) {
       const dir=join(root,"reference");
@@ -109,7 +114,10 @@ export function run(simulate = spawnSync) {
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
     const publish = env.PUBLISH === "true";
     const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
-    const args = publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
+    const races = t.kind==="tank-survival-races" || t.kind==="tank-threat-races";
+    const args = races ? ["-compose",t.spec,"-dir",reports,"-as-of",env.AS_OF,
+      "-targets",join(handoffDir,"builds"),"-output",join(reports,"output"),
+      t.kind==="tank-survival-races"?"-dps-run":"-survival-run",join(handoffDir,"parent")] : publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
@@ -153,6 +161,7 @@ function collect() {
     const required = [env.FULL_BUILDS, env.LOCAL_BUILDS, env.CHILD_TARGETS]
       .flatMap(value => JSON.parse(value || "[]")).map(taskID);
     const manifest=JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,
+      ...(t.dependency && {completion:completionIdentity(t,env.PUBLISHED_BASELINE,null)}),
       race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"});
     writeFileSync(join(reports,"winner.json"),manifest);
     writeFileSync(join(reports,"output/winner.json"),manifest);
@@ -212,6 +221,6 @@ function select() {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const commands = {plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
+  const commands = {dependency:()=>restoreDependency(task().dependency,JSON.parse(env.RUN_CONTEXT)),plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
   commands[process.argv[2]]();
 }

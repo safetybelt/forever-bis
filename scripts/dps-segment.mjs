@@ -4,6 +4,8 @@ import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSyn
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { nextTankPhase, scenarios, stagePlan } from "./tank-publish.mjs";
+
 const settings = JSON.parse(readFileSync("config/settings.json"));
 const env = process.env;
 const root = resolve(".build/acceptance");
@@ -116,12 +118,16 @@ function setup() {
   const segments = settings.resume.segments_per_run;
   output("segments", JSON.stringify(Array.from({ length: segments }, (_, i) => i + 1)));
   const context = jsonContext();
+  if (context.pin && context.pin!==readPin()) throw Error("Continuation simulator pin differs from original run");
   const available = plan("specs", context.spec);
   const specs = context.pending ?? context.specs ?? available.map(s => s.spec);
   if (context.build && (!context.spec || !available[0].builds.some(b => b.build === context.build))) throw Error("Unknown build");
   const minutes = Number(context.minutes || settings.resume.segment_minutes);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > settings.resume.segment_minutes) throw Error("Invalid segment duration");
-  output("specs", JSON.stringify(specs));
+  const stage = context.publish ? stagePlan(context) : {dps:specs,tasks:[]};
+  output("specs", JSON.stringify(stage.dps));
+  output("tank_tasks", JSON.stringify(stage.tasks));
+  output("active", String(!context.pending || context.pending.length>0));
 }
 
 const jsonContext = () => JSON.parse(env.RUN_CONTEXT);
@@ -131,8 +137,8 @@ const reportName = "run-measurements";
 const stateName = () => "state-" + env.SPEC + "-" + createHash("sha256")
   .update(JSON.stringify([env.REVISION, env.BUILD || "", ...(env.SEARCH_MODE ? [env.SEARCH_MODE] : []), ...(env.PUBLISHED_BASELINE ? [env.PUBLISHED_BASELINE] : [])])).digest("hex").slice(0, 24);
 
-function previousReport(run, dir = join(root, "previous")) {
-  gh("run", "download", run, "--name", reportName, "--dir", dir);
+function previousReport(run, dir = join(root, "previous"), github = gh) {
+  github("run", "download", run, "--name", reportName, "--dir", dir);
   return json(join(dir, "run.json"));
 }
 
@@ -166,7 +172,10 @@ export function selectReport(request, reports) {
 }
 
 export function resumeContext(request, report, requestedRevision) {
-  if (!Array.isArray(report?.pending)) return request;
+  if (!Array.isArray(report?.pending)) {
+    if (request.previous) throw Error("Missing continuation state for "+request.previous);
+    return request;
+  }
   // A newer segment may already have consumed this handoff.
   if (request.previous) {
     if (request.logical !== report.run_id) return { ...request, pending: [] };
@@ -191,7 +200,8 @@ export function resumeContext(request, report, requestedRevision) {
   if (!request.previous && (!report.pending.length || report.publish && report.status==="failure")) return request;
   return { ...request, ...(report.publish ? {as_of:report.as_of} : {}), ...(report.published_baseline && {published_baseline:report.published_baseline}), logical: report.run_id, revision: report.revision, previous: report.workflow_run,
     spec: report.spec, build: report.build, minutes: request.minutes || report.minutes, continuation: report.continuation + 1,
-    pending: report.pending };
+    ...(report.publish && {phase_continuations:report.advanced ? 0 : (report.phase_continuations ?? report.continuation)+1,
+      phase:report.phase, dependency:report.dependency, pin:report.pin}), pending: report.pending };
 }
 
 export function measurementInputs(prior, filters, publish, mode) {
@@ -212,9 +222,9 @@ function resolveRun() {
   Object.assign(request,measurementInputs(env.PRIOR_CACHE,env.RELEVANCE_FILTERS,env.PUBLISH === "true",request.mode));
   if (env.PUBLISH === "true") {
     if (request.mode !== "fast" || request.build || request.spec || request.reference) throw Error("Publish uses the fast plan and the specs input");
-    const available = plan("specs", "").map(row => row.spec).sort();
+    const available = scenarios().map(row => row.spec).sort();
     const specs = env.SPECS ? env.SPECS.split(",").map(s=>s.trim()).sort() : available;
-    if (!specs.every(s=>available.includes(s)) || new Set(specs).size!==specs.length) throw Error("Expected unique configured DPS spec IDs");
+    if (!specs.every(s=>available.includes(s)) || new Set(specs).size!==specs.length) throw Error("Expected unique configured spec IDs");
     if (env.AS_OF && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(env.AS_OF) || !Number.isFinite(Date.parse(env.AS_OF)))) throw Error("Invalid as_of timestamp");
     Object.assign(request,{publish:true,parallel:true,specs,explicitSpecs:!!env.SPECS,as_of:env.AS_OF || ""});
   } else if (env.SPECS || env.AS_OF) throw Error("specs and as_of require publish");
@@ -338,9 +348,11 @@ function totals(rows, field) {
   return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
 }
 
-export function durationTimes(targets, profile) {
+export function durationTimes(targets, profile, comparisonSeconds = 0) {
   const totals = Object.fromEntries([profile.duration_seconds,...profile.fixed_tier_seconds].map(d=>[d,0]));
+  totals[profile.duration_seconds] = comparisonSeconds;
   for (const target of targets) {
+    if (/-tank-(survival|threat)(-races)?$/.test(target.target)) continue;
     const match = target.target.match(/-fixed-(\d+)$/);
     const duration = match ? Number(match[1]) : profile.duration_seconds;
     if (!(duration in totals)) throw Error("Unexpected duration for "+target.target);
@@ -444,8 +456,11 @@ export function specOutcomes(specs, segments, previousFailures = [], finished) {
 
 export function finish(github = gh) {
   const context = jsonContext();
-  const previous = context.previous && context.pending ? previousReport(context.previous) : undefined;
-  const specs = context.pending ?? context.specs ?? plan("specs", context.spec).map(s => s.spec);
+  const previous = context.previous && context.pending ? previousReport(context.previous,undefined,github) : undefined;
+  const stage = context.publish && stagePlan(context);
+  const tankStage = stage && context.phase?.startsWith("tank-");
+  const activeSpecs = stage && [...stage.dps,...new Set(stage.tasks.map(t=>t.spec))];
+  const specs = activeSpecs ?? context.pending ?? context.specs ?? plan("specs", context.spec).map(s => s.spec);
   const dir = join(root, "measurements");
   const current = [];
   for (const name of existsSync(dir) ? readdirSync(dir) : []) {
@@ -456,8 +471,20 @@ export function finish(github = gh) {
     const optional = file => existsSync(join(dir,name,file)) ? json(join(dir,name,file)) : undefined;
     current.push({ ...json(path), attempt: Number(attempt), gap: optional("gap.json"), winner: optional("winner.json") });
   }
-  const finished = context.parallel ? spec => existsSync(join(dir,"finished-"+spec,"complete")) : undefined;
+  if (context.pin && context.pin!==readPin()) throw Error("Frozen simulator pin differs from checkout");
+  // Every planned tank build has its own measurement. Its winner manifest is
+  // mandatory on completion; "incomplete" alone requests another segment.
+  const finished = context.parallel ? spec=>tankStage || existsSync(join(dir,"finished-"+spec,"complete")) : undefined;
   const { pending, failed } = specOutcomes(specs, current, previous?.failed, finished);
+  if (tankStage) {
+    for (const task of stage.tasks) {
+      const id = [task.spec,task.build,task.kind].filter(Boolean).join("-");
+      const latest=current.filter(row=>row.target_id===id).sort((a,b)=>b.attempt-a.attempt)[0];
+      if (!latest) throw Error("Missing tank target measurement "+id);
+      if (latest.status==="complete" && latest.winner?.id!==id) throw Error("Missing completed tank winner "+id);
+    }
+  }
+  if (tankStage && env.TANK_RESULT==="failure" && !failed.length) failed.push(...specs);
   if (context.publish && env.FAST_RESULT === "failure" && !failed.length) failed.push(...specs);
   const segments = [...new Map([...(previous?.segments ?? []), ...current].map(s=>[
     JSON.stringify([s.workflow_run,s.attempt,s.segment,s.spec,s.target_id]),s
@@ -480,11 +507,14 @@ export function finish(github = gh) {
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
+    phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
+    compare_previous:context.compare_previous, previous_comparisons:previous?.previous_comparisons,
+    previous_comparison_runner_seconds:previous?.previous_comparison_runner_seconds,
     publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
-    wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0),
-    ...(context.publish && {duration_runner_seconds:durationTimes(targets,json("config/fight_profiles.json").raid)}),
+    wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0)+(previous?.handoff_seconds ?? 0),
+    ...(context.publish && {duration_runner_seconds:durationTimes(targets,json("config/fight_profiles.json").raid,previous?.previous_comparison_runner_seconds)}),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
   });
   if (context.publish && failed.length) {
@@ -493,8 +523,11 @@ export function finish(github = gh) {
   }
   if (context.publish && !pending.length && !failed.length) verifyTargetCoverage(new Map(segments.filter(s=>s.winner).map(s=>[s.winner.id,s.winner])));
   if (!context.publish && context.parallel) gapReport(segments,context,!pending.length && !failed.length);
+  const report=json(join(root,"run.json"));
+  // A DPS-only pin change also needs its historical sims in the frozen report.
+  output("prepare", String(!!nextTankPhase(report) || report.status==="complete" && !report.phase && report.compare_previous===true));
   output("failed", String(failed.length > 0));
-  output("next", continuation(!pending.length,context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
+  output("next", continuation(!pending.length,context.phase_continuations ?? context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
 }
 
 export function verifyTargetCoverage(targets) {
