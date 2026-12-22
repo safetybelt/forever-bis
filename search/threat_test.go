@@ -134,7 +134,13 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 		return g, nil
 	}
 	if variant == "weapon screen" || strings.HasPrefix(variant, "proc ") {
-		checkThreatWeaponScreen(t, &s, &b, &all, &sim, cfg.Ranking)
+		session := adapter.SimulationSession{Directory: t.TempDir(), Identity: &adapter.SimIdentity{}}
+		closeSession, err := session.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer closeSession()
+		checkThreatWeaponScreen(t, &s, &b, &all, &sim, cfg.Ranking, &session)
 	}
 	if strings.HasPrefix(variant, "proc ") {
 		addThreatProc(t, variant, &all, &sim, cfg.Ranking)
@@ -211,7 +217,7 @@ func TestTankThreatRefinementAndFailure(t *testing.T) {
 
 // The screen tries both weapons on the empty seed. Only its winner may be
 // expanded with the finalist helms and measured at finalist precision.
-func checkThreatWeaponScreen(t *testing.T, s *config.Scenario, b *config.TalentBuild, all *catalog, sim *tankFixtureSim, ranking config.Ranking) {
+func checkThreatWeaponScreen(t *testing.T, s *config.Scenario, b *config.TalentBuild, all *catalog, sim *tankFixtureSim, ranking config.Ranking, session *adapter.SimulationSession) {
 	t.Helper()
 	policy := *s.Policy
 	policy.Search.WeaponsPerHand = 1
@@ -238,7 +244,7 @@ func checkThreatWeaponScreen(t *testing.T, s *config.Scenario, b *config.TalentB
 				screened[weapon] = true
 			}
 		} else {
-			if weapon == dropped {
+			if weapon == dropped && session.Stage != "tank local optimum" {
 				t.Fatal("discarded weapon expanded with a finalist helm")
 			}
 			expanded = expanded || precision == policy.Search.ScreenErrorPct
@@ -382,4 +388,44 @@ func TestThreatWinnerProcEnchant(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestThreatAuditSingleWeaponWithFinalPartner(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	main := fixtureWeapon(t, 871, "OneHand", "Axe")
+	omitted := fixtureWeapon(t, 22384, "OneHand", "Mace")
+	shield := fixtureWeapon(t, 15805, "OffHand", "Shield")
+	staff := fixtureWeapon(t, 647, "TwoHand", "Staff")
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {staff, main, omitted}, oh: {shield}}}, nil)
+	e.id = "protection_warrior/weapon-audit"
+	e.hands = map[adapter.ItemSlot][]*pool.Item{mh: {main, staff}, oh: {shield}}
+	e.cfg = config.Ranking{Finalists: 2, InitialIterations: 2, MaxIterations: 8, TargetErrorPct: .2, TMITargetErrorPct: .25}
+	ceiling := 20.
+	e.tank = &tankSearch{evidence: TankConstraints{TMIMax: &ceiling}}
+	e.tank.immune = func(*adapter.Settings) (bool, error) { return true, nil }
+	e.tank.measure = func(_ string, _ *adapter.Settings, gear *adapter.EquipmentSpec, _ adapter.RankMetric, _ int32, _ float64) (adapter.RankMetrics, error) {
+		g := fromProto(gear)
+		tps := 100.
+		if g[mh].ID == omitted.Gear.Id && g[oh].ID == shield.Gear.Id {
+			tps = 120
+		}
+		return adapter.RankMetrics{TPS: adapter.Estimate{Mean: tps, Samples: 8}, TMI: adapter.Estimate{Mean: 10, Samples: 8}}, nil
+	}
+	var winner loadout
+	winner[mh].ItemKey = main.Key()
+	winner[oh].ItemKey = shield.Key()
+	check := func(wantPass bool) {
+		t.Helper()
+		if ok, err := e.tank.measureFinal(e, winner); !ok || err != nil {
+			t.Fatalf("invalid fixture winner: %v", err)
+		}
+		c, err := e.tank.auditLocalWinner(e, winner)
+		if err != nil || c.Passed != wantPass {
+			t.Fatalf("audit %+v, %v", c, err)
+		}
+	}
+	check(false)
+	winner[mh].ItemKey = staff.Key()
+	winner[oh] = piece{}
+	check(true) // The omitted one-hander is outside the coupled-pair shortlist.
 }

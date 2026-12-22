@@ -172,12 +172,23 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 func (s tankSearch) auditLocalWinner(e *engine, winner loadout) (Check, error) {
 	restore := adapter.StageScope("tank local optimum")
 	defer restore()
-	// Use the same screened, constraint-aware neighborhood as local descent.
-	// The confirmation pass measures only promising feasible swaps at final precision.
+	// Keep the incumbent partner for single-slot moves. confirmThreatDescent
+	// adds the shortlisted one-hand pairs when the incumbent is a two-hander.
 	audit := *e
 	var confirmed []contender
 	audit.refineFinalists = &confirmed
-	swap, err := audit.descend(winner)
+	choices := []loadout{winner}
+	for i := range winner {
+		slot := adapter.ItemSlot(i)
+		for _, item := range e.selected.BySlot[slot] {
+			if slot == adapter.MainHand && winner[adapter.OffHand].ID != 0 && adapter.IsTwoHanded(item.Gear) &&
+				e.hands != nil && !slices.Contains(e.hands[slot], item) {
+				continue // Replacing both hands is a coupled move.
+			}
+			choices = append(choices, e.swaps(winner, slot, item)...)
+		}
+	}
+	swap, err := audit.confirmThreatDescent(winner, choices)
 	if err != nil {
 		return Check{}, err
 	}

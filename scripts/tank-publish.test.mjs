@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,7 +39,7 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   for (const file of ["config","go.mod"]) cpSync(file,join(dir,file),{recursive:true});
   process.chdir(dir);
   const {finish,dispatch,resumeContext}=await import("./dps-segment.mjs?fixture");
-  const {advance,assemble}=await import("./dps-publish.mjs?fixture");
+  const {advance,assemble,openResultsPR}=await import("./dps-publish.mjs?fixture");
   const root=".build/acceptance";
   const path=join(root,"run.json");
   Object.assign(process.env,{GITHUB_OUTPUT:join(dir,"output"),GITHUB_STEP_SUMMARY:join(dir,"summary"),GITHUB_RUN_ATTEMPT:"1",DISPATCH_REF:"fixture"});
@@ -85,8 +86,10 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
     if (args[4]==="run-measurements") write(join(dest,"run.json"),reports.get(args[2]));
     else if (args[4].startsWith("winner-")) {
       mkdirSync(dest,{recursive:true});
-      if (args[4].endsWith("-audit")) write(join(dest,"audit.json"),{entries:[]});
+      if (args[4].endsWith("-races")) cpSync(artifacts.get(args[4]),dest,{recursive:true});
+      else if (args[4].endsWith("-audit")) write(join(dest,"audit.json"),{entries:[]});
       else {
+        write(join(dest,"result.json"),{id:args[4]});
         write(join(dest,"checks.json"),[{name:"local optimum",passed:true,numbers:{gain:0}}]);
         writeFileSync(join(dest,"done"),args[4]);
       }
@@ -131,6 +134,44 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
     restoreDependency(context.dependency,context,local,github);
     assert.equal(dependencyDigest(local),ref.digest);
     return ref;
+  }
+  function raceStage(phase,interrupt) {
+    handoff(phase);
+    const tasks=stagePlan(context).tasks;
+    const stalled=tasks.at(-1);
+    function execute(task,stop=false) {
+      rmSync(reportsDir,{recursive:true,force:true});
+      mkdirSync(reportsDir,{recursive:true});
+      Object.assign(process.env,{TASK:JSON.stringify(task),RUN_CONTEXT:JSON.stringify(context)});
+      runTarget((binary,args,options)=>{
+        assert.ok(options.env.SIM_CACHE && options.env.SEGMENT_DEADLINE);
+        assert.equal(args[0],"-compose");
+        if (stop) {
+          writeFileSync(join(reportsDir,"calls.jsonl"),JSON.stringify({hit:false,key:"cached-call"}));
+          writeFileSync(join(reportsDir,"incomplete"),"segment boundary");
+        } else bis(...args);
+        return {status:0};
+      });
+      measure(task,stop?"incomplete":"complete");
+      if (!stop) {
+        const name="winner-100-"+taskID(task);
+        const dest=join(dir,name);
+        cpSync(join(reportsDir,"output"),dest,{recursive:true});
+        artifacts.set(name,dest);
+        const row=join(root,"measurements","measurements-"+taskID(task)+"-1-"+run,"winner.json");
+        write(row,{...read(row),completion:readFileSync(join(dest,"done"),"utf8")});
+      }
+    }
+    rmSync(".build/acceptance/dependency",{recursive:true,force:true});
+    restoreDependency(context.dependency,context,undefined,github);
+    for (const task of tasks) execute(task,interrupt && task===stalled);
+    if (interrupt) {
+      assert.equal(finishRun().status,"incomplete");
+      resume();
+      assert.deepEqual(stagePlan(context).tasks,[stalled]);
+      execute(stalled);
+    }
+    assert.equal(finishRun().status,"complete");
   }
   for (const spec of stagePlan(context).dps) {
     measure({spec,build:"canonical",kind:"build"});
@@ -179,6 +220,7 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   assert.equal(calls,2);
   for (const task of survival) {assert.deepEqual(task.dependency,floor);measure(task);}
   assert.equal(finishRun().status,"complete");
+  raceStage("tank-survival-races",true);
   const ceiling=handoff("tank-threat");
   const threat=stagePlan(context).tasks;
   for (const [i,task] of threat.entries()) measure(task,i===0?"incomplete":"complete");
@@ -193,16 +235,48 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
     assert.equal(completionIdentity(task,context.published_baseline,null),completionIdentity(original,"original-main",null));
     measure(task,"complete",taskID(task)!==taskID(threat[0]));
   }
-  const report=finishRun();
+  assert.equal(finishRun().status,"complete");
+  raceStage("tank-threat-races",true);
+  const report=read(path);
   assert.equal(report.status,"complete");
   assert.equal(nextTankPhase(report),undefined);
   assert.equal(report.runner_seconds,searches+report.handoff_seconds);
   assert.equal(Object.values(report.duration_runner_seconds).reduce((a,b)=>a+b),2*dps.length);
-  assert.equal(report.continuation,3);
-  assert.equal(dispatches.length,3);
+  assert.equal(report.continuation,7);
+  assert.equal(dispatches.length,7);
   rmSync(".build/acceptance/dependency",{recursive:true,force:true});
   assert.ok(!existsSync(join(root,"pull-request.json")));
-  assemble(undefined,bis,github);
+  const main=join(dir,".build/main"), remote=join(dir,"remote.git");
+  const git=(...args)=>execFileSync("git",["-C",main,...args],{encoding:"utf8",stdio:"pipe"}).trim();
+  mkdirSync(main,{recursive:true});
+  execFileSync("git",["init","--bare",remote],{stdio:"pipe"});
+  git("init","-b","main");
+  git("config","user.email","fixture@example.com");
+  git("config","user.name","Fixture");
+  git("config","core.hooksPath",join(dir,"no-hooks"));
+  git("commit","--allow-empty","-m","baseline");
+  const base=git("rev-parse","HEAD");
+  git("remote","add","origin",remote);
+  let pushes=0,opens=0;
+  function publish() {
+    git("switch","--detach",base);
+    assemble(undefined,bis,github);
+    openResultsPR(read(join(root,"pull-request.json")),(cmd,...args)=>{
+      if (cmd==="push") pushes++;
+      return git(cmd,...args);
+    },cmd=>{
+      if (cmd==="pr") return "[]";
+      if (cmd==="api" && ++opens===1) throw Error("PR creation failed");
+      return "fixture";
+    },()=>{},"fixture");
+  }
+  assert.throws(publish,/PR creation failed/);
+  publish();
+  assert.equal(pushes,1);
+  assert.equal(opens,2);
+  const body=read(join(root,"pull-request.json")).body;
+  assert.match(body,/\| protection_warrior .* TPS \|/);
+  assert.match(body,/\| mage .* DPS \|/);
   assert.equal(compositions.filter(c=>c==="tank-survival").length,tanks.length);
   assert.equal(compositions.filter(c=>c==="tank-threat").length,tanks.length);
   assert.equal(read(join(root,"pull-request.json")).draft,false);
@@ -213,7 +287,7 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   rmSync(join(root,"pull-request.json"));
   // Failed prerequisite and audit never produce a publishable report or dispatch.
   write(join(artifacts.get(ceiling.name),"frozen.json"),{changed:true});
-  assert.throws(()=>restoreDependency(ceiling,context,join(dir,"changed"),github),/Changed dependency/);
+  assert.throws(()=>restoreDependency(ceiling,{...context,phase:"tank-threat"},join(dir,"changed"),github),/Changed dependency/);
   assert.throws(()=>restoreDependency(ceiling,{...context,published_baseline:"new-main"},join(dir,"new-main"),github),/Incompatible/);
   assert.throws(()=>restoreDependency(floor,context,join(dir,"wrong"),github),/Incompatible/);
   assert.throws(()=>verifyTankAudit(taskID(threat[0]),[{name:"local optimum",passed:false,numbers:{gain:2,margin:1}}]),/Tank prerequisite failed/);
@@ -221,9 +295,9 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   for (const task of stagePlan(context).tasks) measure(task,"failure");
   const failed=finishRun();
   assert.equal(failed.status,"failure");
-  assert.ok(failed.failed.includes(threat[0].spec));
+  assert.deepEqual(failed.failed,context.pending);
   assert.equal(nextTankPhase(failed),undefined);
   dispatch(github);
-  assert.equal(dispatches.length,3);
+  assert.equal(dispatches.length,7);
   assert.ok(!existsSync(join(root,"pull-request.json")));
 });

@@ -114,22 +114,31 @@ export function saveAudits(directory,audits) {
 const bisCommand = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
 
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
-  const started = Date.now();
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
   const {published,sourceRuns} = baseline(report);
-  const composingSurvival = phaseOutput && report.phase==="tank-survival";
-  const {directory,checks} = winners(report,github,composingSurvival ? report.phase : undefined);
+  const {directory,checks} = winners(report,github,phaseOutput ? report.phase : undefined);
   const composed = join(root,"lists");
   const previous = {};
   const changedPin = published && published.upstream_commit !== report.pin;
   const selected = scenarios().filter(s=>report.specs.includes(s.spec));
   const dps = selected.filter(s=>s.role==="dps").map(s=>s.spec);
   const tanks = selected.filter(s=>s.role==="tank").map(s=>s.spec);
-  if (composingSurvival) {
-    save(join(phaseOutput,"dps-dependency.json"),report.dependency);
-    restoreDependency(report.dependency,{...report,logical:report.run_id},handoffDir,github);
-    for (const spec of tanks) bis("-compose",spec,"-as-of",report.as_of,"-targets",directory,"-dps-run",handoffDir,"-output",phaseOutput);
+  if (phaseOutput && (report.phase==="tank-survival" || report.phase==="tank-threat")) {
+    restoreDependency(report.dependency,{...report,logical:report.run_id},join(phaseOutput,"parent"),github);
+    for (const s of selected.filter(s=>s.role==="tank")) for (const build of s.builds) {
+      const id=[s.spec,build.id,report.phase].join("-");
+      const dest=join(phaseOutput,"builds",id);
+      mkdirSync(dest,{recursive:true});
+      cpSync(join(directory,id,"result.json"),join(dest,"result.json"));
+    }
+    return;
+  }
+  if (phaseOutput && report.phase==="tank-survival-races") {
+    for (const spec of tanks) {
+      const source=join(directory,spec+"-"+report.phase,"specs",spec);
+      cpSync(source,join(phaseOutput,"specs",spec),{recursive:true});
+    }
     return;
   }
   const audits=dps.map(spec=>json(join(directory,spec+"-audit","audit.json")));
@@ -159,16 +168,13 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     for (const file of ["run.json","tierlist.json",join("specs",leader,"dps.json")]) cpSync(join(interim,file),join(phaseOutput,file));
     return;
   }
-  if (tanks.length) {
-    restoreDependency(report.dependency,{...report,logical:report.run_id},handoffDir,github);
-    for (const spec of tanks) {
-      bis("-compose",spec,"-as-of",report.as_of,"-targets",directory,"-survival-run",handoffDir,"-output",composed);
-      cpSync(join(handoffDir,"specs",spec,"tank-survival.json"),join(composed,"specs",spec,"tank-survival.json"));
+  for (const spec of tanks) {
+    for (const kind of ["tank-survival","tank-threat"]) {
+      const file=join("specs",spec,kind+".json");
+      mkdirSync(join(composed,"specs",spec),{recursive:true});
+      cpSync(join(directory,spec+"-"+kind+"-races",file),join(composed,file));
     }
   }
-  meta.runner_seconds += (Date.now()-started)/1000;
-  meta.wall_seconds += (Date.now()-report.measured_at)/1000;
-  save(metadata,meta);
   bis("-assemble",metadata,"-output",output,...(published?["-previous",output]:[]),composed,...carried);
   const run = json(join(output,"run.json"));
   const ranking = json(join(output,"tierlist.json"));
@@ -241,12 +247,12 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   }
   if (!misses) body.push(...audit);
   body.push("Run "+run.run_id+" at "+run.timestamp,"","Upstream pin `"+run.upstream_commit+"`. Frozen revision `"+run.commit+"`.","",
-    "| Spec | Build | Race | DPS ± error | Tier | Rank | Source |","|---|---|---|---:|---|---:|---|");
+    "| Spec | Build | Race | Output ± error | Tier | Rank | Source |","|---|---|---|---:|---|---:|---|");
   for (const [spec,s] of Object.entries(run.specs)) {
     if (s.status==="pending") { body.push(`| ${spec} | Coming soon | | | | | Pending |`); continue; }
     const list = lists[spec];
     const tier = tiers.find(r=>r.spec===spec);
-    body.push("| "+[spec,tier.build ?? list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
+    body.push("| "+[spec,tier.build ?? list.build,tier.race ?? list.race,tier.value.toFixed(2)+" ± "+tier.error_95.toFixed(2)+" "+(s.role==="tank"?"TPS":"DPS"),tier.tier,tier.rank,sourceRuns[spec]?"Carried from "+sourceRuns[spec]:"Fresh"].join(" | ")+" |");
   }
   body.push("","## Checks","");
   if (Object.keys(previous).length) {

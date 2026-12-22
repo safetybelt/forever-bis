@@ -14,6 +14,14 @@ import (
 
 type segmentBoundary string
 
+// WithTankRaceSegment checkpoints the simulation calls made by a list composer,
+// including challenger searches. Replaying a segment restores its exact requests.
+func WithTankRaceSegment(c *config.Catalog, tree adapter.Presets, s config.Scenario, dir, kind string, compose func() error) error {
+	return withSegment(c, tree, s, s.Builds[0], dir, Target{Kind: kind, Spec: s.Spec}, func(Target) error {
+		return compose()
+	})
+}
+
 func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenario, b config.TalentBuild, dir string, task Target, execute func(Target) error) (err error) {
 
 	identity, err := adapter.FingerprintSim(tree, adapter.LoadItemDatabase(), b.Settings.Player.Class.String(), c.ClassDirectories)

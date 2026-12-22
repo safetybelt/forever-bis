@@ -114,7 +114,10 @@ export function run(simulate = spawnSync) {
     const minutes = Number(env.MINUTES || json("config/settings.json").resume.segment_minutes);
     const publish = env.PUBLISH === "true";
     const binary = resolve(publish ? ".build/bis" : ".build/acceptance.test");
-    const args = publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
+    const races = t.kind==="tank-survival-races" || t.kind==="tank-threat-races";
+    const args = races ? ["-compose",t.spec,"-dir",reports,"-as-of",env.AS_OF,
+      "-targets",join(handoffDir,"builds"),"-output",join(reports,"output"),
+      t.kind==="tank-survival-races"?"-dps-run":"-survival-run",join(handoffDir,"parent")] : publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,

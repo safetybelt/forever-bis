@@ -351,7 +351,7 @@ function totals(rows, field) {
 export function durationTimes(targets, profile) {
   const totals = Object.fromEntries([profile.duration_seconds,...profile.fixed_tier_seconds].map(d=>[d,0]));
   for (const target of targets) {
-    if (/-tank-(survival|threat)$/.test(target.target)) continue;
+    if (/-tank-(survival|threat)(-races)?$/.test(target.target)) continue;
     const match = target.target.match(/-fixed-(\d+)$/);
     const duration = match ? Number(match[1]) : profile.duration_seconds;
     if (!(duration in totals)) throw Error("Unexpected duration for "+target.target);
@@ -477,7 +477,7 @@ export function finish(github = gh) {
   const { pending, failed } = specOutcomes(specs, current, previous?.failed, finished);
   if (tankStage) {
     for (const task of stage.tasks) {
-      const id = [task.spec,task.build,task.kind].join("-");
+      const id = [task.spec,task.build,task.kind].filter(Boolean).join("-");
       const latest=current.filter(row=>row.target_id===id).sort((a,b)=>b.attempt-a.attempt)[0];
       if (!latest) throw Error("Missing tank target measurement "+id);
       if (latest.status==="complete" && latest.winner?.id!==id) throw Error("Missing completed tank winner "+id);
@@ -506,7 +506,7 @@ export function finish(github = gh) {
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
-    phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, measured_at:Date.now(), handoff_seconds:previous?.handoff_seconds ?? 0,
+    phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
     publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",

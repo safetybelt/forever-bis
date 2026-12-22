@@ -41,7 +41,7 @@ func main() {
 			modes++
 		}
 	}
-	if ((*dpsRun != "" || *survivalRun != "") && *compose == "") || modes > 1 || (*target != "") != (*dir != "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
+	if ((*dpsRun != "" || *survivalRun != "") && *compose == "") || modes > 1 || (*target != "" && *dir == "") || (*dir != "" && *target == "" && *compose == "") || (*compose != "") != (*targets != "") || (*compose != "" && *outputDir == "") || (*target != "" && *asOf == "") {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -116,22 +116,31 @@ func main() {
 					log.Fatal(err)
 				}
 				compare := func(r *search.Result) error { return search.CompareTankRaces(catalog, s, pools[s.Spec], r) }
+				kind := search.TankSurvivalTarget
 				if *survivalRun != "" {
-					if err := composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator, compare); err != nil {
-						log.Fatal(err)
+					kind = search.TankThreatTarget
+				}
+				composeList := func() error {
+					if *survivalRun != "" {
+						return composeTankThreat(s, *targets, *survivalRun, *outputDir, simulator, compare)
 					}
-					return
+					floor, err := tankSurvivalFloor(os.DirFS(*dpsRun), os.DirFS(*configDir), upstream, true)
+					if err != nil {
+						return err
+					}
+					return composeTankSurvival(s, *targets, *outputDir, floor, simulator, compare)
 				}
-				floor, err := tankSurvivalFloor(os.DirFS(*dpsRun), os.DirFS(*configDir), upstream, true)
+				if *dir != "" {
+					err = search.WithTankRaceSegment(catalog, upstream, s, *dir, kind+"-races", composeList)
+				} else {
+					err = composeList()
+				}
 				if err != nil {
-					log.Fatal(err)
-				}
-				if err := composeTankSurvival(s, *targets, *outputDir, floor, simulator, compare); err != nil {
 					log.Fatal(err)
 				}
 				return
 			}
-			if *dpsRun != "" || *survivalRun != "" {
+			if *dir != "" || *dpsRun != "" || *survivalRun != "" {
 				log.Fatal("-dps-run and -survival-run are only used for tank composition")
 			}
 			if s.Role == config.DPS {
