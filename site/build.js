@@ -134,11 +134,6 @@ export async function build({
     if (provisional)
       copy(join(root, archive, "audit.json"), join("results", archive, "audit.json"));
     const comparisonLinks = new Map();
-    const releaseNotice = provisional
-      ? '<p class="note">Provisional DPS release candidate · Search audit failed. ' +
-        link("/results/runs/" + run.run_id + "/audit.json", "Read the original audit") +
-        "</p>"
-      : "";
     page("changes", "Changes", changes(read("changes.json")));
     const longTrinkets = new Map();
     let hasCooldownRule = false;
@@ -210,8 +205,7 @@ export async function build({
           page(
             route,
             pageTitle,
-            releaseNotice +
-              content +
+            content +
               (tank ? `<p>${specLink(id)}</p>` : "") +
               source +
               (tank ? threatNote : "") +
@@ -243,14 +237,14 @@ export async function build({
     page(
       "",
       "Tier list",
-      releaseNotice + rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees, comparisonLinks),
+      rankings(tiers, run, boundaries, tiers.dps, dpsFight, trees, comparisonLinks),
     );
     pages.set(`duration/${canonicalSeconds}`, pages.get(""));
     for (const view of tiers.fixed_dps ?? []) {
       page(
         "duration/" + view.duration_seconds,
         "Tier list",
-        releaseNotice + rankings(tiers, run, boundaries, view, dpsFight, trees, comparisonLinks),
+        rankings(tiers, run, boundaries, view, dpsFight, trees, comparisonLinks),
       );
     }
     const minutes =
@@ -266,6 +260,9 @@ export async function build({
       "methodology",
       "Methodology",
       profilePage +
+        (provisional
+          ? `<p>${link("/results/runs/" + run.run_id + "/audit.json", "Original search audit")}</p>`
+          : "") +
         `<h2 id="long-cooldown-trinkets">Long-cooldown trinkets</h2><p>The simulator can use a trinket on every pull. A trinket with an on-use cooldown of ${minutes} minutes or more cannot be used every fight. ${cooldownPolicy}</p>` +
         (longTrinkets.size
           ? "<ul>" +

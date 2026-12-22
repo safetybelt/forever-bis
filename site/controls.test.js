@@ -1480,11 +1480,7 @@ test("provisional audit uses the searched race measurement and item acquisition 
   assert.ok(panel("Waist").querySelector("[data-empty]").hidden);
   const fields = Array.from(row.children, (td) => td.textContent);
   assert.deepEqual(fields.slice(4), ["1053.33 ± 2.06", "2100", "", "", ""]);
-  assert.ok(
-    panel("Waist").textContent.includes(
-      "Alternative ordering is provisional. Additional measured options are shown without a verified rank or tie status.",
-    ),
-  );
+  assert.doesNotMatch(panel("Waist").textContent, /Alternative ordering is provisional/);
   pick("source", "raid");
   assert.ok(row.hidden);
   assert.equal(panel("Waist").querySelector("[data-audit-empty]").hidden, false);

@@ -379,7 +379,7 @@ function auditTable(entries, slot) {
     })
     .join("");
   return (
-    "<section data-audit-block><h3>Audited setups</h3><p>Faction and source filters describe the item and its weapon partner. DPS was measured on the listed race with the original search gear. DPS is the measured mean ± its saved 95% error. Rank, paired loss and tie status are unverified.</p>" +
+    "<section data-audit-block><h3>Audited setups</h3>" +
     table(
       [
         "Item and enchant",
@@ -477,7 +477,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
       : "";
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
     ${comparisons}<details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>${r.audit_panels?.[slot] ? "Provisional alternatives" : "Alternatives"} (<span>${count}</span>)</summary>
-    ${r.audit_panels?.[slot] ? "<p>Alternative ordering is provisional. Additional measured options are shown without a verified rank or tie status.</p>" : ""}${content}${auditTable(r.audit_panels?.[slot], slot)}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
+    ${content}${auditTable(r.audit_panels?.[slot], slot)}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
 function extraSet(set, objective) {
