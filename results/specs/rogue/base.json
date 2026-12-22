@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "source": "presets",
   "upstream_files": [
     "ui/specs/rogue/dps/gear_sets/sinister/sinister_ar.gear.json",
@@ -11,49 +11,49 @@
         "Use Slice and Dice": true
       },
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "distanceFromTarget": {
       "value": 5,
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "profession2": {
       "value": "ProfessionUnknown",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "race": {
       "value": "RaceHuman",
       "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/sim/player/player.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/sim/player/player.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "specOptions": {
       "value": {
         "classOptions": {}
       },
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     },
     "talentsString": {
       "value": "00530320201-3200132202012321551",
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "289d6dbc63b39a7cda7fc000f839091291ab6dcd"
+      "commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
     }
   },
   "build_upstream_files": {
