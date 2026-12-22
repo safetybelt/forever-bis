@@ -61,10 +61,11 @@ type WeaponMeasurement struct {
 	Constraints *TankConstraints `json:"constraints,omitempty"`
 }
 
-// Tank comparisons require measured means and errors, including explicit zeros.
+// Paired comparisons and tank estimates distinguish explicit zeros from missing or null fields.
 func (row *WeaponMeasurement) UnmarshalJSON(data []byte) error {
 	type plain WeaponMeasurement
-	var decoded plain
+	missing := math.NaN()
+	decoded := plain{Comparison: WeaponComparison{CandidateMean: missing, ReferenceMean: missing, Delta: missing, Error95: missing}}
 	var wire struct {
 		*plain
 		Metrics json.RawMessage `json:"metrics"`
@@ -72,6 +73,11 @@ func (row *WeaponMeasurement) UnmarshalJSON(data []byte) error {
 	wire.plain = &decoded
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
+	}
+	c := decoded.Comparison
+	if math.IsNaN(c.CandidateMean) || math.IsNaN(c.ReferenceMean) || math.IsNaN(c.Delta) || math.IsNaN(c.Error95) {
+		// A sample count alone cannot establish a paired difference.
+		decoded.Comparison = WeaponComparison{}
 	}
 	if decoded.Constraints != nil {
 		decoded.Metrics = unreadSurvivalWinner().Best.Metrics

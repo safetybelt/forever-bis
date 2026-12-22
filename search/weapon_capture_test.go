@@ -280,6 +280,8 @@ func WeaponCaptureFixture(t *testing.T, publish func(*testing.T, *config.Catalog
 					testMissingWeaponEvidence(t, s, b, report, capture)
 					if capture.Objective != "dps" {
 						checkTankWeaponComparison(t, s, b, report, capture)
+					} else {
+						checkDPSWeaponComparison(t, s, b, report, capture)
 					}
 					publish(t, cfg, s, tc.kind, assembled)
 					if len(f.trace) != len(calls) {
@@ -446,6 +448,57 @@ func testMissingWeaponEvidence(t *testing.T, s config.Scenario, b config.TalentB
 	if changed.verified(s, b, report.Best, original.Objective) != nil {
 		t.Fatal("missing overall reference was accepted")
 	}
+}
+
+func checkDPSWeaponComparison(t *testing.T, s config.Scenario, b config.TalentBuild, report BuildSearch, c *WeaponPartners) {
+	t.Helper()
+	for id, row := range c.Records {
+		if row.Comparison.Delta >= 0 || row.OffHand.ID == 0 {
+			continue
+		}
+		for _, field := range []string{"delta", "error95", "candidate_mean", "reference_mean", "paired_samples"} {
+			for _, null := range []bool{false, true} {
+				var wire map[string]any
+				if err := json.Unmarshal(fixtureJSON(row), &wire); err != nil {
+					t.Fatal(err)
+				}
+				comparison := wire["comparison"].(map[string]any)
+				if null {
+					comparison[field] = nil
+				} else {
+					delete(comparison, field)
+				}
+				var decoded WeaponMeasurement
+				if err := json.Unmarshal(fixtureJSON(wire), &decoded); err != nil {
+					t.Fatal(err)
+				}
+				collection := *c
+				collection.Contexts = maps.Clone(c.Contexts)
+				collection.Records = maps.Clone(c.Records)
+				collection.Records[id] = decoded
+				verified := collection.verified(s, b, report.Best, c.Objective)
+				if verified == nil || len(verified.Records) != len(c.Records)-1 {
+					t.Fatalf("incomplete %s (null=%t): expected exactly one omitted row", field, null)
+				}
+				if _, ok := verified.Records[id]; ok {
+					t.Fatalf("retained incomplete %s", field)
+				}
+				for _, index := range []map[string][]string{verified.MainHands, verified.OffHands} {
+					for _, ids := range index {
+						if slices.Contains(ids, id) {
+							t.Fatalf("indexed incomplete %s", field)
+						}
+					}
+				}
+				ref, ok := verified.Records[c.Reference]
+				if !ok || ref.Comparison.Delta != 0 || ref.Comparison.Error95 != 0 || ref.Comparison.PairedSamples < 2 {
+					t.Fatal("lost measured zero comparison")
+				}
+			}
+		}
+		return
+	}
+	t.Fatal("fixture needs a measured pair below the reference")
 }
 
 func checkTankWeaponComparison(t *testing.T, s config.Scenario, b config.TalentBuild, report BuildSearch, c *WeaponPartners) {
