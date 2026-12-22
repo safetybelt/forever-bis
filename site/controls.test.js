@@ -1712,3 +1712,28 @@ test("Alternate style compares pairs to two-handers even when a lone main hand r
     /Precision Dagger \+ Vault Tome.*-1.98%/,
   );
 });
+
+test("A lone-hand BiS compares eligible pairs and two-handers against the same reference", () => {
+  const result = captureFixture();
+  const c = result.weapon_partners;
+  const winner = c.records[c.reference];
+  const offKey = `${winner.off_hand.id}/${winner.off_hand.suffix}`;
+  c.off_hands[offKey] = c.off_hands[offKey].filter((id) => id !== c.reference);
+  winner.style = "main_hand_only";
+  winner.off_hand = { id: 0, suffix: 0, enchant: 0 };
+  c.final_counts.pair--;
+  c.final_counts.main_hand_only = 1;
+  result.best.gear = result.best.gear.filter((item) => item.slot !== "ItemSlotOffHand");
+  for (const row of Object.values(c.records)) {
+    if (row.main_hand.id === 18372)
+      row.main_hand.restrictions = [{ kind: "faction", faction: "Alliance" }];
+  }
+
+  const { document, pick } = browser(result);
+  const summary = document.querySelector("[data-alternate-style]");
+  assert.match(summary.textContent, /Precision Dagger \+ Vault Tome.*-1\.00%/);
+  pick("faction", "Horde");
+  assert.match(summary.textContent, /Vault Staff.*-2\.00%/);
+  pick("source", "dungeon");
+  assert.match(summary.textContent, /Vault Sword \+ Vault Tome.*-3\.00%/);
+});

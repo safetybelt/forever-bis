@@ -515,7 +515,12 @@ function setupMeasuredWeapons() {
       output.textContent = `Selected setup · ${setup} · MH: ${mh} · OH: ${oh} · ${value} ${metric} · ${change} vs BiS`;
     }
   });
-  const alternateStyle = { pair: "two_hand", two_hand: "pair" }[section.dataset.referenceStyle];
+  const alternateStyles =
+    {
+      pair: ["two_hand"],
+      two_hand: ["pair"],
+      main_hand_only: ["pair", "two_hand"],
+    }[section.dataset.referenceStyle] ?? [];
   const panels = Array.from(section.querySelectorAll("[data-hand-panel]"), (panel) => {
     const list = panel.querySelector("[data-weapons]");
     const groups = Array.from(list.children, (details) => ({
@@ -546,7 +551,7 @@ function setupMeasuredWeapons() {
             !row.dataset.origin.split(" ").some(includesSource);
           if (
             !row.hidden &&
-            row.dataset.style === alternateStyle &&
+            alternateStyles.includes(row.dataset.style) &&
             (!alternate || Number(row.dataset.order) < Number(alternate.dataset.order))
           )
             alternate = row;
