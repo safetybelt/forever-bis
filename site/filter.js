@@ -515,6 +515,7 @@ function setupMeasuredWeapons() {
       output.textContent = `Selected setup · ${setup} · MH: ${mh} · OH: ${oh} · ${value} ${metric} · ${change} vs BiS`;
     }
   });
+  const alternateStyle = { pair: "two_hand", two_hand: "pair" }[section.dataset.referenceStyle];
   const panels = Array.from(section.querySelectorAll("[data-hand-panel]"), (panel) => {
     const list = panel.querySelector("[data-weapons]");
     const groups = Array.from(list.children, (details) => ({
@@ -537,11 +538,18 @@ function setupMeasuredWeapons() {
     });
     return (side, includesSource) => {
       visible = [];
+      let alternate;
       for (const { details, records } of groups) {
         const eligible = records.filter((row) => {
           row.hidden =
             !row.dataset.allowed.split(" ").includes(side) ||
             !row.dataset.origin.split(" ").some(includesSource);
+          if (
+            !row.hidden &&
+            row.dataset.style === alternateStyle &&
+            (!alternate || Number(row.dataset.order) < Number(alternate.dataset.order))
+          )
+            alternate = row;
           return !row.hidden;
         });
         details.hidden = !eligible.length;
@@ -561,14 +569,14 @@ function setupMeasuredWeapons() {
       for (const { details } of visible) list.append(details);
       panel.querySelector("[data-no-setups]").hidden = Boolean(visible.length);
       paginate();
-      return visible[0]?.details.querySelector("[data-request]:not([hidden])");
+      return alternate;
     };
   });
   return (side, includesSource) => {
-    const leaders = panels.map((update) => update(side, includesSource)).filter(Boolean);
     const summary = section.querySelector("[data-alternate-style]");
-    const alternate = leaders
-      .filter((r) => r.dataset.style !== section.dataset.referenceStyle)
+    const alternate = panels
+      .map((update) => update(side, includesSource))
+      .filter(Boolean)
       .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order))[0];
     summary.textContent = alternate
       ? `Best measured alternate style · ${alternate.querySelector("button").textContent} · ${alternate.lastElementChild.textContent} vs BiS`

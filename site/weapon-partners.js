@@ -80,6 +80,12 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
     names.get(key(hand)) ?? `Item #${hand.id}${hand.suffix ? ` · suffix ${hand.suffix}` : ""}`;
   const effect = (hand) =>
     hand.enchant ? `${enchants.get(hand.enchant) ?? "Effect"} #${hand.enchant}` : "No enchant";
+  const fixedGear = result.best.gear.filter(
+    (i) => !["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot),
+  );
+  const fixedGearFactions = ["Alliance", "Horde"].filter((side) =>
+    fixedGear.every((item) => usable({ item }, side)),
+  );
   const label = metric.toUpperCase();
   const ranked = Object.entries(c.records)
     .filter(([, r]) => eligible(r, c, list, result.best.constraints))
@@ -126,7 +132,7 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
         const r = c.records[id];
         const allowed = [
           "Any",
-          ...["Alliance", "Horde"].filter((side) =>
+          ...fixedGearFactions.filter((side) =>
             usable({ item: r.main_hand, paired_with: r.off_hand }, side),
           ),
         ];
@@ -139,10 +145,8 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
     };
     return `<section data-hand-panel id="measured-${paired ? hand : style}"><h3>${title}${paired ? " · best among measured partners" : ""}</h3><div data-weapons>${rows(groups, renderGroup)}</div><p data-no-setups${groups.length ? " hidden" : ""}>No measurement for this setup under these filters.</p><button type="button" data-more-weapons aria-expanded="false"${groups.length <= 5 ? " hidden" : ""}>Show all weapons</button></section>`;
   }
-  const restricted = result.best.gear
-    .filter(
-      (i) => !["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot) && i.restrictions?.length,
-    )
+  const restricted = fixedGear
+    .filter((i) => i.restrictions?.length)
     .map((i) => `${i.name} (${i.restrictions.map((r) => restriction(r, i.sources)).join(", ")})`);
   return `<section class="weapon-comparison" data-reference-style="${ref.style}">${heading}<p>Measured on ${escapeHtml(words(result.race))} against this build’s overall BiS. Coverage is partial.${metric === "tmi" ? " Lower TMI is better." : ""}${restricted.length ? " Restricted reference gear · " + escapeHtml(restricted.join(", ")) : ""}</p><p data-alternate-style></p>${panels.map(groupPanel).join("")}<output data-selected-setup aria-live="polite"></output></section>`;
 }

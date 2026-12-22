@@ -1454,7 +1454,7 @@ test("Survivability labels the TPS shortfall and awards the badge on eligible TM
 
 // The collection is serialized by #376's Go types, with seeded FinalRequest keys
 // and controlled estimates. Ordinary gear supplies labels, never measurements.
-function captureFixture() {
+function captureFixture({ restrictedHelm = false } = {}) {
   const { result, sword, tome, staff, change } = weaponFixture();
   const capture = JSON.parse(read("fixtures/measured-weapons.json"));
   const orb = {
@@ -1464,6 +1464,8 @@ function captureFixture() {
     restrictions: capture.records[capture.reference].off_hand.restrictions,
   };
   const dagger = { ...sword, id: 18372, name: "Precision Dagger" };
+  // Isolate restrictions on the measured hands unless exercising the full loadout.
+  if (!restrictedHelm) result.best.gear.find((i) => i.slot === "ItemSlotHead").restrictions = [];
   result.weapon_partners = capture;
   result.best.gear = [
     ...result.best.gear.filter((i) => i !== staff),
@@ -1647,5 +1649,66 @@ test("A lone main hand stays accessible without becoming a measured partner", ()
   assert.match(
     solo.closest("details").querySelector("summary").textContent,
     /1 measured partner.*97 DPS/s,
+  );
+});
+
+test("A faction restriction in fixed gear removes every measured weapon setup", () => {
+  const { document, pick } = browser(captureFixture({ restrictedHelm: true }));
+  const section = document.querySelector(".weapon-comparison");
+  const summary = section.querySelector("[data-alternate-style]");
+  pick("faction", "Horde");
+  assert.equal(section.querySelectorAll("[data-request]:not([hidden])").length, 0);
+  assert.equal(section.querySelectorAll("[data-weapon]:not([hidden])").length, 0);
+  assert.equal(section.querySelectorAll("[data-no-setups]:not([hidden])").length, 3);
+  assert.match(summary.textContent, /No measured alternate style/);
+  pick("faction", "Alliance");
+  assert.match(summary.textContent, /Vault Staff.*-2.00%/);
+  assert.match(section.querySelector("[data-partners]").textContent, /2 measured partners/);
+});
+
+test("Alternate style compares pairs to two-handers even when a lone main hand ranks higher", () => {
+  const result = captureFixture(),
+    c = result.weapon_partners;
+  const lone = "f".repeat(64),
+    winner = c.records[c.reference];
+  c.records[lone] = {
+    ...winner,
+    style: "main_hand_only",
+    main_hand: { ...winner.main_hand, id: 12345 },
+    off_hand: { id: 0, suffix: 0, enchant: 0 },
+    metrics: { ...winner.metrics, dps: { ...winner.metrics.dps, Mean: 99.5 } },
+    comparison: { ...winner.comparison, candidate_mean: 99.5, delta: -0.5 },
+  };
+  c.main_hands["12345/0"] = [lone];
+  const pairView = browser(result);
+  pairView.pick("faction", "Horde");
+  assert.match(
+    pairView.document.querySelector("[data-alternate-style]").textContent,
+    /Vault Staff.*-2.00%/,
+  );
+  assert.equal(pairView.document.querySelector(`[data-request="${lone}"]`).hidden, false);
+
+  const staffId = Object.keys(c.records).find((id) => c.records[id].style === "two_hand");
+  c.reference = staffId;
+  const staff = result.alternatives.ItemSlotMainHand.find((row) => row.replaces_off_hand).item;
+  result.best.gear = [
+    ...result.best.gear.filter(
+      (item) => !["ItemSlotMainHand", "ItemSlotOffHand"].includes(item.slot),
+    ),
+    staff,
+  ];
+  c.records[staffId].metrics.dps.Mean = 101;
+  result.best.metrics = c.records[staffId].metrics;
+  for (const row of Object.values(c.records)) {
+    row.comparison.reference_mean = 101;
+    row.comparison.candidate_mean = row.metrics.dps.Mean;
+    row.comparison.delta = 100 * (row.metrics.dps.Mean / 101 - 1);
+  }
+  const staffView = browser(result);
+  staffView.pick("faction", "Horde");
+  staffView.pick("source", "raid");
+  assert.match(
+    staffView.document.querySelector("[data-alternate-style]").textContent,
+    /Precision Dagger \+ Vault Tome.*-1.98%/,
   );
 });
