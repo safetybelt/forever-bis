@@ -60,22 +60,31 @@ func (s *SimulationSession) needsChunks(candidates, finalists int, targetErrorPc
 func RankBulkDPS(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
 	if s := currentSession.Load(); s.needsChunks(len(gear), int(finalists), targetErrorPct) {
 		budget := s.bulkBudget()
+		run := bulkRunner(nativeBulk)
+		// The same settings, reference, precision and scenario seed apply to every
+		// chunk in this call. Custom databases and healing presims use native bulk.
+		if (s.Stage == "alternatives" || s.Stage == "promoted prior alternatives") &&
+			settings.Player.GetDatabase() == nil && settings.Player.GetHealingModel() == nil {
+			cache := newRankingSamples(simulateRankingBlock)
+			defer cache.release()
+			run = cache.run
+		}
 		return chunkedRanking(gear, int(finalists), budget, bulkFinalIterations(targetErrorPct), func(chunk []*EquipmentSpec) ([]BulkDPSRow, error) {
-			return rankBulk(scenario, settings, chunk, finalists, targetErrorPct)
+			return rankBulk(scenario, settings, chunk, finalists, targetErrorPct, run)
 		})
 	}
 
-	return rankBulk(scenario, settings, gear, finalists, targetErrorPct)
+	return rankBulk(scenario, settings, gear, finalists, targetErrorPct, nativeBulk)
 }
 
-func rankBulk(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64) ([]BulkDPSRow, error) {
+func rankBulk(scenario string, settings *Settings, gear []*EquipmentSpec, finalists int32, targetErrorPct float64, run bulkRunner) ([]BulkDPSRow, error) {
 	base := SoloRaidRequest(settings, 0)
 	base.SimOptions.Precision = &proto.SimPrecision{TargetErrorPct: targetErrorPct}
 	request := &BulkSimRequest{BaseRequest: base, TopResults: finalists}
 	for i, equipment := range gear {
 		request.Candidates = append(request.Candidates, &proto.BulkGearCandidate{Index: int32(i), Gear: equipment})
 	}
-	result := BulkSim(scenario, request)
+	result := cachedBulkSim(scenario, request, run)
 	if failure := result.GetError(); failure != nil {
 		return nil, fmt.Errorf("bulk sim: %s", failure.GetMessage())
 	}

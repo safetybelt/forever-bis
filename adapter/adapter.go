@@ -102,6 +102,12 @@ func StatWeights(scenario string, request *StatWeightsRequest) *StatWeightsResul
 var requestID atomic.Uint64
 
 func BulkSim(scenario string, request *BulkSimRequest) *BulkSimResult {
+	return cachedBulkSim(scenario, request, nativeBulk)
+}
+
+type bulkRunner func(*BulkSimRequest) (*BulkSimResult, int64)
+
+func cachedBulkSim(scenario string, request *BulkSimRequest, run bulkRunner) *BulkSimResult {
 	if request.GetBaseRequest() == nil {
 		return &BulkSimResult{Error: &proto.ErrorOutcome{Message: "missing bulk base request"}}
 	}
@@ -109,25 +115,32 @@ func BulkSim(scenario string, request *BulkSimRequest) *BulkSimResult {
 	req.BaseRequest.SimOptions = seededOptions(scenario, req.BaseRequest.SimOptions)
 	var iterations int64
 	answer, err := cachedCall("bulk", req, &BulkSimResult{}, plannedBulkIterations(len(req.Candidates), int(req.TopResults), bulkFinalIterations(req.BaseRequest.GetSimOptions().GetPrecision().GetTargetErrorPct())), func(req *BulkSimRequest) *BulkSimResult {
-		// The upstream cancellation registry requires a unique ID for in-flight calls,
-		// including simultaneous rankings of the same scenario.
-		id := fmt.Sprintf("forever-bis-%d", requestID.Add(1))
-		progress := make(chan *proto.ProgressMetrics, 1)
-		bulk.BulkSimAsync(req, progress, id)
-		for update := range progress {
-			if update.FinalBulkSimResult == nil {
-				iterations = int64(update.CompletedIterations)
-			}
-			if result := update.GetFinalBulkSimResult(); result != nil {
-				return result
-			}
-		}
-		return &BulkSimResult{Error: &proto.ErrorOutcome{Message: "bulk sim ended without a result"}}
+		var result *BulkSimResult
+		result, iterations = run(req)
+		return result
 	}, func(*BulkSimResult) int64 { return iterations })
 	if err != nil {
 		return &BulkSimResult{Error: &proto.ErrorOutcome{Message: err.Error()}}
 	}
 	return answer
+}
+
+func nativeBulk(req *BulkSimRequest) (*BulkSimResult, int64) {
+	var iterations int64
+	// The upstream cancellation registry requires a unique ID for in-flight calls,
+	// including simultaneous rankings of the same scenario.
+	id := fmt.Sprintf("forever-bis-%d", requestID.Add(1))
+	progress := make(chan *proto.ProgressMetrics, 1)
+	bulk.BulkSimAsync(req, progress, id)
+	for update := range progress {
+		if update.FinalBulkSimResult == nil {
+			iterations = int64(update.CompletedIterations)
+		}
+		if result := update.GetFinalBulkSimResult(); result != nil {
+			return result, iterations
+		}
+	}
+	return &BulkSimResult{Error: &proto.ErrorOutcome{Message: "bulk sim ended without a result"}}, iterations
 }
 
 // OptimizeReforge is a deterministic solver; its protobuf has no RNG options.

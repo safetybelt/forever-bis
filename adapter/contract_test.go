@@ -113,6 +113,24 @@ func TestAdapterContract(t *testing.T) {
 				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929
 				request := &BulkSimRequest{BaseRequest: base,
 					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}}
+				if tc.class == "Hunter" {
+					seeded := pb.CloneOf(request)
+					seeded.BaseRequest.SimOptions = seededOptions(tc.spec, seeded.BaseRequest.SimOptions)
+					seeded.BaseRequest.SimOptions.Iterations = 200
+					seeded.Candidates[0].Gear.Items[proto.ItemSlot_ItemSlotRanged].Id = 18713 // Rhokdelar changes DPS and paired differences.
+					seeded.Candidates = append(seeded.Candidates, &proto.BulkGearCandidate{Index: 8, Gear: gear})
+					cache := newRankingSamples(simulateRankingBlock)
+					defer cache.release()
+					for pass := range 2 {
+						want, _ := nativeBulk(seeded)
+						got, executed := cache.run(seeded)
+						equalRanking(t, want, got)
+						if pass == 1 && executed != 0 {
+							t.Fatalf("reordered lanes executed %d iterations", executed)
+						}
+						slices.Reverse(seeded.Candidates)
+					}
+				}
 				checkRequestUnchanged(t, request)
 				result := BulkSim(tc.spec, request)
 				if err := result.GetError(); err != nil {
