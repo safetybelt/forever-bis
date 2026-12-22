@@ -9,9 +9,9 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-const auditedEnchantPin = "d4c2819d1c8474b4099ba57435bfe1be149ee515"
+const auditedEnchantPin = "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def"
 
-// At d4c2819d the generated and handwritten sim/common/{forever,classic}
+// At 262e1ca1 the generated and handwritten sim/common/{forever,classic}
 // listeners register under the effect ID and/or the following spell ID.
 // TestInactiveEnchantPin guards their static channels and the implementation pin.
 var weaponProcSpells = map[int32]int32{
