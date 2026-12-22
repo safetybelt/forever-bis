@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { verifyTargetCoverage } from "./dps-segment.mjs";
+import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
 
@@ -118,6 +118,7 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const {directory,checks} = winners(report,github,phaseOutput ? report.phase : undefined);
   const composed = join(root,"lists");
   const previous = {};
+  let comparisonSeconds = 0;
   const selected = scenarios().filter(s=>report.specs.includes(s.spec));
   const dps = selected.filter(s=>s.role==="dps").map(s=>s.spec);
   const tanks = selected.filter(s=>s.role==="tank").map(s=>s.spec);
@@ -149,7 +150,13 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   for (const spec of dps) {
     bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin && phaseOutput ? ["-previous",output] : []));
     if (changedPin) {
-      const rows = phaseOutput ? json(join(composed,"specs",spec,"previous.json")) : report.previous_comparisons?.[spec];
+      let rows = report.previous_comparisons?.[spec];
+      if (phaseOutput) {
+        const measurement = json(join(composed,"specs",spec,"previous.json"));
+        if (!Number.isFinite(measurement.runner_seconds) || measurement.runner_seconds < 0) throw Error("Invalid previous-BiS timing for "+spec);
+        comparisonSeconds += measurement.runner_seconds;
+        rows = measurement.comparisons;
+      }
       if (!Array.isArray(rows) || !rows.length || rows.some(row=>!row.source ||
           (!row.skipped && (typeof row.check?.passed!=="boolean" || !row.check.numbers)))) {
         throw Error("Missing or invalid previous-BiS comparisons for "+spec);
@@ -166,14 +173,14 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   save(metadata,meta);
   const carried = Object.keys(sourceRuns).map(spec=>join(output,"specs",spec));
   if (phaseOutput) {
-    if (!tanks.length) return previous;
+    if (!tanks.length) return {previous,comparisonSeconds};
     const interim = join(root,"canonical");
     bis("-assemble",metadata,"-output",interim,...(dps.length?[composed]:[]),...carried);
     bis("-tank-survival-floor",interim);
     const leader = json(join(interim,"tierlist.json")).dps.entries[0].spec;
     mkdirSync(join(phaseOutput,"specs",leader),{recursive:true});
     for (const file of ["run.json","tierlist.json",join("specs",leader,"dps.json")]) cpSync(join(interim,file),join(phaseOutput,file));
-    return previous;
+    return {previous,comparisonSeconds};
   }
   for (const spec of tanks) {
     for (const kind of ["tank-survival","tank-threat"]) {
@@ -218,8 +225,12 @@ export function advance(compose=assemble) {
   const dir=join(root,"handoff");
   mkdirSync(dir,{recursive:true});
   try {
-    const previous=compose(dir);
-    if (previous) report.previous_comparisons=previous;
+    const prepared=compose(dir);
+    if (prepared) {
+      report.previous_comparisons=prepared.previous;
+      report.previous_comparison_runner_seconds=prepared.comparisonSeconds;
+      report.duration_runner_seconds=durationTimes(report.targets,json("config/fight_profiles.json").raid,prepared.comparisonSeconds);
+    }
   } catch (error) {
     const message="Failed prerequisite for "+(next?.phase ?? "DPS publish")+": "+error.message;
     save(path,{...report,status:"failure",failed:[...report.failed,message]});

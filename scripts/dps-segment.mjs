@@ -348,8 +348,9 @@ function totals(rows, field) {
   return [...groups.values()].sort((a,b) => b.runner_seconds - a.runner_seconds);
 }
 
-export function durationTimes(targets, profile) {
+export function durationTimes(targets, profile, comparisonSeconds = 0) {
   const totals = Object.fromEntries([profile.duration_seconds,...profile.fixed_tier_seconds].map(d=>[d,0]));
+  totals[profile.duration_seconds] = comparisonSeconds;
   for (const target of targets) {
     if (/-tank-(survival|threat)(-races)?$/.test(target.target)) continue;
     const match = target.target.match(/-fixed-(\d+)$/);
@@ -508,11 +509,12 @@ export function finish(github = gh) {
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
     phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
     compare_previous:context.compare_previous, previous_comparisons:previous?.previous_comparisons,
+    previous_comparison_runner_seconds:previous?.previous_comparison_runner_seconds,
     publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
     wall_seconds: wall, runner_seconds: targets.reduce((sum,r) => sum+r.runner_seconds,0)+(previous?.handoff_seconds ?? 0),
-    ...(context.publish && {duration_runner_seconds:durationTimes(targets,json("config/fight_profiles.json").raid)}),
+    ...(context.publish && {duration_runner_seconds:durationTimes(targets,json("config/fight_profiles.json").raid,previous?.previous_comparison_runner_seconds)}),
     targets: targets.map(r=>({...r,next_estimate_seconds:r.runner_seconds})), stages: slowest, segments
   });
   if (context.publish && failed.length) {

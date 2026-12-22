@@ -44,7 +44,10 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
   const path=join(root,"run.json");
   Object.assign(process.env,{GITHUB_OUTPUT:join(dir,"output"),GITHUB_STEP_SUMMARY:join(dir,"summary"),GITHUB_RUN_ATTEMPT:"1",DISPATCH_REF:"fixture"});
   let run=100,context={publish:true,logical:"100",revision:"frozen",parallel:true,continuation:0,specs,as_of:"2026-12-21T00:00:00Z",published_baseline:"original-main"};
-  let searches=0;
+  let searches=0, now=Date.now();
+  t.mock.method(Date,"now",()=>now);
+  const comparisonSeconds=changedPin?0.75*dps.length:0;
+  const expectedDurations={180:2*dps.length+comparisonSeconds,300:0,420:0};
   const compared=[];
   const nonleader=dps.find(spec=>spec!==read(join(cwd,"site/fixtures/dps-only/tierlist.json")).dps.entries[0].spec);
   function oldBaseline() {
@@ -62,12 +65,14 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
     if (command==="-compose") {
       const type=args.includes("-survival-run")?"tank-threat":args.includes("-dps-run")?"tank-survival":"dps";
       const path=join("specs",value,type+".json");
+      now+=250; // Ordinary composition is outside the historical comparison timer.
       if (args.includes("-previous")) {
+        now+=750;
         compared.push(value);
-        write(join(out,"specs",value,"previous.json"),[
+        write(join(out,"specs",value,"previous.json"),{runner_seconds:0.75,comparisons:[
           {source:"historical fixture",slots:[],winner:100,check:{name:"previous BiS",subject:"historical fixture",passed:true,numbers:{reference_dps:95}}},
           {source:"second fixture",slots:[],winner:100,skipped:"unavailable item"}
-        ]);
+        ]});
       }
       if (type==="tank-threat") assert.ok(existsSync(join(option("-survival-run"),"specs",value,"tank-threat-input.json")));
       if (type==="tank-survival") {
@@ -76,7 +81,12 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
       }
       if (type!=="dps") assert.equal(option("-as-of"),context.as_of);
       mkdirSync(dirname(join(out,path)),{recursive:true});
-      cpSync(join(fixture,path),join(out,path));
+      const list=read(join(fixture,path));
+      if (type==="dps") {
+        const profile=read("config/fight_profiles.json").raid;
+        list.fight={profile_version:profile.version,duration_seconds:profile.duration_seconds,variation_seconds:profile.variation_seconds};
+      }
+      write(join(out,path),list);
       compositions.push(type);
     } else if (command==="-assemble") {
       const metadata=read(value);
@@ -208,9 +218,11 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
     advance(dir=>assemble(dir,bis,github));
     assert.deepEqual(compared,dps);
     assert.equal(read(path).status,"complete");
+    assert.equal(read(path).handoff_seconds,dps.length);
   }
   assemble(undefined,bis,github);
   const dpsOnly=read(".build/main/results/run.json");
+  assert.deepEqual(dpsOnly.duration_runner_seconds,expectedDurations);
   for (const tank of tanks) assert.equal(dpsOnly.specs[tank.spec].status,"pending");
   assert.equal(read(".build/main/results/tierlist.json").tank.status,"pending");
   assert.deepEqual(compared,changedPin?dps:[]);
@@ -274,7 +286,8 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
   assert.equal(report.status,"complete");
   assert.equal(nextTankPhase(report),undefined);
   assert.equal(report.runner_seconds,searches+report.handoff_seconds);
-  assert.equal(Object.values(report.duration_runner_seconds).reduce((a,b)=>a+b),2*dps.length);
+  assert.equal(report.previous_comparison_runner_seconds,comparisonSeconds);
+  assert.deepEqual(report.duration_runner_seconds,expectedDurations);
   assert.equal(report.continuation,7);
   assert.equal(dispatches.length,7);
   rmSync(".build/acceptance/dependency",{recursive:true,force:true});
@@ -317,6 +330,8 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
   assert.equal(pushes,1);
   assert.equal(opens,2);
   const body=read(join(root,"pull-request.json")).body;
+  assert.deepEqual(read(join(main,"results/run.json")).duration_runner_seconds,expectedDurations);
+  assert.ok(body.includes(`| 3 min canonical search | ${expectedDurations[180].toFixed(2)} |`));
   assert.match(body,/\| protection_warrior .* TPS \|/);
   assert.match(body,/\| mage .* DPS \|/);
   assert.equal(compositions.filter(c=>c==="tank-survival").length,tanks.length);

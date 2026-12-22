@@ -152,15 +152,16 @@ func main() {
 					log.Fatal(err)
 				}
 				if *previous != "" {
+					started := time.Now()
 					comparisons, err := search.PreviousBiS(catalog, upstream, s, result, *previous, "search/testdata/relevance-49516683886.json")
 					if err != nil {
 						log.Fatal(err)
 					}
-					data, err := json.Marshal(comparisons)
-					if err != nil {
-						log.Fatal(err)
-					}
-					if err := os.WriteFile(filepath.Join(*outputDir, "specs", s.Spec, "previous.json"), data, 0644); err != nil {
+					measurement := struct {
+						RunnerSeconds float64                     `json:"runner_seconds"`
+						Comparisons   []search.PreviousComparison `json:"comparisons"`
+					}{time.Since(started).Seconds(), comparisons}
+					if err := writeSpecJSON(*outputDir, s.Spec, "previous.json", measurement); err != nil {
 						log.Fatal(err)
 					}
 				}
