@@ -1,4 +1,5 @@
 import { warnings } from "./pages.js";
+import { measuredWeapons } from "./weapon-partners.js";
 import { picker } from "./picker.js";
 import settings from "../config/settings.json" with { type: "json" };
 import { badge, escapeHtml, link, number, rows, table, words } from "./html.js";
@@ -417,8 +418,12 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
           )
         : ""),
   );
+  const comparisons =
+    r.weapon_partners && [mainHand, offHand].includes(slot)
+      ? `<a href="#measured-weapons">Compare measured ${slot === mainHand ? "main" : "off"} hands</a>`
+      : "";
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
-    <details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
+    ${comparisons}<details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
     ${content}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
@@ -545,6 +550,7 @@ export function renderList(
     for (const member of members(item))
       for (const source of member.sources) present.add(source.category);
   }
+  const weapons = measuredWeapons(r, list, objective, present);
   const sourceIds = Object.keys(categories).filter((category) => present.has(category));
   const lastTrinket = slots.findLast((slot) => slot.startsWith("ItemSlotTrinket"));
   const notes = new Map();
@@ -590,6 +596,7 @@ export function renderList(
     )}<button type="button" data-all>All</button><button type="button" data-none>None</button><span class="source-summary" aria-live="polite"></span></div>
     <div class="controls"><button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
+    ${weapons}
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
     ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, objective, factionGear, challenger))}`;
