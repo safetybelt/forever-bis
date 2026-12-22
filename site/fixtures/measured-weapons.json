@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "mode": "capture",
+  "upstream_commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def",
+  "profile": "raid-v4",
+  "scenario": "mage/arcane",
+  "objective": "dps",
+  "reference": "6e4a3784aaa9dac67b07cc11268dd24968806f7a7e1f9f0eb8cf89f671f11978",
+  "contexts": {
+    "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb": "Cs0FCpAFCoMFCAQQCBopCgcICxAEGN8LCgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAoACgAiGRDIaSjtbDD2YlCOogGqAQWOad+jD+ABhGlCCAgBEAEYAUABugIeMDUwMjA1MjIzMTAxMzExNTMxLTU1MDAwMDMtMDAzyAIE0AID4gLiAwo1CgcaBQoDEPFsIiqyAicIAxIbsgIYCAESCZoCBgoECIL4UBoJmgcGCgQIgvhQGgYKBAoCLTEKNgoIGgYKBAi58UwiKrICJwgDEhuyAhgIARIJmgIGCgQIgvhQGgmaBwYKBAi58UwaBgoECgItMQokCggaBgoECIL4UCIYsgIVCAMSCZoCBgoECIL4UBoGCgQKAi0xEiMaIQoRKg8IBBICYgAaBwoFCgMxMCXiAQsKCUV2b2NhdGlvbhIgGh4KGhoYCguyAQgKBAjNuRgYAQoJogEGCgQIgvhQOgASFhoUCguyAQgKBAjNuRgYARoFCgMI5E8SIhogCgmiAQYKBAiC+FAyEwoHGgUKAwiLXgoIGgYKBAiC+FASChoIGgYKBAiC+FASCRoHGgUKAwjXTxIKGggaBgoECJTVSxgDKqIBCglFdm9jYXRpb24SSRpHChwSGgoNIgsKCbIBBgoECLrITQoJ0gQGCgQIufFMMicKCBoGCgQIufFMChuCARgKAwiTXhoRKg8IBhICYgAaBwoFCgM5OSUSShpICisaKQoNIgsKCdIEBgoECLnxTAoNIgsKCaIBBgoECLnxTAoJsgEGCgQIushNggEYCgMIk14aESoPCAYSAmIAGgcKBQoDOTkl6AKWAfACZIEDAAAAAAAANEDwA94C+AP6AaIBBgoECgIIARIICAEQARgCOAEqGggBEAIYASABKAEwATgBQAFIAVABYAFoAXABOhwIARABGAEgASgBYAFoAXABgAEBiAEBoAEBqAEBErADCQAAAAAAgGZAEQAAAAAAAC5AGZqZmZmZmck/IWZmZmZmZtY/MoEDID8qwAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7FG4HoUXdUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACatQAAAAAAAAAAAAAAAAKTNNUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADlmZmZmJt2zQEEAAAAAAAAIQGABcKrzAXoLUmFpZCBUYXJnZXSIAQGZARkEVg4tsr0/sQHNzMzMzMzwP1oCAQJg1YEBGhoIyAEQhrPznoSHq6lIOAFSCQmamZmZmZnJPw=="
+  },
+  "main_hands": {
+    "18372/0": [
+      "1aebd9ec3aa834bac50504d839664846dc1bc1525845fa8cd9686e066bc71513",
+      "4b884a9665673ae726f385f7b4dec204a6b4da07d91d0d606b2785593c9e30f2"
+    ],
+    "22384/0": [
+      "a24eec12d5ded3db2114ba11343874dd175d4d17c3cb64321ea7040ab98a9a6e",
+      "345dcc53256ff23417a82d9f056ab098e81f4bf765fa232c2a968d27506d94ee",
+      "6e4a3784aaa9dac67b07cc11268dd24968806f7a7e1f9f0eb8cf89f671f11978"
+    ],
+    "873/0": [
+      "40cf701d8d12387f47c8502bbc4cceed44f647e66c3d758fb504e4254ce6980c"
+    ]
+  },
+  "off_hands": {
+    "13385/0": [
+      "6e4a3784aaa9dac67b07cc11268dd24968806f7a7e1f9f0eb8cf89f671f11978",
+      "4b884a9665673ae726f385f7b4dec204a6b4da07d91d0d606b2785593c9e30f2"
+    ],
+    "19366/0": [
+      "a24eec12d5ded3db2114ba11343874dd175d4d17c3cb64321ea7040ab98a9a6e",
+      "345dcc53256ff23417a82d9f056ab098e81f4bf765fa232c2a968d27506d94ee",
+      "1aebd9ec3aa834bac50504d839664846dc1bc1525845fa8cd9686e066bc71513"
+    ]
+  },
+  "final_counts": {
+    "pair": 5,
+    "two_hand": 1
+  },
+  "records": {
+    "1aebd9ec3aa834bac50504d839664846dc1bc1525845fa8cd9686e066bc71513": {
+      "main_hand": {
+        "id": 18372,
+        "suffix": 0,
+        "enchant": 1900,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 19366,
+        "suffix": 0,
+        "enchant": 929,
+        "sources": [
+          {
+            "category": "dungeon"
+          }
+        ]
+      },
+      "style": "pair",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 99,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 99,
+        "reference_mean": 100,
+        "delta": -1,
+        "error95": 0.2,
+        "paired_samples": 200
+      }
+    },
+    "345dcc53256ff23417a82d9f056ab098e81f4bf765fa232c2a968d27506d94ee": {
+      "main_hand": {
+        "id": 22384,
+        "suffix": 0,
+        "enchant": 1900,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 19366,
+        "suffix": 0,
+        "enchant": 929,
+        "sources": [
+          {
+            "category": "dungeon"
+          }
+        ]
+      },
+      "style": "pair",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 96,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 96,
+        "reference_mean": 100,
+        "delta": -4,
+        "error95": 0.2,
+        "paired_samples": 200
+      }
+    },
+    "40cf701d8d12387f47c8502bbc4cceed44f647e66c3d758fb504e4254ce6980c": {
+      "main_hand": {
+        "id": 873,
+        "suffix": 0,
+        "enchant": 2504,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 0,
+        "suffix": 0,
+        "enchant": 0
+      },
+      "style": "two_hand",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 98,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 98,
+        "reference_mean": 100,
+        "delta": -2,
+        "error95": 0.2,
+        "paired_samples": 200
+      }
+    },
+    "4b884a9665673ae726f385f7b4dec204a6b4da07d91d0d606b2785593c9e30f2": {
+      "main_hand": {
+        "id": 18372,
+        "suffix": 0,
+        "enchant": 1900,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 13385,
+        "suffix": 0,
+        "enchant": 0,
+        "restrictions": [
+          {
+            "kind": "faction",
+            "faction": "Alliance"
+          }
+        ],
+        "sources": [
+          {
+            "category": "dungeon"
+          }
+        ]
+      },
+      "style": "pair",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 95,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 95,
+        "reference_mean": 100,
+        "delta": -5,
+        "error95": 0.2,
+        "paired_samples": 200
+      }
+    },
+    "6e4a3784aaa9dac67b07cc11268dd24968806f7a7e1f9f0eb8cf89f671f11978": {
+      "main_hand": {
+        "id": 22384,
+        "suffix": 0,
+        "enchant": 2504,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 13385,
+        "suffix": 0,
+        "enchant": 0,
+        "restrictions": [
+          {
+            "kind": "faction",
+            "faction": "Alliance"
+          }
+        ],
+        "sources": [
+          {
+            "category": "dungeon"
+          }
+        ]
+      },
+      "style": "pair",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 100,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 100,
+        "reference_mean": 100,
+        "delta": 0,
+        "error95": 0,
+        "paired_samples": 200
+      }
+    },
+    "a24eec12d5ded3db2114ba11343874dd175d4d17c3cb64321ea7040ab98a9a6e": {
+      "main_hand": {
+        "id": 22384,
+        "suffix": 0,
+        "enchant": 2504,
+        "sources": [
+          {
+            "category": "raid"
+          }
+        ]
+      },
+      "off_hand": {
+        "id": 19366,
+        "suffix": 0,
+        "enchant": 929,
+        "sources": [
+          {
+            "category": "dungeon"
+          }
+        ]
+      },
+      "style": "pair",
+      "context": "73342a901197e8f813bcae310947846687414be3ffdb375aae8212156541dedb",
+      "metrics": {
+        "dps": {
+          "Mean": 97,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "tps": {
+          "Mean": 160,
+          "Error95": 0.5,
+          "Samples": 200
+        },
+        "mana_left": 100,
+        "mana_left_samples": 0,
+        "seconds_oom": 0,
+        "met_precision": true
+      },
+      "comparison": {
+        "candidate_mean": 97,
+        "reference_mean": 100,
+        "delta": -3,
+        "error95": 0.2,
+        "paired_samples": 200
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+import { escapeHtml, number, rows, table, words } from "./html.js";
+import { restriction, usable } from "./items.js";
+
+const key = (hand) => `${hand.id}/${hand.suffix}`;
+const panels = [
+  ["Main hands", "main_hand", "pair"],
+  ["Off hands", "off_hand", "pair"],
+  ["Two-handers", "main_hand", "two_hand"],
+];
+
+function eligible(record, capture, list, constraints) {
+  if (!record || !capture.contexts[record.context]) return false;
+  const { comparison, metrics, constraints: c } = record;
+  if (
+    ![
+      comparison?.delta,
+      comparison?.error95,
+      comparison?.candidate_mean,
+      comparison?.reference_mean,
+    ].every(Number.isFinite)
+  )
+    return false;
+  if (list === "dps")
+    return comparison.paired_samples >= 2 && metrics.dps.Samples >= comparison.paired_samples;
+  if (
+    !constraints ||
+    !c?.crit_immune ||
+    c.tps_shortfall != null ||
+    c.tmi_excess != null ||
+    !Number.isFinite(metrics.chance_of_death) ||
+    ![metrics.tps, metrics.tmi].every(
+      (m) => m?.Samples > 0 && Number.isFinite(m.Mean) && Number.isFinite(m.Error95),
+    )
+  )
+    return false;
+  return list === "tank-threat"
+    ? Number.isFinite(c.tmi_max) &&
+        c.tmi_max === constraints.tmi_max &&
+        c.tps_min == null &&
+        Number.isFinite(c.tmi_margin_pct) &&
+        c.tmi_margin_pct === constraints.tmi_margin_pct &&
+        metrics.tmi.Mean <= c.tmi_max
+    : Number.isFinite(c.tps_min) &&
+        c.tps_min === constraints.tps_min &&
+        c.tmi_max == null &&
+        c.tps_rule &&
+        c.tps_rule === constraints.tps_rule &&
+        metrics.tps.Mean >= c.tps_min;
+}
+
+// Only labels come from ordinary gear. Scores, partners and effects come from one captured request.
+export function measuredWeapons(result, list, metric, sourceCategories) {
+  const c = result.weapon_partners;
+  if (!c) return "";
+  const heading = '<h2 id="measured-weapons">Measured weapon setups</h2>';
+  const ref = c.records?.[c.reference];
+  if (
+    c.version !== 1 ||
+    c.mode !== "capture" ||
+    c.scenario !== result.spec + "/" + result.build ||
+    c.objective !== list ||
+    !eligible(ref, c, list, result.best.constraints)
+  )
+    return heading + "<p>No measurement for this setup.</p>";
+  const names = new Map(),
+    enchants = new Map();
+  const items = [
+    ...result.best.gear,
+    ...Object.values(result.alternatives ?? {})
+      .flat()
+      .flatMap((row) => (row ? [row.item, row.paired_with] : [])),
+  ];
+  for (const item of items) {
+    if (!item) continue;
+    for (const i of [item, ...(item.identical ?? [])])
+      names.set(`${i.id}/${i.random_suffix_id || 0}`, i.name);
+    if (item.enchant_name) enchants.set(item.enchant, item.enchant_name);
+  }
+  const name = (hand) =>
+    names.get(key(hand)) ?? `Item #${hand.id}${hand.suffix ? ` · suffix ${hand.suffix}` : ""}`;
+  const effect = (hand) =>
+    hand.enchant ? `${enchants.get(hand.enchant) ?? "Effect"} #${hand.enchant}` : "No enchant";
+  const label = metric.toUpperCase();
+  const ranked = Object.entries(c.records)
+    .filter(([, r]) => eligible(r, c, list, result.best.constraints))
+    .sort(
+      ([a, x], [b, y]) =>
+        (x.metrics[metric].Mean - y.metrics[metric].Mean) * (metric === "tmi" ? 1 : -1) ||
+        a.localeCompare(b),
+    );
+  const ranks = new Map(ranked.map(([id], i) => [id, i]));
+  function groupPanel([title, hand, style]) {
+    const paired = style === "pair";
+    const other = hand === "main_hand" ? "off_hand" : "main_hand";
+    const groups = [];
+    for (const [itemKey, ids] of Object.entries(
+      hand === "main_hand" ? c.main_hands : c.off_hands,
+    )) {
+      const records = [...new Set(ids)]
+        .filter(
+          (id) =>
+            ranks.has(id) &&
+            key(c.records[id][hand]) === itemKey &&
+            (c.records[id].style === style ||
+              (hand === "main_hand" && paired && c.records[id].style === "main_hand_only")),
+        )
+        .sort(
+          (a, b) =>
+            Number(c.records[a].style === "main_hand_only") -
+              Number(c.records[b].style === "main_hand_only") || ranks.get(a) - ranks.get(b),
+        );
+      if (records.length) groups.push(records);
+    }
+    groups.sort((a, b) => ranks.get(a[0]) - ranks.get(b[0]));
+    const renderGroup = (ids, index) => {
+      const leader = c.records[ids[0]],
+        focal = name(leader[hand]);
+      const count = new Set(
+        ids.filter((id) => c.records[id].style === "pair").map((id) => key(c.records[id][other])),
+      ).size;
+      const change = (r) =>
+        `${r.comparison.delta > 0 ? "+" : ""}${r.comparison.delta.toFixed(2)}${r.comparison.absolute ? " " + label : "%"}`;
+      const summary = (r) =>
+        `${r.style === "pair" ? name(r[other]) + " · " : r.style === "main_hand_only" ? "Main hand alone · " : ""}${number(r.metrics[metric].Mean)} ${label} · ${change(r)} vs BiS`;
+      const body = rows(ids, (id) => {
+        const r = c.records[id];
+        const allowed = [
+          "Any",
+          ...["Alliance", "Horde"].filter((side) =>
+            usable({ item: r.main_hand, paired_with: r.off_hand }, side),
+          ),
+        ];
+        const sources = r[hand].sources?.map((s) => s.category) ?? [];
+        if (!sources.length) sources.push("unknown");
+        for (const s of sources) sourceCategories.add(s);
+        return `<tr data-style="${r.style}" data-request="${escapeHtml(id)}" data-order="${ranks.get(id)}" data-partner="${escapeHtml(key(r[other]))}" data-allowed="${allowed.join(" ")}" data-origin="${escapeHtml(sources.join(" "))}" data-leader="${escapeHtml(summary(r))}"><td><button type="button" data-select-setup>${escapeHtml(name(r.main_hand))}${r.off_hand.id ? " + " + escapeHtml(name(r.off_hand)) : ""}</button></td><td>${escapeHtml(effect(r.main_hand))}</td><td>${r.off_hand.id ? escapeHtml(effect(r.off_hand)) : "Empty hand"}</td><td>${number(r.metrics[metric].Mean)}</td><td>${change(r)} ± ${number(r.comparison.error95)}${r.comparison.absolute ? " " + label : "%"}</td></tr>`;
+      });
+      return `<details data-weapon${index >= 5 ? " hidden" : ""}><summary><strong>${escapeHtml(focal)}</strong> ${paired ? `<span data-partners>${count} measured partner${count === 1 ? "" : "s"}</span>` : ""}<small data-best>${escapeHtml(summary(leader))}</small></summary>${table(["Setup", "Main-hand enchant", "Off-hand enchant", label, "Change vs BiS"], body)}</details>`;
+    };
+    return `<section data-hand-panel id="measured-${paired ? hand : style}"><h3>${title}${paired ? " · best among measured partners" : ""}</h3><div data-weapons>${rows(groups, renderGroup)}</div><p data-no-setups${groups.length ? " hidden" : ""}>No measurement for this setup under these filters.</p><button type="button" data-more-weapons aria-expanded="false"${groups.length <= 5 ? " hidden" : ""}>Show all weapons</button></section>`;
+  }
+  const restricted = result.best.gear
+    .filter(
+      (i) => !["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot) && i.restrictions?.length,
+    )
+    .map((i) => `${i.name} (${i.restrictions.map((r) => restriction(r, i.sources)).join(", ")})`);
+  return `<section class="weapon-comparison" data-reference-style="${ref.style}">${heading}<p>Measured on ${escapeHtml(words(result.race))} against this build’s overall BiS. Coverage is partial.${metric === "tmi" ? " Lower TMI is better." : ""}${restricted.length ? " Restricted reference gear · " + escapeHtml(restricted.join(", ")) : ""}</p><p data-alternate-style></p>${panels.map(groupPanel).join("")}<output data-selected-setup aria-live="polite"></output></section>`;
+}
