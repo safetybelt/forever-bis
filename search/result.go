@@ -289,6 +289,7 @@ type WithoutBonus struct {
 
 // BuildComparison is present only for builds whose gear lives on a separate page.
 type BuildComparison struct {
+	WeaponPartners           *WeaponPartners            `json:"weapon_partners,omitempty"`
 	Alternatives             map[string][]Alternative   `json:"alternatives"`
 	LongCooldownAlternatives map[string][]Alternative   `json:"long_cooldown_alternatives,omitempty"`
 	AlternativeSlots         map[string]AlternativeSlot `json:"alternative_slots"`
@@ -361,7 +362,8 @@ type AlternativeSlot struct {
 }
 
 type BuildSearch struct {
-	StatWeights              StatWeights `json:"stat_weights,omitempty"`
+	WeaponPartners           *WeaponPartners `json:"weapon_partners,omitempty"`
+	StatWeights              StatWeights     `json:"stat_weights,omitempty"`
 	checks                   []Check
 	LongCooldownAlternatives map[string][]Alternative   `json:"long_cooldown_alternatives,omitempty"`
 	AlternativeSlots         map[string]AlternativeSlot `json:"alternative_slots"`

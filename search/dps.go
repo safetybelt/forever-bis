@@ -55,13 +55,16 @@ func (c *catalog) pruningStart(base *adapter.Settings) (*adapter.Settings, error
 }
 
 func searchBuild(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode) (*buildRun, error) {
-	return searchBuildWithPrior(s, b, race, full, pc, rc, sims, mode, nil)
+	return searchBuildWithPrior(s, b, race, full, pc, rc, sims, mode, nil, race == s.DefaultRace && mode != challengerGearSearch)
 }
 
-func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode, input *priorInput) (*buildRun, error) {
+func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.Race, full *catalog, pc config.Pruning, rc config.Ranking, sims buildSimulations, mode buildSearchMode, input *priorInput, capture bool) (*buildRun, error) {
 	b.Settings = pb.CloneOf(b.Settings)
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
+	if capture {
+		run.weaponFinals = map[loadout]weaponFinal{}
+	}
 	prior, err := run.resolvePrior(input)
 	if err != nil {
 		return nil, err
@@ -130,6 +133,9 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	run.best = g
 	run.breaking = run.bestBreakingSwaps(g, swaps)
 	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
+	if err == nil && capture {
+		run.report.WeaponPartners = run.captureWeapons(g, run.upstreamPin, s.FightProfileVersion)
+	}
 	return run, err
 }
 
@@ -190,7 +196,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 	searches := make([]*buildRun, len(s.Builds))
 	bestIndex := 0
 	for i, b := range s.Builds {
-		run, err := searchBuildWithPrior(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch, priors[b.ID])
+		run, err := searchBuildWithPrior(s, b, s.DefaultRace, &all, pc, rc, sims, fullGearSearch, priors[b.ID], true)
 		if err != nil {
 			return nil, err
 		}
@@ -241,7 +247,7 @@ func dps(s config.Scenario, full pool.Pool, pc config.Pruning, rc config.Ranking
 				races[j].ChangeFromBiS = &change
 			}
 			result.Builds[i].StatWeights = run.report.StatWeights
-			result.Builds[i].BuildComparison = &BuildComparison{Alternatives: run.report.Alternatives, LongCooldownAlternatives: run.report.LongCooldownAlternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
+			result.Builds[i].BuildComparison = &BuildComparison{WeaponPartners: run.report.WeaponPartners, Alternatives: run.report.Alternatives, LongCooldownAlternatives: run.report.LongCooldownAlternatives, AlternativeSlots: run.report.AlternativeSlots, Restricted: run.report.Restricted, Ties: run.report.Ties, Races: races}
 		}
 		for _, duration := range s.FixedTierSeconds {
 			tier, err := measureFixed(s, result, duration, &all, rc, sims.loadout)

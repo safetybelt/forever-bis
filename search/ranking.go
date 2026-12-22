@@ -46,6 +46,7 @@ type engine struct {
 	weights         adapter.GearWeights
 	selected        pool.Pool
 	limit           bonusLimit
+	weaponFinals    map[loadout]weaponFinal
 	measured        map[loadout]measurement
 	sims            simulations
 }
@@ -165,8 +166,11 @@ func (e *engine) measure(g loadout) (measurement, error) {
 	if err != nil {
 		return measurement{}, err
 	}
-	result := measurement{Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets, pair}
+	result := measurement{metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets: sets, pair: pair}
 	e.measured[g] = result
+	if e.weaponFinals != nil && g[adapter.MainHand].ID != 0 {
+		e.weaponFinals[g] = weaponFinal{measurement: result}
+	}
 	return result, nil
 }
 

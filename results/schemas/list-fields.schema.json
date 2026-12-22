@@ -3,6 +3,7 @@
   "$id": "https://bis.safetybelt.dev/schemas/list-fields.schema.json",
   "type": "object",
   "properties": {
+    "weapon_partners": {"$ref": "#/$defs/weaponPartners"},
     "stat_weights": {"$ref": "#/$defs/statWeights"},
     "schema_version": {"enum": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
     "fight":{"$ref":"#/$defs/fight"},
@@ -64,6 +65,58 @@
   },
   "else": {"properties": {"alternative_slots": false, "other_race_bis": {"required": ["alternatives"]}}},
   "$defs": {
+    "requestId": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "handIndex": {
+      "type": "object", "additionalProperties": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/requestId"}}
+    },
+    "measuredHand": {
+      "type": "object", "required": ["id", "suffix", "enchant"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "integer", "minimum": 0}, "suffix": {"type": "integer"}, "enchant": {"type": "integer", "minimum": 0},
+        "restrictions": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/restriction"}},
+        "sources": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/itemSource"}}
+      }
+    },
+    "weaponPartners": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "mode", "upstream_commit", "profile", "scenario", "objective", "reference", "contexts", "records", "main_hands", "off_hands", "final_counts"],
+      "properties": {
+        "version": {"const": 1}, "mode": {"const": "capture"}, "upstream_commit": {"$ref": "common.schema.json#/$defs/commit"},
+        "profile": {"type": "string", "minLength": 1}, "scenario": {"type": "string", "minLength": 1},
+        "objective": {"enum": ["dps", "tank-threat", "tank-survival"]},
+        "main_hands": {"$ref": "#/$defs/handIndex"}, "off_hands": {"$ref": "#/$defs/handIndex"},
+        "final_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+        "reference": {"$ref": "#/$defs/requestId"},
+        "contexts": {"type": "object", "propertyNames": {"$ref": "#/$defs/requestId"}, "additionalProperties": {"type": "string", "minLength": 1}},
+        "records": {
+          "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/requestId"},
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["main_hand", "off_hand", "context", "metrics", "comparison", "style"],
+            "properties": {
+              "main_hand": {"$ref": "#/$defs/measuredHand"}, "off_hand": {"$ref": "#/$defs/measuredHand"},
+              "style": {"enum": ["pair", "two_hand", "main_hand_only"]}, "context": {"$ref": "#/$defs/requestId"},
+              "metrics": {"$ref": "#/$defs/metrics"},
+              "comparison": {
+                "type": "object", "additionalProperties": false, "required": ["delta", "error95", "candidate_mean", "reference_mean"],
+                "properties": {
+                  "candidate_mean": {"type": "number"}, "reference_mean": {"type": "number"},
+                  "delta": {"type": "number"}, "error95": {"type": "number", "minimum": 0},
+                  "absolute": {"const": true}, "paired_samples": {"type": "integer", "minimum": 2}
+                }
+              },
+              "constraints": {
+                "type": "object", "required": ["crit_immune"], "additionalProperties": false,
+                "properties": {
+                  "crit_immune": {"const": true}, "tps_min": {"type": "number", "minimum": 0}, "tps_rule": {"enum": ["melee_110", "ranged_130"]},
+                  "tmi_max": {"type": "number", "minimum": 0}, "tmi_margin_pct": {"type": "number", "minimum": 0}
+                },
+                "oneOf": [{"required": ["tps_min", "tps_rule"]}, {"required": ["tmi_max", "tmi_margin_pct"]}]
+              }
+            }
+          }
+        }
+      }
+    },
     "fight":{"type":"object","required":["duration_seconds","variation_seconds","profile_version"],"properties":{
       "duration_seconds":{"type":"integer","minimum":1},"variation_seconds":{"type":"number","minimum":0},"profile_version":{"type":"string","minLength":1}
     }},
@@ -215,6 +268,7 @@
       "$dynamicRef": "#buildDetails",
       "type": "object",
       "properties": {
+        "weapon_partners": {"$ref": "#/$defs/weaponPartners"},
         "stat_weights": {"$ref": "#/$defs/statWeights"},
         "alternatives": {"$ref": "#/properties/alternatives"},
         "long_cooldown_alternatives": {"$ref":"#/properties/long_cooldown_alternatives"},
