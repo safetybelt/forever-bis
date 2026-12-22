@@ -3,6 +3,7 @@ package adapter
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/wowsims/forever/sim/core/bulk"
 	"github.com/wowsims/forever/sim/core/proto"
@@ -35,7 +36,7 @@ func TestChunkSamplesMerge(t *testing.T) {
 		g.Items[OffHand] = &ItemSpec{Id: 12, Enchant: 9}
 		return g
 	}
-	req := &BulkSimRequest{BaseRequest: &RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Class: proto.Class_ClassHunter, Equipment: gear(0)}}}}}, SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 42}}, TopResults: 320}
+	req := &BulkSimRequest{BaseRequest: &RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Class: proto.Class_ClassHunter, Equipment: gear(0)}}}}}, SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 42, IsTest: true}}, TopResults: 320}
 	score := func(r *RaidSimRequest, g *EquipmentSpec, round int32) ([]float64, *proto.ErrorOutcome) {
 		v := make([]float64, size)
 		for i := range v {
@@ -104,6 +105,9 @@ func TestChunkSamplesMerge(t *testing.T) {
 	req.Candidates[0].Gear.Items[OffHand].Enchant++
 	req.Candidates[1].Gear.Items[OffHand].Id++
 	cold, warm := compare()
+	if first+cold != 648800 || n+warm != 338700 {
+		t.Fatalf("cold plus merge: %d without reuse, %d with reuse", first+cold, n+warm)
+	}
 	if warm == 0 || warm >= cold {
 		t.Fatalf("second ranking executed %d of %d", warm, cold)
 	}
@@ -132,4 +136,119 @@ func TestChunkSamplesMerge(t *testing.T) {
 		}
 		cache.release()
 	}
+}
+
+func fillUnrelatedBlocks(c *rankingSamples) {
+	values := make([]float64, bulk.BulkRankingBlockIterations)
+	for i := int32(0); len(c.blocks) < maxSampleBlocks; i++ {
+		c.blocks[sampleKey{"unrelated", i}] = values
+	}
+}
+
+// The reference is entirely cached. Hold candidate round zero until the
+// other two workers have started later seed blocks for that same candidate.
+func TestSlowMissUsesIdleWorkers(t *testing.T) {
+	base := &EquipmentSpec{}
+	other := &EquipmentSpec{Items: []*ItemSpec{{Id: 1}}}
+	player := &proto.Player{Class: proto.Class_ClassHunter, Equipment: base}
+	req := &BulkSimRequest{
+		BaseRequest: &RaidSimRequest{
+			Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{player}}}},
+			SimOptions: seededOptions("slow", &proto.SimOptions{Iterations: 2000, IsTest: true}),
+		},
+		Candidates: []*proto.BulkGearCandidate{{Gear: other}},
+		TopResults: 1,
+	}
+	values := make([]float64, bulk.BulkRankingBlockIterations)
+	for i := range values {
+		values[i] = float64(i)
+	}
+	started := make(chan int32, 3)
+	release := make(chan struct{})
+	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+		if !pb.Equal(g, other) {
+			t.Error("executed cached reference")
+		}
+		if r < 3 {
+			started <- r
+			<-release
+		}
+		return values, nil
+	})
+	baseKey, err := deterministic.Marshal(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for r := int32(0); r < 20; r++ {
+		cache.blocks[sampleKey{string(baseKey), r}] = values
+	}
+	fillUnrelatedBlocks(cache)
+	done := make(chan struct{})
+	var result *BulkSimResult
+	var executed int64
+	go func() { defer close(done); result, executed = cache.run(req) }()
+	var rounds []int32
+	timer := time.NewTimer(3 * time.Second)
+	defer timer.Stop()
+wait:
+	for len(rounds) < 3 {
+		select {
+		case r := <-started:
+			rounds = append(rounds, r)
+		case <-timer.C:
+			break wait
+		}
+	}
+	close(release)
+	<-done
+	slices.Sort(rounds)
+	if !slices.Equal(rounds, []int32{0, 1, 2}) || result.Error != nil || executed != 2000 || len(cache.blocks) != maxSampleBlocks {
+		t.Fatalf("started %v, executed %d, error %v", rounds, executed, result.Error)
+	}
+
+	// A losing candidate can leave before its run-ahead results are needed.
+	// Charge its successful extra block and ignore the unused block's error.
+	t.Run("discarded lane", func(t *testing.T) {
+		trial := pb.CloneOf(req)
+		trial.Candidates = append(trial.Candidates, &proto.BulkGearCandidate{Gear: base, Index: 1})
+		cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+			if r == 2 {
+				return nil, &proto.ErrorOutcome{Message: "unused future block"}
+			}
+			return make([]float64, bulk.BulkRankingBlockIterations), nil
+		}
+		got, cost := cache.run(trial)
+		if got.Error != nil || len(got.TopResults) != 1 || got.TopResults[0].CandidateIndex != 1 || cost != 200 {
+			t.Fatalf("dropped lane: %d iterations, %v", cost, got.Error)
+		}
+	})
+
+	// Abort a requested run-ahead block. The disk cache must expose the
+	// completed result only after a successful retry.
+	session := &SimulationSession{Identity: &SimIdentity{}, Directory: t.TempDir(), RunID: "slow", MaxCall: time.Hour}
+	stop, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stop()
+	cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+		if r == 1 {
+			return nil, &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted, Message: "fixture abort"}
+		}
+		return values, nil
+	}
+	aborted := cachedBulkSim("slow", req, cache.run)
+	if aborted.GetError().GetType() != proto.ErrorOutcomeType_ErrorOutcomeAborted {
+		t.Fatalf("abort: %v", aborted.GetError())
+	}
+	cache.score = func(*RaidSimRequest, *EquipmentSpec, int32) ([]float64, *proto.ErrorOutcome) { return values, nil }
+	retry := cachedBulkSim("slow", req, cache.run)
+	if retry.Error != nil {
+		t.Fatal(retry.Error)
+	}
+	hit := cachedBulkSim("slow", req, func(*BulkSimRequest) (*BulkSimResult, int64) {
+		t.Fatal("whole-request hit entered scheduler")
+		return nil, 0
+	})
+	equalRanking(t, retry, hit)
 }
