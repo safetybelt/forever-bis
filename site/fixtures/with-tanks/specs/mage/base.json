@@ -63,6 +63,10 @@
   },
   "build_upstream_files": {
     "arcane": [],
+    "arcane-fire": [
+      "ui/specs/mage/dps/apls/arcaneFireFill.apl.json",
+      "ui/specs/mage/dps/gear_sets/raidArcane.gear.json"
+    ],
     "fire": [
       "ui/specs/mage/dps/apls/deepFire.apl.json",
       "ui/specs/mage/dps/gear_sets/preraidFire.gear.json"
