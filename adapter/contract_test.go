@@ -113,6 +113,78 @@ func TestAdapterContract(t *testing.T) {
 				candidate.Items[proto.ItemSlot_ItemSlotWrist].Enchant = 929
 				request := &BulkSimRequest{BaseRequest: base,
 					Candidates: []*proto.BulkGearCandidate{{Index: 7, Gear: candidate}}}
+				if tc.class == "Hunter" {
+					seeded := pb.CloneOf(request)
+					seeded.BaseRequest.SimOptions = seededOptions(tc.spec, seeded.BaseRequest.SimOptions)
+					seeded.BaseRequest.SimOptions.Iterations = 200
+					seeded.Candidates[0].Gear.Items[proto.ItemSlot_ItemSlotRanged].Id = 18713 // Rhokdelar changes DPS and paired differences.
+					t.Run("two-chunk-Hunter", func(t *testing.T) {
+						trial := pb.CloneOf(seeded)
+						trial.BaseRequest.SimOptions.IsTest = true
+						trial.BaseRequest.SimOptions.Iterations = 2000
+						cache := newRankingSamples(simulateRankingBlock)
+						var reused, native int64
+						for chunk := range 2 {
+							if chunk == 1 {
+								trial.Candidates[0].Index = 3
+								trial.Candidates = append(trial.Candidates, &proto.BulkGearCandidate{Index: 8, Gear: candidate})
+							}
+							want, w := nativeBulk(trial)
+							got, n := cache.run(trial)
+							equalRanking(t, want, got)
+							native += w
+							reused += n
+						}
+						if reused != 6000 || native != 10000 {
+							t.Fatalf("executed %d iterations, native reported %d", reused, native)
+						}
+					})
+					t.Run("full-cache-three-workers", func(t *testing.T) {
+						trial := pb.CloneOf(seeded)
+						trial.BaseRequest.SimOptions.IsTest = true
+						trial.BaseRequest.SimOptions.Iterations = 2000
+						cache := newRankingSamples(func(*RaidSimRequest, *EquipmentSpec, int32) ([]float64, *proto.ErrorOutcome) {
+							t.Error("full unrelated cache entered the local scheduler")
+							return nil, &proto.ErrorOutcome{Message: "unexpected local block"}
+						})
+						fillUnrelatedBlocks(cache)
+						want, _ := nativeBulk(trial)
+						session := &SimulationSession{Identity: &SimIdentity{}, Directory: t.TempDir(), RunID: "tail", MaxCall: time.Hour}
+						var events []CallEvent
+						session.Observe = func(e CallEvent) { events = append(events, e) }
+						stop, err := session.Install()
+						if err != nil {
+							t.Fatal(err)
+						}
+						defer stop()
+						got := cachedBulkSim(tc.spec, trial, cache.run)
+						hit := cachedBulkSim(tc.spec, trial, func(*BulkSimRequest) (*BulkSimResult, int64) {
+							t.Fatal("cap-full whole-request hit entered runner")
+							return nil, 0
+						})
+						if len(events) != 2 || events[0].Hit || !events[1].Hit || events[1].Iterations != 0 {
+							t.Fatalf("call events: %v", events)
+						}
+						n := events[0].Iterations
+						equalRanking(t, want, got)
+						equalRanking(t, got, hit)
+						if n != 4000 || len(cache.blocks) != maxSampleBlocks {
+							t.Fatalf("iterations %d, retained blocks %d", n, len(cache.blocks))
+						}
+					})
+					seeded.Candidates = append(seeded.Candidates, &proto.BulkGearCandidate{Index: 8, Gear: gear})
+					cache := newRankingSamples(simulateRankingBlock)
+					defer cache.release()
+					for pass := range 2 {
+						want, _ := nativeBulk(seeded)
+						got, executed := cache.run(seeded)
+						equalRanking(t, want, got)
+						if pass == 1 && executed != 0 {
+							t.Fatalf("reordered lanes executed %d iterations", executed)
+						}
+						slices.Reverse(seeded.Candidates)
+					}
+				}
 				checkRequestUnchanged(t, request)
 				result := BulkSim(tc.spec, request)
 				if err := result.GetError(); err != nil {
