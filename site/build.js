@@ -75,9 +75,18 @@ export async function build({
     copyFileSync(src, dest);
     bytes += statSync(dest).size;
   }
-  function read(name) {
-    copy(join(root, name), `results/${name}`);
-    return json(join(root, name));
+  function read(name, compact = false) {
+    const data = json(join(root, name));
+    if (compact) {
+      const dest = join(output, "results", name);
+      mkdirSync(dirname(dest), { recursive: true });
+      const content = JSON.stringify(data);
+      writeFileSync(dest, content);
+      bytes += Buffer.byteLength(content);
+    } else {
+      copy(join(root, name), `results/${name}`);
+    }
+    return data;
   }
   const pages = new Map();
   function page(route, title, content, pin, hasHero = false) {
@@ -119,6 +128,11 @@ export async function build({
           .map(([id, path]) => [id, json(path)]),
       ),
     );
+    const archive = join("runs", run.run_id);
+    const optionsName = join(archive, "provisional-options.json");
+    const provisional = existsSync(join(root, optionsName)) ? json(join(root, optionsName)) : null;
+    if (provisional)
+      copy(join(root, archive, "audit.json"), join("results", archive, "audit.json"));
     const comparisonLinks = new Map();
     page("changes", "Changes", changes(read("changes.json")));
     const longTrinkets = new Map();
@@ -151,7 +165,8 @@ export async function build({
       }
       for (const [list, status] of lists) {
         const tank = spec.role === "tank";
-        const result = status === "pending" ? null : read(`${path}/${list}.json`);
+        const result =
+          status === "pending" ? null : read(`${path}/${list}.json`, Boolean(provisional));
         const title = tank ? `${name} · ${listNames[list]}` : name;
         const route = tank ? `${path}/${list}` : path;
         let profile;
@@ -166,6 +181,9 @@ export async function build({
           profile = `${recorded.duration_seconds} ± ${recorded.variation_seconds} seconds · ${recorded.version}`;
         }
         function listPage(route, view, pageTitle) {
+          if (view && provisional) {
+            view = { ...view, audit_panels: provisional[id + "/" + view.build] ?? {} };
+          }
           if (view) {
             if (Object.hasOwn(view, "long_cooldown_alternatives")) hasCooldownRule = true;
             else hasLegacyLists = true;
@@ -242,6 +260,9 @@ export async function build({
       "methodology",
       "Methodology",
       profilePage +
+        (provisional
+          ? `<p>${link("/results/runs/" + run.run_id + "/audit.json", "Original search audit")}</p>`
+          : "") +
         `<h2 id="long-cooldown-trinkets">Long-cooldown trinkets</h2><p>The simulator can use a trinket on every pull. A trinket with an on-use cooldown of ${minutes} minutes or more cannot be used every fight. ${cooldownPolicy}</p>` +
         (longTrinkets.size
           ? "<ul>" +

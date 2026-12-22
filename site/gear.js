@@ -1,4 +1,5 @@
 import { warnings } from "./pages.js";
+import { measuredWeapons } from "./weapon-partners.js";
 import { picker } from "./picker.js";
 import settings from "../config/settings.json" with { type: "json" };
 import { badge, escapeHtml, link, number, rows, table, words } from "./html.js";
@@ -343,6 +344,59 @@ function slotReferences(slot, displayedGear) {
   }
   return references;
 }
+function auditTable(entries, slot) {
+  if (!entries) return "";
+  const handLabel = (i) =>
+    escapeHtml(i.name) +
+    " #" +
+    i.id +
+    (i.random_suffix_id ? " · suffix " + i.random_suffix_id : "") +
+    (i.enchant
+      ? " · " + escapeHtml(i.enchant_name || "Enchant") + " #" + i.enchant
+      : " · no enchant");
+  const body = entries
+    .map((row) => {
+      const i = row.item,
+        m = row.metric;
+      const columns = [
+        handLabel(i),
+        row.hands.map(handLabel).join(" + "),
+        escapeHtml(words(row.race)) + " · " + row.professions.map(escapeHtml).join(", "),
+        i.sources.length ? sources(i) : "Source unverified",
+        m.Mean.toFixed(2) + " ± " + m.Error95.toFixed(2),
+        m.Samples,
+        "",
+        "",
+        "",
+      ];
+      const attrs = ["Any", "Alliance", "Horde"]
+        .map((side) => {
+          const eligible = i.sources.filter((s) => side === "Any" || !s.side || s.side === side);
+          return `data-audit-${side.toLowerCase()}="${[...new Set(eligible.map((s) => s.category))].join(" ")}"`;
+        })
+        .join(" ");
+      return `<tr id="audit-${row.index}" data-audited data-audit-sides="Any ${row.sides.join(" ")}" ${attrs}>${columns.map((c) => "<td>" + c + "</td>").join("")}</tr>`;
+    })
+    .join("");
+  return (
+    "<section data-audit-block><h3>Audited setups</h3>" +
+    table(
+      [
+        "Item and enchant",
+        "Measured hands",
+        "Race and professions",
+        "Source",
+        "Mean DPS ± 95% error",
+        "Samples",
+        "Rank",
+        "Paired loss",
+        "Tie",
+      ],
+      body,
+    ) +
+    "<p hidden data-audit-empty>Coverage: no saved original setup has verified eligibility for the selected race, faction and sources.</p></section>"
+  );
+}
 function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds) {
   const gear = displayedGear.Any;
   const group = r.alternatives?.[slot] ?? [];
@@ -417,9 +471,13 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
           )
         : ""),
   );
+  const comparisons =
+    r.audit_panels && r.weapon_partners && [mainHand, offHand].includes(slot)
+      ? `<a href="#measured-weapons">Compare measured ${slot === mainHand ? "main" : "off"} hands</a>`
+      : "";
   return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
-    <details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>Alternatives (<span>${count}</span>)</summary>
-    ${content}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
+    ${comparisons}<details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>${r.audit_panels?.[slot] ? "Provisional alternatives" : "Alternatives"} (<span>${count}</span>)</summary>
+    ${content}${auditTable(r.audit_panels?.[slot], slot)}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
 }
 function extraSet(set, objective) {
@@ -496,6 +554,7 @@ export function renderList(
   const slots = [
     ...new Set([
       ...gear.keys(),
+      ...Object.keys(r.audit_panels ?? {}),
       ...(r.other_race_bis?.best.gear.map((i) => i.slot) ?? []),
       ...Object.keys(r.alternative_slots ?? {}),
     ]),
@@ -545,6 +604,9 @@ export function renderList(
     for (const member of members(item))
       for (const source of member.sources) present.add(source.category);
   }
+  for (const rows of Object.values(r.audit_panels ?? {}))
+    for (const row of rows) for (const source of row.item.sources) present.add(source.category);
+  const weapons = r.audit_panels ? measuredWeapons(r, list, objective, present) : "";
   const sourceIds = Object.keys(categories).filter((category) => present.has(category));
   const lastTrinket = slots.findLast((slot) => slot.startsWith("ItemSlotTrinket"));
   const notes = new Map();
@@ -590,6 +652,7 @@ export function renderList(
     )}<button type="button" data-all>All</button><button type="button" data-none>None</button><span class="source-summary" aria-live="polite"></span></div>
     <div class="controls"><button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
+    ${weapons}
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
     ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, objective, factionGear, challenger))}`;

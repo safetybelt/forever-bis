@@ -932,3 +932,23 @@ tr[aria-current="page"] {
   background: var(--control);
   border-radius: 0.3rem;
 }
+
+.weapon-comparison [data-weapon] {
+  margin: 0.4rem 0;
+}
+.weapon-comparison summary {
+  width: auto;
+}
+.weapon-comparison [data-partners] {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+}
+.weapon-comparison .scroll {
+  margin-top: 0.75rem;
+}
+.weapon-comparison output:not(:empty) {
+  display: block;
+  padding: 0.75rem;
+  border-left: 3px solid var(--gold);
+}

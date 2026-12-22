@@ -1451,3 +1451,37 @@ test("Survivability labels the TPS shortfall and awards the badge on eligible TM
     ["dwarf"],
   );
 });
+
+test("provisional audit uses the searched race measurement and item acquisition filters", () => {
+  const result = fixture();
+  const slot = "ItemSlotWaist";
+  result.audit_panels = {
+    [slot]: [
+      {
+        index: 109,
+        item: {
+          id: 12083,
+          name: "Valconian Sash",
+          sources: [{ category: "quest", quest: "A Taste of Flame", quest_id: 4024 }],
+        },
+        race: result.race,
+        hands: [],
+        professions: ["Engineering", "Tailoring"],
+        sides: ["Alliance", "Horde"],
+        metric: { Mean: 1053.3272074063602, Error95: 2.056468511510638, Samples: 2100 },
+      },
+    ],
+  };
+  const { panel, pick, document } = browser(result);
+  pick("faction", "Alliance");
+  pick("source", "quest");
+  const row = document.querySelector("#audit-109");
+  assert.ok(!row.hidden);
+  assert.ok(panel("Waist").querySelector("[data-empty]").hidden);
+  const fields = Array.from(row.children, (td) => td.textContent);
+  assert.deepEqual(fields.slice(4), ["1053.33 ± 2.06", "2100", "", "", ""]);
+  assert.doesNotMatch(panel("Waist").textContent, /Alternative ordering is provisional/);
+  pick("source", "raid");
+  assert.ok(row.hidden);
+  assert.equal(panel("Waist").querySelector("[data-audit-empty]").hidden, false);
+});

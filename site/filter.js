@@ -112,6 +112,7 @@ function setupGear() {
   let hiddenSources = new Set();
   const sourceSummary = document.querySelector(".source-summary");
   const gear = document.querySelector(".gear");
+  const updateWeapons = setupMeasuredWeapons();
   const panels = gear.querySelectorAll(".slot-panel");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
   const groupByChip = new WeakMap();
@@ -157,6 +158,36 @@ function setupGear() {
       set.hidden = side !== "Any" && !set.dataset.set.split(" ").includes(side);
     const sourcesOn = chips.filter((button) => !hiddenSources.has(button.dataset.source));
     const includesSource = (category) => !hiddenSources.has(category);
+    updateWeapons(side, includesSource);
+    for (const block of document.querySelectorAll("[data-audit-block]")) {
+      const lookup = block.querySelector("[data-audit-lookup]");
+      const eligibleWeapons = new Set();
+      let count = 0;
+      for (const row of block.querySelectorAll("[data-audited]")) {
+        const cats = row
+          .getAttribute("data-audit-" + side.toLowerCase())
+          .split(" ")
+          .filter(Boolean);
+        row.hidden =
+          race.value !== searched ||
+          !row.dataset.auditSides.split(" ").includes(side) ||
+          !(hiddenSources.size === 0 || cats.some(includesSource));
+        if (lookup && !row.hidden) {
+          eligibleWeapons.add(row.dataset.focal);
+          row.hidden = row.dataset.focal !== lookup.value;
+        }
+        if (!row.hidden) count++;
+      }
+      if (lookup) {
+        for (const o of lookup.options)
+          o.hidden = Boolean(o.value && !eligibleWeapons.has(o.value));
+        if (lookup.value && !eligibleWeapons.has(lookup.value)) lookup.value = "";
+        block.querySelector("[data-audit-empty]").textContent = eligibleWeapons.size
+          ? "Choose a weapon to view the measured setups."
+          : "No audited setup has corroborated coverage for this weapon, source, faction and race view.";
+      }
+      block.querySelector("[data-audit-empty]").hidden = count > 0;
+    }
     for (const button of chips)
       button.setAttribute("aria-pressed", String(includesSource(button.dataset.source)));
     if (sourceSummary)
@@ -250,9 +281,12 @@ function setupGear() {
         ...losses.map((cell) => Number(cell.style.getPropertyValue("--amount"))),
       );
       panel.style.setProperty("--largest", String(largest || 1));
-      panel.querySelector("summary span").textContent = count;
+      const audited = panel.querySelectorAll("[data-audited]:not([hidden])").length;
+      panel.querySelector("summary span").textContent = audited
+        ? count + " ordinary + " + audited + " audited"
+        : count;
       const empty = panel.querySelector("[data-empty]");
-      empty.hidden = count > 0;
+      empty.hidden = count > 0 || audited > 0;
       empty.textContent = sourcesOn.length
         ? "No option from the selected sources in this slot"
         : "Pick at least one source";
@@ -351,7 +385,12 @@ function setupGear() {
       });
       if (change || changedReference) {
         panel.classList.add("challenger");
-        replaceCell(panel.querySelector("summary"), "Alternatives<span hidden></span>");
+        replaceCell(
+          panel.querySelector("summary"),
+          (panel.querySelector("[data-audit-block]")
+            ? "Provisional alternatives"
+            : "Alternatives") + "<span hidden></span>",
+        );
       }
       if (change) {
         const details = (change.querySelector("template")?.content ?? change.querySelector("dd"))
@@ -413,6 +452,11 @@ function setupGear() {
     const slot = state.get("slot");
     if (followSlot || slot !== currentSlot) {
       const target = document.getElementById(slot);
+      if (target?.matches("[data-audited]")) {
+        target.closest("details").open = true;
+        target.scrollIntoView();
+      }
+      if (target?.matches("#measured-weapons")) target.scrollIntoView();
       if (target?.matches(".slot-panel, #warnings")) {
         target.setAttribute("open", "");
         target.scrollIntoView();
@@ -453,7 +497,9 @@ function setupGear() {
       for (const panel of panels) panel.toggleAttribute("open", open);
     });
   document.addEventListener("click", (event) => {
-    const anchor = event.target.closest('a[href^="#alt-"], a[href="#warnings"]');
+    const anchor = event.target.closest(
+      'a[href^="#alt-"], a[href="#warnings"], a[href="#measured-weapons"]',
+    );
     if (
       !anchor ||
       event.button > 0 ||
@@ -467,6 +513,7 @@ function setupGear() {
     const id = anchor.getAttribute("href").slice(1);
     writeHash(race.value ?? searched, faction.value, id, true);
   });
+  document.querySelector("[data-audit-lookup]")?.addEventListener("change", () => navigate());
   window.addEventListener("hashchange", () => navigate());
   navigate();
 }
@@ -494,4 +541,94 @@ function decodeSimLinks(base, entries) {
     entry.link = prefix + "#" + btoa(String.fromCharCode(...bytes));
     dictionary.push(...bytes);
   }
+}
+
+function setupMeasuredWeapons() {
+  const section = document.querySelector(".weapon-comparison");
+  if (!section) return () => {};
+  const output = section.querySelector("[data-selected-setup]");
+  section.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-select-setup]")?.closest("tr");
+    if (row) {
+      row.closest("details").append(output);
+      output.dataset.requestId = row.dataset.request;
+      const [setup, mh, oh, value, change] = Array.from(row.children, (cell) => cell.textContent);
+      const metric = row.closest("table").querySelectorAll("th")[3].textContent;
+      output.textContent = `Selected setup · ${setup} · MH: ${mh} · OH: ${oh} · ${value} ${metric} · ${change} vs BiS`;
+    }
+  });
+  const alternateStyles =
+    {
+      pair: ["two_hand"],
+      two_hand: ["pair"],
+      main_hand_only: ["pair", "two_hand"],
+    }[section.dataset.referenceStyle] ?? [];
+  const panels = Array.from(section.querySelectorAll("[data-hand-panel]"), (panel) => {
+    const list = panel.querySelector("[data-weapons]");
+    const groups = Array.from(list.children, (details) => ({
+      details,
+      records: Array.from(details.querySelectorAll("[data-request]")),
+    }));
+    const more = panel.querySelector("[data-more-weapons]");
+    let visible = [];
+    function paginate() {
+      const all = more.getAttribute("aria-expanded") === "true";
+      more.hidden = visible.length <= 5;
+      more.textContent = all ? "Show first five weapons" : "Show all weapons";
+      visible.forEach(({ details }, i) => {
+        details.hidden = !all && i >= 5;
+      });
+    }
+    more.addEventListener("click", () => {
+      more.setAttribute("aria-expanded", String(more.getAttribute("aria-expanded") !== "true"));
+      paginate();
+    });
+    return (side, includesSource) => {
+      visible = [];
+      let alternate;
+      for (const { details, records } of groups) {
+        const eligible = records.filter((row) => {
+          row.hidden =
+            !row.dataset.allowed.split(" ").includes(side) ||
+            !row.dataset.origin.split(" ").some(includesSource);
+          if (
+            !row.hidden &&
+            alternateStyles.includes(row.dataset.style) &&
+            (!alternate || Number(row.dataset.order) < Number(alternate.dataset.order))
+          )
+            alternate = row;
+          return !row.hidden;
+        });
+        details.hidden = !eligible.length;
+        if (!eligible.length) continue;
+        const leader = eligible[0];
+        details.querySelector("[data-best]").textContent = leader.dataset.leader;
+        const count = details.querySelector("[data-partners]");
+        if (count) {
+          const n = new Set(
+            eligible.filter((r) => r.dataset.style === "pair").map((r) => r.dataset.partner),
+          ).size;
+          count.textContent = `${n} measured partner${n === 1 ? "" : "s"}`;
+        }
+        visible.push({ details, order: Number(leader.dataset.order) });
+      }
+      visible.sort((a, b) => a.order - b.order);
+      for (const { details } of visible) list.append(details);
+      panel.querySelector("[data-no-setups]").hidden = Boolean(visible.length);
+      paginate();
+      return alternate;
+    };
+  });
+  return (side, includesSource) => {
+    const summary = section.querySelector("[data-alternate-style]");
+    const alternate = panels
+      .map((update) => update(side, includesSource))
+      .filter(Boolean)
+      .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order))[0];
+    summary.textContent = alternate
+      ? `Best measured alternate style · ${alternate.querySelector("button").textContent} · ${alternate.lastElementChild.textContent} vs BiS`
+      : "No measured alternate style under these filters.";
+    output.textContent = "";
+    delete output.dataset.requestId;
+  };
 }
