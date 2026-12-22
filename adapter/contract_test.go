@@ -118,6 +118,27 @@ func TestAdapterContract(t *testing.T) {
 					seeded.BaseRequest.SimOptions = seededOptions(tc.spec, seeded.BaseRequest.SimOptions)
 					seeded.BaseRequest.SimOptions.Iterations = 200
 					seeded.Candidates[0].Gear.Items[proto.ItemSlot_ItemSlotRanged].Id = 18713 // Rhokdelar changes DPS and paired differences.
+					t.Run("two-chunk-Hunter", func(t *testing.T) {
+						trial := pb.CloneOf(seeded)
+						trial.BaseRequest.SimOptions.IsTest = true
+						trial.BaseRequest.SimOptions.Iterations = 2000
+						cache := newRankingSamples(simulateRankingBlock)
+						var reused, native int64
+						for chunk := range 2 {
+							if chunk == 1 {
+								trial.Candidates[0].Index = 3
+								trial.Candidates = append(trial.Candidates, &proto.BulkGearCandidate{Index: 8, Gear: candidate})
+							}
+							want, w := nativeBulk(trial)
+							got, n := cache.run(trial)
+							equalRanking(t, want, got)
+							native += w
+							reused += n
+						}
+						if reused != 6000 || native != 10000 {
+							t.Fatalf("executed %d iterations, native reported %d", reused, native)
+						}
+					})
 					t.Run("full-cache-three-workers", func(t *testing.T) {
 						trial := pb.CloneOf(seeded)
 						trial.BaseRequest.SimOptions.IsTest = true

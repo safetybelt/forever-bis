@@ -2,6 +2,8 @@ package adapter
 
 import (
 	"slices"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -37,7 +39,9 @@ func TestChunkSamplesMerge(t *testing.T) {
 		return g
 	}
 	req := &BulkSimRequest{BaseRequest: &RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Class: proto.Class_ClassHunter, Equipment: gear(0)}}}}}, SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 42, IsTest: true}}, TopResults: 320}
+	var scored atomic.Int64
 	score := func(r *RaidSimRequest, g *EquipmentSpec, round int32) ([]float64, *proto.ErrorOutcome) {
+		scored.Add(size)
 		v := make([]float64, size)
 		for i := range v {
 			seed := r.SimOptions.RandomSeed + int64(round)*size + int64(i)
@@ -47,11 +51,13 @@ func TestChunkSamplesMerge(t *testing.T) {
 		return v, nil
 	}
 	cache := newRankingSamples(score)
+	var independentExecuted, reuseExecuted int64
 	compare := func() (int64, int64) {
 		t.Helper()
 		cold := newRankingSamples(score)
 		var rounds []*proto.BulkRankingDecideRequest
 		var decisions []*proto.BulkRankingDecideResult
+		before := scored.Load()
 		want, w := cold.runWithDecider(req, func(q *proto.BulkRankingDecideRequest) *proto.BulkRankingDecideResult {
 			block := pb.CloneOf(q)
 			block.Session = ""
@@ -62,6 +68,12 @@ func TestChunkSamplesMerge(t *testing.T) {
 			decisions = append(decisions, decision)
 			return out
 		})
+		if spent := scored.Load() - before; spent != w {
+			t.Fatalf("independent ranking charged %d of %d", w, spent)
+		}
+		independentExecuted += w
+		before = scored.Load()
+		priorBlocks := len(cache.blocks)
 		cursor := 0
 		got, n := cache.runWithDecider(req, func(q *proto.BulkRankingDecideRequest) *proto.BulkRankingDecideResult {
 			block := pb.CloneOf(q)
@@ -82,7 +94,19 @@ func TestChunkSamplesMerge(t *testing.T) {
 			t.Fatal("missing rounds")
 		}
 		equalRanking(t, want, got)
-		return w, n
+		if spent := scored.Load() - before; spent != n {
+			t.Fatalf("reused ranking charged %d of %d", n, spent)
+		}
+		reuseExecuted += n
+		// This fixture admits every consumed miss. Run-ahead may finish for a
+		// dropped lane; at most two speculative blocks can be outstanding.
+		requiredCold := int64(len(cold.blocks)) * size
+		requiredWarm := int64(len(cache.blocks)-priorBlocks) * size
+		maxUnused := int64(cursor*2) * size
+		if w < requiredCold || w > requiredCold+maxUnused || n < requiredWarm || n > requiredWarm+maxUnused {
+			t.Fatalf("unexpected work: cold %d/%d warm %d/%d", w, requiredCold, n, requiredWarm)
+		}
+		return requiredCold, requiredWarm
 	}
 	for i := range int32(339) {
 		req.Candidates = append(req.Candidates, &proto.BulkGearCandidate{Index: i, Gear: gear(i + 1)})
@@ -108,7 +132,8 @@ func TestChunkSamplesMerge(t *testing.T) {
 	if first+cold != 648800 || n+warm != 338700 {
 		t.Fatalf("cold plus merge: %d without reuse, %d with reuse", first+cold, n+warm)
 	}
-	if warm == 0 || warm >= cold {
+	t.Logf("two chunks including speculative work: %d with reuse, %d independent", reuseExecuted, independentExecuted)
+	if reuseExecuted >= independentExecuted || warm == 0 || warm >= cold {
 		t.Fatalf("second ranking executed %d of %d", warm, cold)
 	}
 	req.Candidates = req.Candidates[:3]
@@ -251,4 +276,73 @@ wait:
 		return nil, 0
 	})
 	equalRanking(t, retry, hit)
+}
+
+func TestColdMissRefillsBeforeRoundDecision(t *testing.T) {
+	base := &EquipmentSpec{}
+	candidate := &EquipmentSpec{Items: []*ItemSpec{{Id: 1}}}
+	player := &proto.Player{Class: proto.Class_ClassHunter, Equipment: base}
+	req := &BulkSimRequest{
+		BaseRequest: &RaidSimRequest{
+			Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{player}}}},
+			SimOptions: &proto.SimOptions{IsTest: true, Iterations: 2000, RandomSeed: 42},
+		},
+		Candidates: []*proto.BulkGearCandidate{{Gear: candidate}},
+		TopResults: 1,
+	}
+	candidateHeld := make(chan struct{})
+	release := make(chan struct{})
+	referenceStarted := make(chan int32, 2)
+	finishReferences := make(chan struct{})
+	candidateNext := make(chan struct{})
+	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+		if pb.Equal(g, base) && r < 2 {
+			<-candidateHeld
+			referenceStarted <- r
+			<-finishReferences
+		}
+		if pb.Equal(g, candidate) {
+			switch r {
+			case 0:
+				close(candidateHeld)
+				<-release
+			case 1:
+				close(candidateNext)
+			}
+		}
+		return make([]float64, bulk.BulkRankingBlockIterations), nil
+	})
+	done := make(chan struct{})
+	var result *BulkSimResult
+	var n int64
+	go func() { defer close(done); result, n = cache.run(req) }()
+	defer func() {
+		close(release)
+		<-done
+		if result.Error != nil || n != 4000 || len(cache.blocks) != 40 {
+			t.Errorf("iterations %d, error %v", n, result.Error)
+		}
+	}()
+	finish := sync.OnceFunc(func() { close(finishReferences) })
+	defer finish()
+	timeout := time.NewTimer(3 * time.Second)
+	defer timeout.Stop()
+	for range 2 {
+		select {
+		case <-referenceStarted:
+		case <-timeout.C:
+			t.Fatal("reference blocks 0 and 1 did not start")
+		}
+	}
+	select {
+	case <-candidateNext:
+		t.Fatal("candidate block 1 ran while all three workers were gated")
+	default:
+	}
+	finish()
+	select {
+	case <-candidateNext:
+	case <-timeout.C:
+		t.Fatal("candidate block 1 waited for held block 0")
+	}
 }

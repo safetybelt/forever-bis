@@ -52,7 +52,7 @@ func (c *rankingSamples) run(req *BulkSimRequest) (*BulkSimResult, int64) {
 	return c.runWithDecider(req, bulk.BulkRankingDecide)
 }
 
-func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.BulkRankingDecideRequest) *proto.BulkRankingDecideResult) (*BulkSimResult, int64) {
+func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.BulkRankingDecideRequest) *proto.BulkRankingDecideResult) (result *BulkSimResult, iterations int64) {
 	gear := []*EquipmentSpec{bulk.GetBulkSimBaselineGear(req)}
 	for _, candidate := range req.Candidates {
 		if candidate.GetGear() != nil {
@@ -83,42 +83,90 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 	}
 	defer bulk.BulkRankingClose(&proto.BulkRankingCloseRequest{Session: id})
 
-	// Keep at most a worker wave of future blocks for lanes that actually
-	// missed. A future result (including an error) is consumed only if the
-	// ranker requests that lane and round. Charge every executed sample.
+	// A single coordinator owns the cache and delivers rounds in lane order.
+	// Workers can finish in any order. Drain every issued block on exit,
+	// including speculative work no longer needed by the final decision.
+	work := make(chan laneRound)
+	done := make(chan scoredBlock, workers)
+	var pool sync.WaitGroup
+	for range workers {
+		pool.Go(func() {
+			for pos := range work {
+				values, err := c.score(req.BaseRequest, gear[pos.lane], pos.round)
+				done <- scoredBlock{pos, &proto.BulkRankingBlock{Lane: pos.lane, Values: values, Error: err}}
+			}
+		})
+	}
+	active := 0
+	defer func() {
+		close(work)
+		for range active {
+			iterations += int64(len((<-done).block.Values))
+		}
+		pool.Wait()
+	}()
+
+	// A nil entry denotes an issued future block whose result has not arrived.
 	ahead := map[laneRound]*proto.BulkRankingBlock{}
-	var executed int64
 	floor := int32(bulk.BulkRankingResultFloorIterations)
 	if req.BaseRequest.SimOptions.Precision == nil {
 		floor = max(floor, req.BaseRequest.SimOptions.Iterations)
 	}
 	for round := int32(0); ; round++ {
 		blocks := make([]*proto.BulkRankingBlock, len(live))
-		var jobs []blockTask
+		waiting := make(map[int32]int)
+		var demand []int32
 		for i, lane := range live {
 			pos := laneRound{lane, round}
-			block := ahead[pos]
-			if block != nil {
+			if block, issued := ahead[pos]; issued {
 				delete(ahead, pos)
+				blocks[i] = block
+			} else if values := c.blocks[sampleKey{keys[lane], round}]; values != nil {
+				blocks[i] = &proto.BulkRankingBlock{Lane: lane, Values: values}
 			} else {
-				block = &proto.BulkRankingBlock{Lane: lane, Values: c.blocks[sampleKey{keys[lane], round}]}
-				if block.Values == nil {
-					jobs = append(jobs, blockTask{pos, block})
-				}
+				demand = append(demand, lane)
 			}
-			blocks[i] = block
+			if blocks[i] == nil {
+				waiting[lane] = i
+			}
 		}
-		jobs = c.fillIdleWorkers(jobs, ahead, keys, workers, round, floor, opened.MaxIterations)
-		c.scoreBlocks(req.BaseRequest, gear, jobs, workers)
-		for _, job := range jobs {
-			executed += int64(len(job.block.Values))
-			if job.round > round {
-				ahead[job.laneRound] = job.block
+		horizon := opened.MaxIterations
+		if int64(round)*bulk.BulkRankingBlockIterations < int64(floor) {
+			horizon = min(horizon, floor)
+		}
+		for len(waiting) > 0 {
+			for active < workers {
+				var pos laneRound
+				if len(demand) > 0 {
+					pos = laneRound{demand[0], round}
+					demand = demand[1:]
+				} else {
+					if len(waiting)+len(ahead) >= workers {
+						break
+					}
+					next, ok := c.nextMiss(live, waiting, ahead, keys, round, horizon, workers)
+					if !ok {
+						break
+					}
+					pos = next
+					ahead[pos] = nil
+				}
+				work <- pos
+				active++
+			}
+			finished := <-done
+			active--
+			iterations += int64(len(finished.block.Values))
+			if i, needed := waiting[finished.lane]; needed && finished.round == round {
+				blocks[i] = finished.block
+				delete(waiting, finished.lane)
+			} else if _, needed := ahead[finished.laneRound]; needed {
+				ahead[finished.laneRound] = finished.block
 			}
 		}
 		decision := decide(&proto.BulkRankingDecideRequest{Session: id, Round: round, Blocks: blocks})
 		if decision.Error != nil {
-			return &BulkSimResult{Error: decision.Error}, executed
+			return &BulkSimResult{Error: decision.Error}, iterations
 		}
 		for _, block := range blocks {
 			if len(c.blocks) >= maxSampleBlocks {
@@ -132,68 +180,35 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 			}
 		}
 		if decision.End {
-			return decision.Result, executed
+			return decision.Result, iterations
 		}
-		for pos := range ahead {
-			if slices.Contains(decision.Leave, pos.lane) {
+		live = slices.DeleteFunc(live, func(lane int32) bool { return slices.Contains(decision.Leave, lane) })
+		for pos, block := range ahead {
+			// Keep in-flight dropped lanes in the bound until they report.
+			if block != nil && !slices.Contains(live, pos.lane) {
 				delete(ahead, pos)
 			}
 		}
-		live = slices.DeleteFunc(live, func(lane int32) bool { return slices.Contains(decision.Leave, lane) })
 	}
 }
 
 type laneRound struct{ lane, round int32 }
-type blockTask struct {
+type scoredBlock struct {
 	laneRound
 	block *proto.BulkRankingBlock
 }
 
-func (c *rankingSamples) fillIdleWorkers(jobs []blockTask, ahead map[laneRound]*proto.BulkRankingBlock, keys []string, workers int, round, floor, capIterations int32) []blockTask {
-	const size = bulk.BulkRankingBlockIterations
-	// Fill idle slots with subsequent seed blocks for the same slow lanes.
-	// Stop the initial lookahead at the result floor or fixed count. Later waves obey the upstream cap.
-	demand := jobs
-	horizon := capIterations
-	if int64(round)*size < int64(floor) {
-		horizon = min(floor, horizon)
-	}
-	if len(demand) == 0 || len(jobs)+len(ahead) >= workers {
-		return jobs
-	}
-	for next := round + 1; next-round < int32(workers) && int64(next)*size < int64(horizon); next++ {
-		for _, miss := range demand {
-			pos := laneRound{miss.lane, next}
-			if ahead[pos] != nil || c.blocks[sampleKey{keys[pos.lane], next}] != nil {
-				continue
-			}
-			block := &proto.BulkRankingBlock{Lane: pos.lane}
-			jobs = append(jobs, blockTask{pos, block})
-			if len(jobs)+len(ahead) >= workers {
-				return jobs
+// Refill in round and lane order for still-outstanding misses. The initial
+// lookahead stops at the floor or fixed count, later rounds at the hard cap.
+func (c *rankingSamples) nextMiss(live []int32, waiting map[int32]int, ahead map[laneRound]*proto.BulkRankingBlock, keys []string, round, horizon int32, workers int) (laneRound, bool) {
+	for next := round + 1; next-round < int32(workers) && int64(next)*bulk.BulkRankingBlockIterations < int64(horizon); next++ {
+		for _, lane := range live {
+			pos := laneRound{lane, next}
+			_, issued := ahead[pos]
+			if _, needed := waiting[lane]; needed && !issued && c.blocks[sampleKey{keys[lane], next}] == nil {
+				return pos, true
 			}
 		}
 	}
-
-	return jobs
-}
-
-func (c *rankingSamples) scoreBlocks(base *RaidSimRequest, gear []*EquipmentSpec, jobs []blockTask, workers int) {
-	if len(jobs) == 0 {
-		return
-	}
-	queue := make(chan blockTask)
-	var wg sync.WaitGroup
-	for range min(workers, len(jobs)) {
-		wg.Go(func() {
-			for job := range queue {
-				job.block.Values, job.block.Error = c.score(base, gear[job.lane], job.round)
-			}
-		})
-	}
-	for _, job := range jobs {
-		queue <- job
-	}
-	close(queue)
-	wg.Wait()
+	return laneRound{}, false
 }
