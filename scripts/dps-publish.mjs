@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import {alternativesBudget} from "./alternatives-budget.mjs";
+import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
 import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
@@ -216,11 +216,14 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
   }
   saveAudits(join(output,"runs",run.run_id),audits);
+  let calibration;
   if (dps.length) {
     // The handoff is frozen before assembly so retrying publication reproduces
     // the same results tree. The assembly job records its actual finish time.
     const ready=Date.parse(report.dispatch_at)+1000*report.wall_seconds;
-    report.alternatives_budget=alternativesBudget(report,preChangeCalibration(report,run.run_id),report.job_intervals ?? [],ready);
+    const jobs=report.job_intervals ?? [];
+    calibration=preChangeCalibration(report,run.run_id);
+    report.alternatives_budget=alternativesBudget(report,calibration,jobs,ready,archivedReplay(report,jobs,ready));
     save(join(output,"runs",run.run_id,"alternatives-budget.json"),report.alternatives_budget);
   }
   const failed = checks.filter(c=>!c.passed);
@@ -234,7 +237,15 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   save(join(root,"pull-request.json"),pr);
   if (report.alternatives_budget) {
     const done=Date.now(), elapsed=(done-Date.parse(report.dispatch_at))/1000;
-    const line="Publish-ready at "+new Date(done).toISOString()+"; dispatch-to-publish-ready "+elapsed.toFixed(1)+" seconds.";
+    const jobs=report.job_intervals ?? [];
+    const replay=archivedReplay(report,jobs,done);
+    replay.publish_ready=true;
+    const budget=alternativesBudget(report,calibration,jobs,done,replay);
+    const line="Final rollout budget: runner "+budget.runner+", elapsed "+budget.elapsed+
+      (Number.isFinite(budget.additional_elapsed_upper_seconds)?" (upper bound "+budget.additional_elapsed_upper_seconds.toFixed(1)+" s)":"")+
+      (budget.missing.length?". Evidence needed: "+budget.missing.join("; "):"")+". Publish-ready at "+new Date(done).toISOString()+"; dispatch-to-publish-ready "+elapsed.toFixed(1)+" seconds.";
+    const before="Attributable publish elapsed (15 min limit): "+report.alternatives_budget.elapsed;
+    save(join(root,"pull-request.json"),{...pr,body:pr.body.replace(before,"Attributable publish elapsed (15 min limit): "+budget.elapsed)});
     console.log(line);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n");
   }

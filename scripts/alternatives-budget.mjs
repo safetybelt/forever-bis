@@ -58,21 +58,21 @@ export function replayPath(path) {
   for (const job of path) {
     if (!job.decision) { jobs.push(job); continue; }
     const {reference,screen,samples}=job.decision;
-    if (!screen || !Number.isInteger(screen.depth) || screen.depth<1 ||
-        !screen.members.every(id=>Number.isFinite(screen.scores[id])))
+    if (!screen || !Number.isInteger(screen.depth) || screen.depth<1 || !Array.isArray(screen.members) ||
+        !screen.members.every(id=>Number.isFinite(screen.scores?.[id])))
       return {missing:"ordered screen samples for "+job.id};
     const candidates=screen.members.toSorted((a,b)=>screen.scores[b]-screen.scores[a]).slice(0,screen.depth);
     let winner=reference;
     for (const id of candidates) {
-      const comparison=samples[id];
+      const comparison=samples?.[id];
       if (!comparison || ![comparison.mean,comparison.delta,comparison.margin].every(Number.isFinite))
         return {missing:"deciding sample block "+id+" for "+job.id};
       if (comparison.delta>comparison.margin && (winner===reference || comparison.mean>samples[winner].mean))
         winner=id;
     }
-    const timing=job.timings[winner];
+    const timing=job.timings?.[winner];
     if (!timing) return {missing:"dependent timing for "+job.id+" with "+winner};
-    jobs.push({...job,...timing});
+    jobs.push({...job,...timing,selected:timing.targets});
   }
   return {jobs};
 }
@@ -83,10 +83,97 @@ export function replayBudget(on,off) {
   return comparePaths(a.jobs,b.jobs);
 }
 
+// A branch-specific target must be explained by a resolved scheduling
+// decision on both paths, including the decision that omitted it.
+function workloadGap(report, replay) {
+  const paths = {};
+  for (const branch of ["on","off"]) {
+    const result = replayPath(replay[branch]);
+    if (result.missing) return result.missing;
+    paths[branch] = result.jobs;
+  }
+  const workload = new Set(report.targets.map(t=>t.target));
+  for (const path of Object.values(paths)) for (const job of path) workload.add(job.target ?? job.id);
+  for (const id of workload) {
+    const present = branch => paths[branch].some(j=>(j.target ?? j.id)===id);
+    if (present("on") && present("off")) continue;
+    const decisionIds = branch => paths[branch].filter(j=>j.decision && Array.isArray(j.selected) &&
+      Object.values(j.timings).some(t=>t.targets?.includes(id)) && j.selected.includes(id)===present(branch)).map(j=>j.id);
+    const onDecisions=decisionIds("on"), offDecisions=decisionIds("off");
+    if (!onDecisions.some(parent=>offDecisions.includes(parent))) {
+      return (present("on")?"off":"on")+" path missing scheduling decision for "+id;
+    }
+    if (!present("on") && report.targets.some(t=>t.target===id)) return "on path omits observed "+id;
+  }
+}
+
+// Reconstruct a conservative policy-off path using only necessary work.
+// Parallel builds may overlap completely. After the first policy decision we
+// credit neither queue delay nor unchanged downstream duration without proof.
+// A shorter lower-bound path can certify an upper limit, never a miss.
+export function archivedReplay(report, jobs, ready) {
+  const dispatch=Date.parse(report.dispatch_at);
+  const replay={run:report.run_id,pin:report.pin,revision:report.revision,on:[],off:[],lower_bound:true,missing:[]};
+  const segments=[...new Map(report.segments.map(s=>[[s.workflow_run,s.attempt,s.segment,s.target_id].join("/"),s])).values()];
+  const first=Math.min(...segments.filter(s=>s.task?.kind==="build" || s.target_id?.endsWith("-build"))
+    .map(s=>s.alternatives_evidence?.started_ms ?? NaN));
+  if (!Number.isFinite(first) || !(dispatch<=first && first<=ready)) replay.missing.push("first policy decision time");
+  if (!jobs.length) replay.missing.push("logical publish job intervals");
+  let commonRunner=0;
+  for (const {target} of report.targets) {
+    const parts=segments.filter(s=>s.target_id===target);
+    if (!parts.length) replay.missing.push("segment journal for "+target);
+    let required=0, prefixElapsed=0;
+    for (const s of parts) {
+      const job=jobs.find(j=>String(j.run)===String(s.workflow_run) && j.attempt===s.attempt &&
+        j.runner && j.runner===s.runner && Date.parse(j.started)<=s.segment_started_ms &&
+        Date.parse(j.completed)+1000>=s.segment_finished_ms);
+      if (!job) replay.missing.push("completed runner interval for "+target+" segment "+s.segment);
+      const e=s.alternatives_evidence;
+      if (s.task?.kind==="build" || target.endsWith("-build")) {
+        if (!e?.complete || e.dependencies_changed!==false) {
+          replay.missing.push(target+": "+(e?.missing || (e?.dependencies_changed?"old winner dependent timings":"completed old-policy replay")));
+          continue;
+        }
+        // A miss inside this final pass proves the key was absent at its
+        // start. Credit it only once even if the off branch reads it again.
+        // Only a runner already executing at the shared fork has provably
+        // restored the same cache on both paths.
+        const sharedStart=s.segment_started_ms<=first;
+        if (sharedStart) {
+          prefixElapsed=Math.max(0,(e.started_ms-first)/1000);
+          commonRunner+=e.prefix_seconds ?? 0;
+        }
+        const cold=new Map(sharedStart ? e.on.filter(([, ,hit])=>!hit).map(([key,,,,origin])=>[key,origin]) : []);
+        const credited=new Set();
+        for (const [key,seconds,,execution] of e.off) {
+          if (!execution || cold.get(key)!==execution || credited.has(key)) continue;
+
+          if (!(Number.isFinite(seconds) && seconds>=0)) replay.missing.push("execution duration for "+key);
+          else required+=seconds;
+          credited.add(key);
+        }
+        if (parts.length>1) replay.missing.push("counterfactual continuation boundary for "+target);
+      }
+      if (s.segment_finished_ms<=first && !s.task?.kind?.startsWith("tank")) {
+        commonRunner+=(s.targets ?? []).reduce((n,t)=>n+t.runner_seconds,0);
+      }
+    }
+    replay.off.push({id:target,dependencies:[],wait:prefixElapsed,overhead:0,dps:true,attempts:[{id:target,seconds:required}]});
+    const start=Math.min(...parts.map(s=>s.segment_started_ms));
+    const end=Math.max(...parts.map(s=>s.segment_finished_ms));
+    replay.on.push({id:target,dependencies:[],wait:(start-dispatch)/1000,overhead:(end-start)/1000,dps:false,attempts:[]});
+  }
+  replay.common_runner=commonRunner;
+  replay.common_elapsed=(first-dispatch)/1000;
+  return replay;
+}
+
 export function alternativesBudget(report, publication, jobs, ready, replay) {
   const targets={}, missing=new Set();
   const segments=new Map(report.segments.map(s=>[[s.workflow_run,s.attempt,s.segment,s.target_id].join("/"),s]));
   const logicalRuns=new Set([...segments.values()].map(s=>String(s.workflow_run)));
+  const executions=new Set();
   for (const [attempt,segment] of segments) {
     if (segment.task?.kind!=="build" && !segment.target_id?.endsWith("-build")) continue;
     const id=segment.target_id;
@@ -102,12 +189,11 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     target.shared_calls+=e.on.filter(([key,,hit])=>!hit && offKeys.has(key)).length;
     if (e.complete) target.policy_only_calls+=e.on.filter(([key,,hit])=>!hit && !offKeys.has(key)).length;
     target.ordinary_kept_calls+=[...offKeys].filter(key=>!onKeys.has(key)).length;
-    // Group replayed requests per runner attempt. An earlier cache lookup is
-    // not evidence that executing the same request again was necessary.
-    const seen=new Set();
-    for (const [key,seconds,created] of e.off) {
-      if (!seen.has(key) && logicalRuns.has(String(created))) target.measured_off_seconds+=seconds;
-      seen.add(key);
+    for (const [key,seconds,created,execution] of e.off) {
+      const origin=JSON.stringify([key,execution || created]);
+      if (!logicalRuns.has(String(created)) || executions.has(origin)) continue;
+      executions.add(origin);
+      target.measured_off_seconds+=seconds;
     }
   }
   const dispatch=Date.parse(report.dispatch_at);
@@ -135,14 +221,32 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   // Supplementary replay must cover the logical workload and identify the
   // deciding evidence for each historically missing branch.
   const recovered=new Set(replay?.recovered_blocks ?? []);
-  const workload=new Set(report.targets.map(t=>t.target));
-  const planned=new Set([...(replay?.on ?? []),...(replay?.off ?? [])].map(t=>t.target ?? t.id));
-  const verified=replay && replay.run===report.run_id && replay.revision===report.revision &&
-    replay.pin===report.pin && replay.on?.length && replay.off?.length &&
-    [...workload].every(id=>planned.has(id)) && [...missing].every(id=>recovered.has(id));
-  const verdict = verified
-    ? replayBudget(replay.on,replay.off)
-    : {runner:"inconclusive",elapsed:"inconclusive",missing:"policy-off audit and downstream work or decision samples"};
+  const compatible=replay && replay.run===report.run_id && replay.revision===report.revision &&
+    replay.pin===report.pin && replay.on?.length && replay.off?.length;
+  for (const reason of replay?.missing ?? []) missing.add(reason);
+  const gap=compatible ? workloadGap(report,replay) : "matching logical replay paths";
+  const verified=compatible && !gap && [...missing].every(id=>recovered.has(id));
+  const verdict = verified && !replay.lower_bound ? replayBudget(replay.on,replay.off)
+    : {runner:"inconclusive",elapsed:"inconclusive"};
+  if (gap) missing.add(gap);
+  if (verified && replay.lower_bound) {
+    const on=pathTotals(replay.on), off=pathTotals(replay.off);
+    if (on.missing || off.missing || on.elapsed>actual) missing.add(on.missing || off.missing || "publish-ready time precedes target completion");
+    const runnerFloor=replay.common_runner+off.runner;
+    const elapsedFloor=replay.common_elapsed+off.elapsed;
+    if (runnerFloor>0 && Number.isFinite(onRunner) && onRunner>=runnerFloor) {
+      verdict.policy_off_runner_lower_seconds=runnerFloor;
+      verdict.additional_runner_upper_seconds=onRunner-runnerFloor;
+      if (100*(onRunner-runnerFloor)<=3*runnerFloor) verdict.runner="pass";
+    }
+    if (!missing.size && actual>=elapsedFloor && Number.isFinite(elapsedFloor)) {
+      verdict.additional_elapsed_upper_seconds=actual-elapsedFloor;
+      if (replay.publish_ready && actual-elapsedFloor<=900) verdict.elapsed="pass";
+    }
+    if (!replay.publish_ready) missing.add("final publish-ready timestamp");
+    if (verdict.runner==="inconclusive" || verdict.elapsed==="inconclusive")
+      missing.add("tighter policy-off audit, queue or dependent execution bounds");
+  }
   if (verdict.missing) missing.add(verdict.missing);
   if (!jobs.length || !Number.isFinite(dispatch)) {verdict.elapsed="inconclusive";missing.add("logical publish job intervals");}
   if (verdict.elapsed==="inconclusive") missing.add("counterfactual readiness, queue and handoff bounds for the logical publish");
@@ -161,7 +265,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     if (floor>0 && onRunner>=floor) {
       bounds.additional_runner_upper_seconds=onRunner-floor;
       bounds.additional_runner_upper_pct=100*(onRunner-floor)/floor;
-      if (bounds.additional_runner_upper_pct<=3) verdict.runner="pass";
+      // Diagnostic prefix bound. A verdict also requires validated workload coverage.
     }
     // The final assembly job records the remaining interval. A pre-assembly
     // bound alone cannot certify the elapsed gate.
@@ -169,7 +273,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   return {version:1,logical_run:report.run_id,revision:report.revision,pin:report.pin,
     predecessor:report.published_baseline,cache:{prior:report.prior_cache,relevance_filters:report.relevance_filters},
     settings:{as_of:report.as_of,specs:report.specs,mode:report.mode},calibration,
-    targets,classes,bounds,observed_dps_runner_seconds:onRunner,intervals,jobs,dispatch_at:report.dispatch_at,prerequisites_ready_ms:ready,dispatch_to_prerequisites_ready_seconds:actual,
+    targets,classes,bounds,...(replay?.lower_bound && {archived_replay:replay}),observed_dps_runner_seconds:onRunner,intervals,jobs,dispatch_at:report.dispatch_at,prerequisites_ready_ms:ready,dispatch_to_prerequisites_ready_seconds:actual,
     ...verdict,missing:[...missing]};
 }
 

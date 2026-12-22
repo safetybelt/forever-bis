@@ -138,6 +138,32 @@ test("a spec with no matching historical builds contributes zero misses to the r
   }
 });
 
+test("scheduled spec-only checkout materializes the sidecar for the spec's frozen source run",async t=>{
+  const {buildPrior}=await import("./dps-segment.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"frozen-publication-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync("git",args,{cwd:dir});
+  git("init","--quiet");
+  for (const [path,data] of [
+    ["run.json",{run_id:"new",source_runs:{mage:"old"}}],
+    ["specs/mage/dps.json",{spec:"mage",build:"frost",best:{gear:[{id:1}]}}],
+    ["runs/old/provisional-options.json",{"mage/frost":{head:[{item:{id:250599,enchant:2543}}]}}],
+    ["runs/new/provisional-options.json",{}]
+  ]) {
+    const file=join(dir,"results",path);
+    mkdirSync(join(file,".."),{recursive:true});
+    writeFileSync(file,JSON.stringify(data));
+  }
+  git("add","results");
+  git("-c","user.name=Fixture","-c","user.email=fixture@example.org","-c","core.hooksPath=NUL","commit","--quiet","-m","frozen");
+  git("sparse-checkout","set","--cone","results/specs/mage");
+  assert.equal(existsSync(join(dir,"results/runs/old/provisional-options.json")),false);
+  const prior=buildPrior({spec:"mage",build:"frost"},join(dir,"results"));
+  assert.equal(prior.alternatives.head[0].item.id,250599);
+  assert.equal(prior.run,"old");
+  assert.equal(existsSync(join(dir,"results/runs/new/provisional-options.json")),false);
+});
+
 test("resuming a build reuses only the same frozen run and exact per-build gear", t=>{
   const dir=mkdtempSync(join(tmpdir(),"prior-build-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));

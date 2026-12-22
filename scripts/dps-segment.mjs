@@ -47,6 +47,12 @@ export function buildPrior(t, results = resolve(".build/main/results")) {
         }
       }
     }
+    // Scheduled jobs initially check out only the spec's cone.
+    const checkout = resolve(results,"..");
+    if (!existsSync(sidecar) && existsSync(join(checkout,".git","info","sparse-checkout"))) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(prior.run)) throw Error("Invalid frozen run ID");
+      execFileSync("git",["-C",checkout,"sparse-checkout","add","results/runs/"+prior.run]);
+    }
     if (existsSync(sidecar)) {
       const bytes = readFileSync(sidecar);
       prior.provisional_digest = createHash("sha256").update(bytes).digest("hex");
@@ -393,6 +399,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
   const stages = new Map();
   let policy;
   let comparing=false;
+  let prefixSeconds=0;
   let replaying=false;
   let active, started;
   if (existsSync(path)) {
@@ -401,12 +408,12 @@ export function journalMeasurements(path, targetID, snapshotFor) {
       if (e.policy) {
         if (e.policy.policy_version) {
           policy={version:e.policy.policy_version, build:e.policy.build, spec:e.policy.spec, predecessor:e.policy.prior?.run,
-            started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
+            prefix_seconds:prefixSeconds, started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
           comparing=true;
         }
         if (policy && e.policy.branch==="off") {
           replaying=true;
-          if (e.policy.request) policy.off.push([e.policy.request,e.policy.execution_seconds,e.policy.created_run]);
+          if (e.policy.request) policy.off.push([e.policy.request,e.policy.execution_seconds,e.policy.created_run,e.policy.execution_id]);
           if (Object.hasOwn(e.policy,"complete")) {
             Object.assign(policy,{complete:e.policy.complete,missing:e.policy.missing,dependencies_changed:e.policy.dependencies_changed,
               finished_ms:e.timestamp_ms});
@@ -416,10 +423,11 @@ export function journalMeasurements(path, targetID, snapshotFor) {
         }
         continue;
       }
+      if (!policy && e.key && !e.hit) prefixSeconds+=e.seconds;
       if (policy && comparing && !replaying && e.key) {
         if (e.hit) policy.on_hits++;
         else {policy.on_executions++;policy.on_seconds+=e.seconds;}
-        policy.on.push([e.key,e.seconds,e.hit,e.created_run]);
+        policy.on.push([e.key,e.seconds,e.hit,e.created_run,e.execution_id]);
       }
       const target = targetID || [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
       if (snapshotFor && !snapshots.has(target)) snapshots.set(target, snapshotFor(e.target));
@@ -457,7 +465,7 @@ export function measure() {
       return join(state, ["dps", task.Kind, task.Spec, task.Build].join("-"), "snapshot.json");
     }
   };
-  const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
   const snapshot = join(reports, "output", "snapshot.json");
   if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));
   save(join(reports, "run.json"), report);
@@ -547,8 +555,8 @@ export function finish(github = gh) {
   if (context.publish) {
     for (const workflow of new Set([previous?.workflow_run,env.GITHUB_RUN_ID].filter(Boolean))) try {
       const pages=JSON.parse(github("api","--paginate","--slurp","repos/{owner}/{repo}/actions/runs/"+workflow+"/jobs?filter=all&per_page=100",
-        "--jq","map({jobs:[.jobs[] | {id,run_attempt,name,created_at,started_at,completed_at,conclusion}]})"));
-      for (const page of pages) for (const j of page.jobs) jobIntervals.push({run:workflow,id:j.id,attempt:j.run_attempt,
+        "--jq","map({jobs:[.jobs[] | {id,runner_name,run_attempt,name,created_at,started_at,completed_at,conclusion}]})"));
+      for (const page of pages) for (const j of page.jobs) jobIntervals.push({run:workflow,id:j.id,runner:j.runner_name,attempt:j.run_attempt,
         name:j.name,created:j.created_at,started:j.started_at,completed:j.completed_at,conclusion:j.conclusion});
       jobIntervals=[...new Map(jobIntervals.map(j=>[j.id,j])).values()];
     } catch (err) {console.warn("Missing job intervals for "+workflow+": "+err.message);}

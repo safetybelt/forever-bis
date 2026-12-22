@@ -41,6 +41,7 @@ type CallEvent struct {
 	Kind             string  `json:"kind"`
 	Stage            string  `json:"stage"`
 	Created          string  `json:"created_run"`
+	ExecutionID      string  `json:"execution_id,omitempty"`
 	Hit              bool    `json:"hit"`
 	Iterations       int64   `json:"iterations"`
 	Seconds          float64 `json:"seconds"`
@@ -108,6 +109,7 @@ func ReplayCached(f func() error) error {
 type entryHeader struct {
 	Key, Checksum, Created, LastUsed string
 	Duration                         time.Duration
+	ExecutionID                      string `json:",omitempty"`
 }
 
 func atomicWrite(path string, data []byte) error {
@@ -176,9 +178,9 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		cost = s.BulkPerIteration
 	}
 	estimate := time.Duration(planned) * cost
-	observe := func(hit bool, created string, n int64) {
+	observe := func(hit bool, created, executionID string, n int64) {
 		if s.Observe != nil {
-			s.Observe(CallEvent{estimate.Seconds(), key, kind, s.Stage, created, hit, n, time.Since(start).Seconds()})
+			s.Observe(CallEvent{estimate.Seconds(), key, kind, s.Stage, created, executionID, hit, n, time.Since(start).Seconds()})
 		}
 	}
 	data, err := os.ReadFile(path)
@@ -186,7 +188,7 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		h, compressed, decodeErr := decodeEntry(data, key, blank)
 		if decodeErr == nil {
 			if s.replay {
-				s.PolicyEvidence(map[string]any{"branch": "off", "request": key, "kind": kind, "sample_iterations": iterations(blank), "execution_seconds": h.Duration.Seconds(), "created_run": h.Created})
+				s.PolicyEvidence(map[string]any{"branch": "off", "request": key, "kind": kind, "sample_iterations": iterations(blank), "execution_seconds": h.Duration.Seconds(), "created_run": h.Created, "execution_id": h.ExecutionID})
 				s.lastDuration = h.Duration
 				return blank, nil
 			}
@@ -197,7 +199,7 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 				}
 			}
 			s.lastDuration = h.Duration
-			observe(true, h.Created, 0)
+			observe(true, h.Created, h.ExecutionID, 0)
 			return blank, nil
 		}
 		if s.replay {
@@ -247,9 +249,10 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, err
 	}
 	sum := sha256.Sum256(buf.Bytes())
-	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration}, buf.Bytes())
+	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
+	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration, executionID}, buf.Bytes())
 	if err == nil {
-		observe(false, s.RunID, iterations(result))
+		observe(false, s.RunID, executionID, iterations(result))
 	}
 	return result, err
 }
