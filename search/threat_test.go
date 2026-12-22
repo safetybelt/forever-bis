@@ -316,8 +316,13 @@ func addThreatProc(t *testing.T, variant string, all *catalog, sim *tankFixtureS
 		return m, err
 	}
 	t.Cleanup(func() {
-		if descent && !slices.Equal(confirmedHelms, []int32{11729, 12587}) {
-			t.Errorf("confirmed descent helms %v, want rejected leader then runner-up", confirmedHelms)
+		// The independent audit repeats confirmation from the final winner.
+		want := []int32{11729, 12587, 11729}
+		if variant == "proc descent all rejected" {
+			want = append(want, 12587)
+		}
+		if descent && !slices.Equal(confirmedHelms, want) {
+			t.Errorf("descent and audit confirmed %v, want %v", confirmedHelms, want)
 		}
 		if checked != (variant != "proc outside interval") {
 			t.Errorf("%s: checked proc at confirmation = %t", variant, checked)

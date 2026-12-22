@@ -96,7 +96,7 @@ test("publish plan rejects a stale schema before diffing, and explains an unreac
     env:{...process.env,GITHUB_OUTPUT:output,RUN_CONTEXT:JSON.stringify({specs,publish:true,revision:"unreachable",...extra})}});
   writeFileSync(join(results,"run.json"),JSON.stringify({...published,schema_version:0}));
   assert.throws(()=>plan(["mage"]),/schema version.*Dispatch all specs/);
-  const all = Object.keys(published.specs).filter(spec=>published.specs[spec].role==="dps");
+  const all = Object.keys(published.specs);
   plan(all);
   const context=JSON.parse(readFileSync(output,"utf8").trim().slice("context=".length));
   assert.equal(context.published_baseline,sha);

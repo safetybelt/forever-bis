@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { dependencyDigest, nextTankPhase, restoreDependency, scenarios, stagePlan } from "./tank-publish.mjs";
+import { completionIdentity, taskID } from "./dps-target.mjs";
+import { verifyTankAudit } from "./dps-publish.mjs";
+
+const catalog=scenarios();
+const specs=catalog.map(s=>s.spec);
+const dps=catalog.filter(s=>s.role==="dps").map(s=>s.spec);
+const tanks=catalog.filter(s=>s.role==="tank");
+const write=(path,data)=>{
+  mkdirSync(dirname(path),{recursive:true});
+  writeFileSync(path,JSON.stringify(data));
+};
+const read=path=>JSON.parse(readFileSync(path));
+
+test("DPS-only completes with tanks pending; tank-only starts from the carried ranking",()=>{
+  const report={publish:true,specs:dps,status:"complete"};
+  assert.deepEqual(stagePlan(report),{dps,tasks:[]});
+  assert.equal(nextTankPhase(report),undefined);
+  const subset={...report,specs:[tanks[0].spec]};
+  assert.deepEqual(stagePlan(subset),{dps:[],tasks:[]});
+  assert.deepEqual(nextTankPhase(subset),{phase:"tank-survival",pending:subset.specs});
+});
+
+test("all-spec handoffs freeze inputs and resume interrupted threat targets without charging completed work again",async t=>{
+  const cwd=process.cwd(), env={...process.env};
+  const dir=mkdtempSync(join(tmpdir(),"tank-handoff-"));
+  t.after(()=>{
+    process.chdir(cwd);
+    for (const k of Object.keys(process.env)) if (!(k in env)) delete process.env[k];
+    Object.assign(process.env,env);
+    rmSync(dir,{recursive:true,force:true});
+  });
+  for (const file of ["config","go.mod"]) cpSync(file,join(dir,file),{recursive:true});
+  process.chdir(dir);
+  const {finish,dispatch,resumeContext}=await import("./dps-segment.mjs?fixture");
+  const {advance,assemble}=await import("./dps-publish.mjs?fixture");
+  const root=".build/acceptance";
+  const path=join(root,"run.json");
+  Object.assign(process.env,{GITHUB_OUTPUT:join(dir,"output"),GITHUB_STEP_SUMMARY:join(dir,"summary"),GITHUB_RUN_ATTEMPT:"1",DISPATCH_REF:"fixture"});
+  let run=100,context={publish:true,logical:"100",revision:"frozen",parallel:true,continuation:0,specs,as_of:"2026-12-21T00:00:00Z",published_baseline:"original-main"};
+  let searches=0;
+  const reports=new Map(), artifacts=new Map(), dispatches=[], compositions=[];
+  // The Go composers have simulator-backed deterministic fixtures. Substitute their
+  // saved list outputs here to exercise the publisher's real arguments and file tree.
+  const fixture=join(cwd,"site/fixtures/with-tanks");
+  function bis(command,value,...args) {
+    const option=key=>args[args.indexOf(key)+1];
+    const out=option("-output");
+    if (command==="-compose") {
+      const type=args.includes("-survival-run")?"tank-threat":args.includes("-dps-run")?"tank-survival":"dps";
+      const path=join("specs",value,type+".json");
+      if (type==="tank-threat") assert.ok(existsSync(join(option("-survival-run"),"specs",value,"tank-threat-input.json")));
+      if (type==="tank-survival") {
+        assert.ok(read(join(option("-dps-run"),"tierlist.json")).dps.entries.length);
+        write(join(out,"specs",value,"tank-threat-input.json"),{spec:value,tmi_max:123});
+      }
+      if (type!=="dps") assert.equal(option("-as-of"),context.as_of);
+      mkdirSync(dirname(join(out,path)),{recursive:true});
+      cpSync(join(fixture,path),join(out,path));
+      compositions.push(type);
+    } else if (command==="-assemble") {
+      const metadata=read(value);
+      const staged=args.at(-1);
+      mkdirSync(out,{recursive:true});
+      cpSync(join(staged,"specs"),join(out,"specs"),{recursive:true});
+      const source=tanks.some(s=>existsSync(join(staged,"specs",s.spec,"tank-threat.json"))) ? fixture : join(cwd,"site/fixtures/dps-only");
+      cpSync(join(source,"tierlist.json"),join(out,"tierlist.json"));
+      write(join(out,"run.json"),{...read(join(source,"run.json")),...metadata});
+      mkdirSync(join(out,"runs",metadata.run_id),{recursive:true});
+    } else {
+      assert.equal(command,"-tank-survival-floor");
+      assert.ok(read(join(value,"tierlist.json")).dps.entries.length);
+    }
+  }
+  const github=(...args)=>{
+    if (args[0]==="api") return JSON.stringify({created_at:context.as_of});
+    if (args[0]==="workflow") {dispatches.push(args);return;}
+    assert.equal(args[1],"download");
+    const dest=args.at(-1);
+    if (args[4]==="run-measurements") write(join(dest,"run.json"),reports.get(args[2]));
+    else if (args[4].startsWith("winner-")) {
+      mkdirSync(dest,{recursive:true});
+      if (args[4].endsWith("-audit")) write(join(dest,"audit.json"),{entries:[]});
+      else {
+        write(join(dest,"checks.json"),[{name:"local optimum",passed:true,numbers:{gain:0}}]);
+        writeFileSync(join(dest,"done"),args[4]);
+      }
+    } else cpSync(artifacts.get(args[4]),dest,{recursive:true});
+  };
+  function measure(task,status="complete",restored=false) {
+    const id=taskID(task),spec=task.spec;
+    const folder=join(root,"measurements","measurements-"+id+"-1-"+run);
+    const stages=restored?[]:[{target:id,target_stage:id+" / search",runner_seconds:1,wall_seconds:1,sims_run:1,iterations:1,cache_hits:0}];
+    searches+=stages.length;
+    write(join(folder,"run.json"),{spec,target_id:id,workflow_run:String(run),segment:run,status,stages});
+    if (status==="complete") write(join(folder,"winner.json"),{id,...task,completion:"winner-100-"+id});
+    if (task.kind==="build") write(join(root,"measurements","finished-"+spec,"complete"),true);
+  }
+  function finishRun() {
+    Object.assign(process.env,{GITHUB_RUN_ID:String(run),RUN_CONTEXT:JSON.stringify(context)});
+    finish(github);
+    return read(path);
+  }
+  function resume() {
+    const report=read(path);
+    reports.set(String(run),report);
+    process.env.NEXT="dispatch";
+    dispatch(github);
+    assert.ok(dispatches.at(-1).includes("previous="+run));
+    context=resumeContext({...context,previous:String(run)},report,context.revision);
+    rmSync(join(root,"measurements"),{recursive:true,force:true});
+    run++;
+  }
+  function handoff(next) {
+    const stageDir=join(root,"handoff");
+    rmSync(stageDir,{recursive:true,force:true});
+    rmSync(".build/acceptance/dependency",{recursive:true,force:true});
+    advance(dir=>assemble(dir,bis,github));
+    const ref=read(path).dependency;
+    assert.equal(ref.phase,next);
+    const dest=join(dir,ref.name);
+    cpSync(stageDir,dest,{recursive:true});
+    artifacts.set(ref.name,dest);
+    resume();
+    const local=join(dir,"restore-"+run);
+    restoreDependency(context.dependency,context,local,github);
+    assert.equal(dependencyDigest(local),ref.digest);
+    return ref;
+  }
+  for (const spec of stagePlan(context).dps) {
+    measure({spec,build:"canonical",kind:"build"});
+    measure({spec,kind:"audit"});
+  }
+  assert.equal(finishRun().status,"complete");
+  const ready=read(path);
+  write(path,{...ready,specs:dps});
+  assemble(undefined,bis,github);
+  const dpsOnly=read(".build/main/results/run.json");
+  for (const tank of tanks) assert.equal(dpsOnly.specs[tank.spec].status,"pending");
+  assert.equal(read(".build/main/results/tierlist.json").tank.status,"pending");
+  rmSync(".build/main",{recursive:true});
+  rmSync(join(root,"pull-request.json"));
+  write(path,ready);
+  advance(()=>{throw Error("missing canonical leader");});
+  assert.match(read(path).failed[0],/tank-survival.*missing canonical leader/);
+  dispatch(github);
+  assert.equal(dispatches.length,0);
+  write(path,ready);
+  const floor=handoff("tank-survival");
+  const survival=stagePlan(context).tasks;
+  assert.equal(survival.length,tanks.reduce((n,s)=>n+s.builds.length,0));
+  const {run:runTarget}=await import("./dps-target.mjs?fixture");
+  const target=survival[0];
+  const reportsDir=join(root,"reports");
+  mkdirSync(join(root,"state"),{recursive:true});
+  Object.assign(process.env,{TASK:JSON.stringify(target),PUBLISHED_BASELINE:context.published_baseline,
+    PUBLISH:"true",AS_OF:context.as_of,SEGMENT_STARTED_MS:String(Date.now())});
+  let calls=0;
+  function simulate(binary,args) {
+    assert.ok(binary.endsWith("bis"));
+    const job=JSON.parse(args[1]);
+    assert.equal(job.DPSRun,join(".build","acceptance","dependency"));
+    assert.deepEqual(job.dependency,floor);
+    assert.equal(args.at(-1),context.as_of);
+    write(join(reportsDir,"output","result.json"),{build:job.build});
+    calls++;
+    return {status:0};
+  }
+  runTarget(simulate);
+  runTarget(simulate);
+  assert.equal(calls,1);
+  writeFileSync(join(reportsDir,"output","done"),"stale dependency");
+  runTarget(simulate);
+  assert.equal(calls,2);
+  for (const task of survival) {assert.deepEqual(task.dependency,floor);measure(task);}
+  assert.equal(finishRun().status,"complete");
+  const ceiling=handoff("tank-threat");
+  const threat=stagePlan(context).tasks;
+  for (const [i,task] of threat.entries()) measure(task,i===0?"incomplete":"complete");
+  assert.equal(finishRun().status,"incomplete");
+  resume();
+  assert.deepEqual(context.dependency,ceiling);
+  for (const change of [{pin:"different"},{published_baseline:""},{dependency:null}]) {
+    assert.throws(()=>stagePlan({...context,...change}));
+  }
+  for (const task of stagePlan(context).tasks) {
+    const original=threat.find(t=>taskID(t)===taskID(task));
+    assert.equal(completionIdentity(task,context.published_baseline,null),completionIdentity(original,"original-main",null));
+    measure(task,"complete",taskID(task)!==taskID(threat[0]));
+  }
+  const report=finishRun();
+  assert.equal(report.status,"complete");
+  assert.equal(nextTankPhase(report),undefined);
+  assert.equal(report.runner_seconds,searches+report.handoff_seconds);
+  assert.equal(Object.values(report.duration_runner_seconds).reduce((a,b)=>a+b),2*dps.length);
+  assert.equal(report.continuation,3);
+  assert.equal(dispatches.length,3);
+  rmSync(".build/acceptance/dependency",{recursive:true,force:true});
+  assert.ok(!existsSync(join(root,"pull-request.json")));
+  assemble(undefined,bis,github);
+  assert.equal(compositions.filter(c=>c==="tank-survival").length,tanks.length);
+  assert.equal(compositions.filter(c=>c==="tank-threat").length,tanks.length);
+  assert.equal(read(join(root,"pull-request.json")).draft,false);
+  for (const {spec} of tanks) for (const kind of ["tank-survival","tank-threat"]) {
+    const path=join("specs",spec,kind+".json");
+    assert.deepEqual(read(join(".build/main/results",path)),read(join(fixture,path)));
+  }
+  rmSync(join(root,"pull-request.json"));
+  // Failed prerequisite and audit never produce a publishable report or dispatch.
+  write(join(artifacts.get(ceiling.name),"frozen.json"),{changed:true});
+  assert.throws(()=>restoreDependency(ceiling,context,join(dir,"changed"),github),/Changed dependency/);
+  assert.throws(()=>restoreDependency(ceiling,{...context,published_baseline:"new-main"},join(dir,"new-main"),github),/Incompatible/);
+  assert.throws(()=>restoreDependency(floor,context,join(dir,"wrong"),github),/Incompatible/);
+  assert.throws(()=>verifyTankAudit(taskID(threat[0]),[{name:"local optimum",passed:false,numbers:{gain:2,margin:1}}]),/Tank prerequisite failed/);
+  rmSync(join(root,"measurements"),{recursive:true});
+  for (const task of stagePlan(context).tasks) measure(task,"failure");
+  const failed=finishRun();
+  assert.equal(failed.status,"failure");
+  assert.ok(failed.failed.includes(threat[0].spec));
+  assert.equal(nextTankPhase(failed),undefined);
+  dispatch(github);
+  assert.equal(dispatches.length,3);
+  assert.ok(!existsSync(join(root,"pull-request.json")));
+});
