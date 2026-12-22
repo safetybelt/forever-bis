@@ -1477,6 +1477,7 @@ test("provisional audit uses the searched race measurement and item acquisition 
   pick("source", "quest");
   const row = document.querySelector("#audit-109");
   assert.ok(!row.hidden);
+  assert.ok(panel("Waist").querySelector("[data-empty]").hidden);
   const fields = Array.from(row.children, (td) => td.textContent);
   assert.deepEqual(fields.slice(4), ["1053.33 ± 2.06", "2100", "", "", ""]);
   assert.ok(

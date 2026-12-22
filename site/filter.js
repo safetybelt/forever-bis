@@ -286,7 +286,7 @@ function setupGear() {
         ? count + " ordinary + " + audited + " audited"
         : count;
       const empty = panel.querySelector("[data-empty]");
-      empty.hidden = count > 0;
+      empty.hidden = count > 0 || audited > 0;
       empty.textContent = sourcesOn.length
         ? "No option from the selected sources in this slot"
         : "Pick at least one source";
