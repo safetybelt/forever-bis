@@ -507,6 +507,7 @@ export function finish(github = gh) {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
     phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
+    compare_previous:context.compare_previous, previous_comparisons:previous?.previous_comparisons,
     publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
     reference:context.reference, comparison_reference: context.reference || null, parallel:context.parallel, mode: context.mode, pending, failed, spec: context.spec, build: context.build, minutes: context.minutes, continuation: context.continuation,
     status: failed.length ? "failure" : pending.length ? "incomplete" : "complete",
@@ -520,7 +521,9 @@ export function finish(github = gh) {
   }
   if (context.publish && !pending.length && !failed.length) verifyTargetCoverage(new Map(segments.filter(s=>s.winner).map(s=>[s.winner.id,s.winner])));
   if (!context.publish && context.parallel) gapReport(segments,context,!pending.length && !failed.length);
-  output("advance", String(!!nextTankPhase(json(join(root,"run.json")))));
+  const report=json(join(root,"run.json"));
+  // A DPS-only pin change also needs its historical sims in the frozen report.
+  output("prepare", String(!!nextTankPhase(report) || report.status==="complete" && !report.phase && report.compare_previous===true));
   output("failed", String(failed.length > 0));
   output("next", continuation(!pending.length,context.phase_continuations ?? context.continuation,context.mode === "exhaustive" ? settings.resume.exhaustive_max_continuations : settings.resume.max_continuations));
 }

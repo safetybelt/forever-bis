@@ -48,7 +48,7 @@ function baseline(context) {
       changes = git("diff","--name-only","--no-renames",published.commit,context.revision,"--","config/").split("\n").filter(Boolean);
     } catch (err) { throw Error("Cannot compare the published settings. Dispatch the subset from main, or dispatch all specs.",{cause:err}); }
   }
-  return {published, sourceRuns:publishedInputs(context.specs,available,published,pin,changes)};
+  return {published, changedPin:!!published && published.upstream_commit!==pin, sourceRuns:publishedInputs(context.specs,available,published,pin,changes)};
 }
 
 export function measurements(report) {
@@ -76,8 +76,6 @@ export function targetChecks(path,id) {
 
 export function verifyTankAudit(id,rows) {
   if (!rows.some(c=>c.name==="local optimum" && !c.skipped)) throw Error("Missing local optimum for "+id);
-  const failure=rows.find(c=>!c.passed);
-  if (failure) throw Error("Tank prerequisite failed: "+failureLine({...failure,id}));
 }
 
 function winners(report,github,kind) {
@@ -116,11 +114,10 @@ const bisCommand = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
-  const {published,sourceRuns} = baseline(report);
+  const {published,sourceRuns,changedPin} = baseline(report);
   const {directory,checks} = winners(report,github,phaseOutput ? report.phase : undefined);
   const composed = join(root,"lists");
   const previous = {};
-  const changedPin = published && published.upstream_commit !== report.pin;
   const selected = scenarios().filter(s=>report.specs.includes(s.spec));
   const dps = selected.filter(s=>s.role==="dps").map(s=>s.spec);
   const tanks = selected.filter(s=>s.role==="tank").map(s=>s.spec);
@@ -141,11 +138,23 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
     return;
   }
-  const audits=dps.map(spec=>json(join(directory,spec+"-audit","audit.json")));
+  const audits=dps.map(spec=>{
+    const audit=json(join(directory,spec+"-audit","audit.json"));
+    if (audit.spec!==spec || !Array.isArray(audit.entries) ||
+        audit.entries.some(row=>typeof row.miss!=="boolean")) throw Error("Invalid search audit for "+spec);
+    return audit;
+  });
+  // Historical comparisons run during timed preparation. Final assembly reuses
+  // their report rows, including skips and failed checks, on every retry.
   for (const spec of dps) {
-    bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin ? ["-previous",output] : []));
+    bis("-compose",spec,"-targets",directory,"-output",composed,...(changedPin && phaseOutput ? ["-previous",output] : []));
     if (changedPin) {
-      previous[spec] = json(join(composed,"specs",spec,"previous.json"));
+      const rows = phaseOutput ? json(join(composed,"specs",spec,"previous.json")) : report.previous_comparisons?.[spec];
+      if (!Array.isArray(rows) || !rows.length || rows.some(row=>!row.source ||
+          (!row.skipped && (typeof row.check?.passed!=="boolean" || !row.check.numbers)))) {
+        throw Error("Missing or invalid previous-BiS comparisons for "+spec);
+      }
+      previous[spec] = rows;
       for (const row of previous[spec]) if (row.check) checks.push({...row.check,id:spec+" / "+row.source});
     }
   }
@@ -157,16 +166,14 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   save(metadata,meta);
   const carried = Object.keys(sourceRuns).map(spec=>join(output,"specs",spec));
   if (phaseOutput) {
-    const failed = checks.find(c=>!c.passed);
-    if (failed) throw Error("DPS prerequisite failed: "+failureLine(failed));
-    for (const audit of audits) if (audit.entries?.some(e=>e.miss)) throw Error("DPS search audit failed for "+audit.spec);
+    if (!tanks.length) return previous;
     const interim = join(root,"canonical");
     bis("-assemble",metadata,"-output",interim,...(dps.length?[composed]:[]),...carried);
     bis("-tank-survival-floor",interim);
     const leader = json(join(interim,"tierlist.json")).dps.entries[0].spec;
     mkdirSync(join(phaseOutput,"specs",leader),{recursive:true});
     for (const file of ["run.json","tierlist.json",join("specs",leader,"dps.json")]) cpSync(join(interim,file),join(phaseOutput,file));
-    return;
+    return previous;
   }
   for (const spec of tanks) {
     for (const kind of ["tank-survival","tank-threat"]) {
@@ -207,25 +214,31 @@ export function advance(compose=assemble) {
   const path=join(root,"run.json");
   const report=json(path);
   const next=nextTankPhase(report);
-  if (!next) throw Error("No tank handoff due");
+  if (!next && !(report.publish && report.status==="complete" && !report.phase && report.compare_previous)) throw Error("No publish preparation due");
   const dir=join(root,"handoff");
   mkdirSync(dir,{recursive:true});
   try {
-    compose(dir);
+    const previous=compose(dir);
+    if (previous) report.previous_comparisons=previous;
   } catch (error) {
-    const message="Failed prerequisite for "+next.phase+": "+error.message;
+    const message="Failed prerequisite for "+(next?.phase ?? "DPS publish")+": "+error.message;
     save(path,{...report,status:"failure",failed:[...report.failed,message]});
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+"\n");
     appendFileSync(process.env.GITHUB_OUTPUT,"failed=true\n");
     return;
   }
-  const name="dependency-"+report.run_id+"-"+next.phase+"-"+process.env.GITHUB_RUN_ATTEMPT;
-  const dependency={phase:next.phase,run:report.workflow_run,name,logical:report.run_id,revision:report.revision,
-    pin:report.pin,baseline:report.published_baseline,as_of:report.as_of,digest:dependencyDigest(dir)};
   const seconds=(Date.now()-started)/1000;
-  save(path,{...report,...next,advanced:true,dependency,status:"incomplete",handoff_seconds:report.handoff_seconds+seconds,
-    runner_seconds:report.runner_seconds+seconds,wall_seconds:report.wall_seconds+seconds});
-  appendFileSync(process.env.GITHUB_OUTPUT,"name="+name+"\n");
+  report.handoff_seconds+=seconds;
+  report.runner_seconds+=seconds;
+  report.wall_seconds+=seconds;
+  if (next) {
+    const name="dependency-"+report.run_id+"-"+next.phase+"-"+process.env.GITHUB_RUN_ATTEMPT;
+    const dependency={phase:next.phase,run:report.workflow_run,name,logical:report.run_id,revision:report.revision,
+      pin:report.pin,baseline:report.published_baseline,as_of:report.as_of,digest:dependencyDigest(dir)};
+    Object.assign(report,next,{advanced:true,dependency,status:"incomplete"});
+    appendFileSync(process.env.GITHUB_OUTPUT,"name="+name+"\n");
+  }
+  save(path,report);
 }
 
 function failureLine(c) {
@@ -316,7 +329,7 @@ export function openResultsPR(pr, gitCommand = git, github = gh, summary = line 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if (process.argv[2]==="plan") {
     const context=JSON.parse(process.env.RUN_CONTEXT);
-    if (context.publish) baseline(context);
+    if (context.publish) context.compare_previous=baseline(context).changedPin;
     const sha=git("rev-parse","HEAD");
     if (context.published_baseline && context.published_baseline!==sha) throw Error("Published baseline checkout differs from the original plan");
     appendFileSync(process.env.GITHUB_OUTPUT,"context="+JSON.stringify({...context,published_baseline:sha})+"\n");

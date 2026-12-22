@@ -27,7 +27,7 @@ test("DPS-only completes with tanks pending; tank-only starts from the carried r
   assert.deepEqual(nextTankPhase(subset),{phase:"tank-survival",pending:subset.specs});
 });
 
-test("all-spec handoffs freeze inputs and resume interrupted threat targets without charging completed work again",async t=>{
+for (const changedPin of [false,true]) test("all-spec continuation and publish retry "+(changedPin?"with a pin change and review findings":"with clean results"),async t=>{
   const cwd=process.cwd(), env={...process.env};
   const dir=mkdtempSync(join(tmpdir(),"tank-handoff-"));
   t.after(()=>{
@@ -38,13 +38,20 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   });
   for (const file of ["config","go.mod"]) cpSync(file,join(dir,file),{recursive:true});
   process.chdir(dir);
-  const {finish,dispatch,resumeContext}=await import("./dps-segment.mjs?fixture");
-  const {advance,assemble,openResultsPR}=await import("./dps-publish.mjs?fixture");
+  const {finish,dispatch,resumeContext}=await import("./dps-segment.mjs?fixture"+changedPin);
+  const {advance,assemble,openResultsPR}=await import("./dps-publish.mjs?fixture"+changedPin);
   const root=".build/acceptance";
   const path=join(root,"run.json");
   Object.assign(process.env,{GITHUB_OUTPUT:join(dir,"output"),GITHUB_STEP_SUMMARY:join(dir,"summary"),GITHUB_RUN_ATTEMPT:"1",DISPATCH_REF:"fixture"});
   let run=100,context={publish:true,logical:"100",revision:"frozen",parallel:true,continuation:0,specs,as_of:"2026-12-21T00:00:00Z",published_baseline:"original-main"};
   let searches=0;
+  const compared=[];
+  const nonleader=dps.find(spec=>spec!==read(join(cwd,"site/fixtures/dps-only/tierlist.json")).dps.entries[0].spec);
+  function oldBaseline() {
+    if (changedPin) write(".build/main/results/run.json",{...read(join(cwd,"site/fixtures/dps-only/run.json")),upstream_commit:"old-pin"});
+  }
+  context.compare_previous=changedPin;
+  oldBaseline();
   const reports=new Map(), artifacts=new Map(), dispatches=[], compositions=[];
   // The Go composers have simulator-backed deterministic fixtures. Substitute their
   // saved list outputs here to exercise the publisher's real arguments and file tree.
@@ -55,6 +62,13 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
     if (command==="-compose") {
       const type=args.includes("-survival-run")?"tank-threat":args.includes("-dps-run")?"tank-survival":"dps";
       const path=join("specs",value,type+".json");
+      if (args.includes("-previous")) {
+        compared.push(value);
+        write(join(out,"specs",value,"previous.json"),[
+          {source:"historical fixture",slots:[],winner:100,check:{name:"previous BiS",subject:"historical fixture",passed:true,numbers:{reference_dps:95}}},
+          {source:"second fixture",slots:[],winner:100,skipped:"unavailable item"}
+        ]);
+      }
       if (type==="tank-threat") assert.ok(existsSync(join(option("-survival-run"),"specs",value,"tank-threat-input.json")));
       if (type==="tank-survival") {
         assert.ok(read(join(option("-dps-run"),"tierlist.json")).dps.entries.length);
@@ -87,10 +101,17 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
     else if (args[4].startsWith("winner-")) {
       mkdirSync(dest,{recursive:true});
       if (args[4].endsWith("-races")) cpSync(artifacts.get(args[4]),dest,{recursive:true});
-      else if (args[4].endsWith("-audit")) write(join(dest,"audit.json"),{entries:[]});
+      else if (args[4].endsWith("-audit")) {
+        const spec=args[4].slice("winner-100-".length,-"-audit".length);
+        const entries=changedPin && spec===nonleader ? [{build:"canonical",slot:"head",item:{id:7},miss:true}] : [];
+        write(join(dest,"audit.json"),{spec,entries});
+      }
       else {
         write(join(dest,"result.json"),{id:args[4]});
-        write(join(dest,"checks.json"),[{name:"local optimum",passed:true,numbers:{gain:0}}]);
+        const failedTank=changedPin && args[4].endsWith("-tank-survival");
+        const checks=[{name:"local optimum",subject:"head",passed:!failedTank,numbers:{gain:failedTank?2:0}}];
+        if (changedPin && args[4].endsWith("-build")) checks.push({name:"beat the preset",subject:"canonical",passed:false,numbers:{gain:-2}});
+        write(join(dest,"checks.json"),checks);
         writeFileSync(join(dest,"done"),args[4]);
       }
     } else cpSync(artifacts.get(args[4]),dest,{recursive:true});
@@ -179,12 +200,23 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   }
   assert.equal(finishRun().status,"complete");
   const ready=read(path);
-  write(path,{...ready,specs:dps});
+  context.specs=dps;
+  finishRun();
+  assert.equal(readFileSync(process.env.GITHUB_OUTPUT,"utf8").match(/prepare=(true|false)/g).at(-1),"prepare="+changedPin);
+  context.specs=specs;
+  if (changedPin) {
+    advance(dir=>assemble(dir,bis,github));
+    assert.deepEqual(compared,dps);
+    assert.equal(read(path).status,"complete");
+  }
   assemble(undefined,bis,github);
   const dpsOnly=read(".build/main/results/run.json");
   for (const tank of tanks) assert.equal(dpsOnly.specs[tank.spec].status,"pending");
   assert.equal(read(".build/main/results/tierlist.json").tank.status,"pending");
+  assert.deepEqual(compared,changedPin?dps:[]);
+  compared.length=0;
   rmSync(".build/main",{recursive:true});
+  oldBaseline();
   rmSync(join(root,"pull-request.json"));
   write(path,ready);
   advance(()=>{throw Error("missing canonical leader");});
@@ -193,9 +225,10 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   assert.equal(dispatches.length,0);
   write(path,ready);
   const floor=handoff("tank-survival");
+  assert.deepEqual(compared,changedPin?dps:[]);
   const survival=stagePlan(context).tasks;
   assert.equal(survival.length,tanks.reduce((n,s)=>n+s.builds.length,0));
-  const {run:runTarget}=await import("./dps-target.mjs?fixture");
+  const {run:runTarget}=await import("./dps-target.mjs?fixture"+changedPin);
   const target=survival[0];
   const reportsDir=join(root,"reports");
   mkdirSync(join(root,"state"),{recursive:true});
@@ -254,10 +287,19 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   git("config","user.email","fixture@example.com");
   git("config","user.name","Fixture");
   git("config","core.hooksPath",join(dir,"no-hooks"));
+  git("add",".");
   git("commit","--allow-empty","-m","baseline");
   const base=git("rev-parse","HEAD");
   git("remote","add","origin",remote);
   let pushes=0,opens=0;
+  if (changedPin) {
+    const incomplete={...report.previous_comparisons};
+    delete incomplete[nonleader];
+    write(path,{...report,previous_comparisons:incomplete});
+    assert.throws(()=>assemble(undefined,bis,github),/Missing or invalid previous-BiS comparisons/);
+    assert.deepEqual(compared,dps);
+    write(path,report);
+  }
   function publish() {
     git("switch","--detach",base);
     assemble(undefined,bis,github);
@@ -279,7 +321,18 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   assert.match(body,/\| mage .* DPS \|/);
   assert.equal(compositions.filter(c=>c==="tank-survival").length,tanks.length);
   assert.equal(compositions.filter(c=>c==="tank-threat").length,tanks.length);
-  assert.equal(read(join(root,"pull-request.json")).draft,false);
+  assert.equal(read(join(root,"pull-request.json")).draft,changedPin);
+  assert.deepEqual(compared,changedPin?dps:[]);
+  if (changedPin) {
+    const archive=join(main,"results","runs",report.run_id);
+    assert.equal(read(join(archive,"audit.json")).find(a=>a.spec===nonleader).entries[0].miss,true);
+    const failedChecks=readFileSync(join(archive,"failed-checks.md"),"utf8");
+    assert.match(failedChecks,/beat the preset/);
+    assert.match(failedChecks,/tank-survival .*local optimum/);
+    assert.match(body,/historical fixture.*95\.00/);
+    assert.match(body,/second fixture.*unavailable item/);
+    assert.match(body,/Search audit misses/);
+  }
   for (const {spec} of tanks) for (const kind of ["tank-survival","tank-threat"]) {
     const path=join("specs",spec,kind+".json");
     assert.deepEqual(read(join(".build/main/results",path)),read(join(fixture,path)));
@@ -290,7 +343,7 @@ test("all-spec handoffs freeze inputs and resume interrupted threat targets with
   assert.throws(()=>restoreDependency(ceiling,{...context,phase:"tank-threat"},join(dir,"changed"),github),/Changed dependency/);
   assert.throws(()=>restoreDependency(ceiling,{...context,published_baseline:"new-main"},join(dir,"new-main"),github),/Incompatible/);
   assert.throws(()=>restoreDependency(floor,context,join(dir,"wrong"),github),/Incompatible/);
-  assert.throws(()=>verifyTankAudit(taskID(threat[0]),[{name:"local optimum",passed:false,numbers:{gain:2,margin:1}}]),/Tank prerequisite failed/);
+  assert.throws(()=>verifyTankAudit(taskID(threat[0]),[]),/Missing local optimum/);
   rmSync(join(root,"measurements"),{recursive:true});
   for (const task of stagePlan(context).tasks) measure(task,"failure");
   const failed=finishRun();

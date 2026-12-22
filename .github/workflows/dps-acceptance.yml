@@ -236,13 +236,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/dps-segment.mjs finish
       - uses: actions/checkout@v4
-        if: steps.report.outputs.advance == 'true'
+        if: steps.report.outputs.prepare == 'true'
         with: {ref: "${{ fromJSON(env.RUN_CONTEXT).published_baseline }}", path: .build/main, fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-go@v5
-        if: steps.report.outputs.advance == 'true'
+        if: steps.report.outputs.prepare == 'true'
         with: {go-version-file: go.mod}
       - id: advance
-        if: steps.report.outputs.advance == 'true'
+        if: steps.report.outputs.prepare == 'true'
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           make prepare
