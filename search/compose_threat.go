@@ -69,6 +69,7 @@ func composeTankBuilds(s config.Scenario, targets, kind string, limits TankConst
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
+		report.WeaponPartners = report.WeaponPartners.verified(s, b, report.Best, kind)
 		reports[i] = report
 		if objective.estimate(report.Best).Mean > objective.estimate(reports[winner].Best).Mean {
 			winner = i
@@ -83,7 +84,7 @@ func composeTankBuilds(s config.Scenario, targets, kind string, limits TankConst
 		bindEvidence(&row.Best)
 		row.Change = objective.change(row.Best, result.Best)
 		if i != winner {
-			row.BuildComparison = &BuildComparison{Ties: report.Ties, AlternativeSlots: map[string]AlternativeSlot{}, Races: []RaceResult{}}
+			row.BuildComparison = &BuildComparison{WeaponPartners: report.WeaponPartners, Ties: report.Ties, AlternativeSlots: map[string]AlternativeSlot{}, Races: []RaceResult{}}
 		}
 	}
 	return result, nil
@@ -91,11 +92,12 @@ func composeTankBuilds(s config.Scenario, targets, kind string, limits TankConst
 
 func readTankBuild(s config.Scenario, b config.TalentBuild, dir string, objective tankSearch, simulator SurvivalSimulator) (BuildSearch, error) {
 	var artifact struct {
-		Simulator SurvivalSimulator
-		Build     string
-		Race      string
-		Best      measuredTankSet   `json:"best"`
-		Ties      []measuredTankSet `json:"ties"`
+		WeaponPartners *WeaponPartners `json:"weapon_partners"`
+		Simulator      SurvivalSimulator
+		Build          string
+		Race           string
+		Best           measuredTankSet   `json:"best"`
+		Ties           []measuredTankSet `json:"ties"`
 	}
 	var report BuildSearch
 	if err := readTarget(dir, "result.json", &artifact); err != nil {
@@ -122,7 +124,7 @@ func readTankBuild(s config.Scenario, b config.TalentBuild, dir string, objectiv
 		}
 		return nil
 	}
-	report = BuildSearch{Build: b.ID, Race: artifact.Race, Best: artifact.Best.Set}
+	report = BuildSearch{Build: b.ID, Race: artifact.Race, Best: artifact.Best.Set, WeaponPartners: artifact.WeaponPartners}
 	if err := check(report.Best, ""); err != nil {
 		return report, err
 	}

@@ -28,7 +28,8 @@ type ThreatFloor struct {
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
-	simulator SurvivalSimulator
+	disableWeaponCapture bool
+	simulator            SurvivalSimulator
 	// SurvivalRun is the composition output containing specs/<spec>/tank-threat-input.json.
 	SurvivalRun   string       `json:",omitempty"`
 	DPSRun        string       `json:",omitempty"`
@@ -229,7 +230,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 				return err
 			}
 		}
-		run, err = searchBuildWithPrior(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch, prior)
+		run, err = searchBuildWithPrior(s, b, s.DefaultRace, all, c.Pruning, c.Ranking, sims, fullGearSearch, prior, !task.disableWeaponCapture)
 	} else {
 		data, err := os.ReadFile(filepath.Join(dir, "input", "snapshot.json"))
 		if err != nil {

@@ -113,11 +113,7 @@ func MeasureDPS(scenario string, settings *Settings, gear *EquipmentSpec, iterat
 }
 
 func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64, paired bool) (DPSMeasurement, error) {
-	request := loadoutRequest(settings, gear, iterations)
-	request.SimOptions.SaveAllValues = paired
-	if targetErrorPct > 0 {
-		request.SimOptions.Precision = &proto.SimPrecision{Metric: metric, TargetErrorPct: targetErrorPct}
-	}
+	request := finalLoadoutRequest(settings, gear, metric, iterations, targetErrorPct, paired)
 	result := RaidSim(scenario, request)
 	if failure := result.GetError(); failure != nil {
 		return DPSMeasurement{}, fmt.Errorf("raid sim: %s", failure.GetMessage())
@@ -136,6 +132,22 @@ func simulateLoadout(scenario string, settings *Settings, gear *EquipmentSpec, m
 		DPS: estimate(raid.GetDps()), TPS: estimate(unit.GetThreat()), TMI: estimate(unit.GetTmi()),
 		ChanceOfDeath: unit.GetChanceOfDeath(), SecondsOOM: unit.GetSecondsOomAvg(),
 	}}, nil
+}
+
+// FinalRequest reconstructs the seeded request behind an ordinary final measurement.
+func FinalRequest(scenario string, settings *Settings, metric RankMetric, iterations int32, targetErrorPct float64, paired bool) *RaidSimRequest {
+	request := finalLoadoutRequest(settings, settings.Player.Equipment, metric, iterations, targetErrorPct, paired)
+	request.SimOptions = seededOptions(scenario, request.SimOptions)
+	return request
+}
+
+func finalLoadoutRequest(settings *Settings, gear *EquipmentSpec, metric RankMetric, iterations int32, targetErrorPct float64, paired bool) *RaidSimRequest {
+	request := loadoutRequest(settings, gear, iterations)
+	request.SimOptions.SaveAllValues = paired
+	if targetErrorPct > 0 {
+		request.SimOptions.Precision = &proto.SimPrecision{Metric: metric, TargetErrorPct: targetErrorPct}
+	}
+	return request
 }
 
 func loadoutRequest(settings *Settings, gear *EquipmentSpec, iterations int32) *RaidSimRequest {

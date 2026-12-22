@@ -715,6 +715,14 @@ func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 	if m.DPS.Samples == 0 {
 		return Metrics{}, fmt.Errorf("%s: objective sim has no samples", e.id)
 	}
+	// Floor probes deliberately bypass the search measurement cache. Their
+	// paired weapon evidence can still be published without making them inputs
+	// to a later search decision.
+	if e.weaponFinals != nil && g[adapter.MainHand].ID != 0 {
+		if _, ok := e.weaponFinals[g]; !ok {
+			e.weaponFinals[g] = weaponFinal{measurement: measurement{pair: pair, metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}}}
+		}
+	}
 	return Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}, nil
 }
 

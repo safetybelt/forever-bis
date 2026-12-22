@@ -14,6 +14,7 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
 	"github.com/safetybelt/forever-bis/pool"
+	pb "google.golang.org/protobuf/proto"
 )
 
 type archivedScorer struct {
@@ -187,6 +188,18 @@ func TestPriorBuildTarget(t *testing.T) {
 				want := old
 				if mode == "promotion" {
 					want = improved
+					if result.WeaponPartners == nil {
+						t.Fatal("missing capture after promotion")
+					}
+					for _, data := range result.WeaponPartners.Contexts {
+						var req adapter.RaidSimRequest
+						if err := pb.Unmarshal(data, &req); err != nil {
+							t.Fatal(err)
+						}
+						if fromProto(req.Raid.Parties[0].Players[0].Equipment)[adapter.Ranged] != improved[adapter.Ranged] {
+							t.Fatal("stale pre-promotion armor")
+						}
+					}
 					if len(snap.AlternativesPasses) < 2 {
 						t.Fatal("alternatives promotion did not regenerate rows")
 					}

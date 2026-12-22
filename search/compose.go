@@ -187,6 +187,7 @@ func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 		if len(snap.Races) == 0 || len(snap.Races) != len(s.EligibleRaces) {
 			return nil, fmt.Errorf("%s/%s: unexpected race comparison size %d", s.Spec, build, len(snap.Races))
 		}
+		report.WeaponPartners = report.WeaponPartners.verified(s, s.Builds[idx], report.Best, "dps")
 		report.StatWeights = snap.StatWeights
 		races[build] = snap.Races
 		reports[build] = report
@@ -207,7 +208,7 @@ func composeCanonical(s config.Scenario, dir string) (*Result, error) {
 			row.ChangeFromBiS = &change
 		}
 		result.Builds[len(result.Builds)-1].BuildComparison = &BuildComparison{
-			Alternatives: report.Alternatives, LongCooldownAlternatives: report.LongCooldownAlternatives, AlternativeSlots: report.AlternativeSlots,
+			WeaponPartners: report.WeaponPartners, Alternatives: report.Alternatives, LongCooldownAlternatives: report.LongCooldownAlternatives, AlternativeSlots: report.AlternativeSlots,
 			Restricted: report.Restricted, Ties: report.Ties, Races: races[b.ID],
 		}
 	}

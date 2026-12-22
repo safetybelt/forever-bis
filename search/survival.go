@@ -74,7 +74,25 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 			}
 			r := rank.SuccessiveHalving{ScenarioID: e.id, Settings: withGear(e.base, candidates[0], pair), Config: cfg}
 			r.Config.Finalists = width
-			rows, err := r.RankWith(gear, s.metric(), constraints, s.measure)
+			simulate := s.measure
+			if qualifying && e.weaponFinals != nil {
+				// RankWith calls simulate only after this exact gear passed Eligible.
+				// Save only ordinary final-precision requests; a provisional interval
+				// crossing the floor is insufficient even in a screen-only ranking.
+				simulate = func(id string, settings *adapter.Settings, equipment *adapter.EquipmentSpec, metric adapter.RankMetric, iterations int32, precision float64) (adapter.RankMetrics, error) {
+					m, err := s.measure(id, settings, equipment, metric, iterations, precision)
+					if err == nil && iterations == e.cfg.MaxIterations && precision > 0 && precision == s.finalPrecision(e.cfg) {
+						g := fromProto(equipment)
+						evidence := s.evidence
+						final := weaponFinal{constraints: &evidence, measurement: measurement{pair: pair, metrics: s.metrics(m, precision)}}
+						if g[adapter.MainHand].ID != 0 && s.weaponEligible(final) {
+							e.weaponFinals[g] = final
+						}
+					}
+					return m, err
+				}
+			}
+			rows, err := r.RankWith(gear, s.metric(), constraints, simulate)
 			if errors.Is(err, rank.ErrNoFeasibleCandidates) {
 				continue
 			}
@@ -130,6 +148,9 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 	if task.Kind == TankThreatTarget {
 		e.policy = s.Policy
 	}
+	if !task.disableWeaponCapture {
+		e.weaponFinals = map[loadout]weaponFinal{}
+	}
 	start, err := all.pruningStart(b.Settings)
 	if err != nil {
 		return err
@@ -160,6 +181,9 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 	check, err := search.auditLocalWinner(&e, best)
 	if err != nil {
 		return fmt.Errorf("%s %s local optimum: %w", task.Kind, e.id, err)
+	}
+	if !task.disableWeaponCapture {
+		result.WeaponPartners = e.captureWeapons(best, task.simulator.UpstreamCommit, s.FightProfileVersion)
 	}
 	if err := saveTarget(dir, "checks.json", []Check{check}); err != nil {
 		return err
@@ -214,6 +238,9 @@ func (s tankSearch) measureFinal(e *engine, g loadout) (bool, error) {
 		return false, err
 	}
 	e.measured[g] = measurement{metrics: metrics, pair: pair}
+	if e.weaponFinals != nil && g[adapter.MainHand].ID != 0 {
+		e.weaponFinals[g] = weaponFinal{measurement: e.measured[g], constraints: &evidence}
+	}
 	return true, nil
 }
 
@@ -229,10 +256,7 @@ func (s tankSearch) observe(e *engine, g loadout, pair professions, keepFailure 
 	if !immune && !keepFailure {
 		return Metrics{}, c, nil
 	}
-	precision := e.cfg.TargetErrorPct
-	if s.metric() == rank.TMI {
-		precision = e.cfg.TMITargetErrorPct
-	}
+	precision := s.finalPrecision(e.cfg)
 	m, err := s.measure(e.id, settings, settings.Player.Equipment, s.metric(), e.cfg.MaxIterations, precision)
 	if err != nil {
 		return Metrics{}, c, err
@@ -248,9 +272,17 @@ func (s tankSearch) observe(e *engine, g loadout, pair professions, keepFailure 
 		miss := m.TMI.Mean - *c.TMIMax
 		c.TMIExcess = &miss
 	}
+	return s.metrics(m, precision), c, nil
+}
+func (s tankSearch) finalPrecision(cfg config.Ranking) float64 {
+	if s.metric() == rank.TMI {
+		return cfg.TMITargetErrorPct
+	}
+	return cfg.TargetErrorPct
+}
+func (s tankSearch) metrics(m adapter.RankMetrics, precision float64) Metrics {
 	objective := s.score(m.TPS, m.TMI)
-	metrics := Metrics{DPS: m.DPS, TPS: m.TPS, TMI: &m.TMI, ChanceOfDeath: &m.ChanceOfDeath, SecondsOOM: m.SecondsOOM, MetPrecision: objective.Error95 <= math.Abs(objective.Mean)*precision/100}
-	return metrics, c, nil
+	return Metrics{DPS: m.DPS, TPS: m.TPS, TMI: &m.TMI, ChanceOfDeath: &m.ChanceOfDeath, SecondsOOM: m.SecondsOOM, MetPrecision: objective.Error95 <= math.Abs(objective.Mean)*precision/100}
 }
 
 func (s tankSearch) confirmSwap(e *engine, start, best loadout) (loadout, error) {
