@@ -2,6 +2,7 @@ package search
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"math"
@@ -60,6 +61,30 @@ type WeaponMeasurement struct {
 	Constraints *TankConstraints `json:"constraints,omitempty"`
 }
 
+// Tank comparisons require measured means and errors, including explicit zeros.
+func (row *WeaponMeasurement) UnmarshalJSON(data []byte) error {
+	type plain WeaponMeasurement
+	var decoded plain
+	var wire struct {
+		*plain
+		Metrics json.RawMessage `json:"metrics"`
+	}
+	wire.plain = &decoded
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	if decoded.Constraints != nil {
+		decoded.Metrics = unreadSurvivalWinner().Best.Metrics
+	}
+	if len(wire.Metrics) > 0 {
+		if err := json.Unmarshal(wire.Metrics, &decoded.Metrics); err != nil {
+			return err
+		}
+	}
+	*row = WeaponMeasurement(decoded)
+	return nil
+}
+
 func (h MeasuredHand) piece() piece {
 	return piece{ItemKey: pool.ItemKey{ID: h.ID, SuffixID: h.Suffix}, enchant: h.Enchant}
 }
@@ -84,6 +109,9 @@ func (s tankSearch) weaponEligible(m weaponFinal) bool {
 	if c == nil || !c.CritImmune || c.TPSShortfall != nil || c.TMIExcess != nil || m.metrics.TMI == nil || m.metrics.ChanceOfDeath == nil || m.metrics.TPS.Samples <= 0 || m.metrics.TMI.Samples <= 0 {
 		return false
 	}
+	if !nonnegative(m.metrics.TPS.Mean) || !nonnegative(m.metrics.TPS.Error95) || !nonnegative(m.metrics.TMI.Mean) || !nonnegative(m.metrics.TMI.Error95) {
+		return false
+	}
 	if floor := s.evidence.TPSMin; floor != nil {
 		return c.TMIMax == nil && c.TPSMin != nil && *c.TPSMin == *floor && c.TPSRule == s.evidence.TPSRule && m.metrics.TPS.Mean >= *floor
 	}
@@ -91,7 +119,7 @@ func (s tankSearch) weaponEligible(m weaponFinal) bool {
 	return ceiling != nil && c.TPSMin == nil && c.TMIMax != nil && *c.TMIMax == *ceiling && c.TMIMarginPct != nil && s.evidence.TMIMarginPct != nil && *c.TMIMarginPct == *s.evidence.TMIMarginPct && m.metrics.TMI.Mean <= *ceiling
 }
 
-func (e *engine) weaponComparison(m, ref weaponFinal) (WeaponComparison, bool) {
+func (e *engine) weaponComparison(m, ref weaponFinal, self bool) (WeaponComparison, bool) {
 	if e.tank == nil {
 		n := min(len(m.metrics.iterations), len(ref.metrics.iterations))
 		if n < 2 || m.metrics.scenario != e.id || ref.metrics.scenario != e.id {
@@ -105,12 +133,19 @@ func (e *engine) weaponComparison(m, ref weaponFinal) (WeaponComparison, bool) {
 		d := pairedDifference(m.metrics.iterations, ref.metrics.iterations)
 		return WeaponComparison{CandidateMean: candidate / float64(n), ReferenceMean: reference / float64(n), Delta: d.gap, Error95: d.margin, Absolute: d.absolute, PairedSamples: n}, true
 	}
-	if !e.tank.weaponEligible(m) || !e.tank.weaponEligible(ref) {
+	return e.tank.weaponComparison(m, ref, self)
+}
+
+func (s tankSearch) weaponComparison(m, ref weaponFinal, self bool) (WeaponComparison, bool) {
+	if !s.weaponEligible(m) || !s.weaponEligible(ref) {
 		return WeaponComparison{}, false
 	}
 	a, b := m.metrics.TPS, ref.metrics.TPS
-	if e.tank.evidence.TPSMin != nil {
+	if s.evidence.TPSMin != nil {
 		a, b = *m.metrics.TMI, *ref.metrics.TMI
+	}
+	if self {
+		return WeaponComparison{CandidateMean: a.Mean, ReferenceMean: b.Mean, Absolute: b.Mean == 0}, true
 	}
 	delta, margin := a.Mean-b.Mean, math.Hypot(a.Error95, b.Error95)
 	if b.Mean == 0 {
@@ -134,13 +169,26 @@ func (e *engine) captureWeapons(winner loadout, pin, profile string) *WeaponPart
 			precision = e.cfg.TMITargetErrorPct
 		}
 	}
+	kept := map[adapter.ItemSlot]map[pool.ItemKey]bool{}
+	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
+		kept[slot] = map[pool.ItemKey]bool{}
+		for _, item := range e.selected.BySlot[slot] {
+			kept[slot][item.Key()] = true
+		}
+	}
+	kept[adapter.OffHand][pool.ItemKey{}] = true // A two-hander or lone main hand.
 	for g, m := range e.weaponFinals {
 		armor := g
 		armor[adapter.MainHand], armor[adapter.OffHand] = winner[adapter.MainHand], winner[adapter.OffHand]
 		if armor != winner || g[adapter.MainHand].ID == 0 || !e.all.legal(g, e.limit) {
 			continue
 		}
-		comparison, ok := e.weaponComparison(m, ref)
+		// A promoted preset or prior can supply the reference even when one of
+		// its hands was pruned. Every alternative uses the final hand pools.
+		if g != winner && (!kept[adapter.MainHand][g[adapter.MainHand].ItemKey] || !kept[adapter.OffHand][g[adapter.OffHand].ItemKey]) {
+			continue
+		}
+		comparison, ok := e.weaponComparison(m, ref, g == winner)
 		if !ok {
 			continue
 		}
@@ -268,9 +316,17 @@ func (out *WeaponPartners) verified(s config.Scenario, b config.TalentBuild, bes
 				delete(out.Records, id)
 				continue
 			}
-		} else if !(tankSearch{evidence: *best.Constraints}).weaponEligible(weaponFinal{measurement: measurement{metrics: row.Metrics}, constraints: row.Constraints}) {
-			delete(out.Records, id)
-			continue
+		} else {
+			tank := tankSearch{evidence: *best.Constraints}
+			candidate := weaponFinal{measurement: measurement{metrics: row.Metrics}, constraints: row.Constraints}
+			baseline := weaponFinal{measurement: measurement{metrics: ref.Metrics}, constraints: ref.Constraints}
+			comparison, ok := tank.weaponComparison(candidate, baseline, id == out.Reference)
+			if !ok {
+				delete(out.Records, id)
+				continue
+			}
+			row.Comparison = comparison
+			out.Records[id] = row
 		}
 		used[row.Context] = true
 	}

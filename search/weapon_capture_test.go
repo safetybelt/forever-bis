@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -115,7 +116,7 @@ func (f *captureFixture) tankOps() tankOps {
 			if g[adapter.MainHand].ID == 22383 && g[adapter.OffHand].ID == 10158 {
 				tps, tmi = 10, 999
 			}
-			return adapter.RankMetrics{DPS: adapter.Estimate{Mean: score, Samples: 2}, TPS: adapter.Estimate{Mean: tps, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Samples: 2}}
+			return adapter.RankMetrics{DPS: adapter.Estimate{Mean: score, Samples: 2}, TPS: adapter.Estimate{Mean: tps, Error95: 0.01, Samples: 2}, TMI: adapter.Estimate{Mean: tmi, Error95: 0.02, Samples: 2}}
 		}), nil
 	}}
 }
@@ -277,6 +278,9 @@ func WeaponCaptureFixture(t *testing.T, publish func(*testing.T, *config.Catalog
 				calls = slices.Clone(f.trace)
 				if final {
 					testMissingWeaponEvidence(t, s, b, report, capture)
+					if capture.Objective != "dps" {
+						checkTankWeaponComparison(t, s, b, report, capture)
+					}
 					publish(t, cfg, s, tc.kind, assembled)
 					if len(f.trace) != len(calls) {
 						t.Fatal("publish issued requests")
@@ -441,5 +445,110 @@ func testMissingWeaponEvidence(t *testing.T, s config.Scenario, b config.TalentB
 	delete(changed.Contexts, changed.Records[changed.Reference].Context)
 	if changed.verified(s, b, report.Best, original.Objective) != nil {
 		t.Fatal("missing overall reference was accepted")
+	}
+}
+
+func checkTankWeaponComparison(t *testing.T, s config.Scenario, b config.TalentBuild, report BuildSearch, c *WeaponPartners) {
+	t.Helper()
+	objective := "tps"
+	estimate := func(m Metrics) adapter.Estimate { return m.TPS }
+	if c.Objective == TankSurvivalTarget {
+		objective = "tmi"
+		estimate = func(m Metrics) adapter.Estimate { return *m.TMI }
+	}
+	ref := c.Records[c.Reference]
+	base := estimate(ref.Metrics)
+	if base.Error95 <= 0 || ref.Comparison.Error95 != 0 || ref.Comparison.Delta != 0 {
+		t.Fatalf("self-comparison %+v, measurement %+v", ref.Comparison, base)
+	}
+	for id, row := range c.Records {
+		a := estimate(row.Metrics)
+		if a.Mean == base.Mean {
+			continue
+		}
+		// Exercise decoding of a genuinely absent comparison on a non-tied row.
+		var wire map[string]any
+		if err := json.Unmarshal(fixtureJSON(row), &wire); err != nil {
+			t.Fatal(err)
+		}
+		delete(wire, "comparison")
+		collection := *c
+		collection.Records = maps.Clone(c.Records)
+		collection.Contexts = maps.Clone(c.Contexts)
+		verify := func() *WeaponPartners {
+			var decoded WeaponMeasurement
+			if err := json.Unmarshal(fixtureJSON(wire), &decoded); err != nil {
+				t.Fatal(err)
+			}
+			collection.Records[id] = decoded
+			return collection.verified(s, b, report.Best, c.Objective)
+		}
+		verified := verify()
+		if verified == nil {
+			t.Fatal("lost reference")
+		}
+		got, ok := verified.Records[id]
+		want := WeaponComparison{CandidateMean: a.Mean, ReferenceMean: base.Mean, Delta: 100 * (a.Mean - base.Mean) / base.Mean, Error95: 100 * math.Hypot(a.Error95, base.Error95) / base.Mean}
+		if !ok || got.Comparison != want {
+			t.Fatalf("restored comparison %+v, want %+v", got.Comparison, want)
+		}
+		// A missing error is different from a measured zero error.
+		delete(wire["metrics"].(map[string]any)[objective].(map[string]any), "Error95")
+		verified = verify()
+		if verified == nil {
+			t.Fatal("incomplete alternative removed reference")
+		}
+		if _, ok := verified.Records[id]; ok {
+			t.Fatal("incomplete tank estimate was indexed")
+		}
+		return
+	}
+	t.Fatal("fixture needs a non-tied tank setup")
+}
+
+func TestWeaponCaptureFinalHandPools(t *testing.T) {
+	main := fixtureWeapon(t, 22383, "MainHand", "Dagger")
+	other := fixtureWeapon(t, 22384, "MainHand", "Dagger")
+	kept := fixtureWeapon(t, 10158, "OffHand", "Shield")
+	kept.SuffixID = 12734
+	dropped := *kept
+	dropped.SuffixID++
+	all := pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {main, other}, adapter.OffHand: {kept, &dropped}}}
+	e := fixtureEngine(t, all, nil)
+	e.id = "fixture"
+	e.cfg.MaxIterations = 2
+	e.weaponFinals = map[loadout]weaponFinal{}
+	var winner loadout
+	for _, mh := range all.BySlot[adapter.MainHand] {
+		for _, oh := range all.BySlot[adapter.OffHand] {
+			var g loadout
+			g[adapter.MainHand] = piece{ItemKey: mh.Key()}
+			g[adapter.OffHand] = piece{ItemKey: oh.Key()}
+			if mh == other && oh == &dropped {
+				winner = g
+			}
+			e.weaponFinals[g] = weaponFinal{measurement: measurement{metrics: Metrics{scenario: e.id, iterations: []float64{100, 100}}}}
+		}
+	}
+	// Round one measured all four pairs on the winning armor. Round two
+	// retains one main hand and one suffix, while the prior remains BiS.
+	e.selected = pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {main}, adapter.OffHand: {kept}}}
+	c := e.captureWeapons(winner, "pin", "profile")
+	if c == nil || len(c.Records) != 2 || c.FinalCounts["pair"] != 2 {
+		t.Fatalf("expected winner and one retained pair, got %+v", c)
+	}
+	for id, r := range c.Records {
+		mh, oh := main.Key(), kept.Key()
+		if id == c.Reference {
+			mh, oh = other.Key(), dropped.Key()
+		}
+		if r.MainHand.piece().ItemKey != mh || r.OffHand.piece().ItemKey != oh {
+			t.Fatalf("wrong hands for %s: %+v", id, r)
+		}
+		for _, ids := range [][]string{c.MainHands[fmt.Sprintf("%d/%d", mh.ID, mh.SuffixID)], c.OffHands[fmt.Sprintf("%d/%d", oh.ID, oh.SuffixID)]} {
+			if !slices.Equal(ids, []string{id}) {
+				t.Fatalf("unexpected partners %v", ids)
+			}
+		}
 	}
 }
