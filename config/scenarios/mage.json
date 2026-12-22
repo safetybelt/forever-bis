@@ -27,6 +27,15 @@
       "purpose": "Compare the Frost Meditation build for mana efficiency.",
       "talents": "2032250100003--053500001121331251",
       "rotation": "apls/frost.apl.json"
+    },
+    {
+      "id": "arcane-fire",
+      "tps_rule": "ranged_130",
+      "name": "Arcane Fire",
+      "purpose": "Maintain Arcane Blast stacks and fill with Scorch to conserve mana.",
+      "talents": "050205203100311531-525000012001-003",
+      "rotation": "apls/arcaneFireFill.apl.json",
+      "preset_gear": "gear_sets/raidArcane.gear.json"
     }
   ],
   "base": {

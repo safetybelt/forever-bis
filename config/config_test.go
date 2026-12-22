@@ -491,8 +491,8 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 			}
 		}
 	}
-	if scenarios != 11 || len(builds) != 29 {
-		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 29", scenarios, len(builds))
+	if scenarios != 11 || len(builds) != 30 {
+		t.Errorf("got %d DPS scenarios and %d builds, want 11 and 30", scenarios, len(builds))
 	}
 	for build, want := range map[string]AggroRule{"hunter/survival-weave": "melee_110", "hunter/marksman": "ranged_130", "hunter/beast-mastery": "ranged_130"} {
 		if got := builds[build].TPSRule; got != want {
@@ -524,6 +524,11 @@ func checkRaidDPSBuilds(t *testing.T, catalog *Catalog, upstream adapter.Presets
 		mainHand, offHand           int32
 		spells                      []int32
 	}{
+		{
+			id: "mage/arcane-fire", talents: "050205203100311531-525000012001-003",
+			rotation: "ui/specs/mage/dps/apls/arcaneFireFill.apl.json", gear: "ui/specs/mage/dps/gear_sets/raidArcane.gear.json",
+			spells: []int32{1239700, 10207}, // Arcane Blast and Scorch
+		},
 		{
 			id: "warlock/affliction-wrack", talents: "25500020135201351-0050203001-05",
 			rotation: wrackBuild, gear: wrackBuild, spells: []int32{wrack},
