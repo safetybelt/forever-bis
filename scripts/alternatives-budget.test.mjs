@@ -20,13 +20,67 @@ function publicationFixture() {
   return {report,jobs,ready:25000,publication:{run_id:"41",upstream_commit:"pin"}};
 }
 
+// Archive the measured execution window and active DPS work for each segment.
+function recordTimings(report,jobs,rows) {
+  const totals=new Map();
+  rows.forEach(([start,end,runner],i)=>{
+    const s=report.segments[i];
+    s.segment_started_ms=start*1000;
+    s.segment_finished_ms=end*1000;
+    s.targets=[{target:s.target_id,runner_seconds:runner}];
+    totals.set(s.target_id,(totals.get(s.target_id) ?? 0)+runner);
+    jobs[i]={...jobs[i],run:s.workflow_run,runner:s.runner,attempt:s.attempt,
+      started:new Date(start*1000).toISOString(),completed:new Date(end*1000).toISOString()};
+  });
+  report.targets=[...totals].map(([target,runner_seconds])=>({target,runner_seconds}));
+  report.duration_runner_seconds={300:rows.reduce((n,row)=>n+row[2],0)};
+}
+
+test("a supplementary audit must reconcile with its observed execution and the DPS runner total",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  const [build,audit]=report.segments;
+  build.segment_finished_ms=audit.segment_started_ms=20000;
+  audit.segment_finished_ms=1030000;
+  build.targets[0].runner_seconds=20;
+  audit.targets[0].runner_seconds=1010;
+  report.duration_runner_seconds={300:1030};
+  jobs[0].completed=jobs[1].started=new Date(20000).toISOString();
+  jobs[1].completed=new Date(1030000).toISOString();
+  const replay=archivedReplay(report,jobs,1030000);
+  delete replay.lower_bound;
+  replay.on[1].dps=true;
+  replay.off=structuredClone(replay.on);
+  replay.off[1].overhead=20;
+  const evaluate=()=>alternativesBudget(report,publication,jobs,1030000,replay);
+  const full=evaluate();
+  assert.equal(full.additional_runner_seconds,990);
+  assert.equal(full.additional_elapsed_seconds,990);
+  assert.equal(full.runner,"miss");
+  assert.equal(full.elapsed,"miss");
+  replay.on[1].overhead=20;
+  const shortened=evaluate();
+  assert.equal(shortened.runner,"inconclusive");
+  assert.equal(shortened.elapsed,"inconclusive");
+  assert.match(shortened.missing.join(" "),/hunter-audit/);
+  // Preserve the wall interval while undercounting active runner work.
+  replay.on[1].elapsed_only_seconds=990;
+  assert.match(evaluate().missing.join(" "),/archived runner seconds.*hunter-audit/);
+  replay.on[1].elapsed_only_seconds=0;
+  replay.on[1].overhead=1010;
+  replay.on[1].wait=5;
+  assert.match(evaluate().missing.join(" "),/segment interval.*hunter-audit/);
+  replay.on[1].wait=0;
+  report.duration_runner_seconds={300:1040};
+  assert.match(evaluate().missing.join(" "),/archived logical DPS runner seconds/);
+});
+
 test("a submitted segment must account for each journaled call at its observed duration",()=>{
   const {report,jobs,publication}=publicationFixture();
   const segment=report.segments[0], target=segment.target_id;
   report.segments=[segment];
   report.targets=segment.targets=[{target,runner_seconds:1010}];
   report.duration_runner_seconds={300:1010};
-  segment.segment_finished_ms=1012000;
+  segment.segment_finished_ms=1010000;
   jobs[0].completed=new Date(segment.segment_finished_ms).toISOString();
   const evidence=segment.alternatives_evidence;
   Object.assign(evidence,{on_seconds:1010,on:[["shared",20,false,"42","shared-1"],
@@ -62,6 +116,7 @@ test("repeated cache lookups cannot stand in for a timed execution of the same r
   const {report,jobs,publication,ready}=publicationFixture();
   const build=report.segments[0];
   build.alternatives_evidence.on.push(["shared",0.2,true,"42","execution-1"],["shared",0.3,true,"42","execution-1"]);
+  recordTimings(report,jobs,[[0,12,11],[12,24,1]]);
   const replay=archivedReplay(report,jobs,ready);
   delete replay.lower_bound;
   const attempts=replay.on[0].attempts;
@@ -92,7 +147,7 @@ test("a branch-specific bonus requires its recorded parent and measured scheduli
   report.segments[1].target_id=child;
   report.segments[1].task={kind:"bonus",input:"hunter-build"};
   report.segments[0].winner={required:[child]};
-  report.targets[1]={target:child};
+  recordTimings(report,jobs,[[0,12,10],[12,24,1]]);
   const replay=archivedReplay(report,jobs,ready);
   delete replay.lower_bound;
   replay.off.pop();
@@ -109,10 +164,11 @@ test("a branch-specific bonus requires its recorded parent and measured scheduli
 });
 
 test("policy-off winner alone schedules its saved set-bonus target",()=>{
-  const {report,jobs,publication,ready}=publicationFixture();
+  const {report,jobs,publication}=publicationFixture(), ready=110000;
   const build="hunter-build", child=taskID({kind:"bonus",input:build,bonus:"Old set"});
   report.segments[0].winner={id:build,spec:"hunter",required:[],policy_off_bonus_targets:[child]};
   report.segments[0].alternatives_evidence.dependencies_changed=true;
+  recordTimings(report,jobs,[[0,100,100],[100,110,10]]);
   const job=(id,dependencies,seconds)=>({id,dependencies,attempts:[],overhead:seconds,wait:0,dps:true});
   const on=[job(build,[],90),job("hunter-audit",[build],10)];
   on[0].attempts=[{id:"execution-1",seconds:10}];
@@ -141,13 +197,14 @@ test("policy-off winner alone schedules its saved set-bonus target",()=>{
 });
 
 test("omitting the completed policy-on audit continuation cannot erase a 990-second miss",()=>{
-  const {report,jobs,publication,ready}=publicationFixture();
+  const {report,jobs,publication}=publicationFixture(), ready=1025000;
   const audit=report.segments[1];
   audit.status="incomplete";
   const parent={workflow_run:"42",attempt:1,segment:1,target_id:audit.target_id};
   report.segments.push({...audit,workflow_run:"43",segment:2,status:"complete",resumed_from:parent,
     segment_started_ms:24000,segment_finished_ms:1024000});
   jobs.push({...jobs[1],run:"43",started:new Date(24000).toISOString(),completed:new Date(1024000).toISOString()});
+  recordTimings(report,jobs,[[0,10,10],[10,20,10],[20,1020,1000]]);
   const automatic=archivedReplay(report,jobs,1025000);
   assert.deepEqual(automatic.on.filter(j=>j.target===audit.target_id).map(j=>j.execution),
     ["42/1/1/hunter-audit","43/1/2/hunter-audit"]);
@@ -186,7 +243,8 @@ test("assembly reconstructs a publish-ready elapsed bound and identifies absent 
 });
 
 test("missing build-to-audit edges conceal a 950-second critical path increase",()=>{
-  const {report,jobs,publication,ready}=publicationFixture();
+  const {report,jobs,publication}=publicationFixture(), ready=1900000;
+  recordTimings(report,jobs,[[0,950,950],[950,1900,950]]);
   const replay=archivedReplay(report,jobs,ready);
   delete replay.lower_bound;
   for (const branch of ["on","off"]) for (const job of replay[branch]) {
@@ -207,12 +265,13 @@ test("missing build-to-audit edges conceal a 950-second critical path increase",
 });
 
 test("an unsupported dependency between parallel builds cannot inflate the policy-off baseline",()=>{
-  const {report,jobs,publication,ready}=publicationFixture();
+  const {report,jobs,publication}=publicationFixture(), ready=2000000;
   const first="hunter-build", second="hunter-second-build";
   report.targets[1]={target:second};
   report.segments[1]={...structuredClone(report.segments[0]),target_id:second};
   report.segments[1].alternatives_evidence.on[0][4]="execution-2";
   report.segments[1].alternatives_evidence.off[0][3]="execution-2";
+  recordTimings(report,jobs,[[0,2000,2000],[0,1000,1000]]);
   const replay={run:report.run_id,revision:report.revision,pin:report.pin};
   for (const branch of ["on","off"]) {
     replay[branch]=[first,second].map(target=>({target,id:target+"-job",dependencies:[],wait:0,dps:true,
@@ -256,7 +315,7 @@ test("two sequential executions require the exact archived checkpoint handoff",(
   resumed.alternatives_evidence.on=[["other",10,false,"43","execution-2"]];
   resumed.alternatives_evidence.off=[["other",10,"43","execution-2"]];
   report.segments=[{...report.segments[0],...producer,status:"incomplete"},resumed];
-  report.targets=[{target}];
+  recordTimings(report,jobs,[[0,10,10],[10,20,10]]);
   const path=()=>[
     {id:"first",execution:"42/1/1/"+target,target,dependencies:[],wait:0,dps:true,overhead:0,attempts:[{id:"execution-1",seconds:10}]},
     {id:"resume",execution:"43/1/2/"+target,target,dependencies:["first"],wait:0,dps:true,overhead:0,attempts:[{id:"execution-2",seconds:10}]}
@@ -293,6 +352,7 @@ test("a parallel segment starting before divergence cannot credit a later cache 
   report.segments[1].segment_finished_ms=961000;
   jobs[1].completed=new Date(961000).toISOString();
   jobs.push({...jobs[0],runner:other.runner,completed:new Date(960000).toISOString()});
+  recordTimings(report,jobs,[[0,12,10],[960,961,1],[0,960,950]]);
   const evaluate=()=>publishBudget({...report,job_intervals:jobs,wall_seconds:961},publication,null,()=>962000);
   assert.equal(evaluate().elapsed,"pass");
   assert.equal(evaluate().runner,"pass");

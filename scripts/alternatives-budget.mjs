@@ -4,15 +4,16 @@ import {pathToFileURL} from "node:url";
 // A path contains executed attempts and dependencies for one selection policy.
 // The same request may execute on two runners. Only an identical attempt ID
 // is deduplicated. Waiting affects the critical path but consumes no DPS work.
-export function pathTotals(jobs) {
+export function pathTotals(jobs, checkTiming) {
   const complete = new Map(), executions = new Map();
   let runner = 0;
   for (const job of jobs) {
-    if (complete.has(job.id) || !Array.isArray(job.dependencies) || !job.dependencies.every(id => complete.has(id)) ||
+    const elapsedOnly=job.elapsed_only_seconds ?? 0;
+    if (!Number.isFinite(elapsedOnly) || elapsedOnly<0 || !Array.isArray(job.attempts) ||
+        complete.has(job.id) || !Array.isArray(job.dependencies) || !job.dependencies.every(id => complete.has(id)) ||
         !Number.isFinite(job.wait) || job.wait < 0 || !Number.isFinite(job.overhead) || job.overhead < 0)
       return {missing:"dependency or timing for "+job.id};
     let duration = job.overhead;
-    if (job.dps) runner += job.overhead;
     for (const attempt of job.attempts) {
       if (!attempt.id || !Number.isFinite(attempt.seconds) || attempt.seconds < 0)
         return {missing:"execution timing for "+(attempt.id || job.id)};
@@ -22,9 +23,14 @@ export function pathTotals(jobs) {
       }
       executions.set(attempt.id,attempt.seconds);
       duration += attempt.seconds;
-      if (job.dps) runner += attempt.seconds;
     }
-    complete.set(job.id, Math.max(0,...job.dependencies.map(id=>complete.get(id))) + job.wait + duration);
+    const start=Math.max(0,...job.dependencies.map(id=>complete.get(id)))+job.wait;
+    const finish=start+duration+elapsedOnly;
+    const work=job.dps ? duration : 0;
+    const missing=checkTiming?.(job,start,finish,work);
+    if (missing) return {missing};
+    runner+=work;
+    complete.set(job.id,finish);
   }
   return {runner,elapsed:Math.max(0,...complete.values())};
 }
@@ -34,14 +40,18 @@ function bound(low,high,limit) {
   return high<=limit ? "pass" : low>limit ? "miss" : "inconclusive";
 }
 
+function resolveDurations(path,edge) {
+  return path.map(job=>({...job,attempts:Array.isArray(job.attempts) ? job.attempts.map(a=>({...a,
+    seconds:Array.isArray(a.seconds)?a.seconds[edge]:a.seconds})) : undefined}));
+}
+
 export function comparePaths(on,off) {
   // Compatible stage rates can establish intervals for a mixed batch. An
   // absent duration on either branch remains a missing premise.
   const untimed=[...on,...off].find(job=>!Array.isArray(job.attempts));
   if (untimed) return {runner:"inconclusive",elapsed:"inconclusive",missing:"execution timings for "+untimed.id};
-  const resolve=(path,edge)=>path.map(job=>({...job,attempts:job.attempts.map(a=>({...a,
-    seconds:Array.isArray(a.seconds)?a.seconds[edge]:a.seconds}))}));
-  const [a,b,c,d]=[pathTotals(resolve(on,0)),pathTotals(resolve(on,1)),pathTotals(resolve(off,0)),pathTotals(resolve(off,1))];
+  const [a,b,c,d]=[pathTotals(resolveDurations(on,0)),pathTotals(resolveDurations(on,1)),
+    pathTotals(resolveDurations(off,0)),pathTotals(resolveDurations(off,1))];
   const missing=[a,b,c,d].find(p=>p.missing)?.missing || (!(c.runner>0) && "policy-off DPS runner denominator");
   if (missing) return {runner:"inconclusive",elapsed:"inconclusive",missing};
   const runner=[a.runner-d.runner,b.runner-c.runner];
@@ -156,7 +166,49 @@ function conditionalChildren(report) {
   return conditional;
 }
 
-function workloadGap(report, replay) {
+function measuredRunner(segment) {
+  if (!Array.isArray(segment.targets)) return NaN;
+  return segment.targets.reduce((sum,row)=>row.target===segment.target_id &&
+    Number.isFinite(row.runner_seconds) && row.runner_seconds>=0 ? sum+row.runner_seconds : NaN,0);
+}
+
+function isDPSSegment(segment) {
+  return !(segment.task?.kind ?? segment.winner?.kind ?? "").startsWith("tank-") &&
+    !/-tank-(survival|threat)(-races)?$/.test(segment.target_id);
+}
+
+// The clocks have millisecond precision. Allow only floating-point noise
+// from summing seconds, including separate calls within the same segment.
+const sameSeconds=(a,b)=>Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b)<1e-6;
+
+function hasJobInterval(intervals,s) {
+  return intervals.some(j=>String(j.run)===String(s.workflow_run) && j.attempt===s.attempt &&
+    j.runner && j.runner===s.runner && Date.parse(j.started)<=s.segment_started_ms &&
+    Date.parse(j.completed)+1000>=s.segment_finished_ms);
+}
+
+function observedTimingGap(report,replay,jobs,segments,intervals,ready,archivedRunner) {
+  const dispatch=Date.parse(report.dispatch_at);
+  const check=(job,start,finish,runner)=>{
+    const s=segments.get(job.id), id=executionId(s);
+    if (!hasJobInterval(intervals,s)) return "missing completed runner interval for "+id;
+    if (s.segment_finished_ms>ready || !sameSeconds(start,(s.segment_started_ms-dispatch)/1000) ||
+        !sameSeconds(finish,(s.segment_finished_ms-dispatch)/1000))
+      return "on path disagrees with archived segment interval for "+id;
+    if (job.dps!==isDPSSegment(s) || !sameSeconds(runner,job.dps ? measuredRunner(s) : 0))
+      return "on path disagrees with archived runner seconds for "+id;
+  };
+  for (const edge of [0,1]) {
+    const totals=pathTotals(resolveDurations(jobs,edge),check);
+    if (totals.missing) return totals.missing;
+    // Automatic bounds use the full archive total, including separately
+    // reported previous-BiS work outside the target jobs.
+    const extra=replay.lower_bound ? report.previous_comparison_runner_seconds ?? 0 : 0;
+    if (!sameSeconds(totals.runner+extra,archivedRunner)) return "on path disagrees with archived logical DPS runner seconds";
+  }
+}
+
+function workloadGap(report, replay, intervals, ready, archivedRunner) {
   const plan=targetPlan(report);
   const executions=new Map(report.segments.map(s=>[executionId(s),s]));
   const conditional=conditionalChildren(report);
@@ -208,6 +260,7 @@ function workloadGap(report, replay) {
   }
   for (const [target,node] of plan) if (!node.kind && !node.explicit) return "logical prerequisites for "+target;
   const observed=Map.groupBy([...executions.values()],s=>s.target_id);
+  let onSegments;
   for (const [branch,jobs] of Object.entries(paths)) {
     const branchPlan=branch==="off"?offPlan:plan;
     const ancestors=new Map();
@@ -266,11 +319,15 @@ function workloadGap(report, replay) {
           return branch+" path missing dependency "+parent+" -> "+target;
       }
     }
-    if (branch==="on") for (const job of jobs) {
-      const missing=observedCallGap(segmentsByJob.get(job.id),job,owners);
-      if (missing) return missing;
+    if (branch==="on") {
+      onSegments=segmentsByJob;
+      for (const job of jobs) {
+        const missing=observedCallGap(segmentsByJob.get(job.id),job,owners);
+        if (missing) return missing;
+      }
     }
   }
+  return observedTimingGap(report,replay,paths.on,onSegments,intervals,ready,archivedRunner);
 }
 
 // Reconstruct a conservative policy-off path using only necessary work.
@@ -292,10 +349,7 @@ export function archivedReplay(report, jobs, ready) {
     if (!parts.length) replay.missing.push("segment journal for "+target);
     let required=0, prefixElapsed=0;
     for (const s of parts) {
-      const job=jobs.find(j=>String(j.run)===String(s.workflow_run) && j.attempt===s.attempt &&
-        j.runner && j.runner===s.runner && Date.parse(j.started)<=s.segment_started_ms &&
-        Date.parse(j.completed)+1000>=s.segment_finished_ms);
-      if (!job) replay.missing.push("completed runner interval for "+target+" segment "+s.segment);
+      if (!hasJobInterval(jobs,s)) replay.missing.push("completed runner interval for "+target+" segment "+s.segment);
       const e=s.alternatives_evidence;
       if (s.task?.kind==="build" || target.endsWith("-build")) {
         if (!e?.complete || e.dependencies_changed!==false) {
@@ -332,9 +386,11 @@ export function archivedReplay(report, jobs, ready) {
       jobEnds.set(id,(s.segment_finished_ms-dispatch)/1000);
       const attempts=journalAttempts(s);
       const calls=attempts.reduce((n,a)=>n+a.seconds,0);
+      const wall=(s.segment_finished_ms-s.segment_started_ms)/1000;
+      const dps=isDPSSegment(s), work=dps ? measuredRunner(s) : wall;
       replay.on.push({id,target,execution,
         dependencies:s.resumed_from?[executionId(s.resumed_from)]:[],wait:(s.segment_started_ms-dispatch)/1000,
-        overhead:(s.segment_finished_ms-s.segment_started_ms)/1000-calls,dps:s.task?.kind==="build" || target.endsWith("-build"),attempts});
+        overhead:work-calls,elapsed_only_seconds:wall-work,dps,attempts});
     }
   }
   // The measured on-path waits are relative to dispatch. Convert them to
@@ -418,7 +474,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   const compatible=replay && replay.run===report.run_id && replay.revision===report.revision &&
     replay.pin===report.pin && replay.on?.length && replay.off?.length;
   for (const reason of replay?.missing ?? []) missing.add(reason);
-  const gap=compatible ? workloadGap(report,replay) : "matching logical replay paths";
+  const gap=compatible ? workloadGap(report,replay,jobs,ready,onRunner) : "matching logical replay paths";
   const verified=compatible && !gap && [...missing].every(id=>recovered.has(id));
   const verdict = verified && !replay.lower_bound ? replayBudget(replay.on,replay.off)
     : {runner:"inconclusive",elapsed:"inconclusive"};
