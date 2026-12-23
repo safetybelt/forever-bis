@@ -36,6 +36,33 @@ function recordTimings(report,jobs,rows) {
   report.duration_runner_seconds={300:rows.reduce((n,row)=>n+row[2],0)};
 }
 
+test("a pin-change replay reconciles previous-BiS time outside target segments",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  recordTimings(report,jobs,[[0,40,40],[40,100,60]]);
+  report.previous_comparison_runner_seconds=30;
+  report.duration_runner_seconds={300:130};
+  const ready=130000;
+  const on=archivedReplay(report,jobs,ready).on;
+  const replay={run:report.run_id,revision:report.revision,pin:report.pin,on,off:structuredClone(on)};
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  const complete=evaluate();
+  assert.equal(complete.observed_dps_runner_seconds,130);
+  assert.equal(complete.previous_comparison_runner_seconds,30);
+  assert.equal(complete.additional_runner_seconds,0);
+  assert.equal(complete.additional_elapsed_seconds,0);
+  assert.equal(complete.runner,"pass");
+  assert.equal(complete.elapsed,"pass");
+  // The comparison cannot compensate for a target's missing runner work.
+  replay.on[1].overhead-=30;
+  replay.on[1].elapsed_only_seconds+=30;
+  assert.match(evaluate().missing.join(" "),/archived runner seconds.*hunter-audit/);
+  replay.on[1]=structuredClone(replay.off[1]);
+  report.duration_runner_seconds={300:100};
+  assert.match(evaluate().missing.join(" "),/archived logical DPS runner seconds/);
+  report.previous_comparison_runner_seconds=-30;
+  assert.match(evaluate().missing.join(" "),/invalid archived previous-BiS runner seconds/);
+});
+
 test("a supplementary audit must reconcile with its observed execution and the DPS runner total",()=>{
   const {report,jobs,publication}=publicationFixture();
   const [build,audit]=report.segments;

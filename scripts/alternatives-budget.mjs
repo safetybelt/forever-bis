@@ -187,8 +187,11 @@ function hasJobInterval(intervals,s) {
     Date.parse(j.completed)+1000>=s.segment_finished_ms);
 }
 
-function observedTimingGap(report,replay,jobs,segments,intervals,ready,archivedRunner) {
+function observedTimingGap(report,jobs,segments,intervals,ready,archivedRunner) {
   const dispatch=Date.parse(report.dispatch_at);
+  // Pin-change preparation measures previous-BiS work outside target jobs.
+  const comparisonSeconds=report.previous_comparison_runner_seconds ?? 0;
+  if (!Number.isFinite(comparisonSeconds) || comparisonSeconds<0) return "invalid archived previous-BiS runner seconds";
   const check=(job,start,finish,runner)=>{
     const s=segments.get(job.id), id=executionId(s);
     if (!hasJobInterval(intervals,s)) return "missing completed runner interval for "+id;
@@ -201,10 +204,7 @@ function observedTimingGap(report,replay,jobs,segments,intervals,ready,archivedR
   for (const edge of [0,1]) {
     const totals=pathTotals(resolveDurations(jobs,edge),check);
     if (totals.missing) return totals.missing;
-    // Automatic bounds use the full archive total, including separately
-    // reported previous-BiS work outside the target jobs.
-    const extra=replay.lower_bound ? report.previous_comparison_runner_seconds ?? 0 : 0;
-    if (!sameSeconds(totals.runner+extra,archivedRunner)) return "on path disagrees with archived logical DPS runner seconds";
+    if (!sameSeconds(totals.runner+comparisonSeconds,archivedRunner)) return "on path disagrees with archived logical DPS runner seconds";
   }
 }
 
@@ -327,7 +327,7 @@ function workloadGap(report, replay, intervals, ready, archivedRunner) {
       }
     }
   }
-  return observedTimingGap(report,replay,paths.on,onSegments,intervals,ready,archivedRunner);
+  return observedTimingGap(report,paths.on,onSegments,intervals,ready,archivedRunner);
 }
 
 // Reconstruct a conservative policy-off path using only necessary work.
@@ -521,6 +521,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     // bound alone cannot certify the elapsed gate.
   }
   return {version:1,logical_run:report.run_id,revision:report.revision,pin:report.pin,
+    previous_comparison_runner_seconds:report.previous_comparison_runner_seconds,
     predecessor:report.published_baseline,cache:{prior:report.prior_cache,relevance_filters:report.relevance_filters},
     settings:{as_of:report.as_of,specs:report.specs,mode:report.mode},calibration,
     targets,classes,bounds,...(replay?.lower_bound && {archived_replay:replay}),observed_dps_runner_seconds:onRunner,intervals,jobs,dispatch_at:report.dispatch_at,prerequisites_ready_ms:ready,dispatch_to_prerequisites_ready_seconds:actual,
