@@ -80,6 +80,22 @@ test("shared previous-BiS work counts toward the supplementary replay's 3% denom
   assert.equal(result.runner,"pass");
 });
 
+test("scheduled publish credits shared previous-BiS work in the policy-off runner floor",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  recordTimings(report,jobs,[[0,101,100],[101,104.2,3.2]]);
+  const evidence=report.segments[0].alternatives_evidence;
+  evidence.on_seconds=evidence.on[0][1]=evidence.off[0][1]=100;
+  report.previous_comparison_runner_seconds=30;
+  report.duration_runner_seconds={300:133.2};
+  report.job_intervals=jobs;
+  report.wall_seconds=134.2;
+  const budget=publishBudget(report,publication,undefined,()=>135000);
+  assert.equal(budget.observed_dps_runner_seconds,133.2);
+  assert.equal(budget.policy_off_runner_lower_seconds,130);
+  assert.ok(Math.abs(budget.additional_runner_upper_seconds-3.2)<1e-9);
+  assert.equal(budget.runner,"pass");
+});
+
 test("a supplementary audit must reconcile with its observed execution and the DPS runner total",()=>{
   const {report,jobs,publication}=publicationFixture();
   const [build,audit]=report.segments;

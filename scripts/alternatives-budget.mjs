@@ -484,7 +484,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   if (verified && replay.lower_bound) {
     const on=pathTotals(replay.on), off=pathTotals(replay.off);
     if (on.missing || off.missing || on.elapsed>actual) missing.add(on.missing || off.missing || "publish-ready time precedes target completion");
-    const runnerFloor=replay.common_runner+off.runner;
+    const runnerFloor=replay.common_runner+off.runner+(report.previous_comparison_runner_seconds ?? 0);
     const elapsedFloor=replay.common_elapsed+off.elapsed;
     if (!on.missing && !off.missing && runnerFloor>0 && Number.isFinite(onRunner) && onRunner>=runnerFloor) {
       verdict.policy_off_runner_lower_seconds=runnerFloor;
