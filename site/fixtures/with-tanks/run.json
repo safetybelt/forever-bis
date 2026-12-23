@@ -3,7 +3,7 @@
   "continuations": 0,
   "run_id": "sample-with-tanks",
   "timestamp": "2026-12-13T08:00:00Z",
-  "upstream_commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def",
+  "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "status": "complete",
   "wall_seconds": 5,
@@ -33,7 +33,7 @@
   },
   "fight_profile_provenance": {
     "raid": {
-      "upstream_commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def",
+      "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
       "upstream_files": [
         "ui/specs/paladin/retribution/defaults.siml",
         "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
@@ -43,7 +43,7 @@
       ]
     },
     "tank-raid": {
-      "upstream_commit": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def",
+      "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
       "upstream_files": [
         "ui/specs/paladin/retribution/defaults.siml",
         "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",

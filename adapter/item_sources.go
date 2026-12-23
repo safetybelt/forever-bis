@@ -107,7 +107,7 @@ func itemSource(entry *proto.UIItemSource, bindType proto.BindType) ItemSource {
 		rep := entry.GetRep()
 		return ItemSource{Category: SourceReputation, FactionID: rep.GetRepFactionId(), Standing: strings.TrimPrefix(rep.GetRepLevel().String(), "RepLevel"), Side: sourceSide(rep.GetFactionId())}
 	case entry.GetPvp() != nil:
-		return ItemSource{Category: SourcePvP}
+		return ItemSource{Category: SourcePvP, Side: sourceSide(entry.GetPvp().GetFaction())}
 	case entry.GetSoldBy() != nil:
 		vendor := entry.GetSoldBy()
 		return ItemSource{Category: SourceVendor, NPCID: vendor.GetNpcId(), NPC: vendor.GetNpcName(), ZoneID: vendor.GetZoneId(), Side: sourceSide(vendor.GetFaction())}
