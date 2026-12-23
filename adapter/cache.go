@@ -21,6 +21,8 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
+	replay           bool
+	PolicyEvidence   func(any)
 	Identity         *SimIdentity
 	Directory, RunID string
 	Deadline         time.Time
@@ -39,6 +41,7 @@ type CallEvent struct {
 	Kind             string  `json:"kind"`
 	Stage            string  `json:"stage"`
 	Created          string  `json:"created_run"`
+	ExecutionID      string  `json:"execution_id,omitempty"`
 	Hit              bool    `json:"hit"`
 	Iterations       int64   `json:"iterations"`
 	Seconds          float64 `json:"seconds"`
@@ -79,9 +82,34 @@ func SimulationStage(name string) {
 	}
 }
 
+// PolicyJournal is installed only for an ordinary DPS publication.
+func PolicyJournal() func(any) {
+	if s := currentSession.Load(); s != nil {
+		return s.PolicyEvidence
+	}
+	return nil
+}
+
+// ReplayCached runs the counterfactual search using the exact saved requests.
+// A cache miss terminates replay at the missing sample block, before simulation.
+func ReplayCached(f func() error) error {
+	session := currentSession.Load()
+	if session == nil || session.PolicyEvidence == nil {
+		return errors.New("replay requires a simulation journal")
+	}
+	replay := *session
+	replay.replay = true
+	replay.OnStage = nil
+	replay.Observe = nil
+	currentSession.Store(&replay)
+	defer currentSession.Store(session)
+	return f()
+}
+
 type entryHeader struct {
 	Key, Checksum, Created, LastUsed string
 	Duration                         time.Duration
+	ExecutionID                      string `json:",omitempty"`
 }
 
 func atomicWrite(path string, data []byte) error {
@@ -150,15 +178,20 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		cost = s.BulkPerIteration
 	}
 	estimate := time.Duration(planned) * cost
-	observe := func(hit bool, created string, n int64) {
+	observe := func(hit bool, created, executionID string, n int64) {
 		if s.Observe != nil {
-			s.Observe(CallEvent{estimate.Seconds(), key, kind, s.Stage, created, hit, n, time.Since(start).Seconds()})
+			s.Observe(CallEvent{estimate.Seconds(), key, kind, s.Stage, created, executionID, hit, n, time.Since(start).Seconds()})
 		}
 	}
 	data, err := os.ReadFile(path)
 	if err == nil {
 		h, compressed, decodeErr := decodeEntry(data, key, blank)
 		if decodeErr == nil {
+			if s.replay {
+				s.PolicyEvidence(map[string]any{"branch": "off", "request": key, "kind": kind, "sample_iterations": iterations(blank), "execution_seconds": h.Duration.Seconds(), "created_run": h.Created, "execution_id": h.ExecutionID})
+				s.lastDuration = h.Duration
+				return blank, nil
+			}
 			if h.LastUsed != s.RunID {
 				h.LastUsed = s.RunID
 				if err := storeEntry(path, h, compressed); err != nil {
@@ -166,8 +199,11 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 				}
 			}
 			s.lastDuration = h.Duration
-			observe(true, h.Created, 0)
+			observe(true, h.Created, h.ExecutionID, 0)
 			return blank, nil
+		}
+		if s.replay {
+			return blank, fmt.Errorf("unreadable policy-off sample block %s: %w", key, decodeErr)
 		}
 		log.Printf("warning: deleting corrupt %s entry %s: %v", kind, key, decodeErr)
 		if err := os.Remove(path); err != nil {
@@ -177,6 +213,9 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, err
 	}
 
+	if s.replay {
+		return blank, fmt.Errorf("missing policy-off %s sample block %s (%d planned iterations)", kind, key, planned)
+	}
 	if estimate > s.MaxCall {
 		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
 	}
@@ -210,9 +249,10 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		return blank, err
 	}
 	sum := sha256.Sum256(buf.Bytes())
-	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration}, buf.Bytes())
+	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
+	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration, executionID}, buf.Bytes())
 	if err == nil {
-		observe(false, s.RunID, iterations(result))
+		observe(false, s.RunID, executionID, iterations(result))
 	}
 	return result, err
 }

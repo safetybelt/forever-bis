@@ -1,6 +1,7 @@
 package search
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 
@@ -126,6 +127,73 @@ func TestAuditPublishedEnchantAndPairedCutoff(t *testing.T) {
 		}
 		if !got[2].Miss || calls[piece{ItemKey: pool.ItemKey{ID: 871}}] != 1 {
 			t.Fatalf("paired cutoff miss %+v; calls %v", got[2], calls)
+		}
+	}
+}
+
+// The corrupted producer takes its cutoff from the unrestricted Quest group.
+// The audit receives only serialized rows and current catalog identities.
+func TestIndependentIntersectionCutoffMutation(t *testing.T) {
+	const slot adapter.ItemSlot = 0
+	ids := []int32{11729, 11735, 12427, 12587, 12640, 13404, 16707, 16727, 16731, 20521, 220001, 220002, 220003, 220004}
+	means := []float64{120, 110, 109, 108, 100, 99, 98, 104, 98, 115, 114, 113, 112, 111}
+	var items []*pool.Item
+	scores := map[int32]float64{0: 90}
+	for i, id := range ids {
+		side := adapter.Alliance
+		if i >= 1 && i <= 3 {
+			side = adapter.Horde
+		}
+		items = append(items, &pool.Item{Gear: &adapter.GearItem{Id: id}, Sources: []adapter.ItemSource{{Category: adapter.SourceQuest}}, Restrictions: []pool.Restriction{{Kind: pool.FactionRestriction, Faction: side}}})
+		if i >= 9 {
+			items[i].Sources[0].Category = adapter.SourceRaid
+		}
+		scores[id] = means[i]
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items}}, nil)
+	e.sims = fixedFixtureSim{load: func(_ string, s *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
+		m := scores[fromProto(s.Player.Equipment)[slot].ID]
+		return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: m, Samples: 4}}, Iterations: []float64{m, m, m, m}}, nil
+	}}
+	var winner loadout
+	winner[slot].ID = ids[0]
+	if _, err := e.measure(winner); err != nil {
+		t.Fatal(err)
+	}
+	makeRow := func(i int) Alternative {
+		return Alternative{Item: e.all.entry(slot, piece{ItemKey: items[i].Key()}), Metrics: Metrics{DPS: adapter.Estimate{Mean: means[i]}}}
+	}
+	old := BuildSearch{Best: Set{Gear: []Item{makeRow(0).Item}}, Alternatives: map[string][]Alternative{slot.String(): {makeRow(7)}}}
+	rows := []Alternative{makeRow(1), makeRow(2), makeRow(3), makeRow(4), makeRow(5), makeRow(6)}
+	for j := 9; j < len(ids); j++ {
+		rows = append(rows, makeRow(j))
+	}
+	rows[5].Item.Identical = []IdenticalItem{member(makeRow(8).Item)}
+	for _, underfilled := range []bool{false, true} {
+		if underfilled {
+			items[6].Restrictions[0].Faction = adapter.Horde
+			items[8].Sources[0].Category = adapter.SourceRaid
+		}
+		// Put the wrong threshold alongside the rows, just as a corrupted producer could.
+		wire, err := json.Marshal(map[string]any{"alternatives": map[string][]Alternative{slot.String(): rows}, "cutoffs": map[string]float64{"intersection/quest/Alliance": 108}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var current BuildSearch
+		if err := json.Unmarshal(wire, &current); err != nil {
+			t.Fatal(err)
+		}
+		got, err := e.auditBuild("fixture", old, current, winner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cutoff := got[1].Cutoffs["intersection/quest/Alliance"]
+		want := auditCutoff{Count: 3, Threshold: 98}
+		if underfilled {
+			want = auditCutoff{Count: 2, Threshold: 90, Floor: true}
+		}
+		if !got[1].Miss || cutoff != want {
+			t.Fatalf("omitted 104: miss=%v cutoff=%+v want=%+v", got[1].Miss, cutoff, want)
 		}
 	}
 }

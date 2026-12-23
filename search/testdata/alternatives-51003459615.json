@@ -1,0 +1,478 @@
+{
+  "holy-shock": {
+    "best": {
+      "id": 12640,
+      "enchant": 2543,
+      "slot": "ItemSlotHead",
+      "name": "Lionheart Helm",
+      "sources": [
+        {
+          "category": "crafted",
+          "profession": "Blacksmithing",
+          "binding": "BoE",
+          "spell_id": 16729
+        }
+      ]
+    },
+    "best_mean": 893.9392919786942,
+    "ordinary": [
+      {
+        "item": {
+          "id": 278972,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Hood of Fractured Halls",
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "mean": 888.8286820252168
+      },
+      {
+        "item": {
+          "id": 278488,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Thaloruun, Crown of the Wild King",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250079,
+              "npc": "Valdrus Blackthorne"
+            }
+          ]
+        },
+        "mean": 888.5001409740775
+      },
+      {
+        "item": {
+          "id": 278432,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Helm of the Empty Vessel",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250075,
+              "npc": "Gharalis the Abyssal"
+            }
+          ]
+        },
+        "mean": 878.7735192514489
+      },
+      {
+        "item": {
+          "id": 278237,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Mask of Festering Madness",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250076,
+              "npc": "Ancient of Decay"
+            }
+          ]
+        },
+        "mean": 876.535584672498
+      },
+      {
+        "item": {
+          "id": 278258,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Greathelm of the Colossus",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250081,
+              "npc": "Vaelorian"
+            }
+          ]
+        },
+        "mean": 876.0694030335712
+      },
+      {
+        "item": {
+          "id": 226976,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Soulforge Greathelm",
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 1637,
+              "zone": "Orgrimmar",
+              "npc_id": 230317,
+              "npc": "Mokvar",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 1537,
+              "zone": "Ironforge",
+              "npc_id": 230319,
+              "npc": "Deliana",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "mean": 872.7007661173404
+      },
+      {
+        "item": {
+          "id": 252605,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Black Dragonscale Helm",
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Leatherworking",
+              "binding": "BoE",
+              "spell_id": 1254968
+            }
+          ]
+        },
+        "mean": 872.628169078578
+      },
+      {
+        "item": {
+          "id": 12587,
+          "enchant": 2543,
+          "slot": "ItemSlotHead",
+          "name": "Eye of Rend",
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1583,
+              "zone": "Blackrock Spire",
+              "npc_id": 10429,
+              "npc": "Warchief Rend Blackhand"
+            }
+          ]
+        },
+        "mean": 871.2538890622508
+      }
+    ],
+    "provisional": {
+      "item": {
+        "id": 250599,
+        "enchant": 2543,
+        "slot": "ItemSlotHead",
+        "name": "Stalwart Helm",
+        "sources": [
+          {
+            "category": "crafted",
+            "profession": "Blacksmithing",
+            "binding": "BoE",
+            "spell_id": 1252348
+          }
+        ]
+      },
+      "mean": 890.6728831725037
+    }
+  },
+  "demo-shadow-brand": {
+    "best": {
+      "id": 18405,
+      "slot": "ItemSlotWaist",
+      "name": "Belt of the Archmage",
+      "sources": [
+        {
+          "category": "crafted",
+          "profession": "Tailoring",
+          "binding": "BoE",
+          "spell_id": 22866
+        }
+      ]
+    },
+    "best_mean": 1070.9401968896998,
+    "ordinary": [
+      {
+        "item": {
+          "id": 278659,
+          "slot": "ItemSlotWaist",
+          "name": "Webwoven Sash",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259902,
+              "npc": "Khalith the Dreadspinner"
+            }
+          ]
+        },
+        "mean": 1065.3053588972894
+      },
+      {
+        "item": {
+          "id": 278986,
+          "slot": "ItemSlotWaist",
+          "name": "Defiance Waistcord",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
+            }
+          ]
+        },
+        "mean": 1063.850526727555
+      },
+      {
+        "item": {
+          "id": 272393,
+          "slot": "ItemSlotWaist",
+          "name": "Magician's Cord",
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 33,
+              "zone": "Stranglethorn Vale",
+              "npc_id": 227853,
+              "npc": "Pix Xizzix"
+            }
+          ]
+        },
+        "mean": 1063.1012450065182
+      },
+      {
+        "item": {
+          "id": 278272,
+          "slot": "ItemSlotWaist",
+          "name": "Belt of Restorative Gales",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 257638,
+              "npc": "Sylvestris Dusksong"
+            }
+          ]
+        },
+        "mean": 1062.5754002581054
+      },
+      {
+        "item": {
+          "id": 278428,
+          "slot": "ItemSlotWaist",
+          "name": "Cincture of Possession",
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250075,
+              "npc": "Gharalis the Abyssal"
+            }
+          ]
+        },
+        "mean": 1062.3037228752617
+      },
+      {
+        "item": {
+          "id": 11662,
+          "slot": "ItemSlotWaist",
+          "name": "Ban'thok Sash",
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1584,
+              "zone": "Blackrock Depths",
+              "npc_id": 9030,
+              "npc": "Ok'thor the Breaker"
+            }
+          ]
+        },
+        "mean": 1061.953728271442
+      },
+      {
+        "item": {
+          "id": 20047,
+          "slot": "ItemSlotWaist",
+          "name": "Highlander's Cloth Girdle",
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 509,
+              "faction": "The League of Arathor",
+              "standing": "Honored",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 45,
+              "zone": "Arathi Highlands",
+              "npc_id": 15127,
+              "npc": "Samuel Hawke",
+              "side": "Alliance"
+            },
+            {
+              "category": "pvp"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ]
+        },
+        "mean": 1061.5668039715822
+      },
+      {
+        "item": {
+          "id": 10144,
+          "random_suffix_id": 12761,
+          "slot": "ItemSlotWaist",
+          "name": "High Councillor's Sash of Shadow Wrath",
+          "sources": [
+            {
+              "category": "world_drop",
+              "drop_name": "World Drop"
+            }
+          ]
+        },
+        "mean": 1061.4169776557399
+      },
+      {
+        "item": {
+          "id": 279473,
+          "slot": "ItemSlotWaist",
+          "name": "Makeshift Belt",
+          "sources": [
+            {
+              "category": "quest",
+              "zone_id": 16620,
+              "zone": "Alcaz Prison",
+              "quest_id": 96334,
+              "quest": "Blood Red Bandanas",
+              "side": "Horde"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ]
+        },
+        "mean": 1048.6083269851747
+      }
+    ],
+    "provisional": {
+      "item": {
+        "id": 12083,
+        "slot": "ItemSlotWaist",
+        "name": "Valconian Sash",
+        "sources": [
+          {
+            "category": "quest",
+            "zone_id": 1584,
+            "zone": "Blackrock Depths",
+            "quest_id": 4024,
+            "quest": "A Taste of Flame"
+          }
+        ]
+      },
+      "mean": 1053.3272074063602
+    }
+  },
+  "sageblade": {
+    "historical_gear": [
+      {
+        "id": 278221,
+        "enchant": 8217,
+        "slot": "ItemSlotMainHand",
+        "name": "Eventide Blade",
+        "hand_type": "HandTypeMainHand",
+        "sources": [
+          {
+            "category": "raid",
+            "zone_id": 16597,
+            "zone": "Hyjal Summit",
+            "npc_id": 249787,
+            "npc": "Anara Chillwind"
+          }
+        ]
+      },
+      {
+        "id": 17067,
+        "enchant": 7659,
+        "slot": "ItemSlotOffHand",
+        "name": "Ancient Cornerstone Grimoire",
+        "hand_type": "HandTypeOffHand",
+        "sources": [
+          {
+            "category": "raid",
+            "zone_id": 2159,
+            "zone": "Onyxia's Lair",
+            "npc_id": 10184,
+            "npc": "Onyxia"
+          }
+        ]
+      }
+    ],
+    "ordinary": {
+      "item": {
+        "id": 22383,
+        "enchant": 8217,
+        "slot": "ItemSlotMainHand",
+        "name": "Sageblade",
+        "hand_type": "HandTypeMainHand",
+        "sources": [
+          {
+            "category": "crafted",
+            "profession": "Blacksmithing",
+            "binding": "BoE",
+            "spell_id": 27832
+          }
+        ]
+      },
+      "mean": 1070.3950316565267
+    },
+    "request_id": "9afb45cf9e0890e701eb283362269344f80efebbac1c2055bb867b58c3e087b2",
+    "main_hand": {
+      "id": 22383,
+      "suffix": 0,
+      "enchant": 8217,
+      "sources": [
+        {
+          "category": "crafted",
+          "profession": "Blacksmithing",
+          "binding": "BoE",
+          "spell_id": 27832
+        }
+      ]
+    },
+    "off_hand": {
+      "id": 17067,
+      "suffix": 0,
+      "enchant": 7659,
+      "sources": [
+        {
+          "category": "raid",
+          "zone_id": 2159,
+          "zone": "Onyxia's Lair",
+          "npc_id": 10184,
+          "npc": "Onyxia"
+        }
+      ]
+    }
+  }
+}

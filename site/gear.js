@@ -137,7 +137,9 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
       member === i ? items : items.map((item) => (item === i ? { ...member, slot: i.slot } : item));
     return statChanges(
       gear,
-      row.paired_with || row.replaces_off_hand ? ref.hands : [ref.reference].filter(Boolean),
+      row.paired_with || row.empty_partner || row.replaces_off_hand
+        ? ref.hands
+        : [ref.reference].filter(Boolean),
       build.stat_weights,
       objective,
       build.best.metrics,
@@ -161,7 +163,7 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
   }
   const duplicates = ["Any", ...factions, "Challenger"].filter((view) => {
     const equipped = references[view]?.item;
-    return equipped && members(i).some((m) => sameItem(m, equipped));
+    return repeatsSetup(row, equipped, references[view]?.hands);
   });
   const exclude = duplicates.length ? ` data-equips="${duplicates.join(" ")}"` : "";
   const label = (item, html) =>
@@ -193,12 +195,12 @@ function alternative({ row, sides, visible, pinned, rank }, references, objectiv
     ? "data-sources"
     : `data-sources="${escapeHtml(i.sources.map((s) => s.category).join(" "))}"`;
   return `<tr ${i.long_cooldown_seconds ? "data-cooldown" : `data-rank=${rank}`} ${sourceAttr}${usableSides}${exclude}${pinned ? " data-pinned" : ""}${visible && !duplicates.includes("Any") ? "" : " hidden"}>
-    <td>${pinned ? badge("Best two-hander") : ""}${name}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${row.better_than_bis ? badge("Better than BiS") : c.tie_with_bis ? badge("Tied with BiS") : ""}
+    <td>${pinned ? badge("Best two-hander") : ""}${name}${row.wowsims_link ? simLink(row) : ""}${enchants ? `<small>${enchants}</small>` : ""}</td><td>${sourceDetails}</td><td${lossAttr}>${value} <em>± ${error}</em> ${row.better_than_bis ? badge("Better than BiS") : c.tie_with_bis ? badge("Tied with BiS") : ""}
     ${mana ? manaChange(c) : ""}</td><td><div${variants(i)}>${defaults.Any}</div>${row.set_bonuses_lost?.length ? `<small class="lost">Lost · ${escapeHtml(row.set_bonuses_lost.join(", "))}</small>` : ""}</td></tr>`;
 }
 // Earlier runs published thousands of rows. Only emit records reachable under
 // at least one combination of controls, retaining the publisher's rank order.
-function reachable(group, pinTwoHander, sourceIds, objective, references) {
+function reachable(group, pinTwoHander, sourceIds, objective, references, policy) {
   const ranked = new Map(),
     pins = new Map(),
     initial = new Set(),
@@ -220,14 +222,26 @@ function reachable(group, pinTwoHander, sourceIds, objective, references) {
   for (const side of ["Any", ...factions]) {
     const eligible = group.filter((a) => matching(a, side).length);
     const usableCutoff = side === "Any" ? 0 : cutoff(eligible, top);
-    bounds[side] = bySource.map((category) => Math.max(overall, category, usableCutoff));
+    bounds[side] = bySource.map((category, index) =>
+      Math.max(
+        overall,
+        category,
+        usableCutoff,
+        policy
+          ? cutoff(
+              eligible.filter((row) => matching(row, side, sourceIds[index]).length),
+              perSource,
+            )
+          : 0,
+      ),
+    );
     const pin = pinTwoHander && eligible.find((row) => row.replaces_off_hand);
     if (pin) pins.set(pin, [...(pins.get(pin) ?? []), side]);
     const candidates = eligible.filter((row) => row !== pin);
     const keep = new Set();
     const allBound = Math.min(...bounds[side]);
     const equipped = references[side].item;
-    const repeats = (row) => equipped && members(row.item).some((m) => sameItem(m, equipped));
+    const repeats = (row) => repeatsSetup(row, equipped, references[side].hands);
     const all = candidates
       .filter((row) => !repeats(row) && position.get(row) <= allBound)
       .slice(0, top);
@@ -254,6 +268,15 @@ function reachable(group, pinTwoHander, sourceIds, objective, references) {
       .map((row) => ({ row, sides: ranked.get(row), visible: initial.has(row) })),
   ];
   return { entries: entries.map((entry) => ({ ...entry, rank: position.get(entry.row) })), bounds };
+}
+function repeatsSetup(row, equipped, hands) {
+  if (!equipped || !members(row.item).some((m) => sameItem(m, equipped))) return false;
+  if (!row.wowsims_link) return true;
+  const other = hands?.find((i) => i.slot !== row.item.slot);
+  return (
+    (row.item.enchant || 0) === (equipped.enchant || 0) &&
+    (row.empty_partner ? !other : sameEquippedItem(other, row.paired_with))
+  );
 }
 function sameItem(a, b) {
   return a.id === b.id && (a.random_suffix_id || 0) === (b.random_suffix_id || 0);
@@ -304,7 +327,7 @@ function factionReplacements(r, slots, gear, faction) {
     }
     if (row.replaces_off_hand || row.item.hand_type === "HandTypeTwoHand") {
       replacements.set(offHand, { staff: row.item, change: row.change });
-    } else if (item.hand_type === "HandTypeTwoHand" && !row.paired_with) {
+    } else if (row.empty_partner || (item.hand_type === "HandTypeTwoHand" && !row.paired_with)) {
       replacements.set(offHand, {});
     }
   }
@@ -446,6 +469,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     sourceIds,
     objective,
     references,
+    r.alternatives_policy,
   );
   const initial = alternatives.filter((entry) => entry.visible);
   const longRows = r.long_cooldown_alternatives?.[slot] ?? [];

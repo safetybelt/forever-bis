@@ -372,6 +372,23 @@ func TestAlternativeListVersions(t *testing.T) {
 		item["identical"] = saved
 		validate(true)
 	}
+	// A policy-versioned build encodes each occupied or empty partner.
+	alternatives := doc["alternatives"]
+	doc["alternatives"] = map[string]any{"ItemSlotOffHand": []any{off}}
+	doc["alternatives_policy"] = 1
+	off["wowsims_link"] = doc["best"].(map[string]any)["wowsims_link"]
+	validate(true)
+	savedPartner := off["paired_with"]
+	delete(off, "paired_with")
+	validate(false)
+	off["empty_partner"] = true
+	validate(true)
+	off["paired_with"] = savedPartner
+	validate(false)
+	delete(off, "empty_partner")
+	delete(off, "wowsims_link")
+	delete(doc, "alternatives_policy")
+	doc["alternatives"] = alternatives
 	off["replaces_off_hand"] = true
 	validate(false)
 	delete(off, "replaces_off_hand")

@@ -178,6 +178,11 @@ func (e *engine) captureWeapons(winner loadout, pin, profile string) *WeaponPart
 	kept := map[adapter.ItemSlot]map[pool.ItemKey]bool{}
 	for _, slot := range []adapter.ItemSlot{adapter.MainHand, adapter.OffHand} {
 		kept[slot] = map[pool.ItemKey]bool{}
+		if e.finalPolicy {
+			for _, it := range e.admitted[slot] {
+				kept[slot][it.Key()] = true
+			}
+		}
 		for _, item := range e.selected.BySlot[slot] {
 			kept[slot][item.Key()] = true
 		}
@@ -191,7 +196,7 @@ func (e *engine) captureWeapons(winner loadout, pin, profile string) *WeaponPart
 		}
 		// A promoted preset or prior can supply the reference even when one of
 		// its hands was pruned. Every alternative uses the final hand pools.
-		if g != winner && (!kept[adapter.MainHand][g[adapter.MainHand].ItemKey] || !kept[adapter.OffHand][g[adapter.OffHand].ItemKey]) {
+		if g != winner && !e.rankedWeapons[g] && (!kept[adapter.MainHand][g[adapter.MainHand].ItemKey] || !kept[adapter.OffHand][g[adapter.OffHand].ItemKey]) {
 			continue
 		}
 		comparison, ok := e.weaponComparison(m, ref, g == winner)

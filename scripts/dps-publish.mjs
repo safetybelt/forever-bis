@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
 import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
@@ -111,6 +112,30 @@ export function saveAudits(directory,audits) {
 
 const bisCommand = (...args) => execFileSync(resolve(".build/bis"),args,{stdio:"inherit"});
 
+function preChangeCalibration(report, currentRun) {
+  const builds=report.targets.map(t=>t.target).filter(id=>id.endsWith("-build")).sort();
+  const archive=join(output,"runs");
+  const candidates=readdirSync(archive,{withFileTypes:true}).filter(e=>e.isDirectory() && e.name!==currentRun &&
+    existsSync(join(archive,e.name,"run.json")) && !existsSync(join(archive,e.name,"alternatives-budget.json")))
+    .map(e=>json(join(archive,e.name,"run.json"))).filter(r=>r.status==="complete" && r.duration_runner_seconds)
+    .sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  return candidates.find(r=>JSON.stringify(Object.keys(r.targets ?? {}).filter(id=>id.endsWith("-build")).sort())===JSON.stringify(builds));
+}
+
+export function publishBudget(report,calibration,saved,now=Date.now) {
+  if (saved && (saved.logical_run!==report.run_id || saved.revision!==report.revision ||
+      saved.pin!==report.pin || saved.dispatch_at!==report.dispatch_at || !Number.isFinite(saved.publish_ready_ms)))
+    throw Error("Conflicting frozen publish-ready evidence for "+report.run_id);
+  const ready=saved ? saved.publish_ready_ms : now();
+  const jobs=report.job_intervals ?? [];
+  const replay=archivedReplay(report,jobs,ready);
+  replay.publish_ready=true;
+  const budget=alternativesBudget(report,calibration,jobs,ready,replay);
+  return {...budget,prerequisites_ready_ms:Date.parse(report.dispatch_at)+1000*report.wall_seconds,
+    dispatch_to_prerequisites_ready_seconds:report.wall_seconds,publish_ready_ms:ready,
+    dispatch_to_publish_ready_seconds:(ready-Date.parse(report.dispatch_at))/1000};
+}
+
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
@@ -210,9 +235,34 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     const lines = failed.map(failureLine);
     writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
   }
+
+  if (dps.length) {
+    const file=join("runs",run.run_id,"alternatives-budget.json");
+    const calibration=preChangeCalibration(report,run.run_id);
+    let saved=existsSync(join(output,file)) && json(join(output,file));
+    // A delivery retry may start on a fresh runner after the result tree
+    // was pushed. The baseline checkout fetches all branch refs.
+    if (!saved && existsSync(join(main,".git"))) {
+      const ref="refs/remotes/origin/results/"+run.run_id;
+      if (git("for-each-ref","--format=%(refname)",ref).split("\n").includes(ref)) {
+        git("restore","--source="+ref,"--worktree","--","results/"+file.replaceAll("\\","/"));
+        saved=json(join(output,file));
+      }
+    }
+    report.alternatives_budget=publishBudget(report,calibration,saved);
+    save(join(output,file),report.alternatives_budget);
+  }
   const {fullBody,...pr} = resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits);
   if (fullBody) writeFileSync(join(output,"runs",run.run_id,"publish-summary.md"),fullBody);
   save(join(root,"pull-request.json"),pr);
+  if (report.alternatives_budget) {
+    const budget=report.alternatives_budget, done=budget.publish_ready_ms, elapsed=budget.dispatch_to_publish_ready_seconds;
+    const line="Final rollout budget: runner "+budget.runner+", elapsed "+budget.elapsed+
+      (Number.isFinite(budget.additional_elapsed_upper_seconds)?" (upper bound "+budget.additional_elapsed_upper_seconds.toFixed(1)+" s)":"")+
+      (budget.missing.length?". Evidence needed: "+budget.missing.join("; "):"")+". Publish-ready at "+new Date(done).toISOString()+"; dispatch-to-publish-ready "+elapsed.toFixed(1)+" seconds.";
+    console.log(line);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n");
+  }
 }
 
 // Publish the next phase only after composition and prerequisite validation.
@@ -261,6 +311,11 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
   const details = `https://github.com/${repository}/blob/results/${run.run_id}/results/runs/${run.run_id}`;
   const {body:audit,misses}=auditSummary(audits,details);
   const body = misses ? [...audit] : [];
+  if (report.alternatives_budget) {
+    const b=report.alternatives_budget;
+    body.push("## Alternatives rollout budget","",
+      `Additional runner time (3% limit): ${b.runner}. Attributable publish elapsed (15 min limit): ${b.elapsed}. [Evidence](${details}/alternatives-budget.json).`,"");
+  }
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {
     const severity = c => Math.abs(c.numbers.change_pct ?? 0);

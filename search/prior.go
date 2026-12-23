@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -12,8 +13,17 @@ import (
 
 // priorInput identifies the exact canonical gear for a build at a frozen publication.
 type priorInput struct {
-	Run  string `json:"run"`
-	Gear []Item `json:"gear"`
+	ListDigest        string                        `json:"list_digest,omitempty"`
+	ProvisionalDigest string                        `json:"provisional_digest,omitempty"`
+	Run               string                        `json:"run"`
+	Gear              []Item                        `json:"gear"`
+	Alternatives      map[string][]priorAlternative `json:"alternatives,omitempty"`
+}
+
+type priorAlternative struct {
+	Item    Item   `json:"item"`
+	Partner *Item  `json:"partner"`
+	Origin  string `json:"origin"`
 }
 
 // PriorComparison records the build decision. The stage journal records persistent cache hits and elapsed work.
@@ -76,21 +86,20 @@ func (e *engine) challengePrior(prior loadout, finalists []contender) ([]contend
 // Read the spec once, before any build search or output write. A screened
 // build's own gear is eligible even if another build won the published spec.
 func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, error) {
-	if dir == "" || s.Policy == nil {
+	if dir == "" || s.Policy == nil && s.OpeningPolicy == nil {
 		return nil, nil
 	}
-	// Older publications can have different comparison and alternatives rows.
-	// Decode only the canonical sets used for this challenge.
-	type gearSet struct {
-		Gear []Item `json:"gear"`
+	type buildRows struct {
+		Best         Set                      `json:"best"`
+		Alternatives map[string][]Alternative `json:"alternatives"`
 	}
 	var published struct {
-		Spec   string  `json:"spec"`
-		Build  string  `json:"build"`
-		Best   gearSet `json:"best"`
+		buildRows
+		Spec   string `json:"spec"`
+		Build  string `json:"build"`
 		Builds []struct {
-			ID   string  `json:"id"`
-			Best gearSet `json:"best"`
+			buildRows
+			ID string `json:"id"`
 		} `json:"talent_comparison"`
 	}
 	err := readTarget(filepath.Join(dir, "specs", s.Spec), "dps.json", &published)
@@ -101,29 +110,111 @@ func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, e
 		return nil, err
 	}
 	var run struct {
-		ID string `json:"run_id"`
+		ID         string            `json:"run_id"`
+		SourceRuns map[string]string `json:"source_runs"`
 	}
 	if err := readTarget(dir, "run.json", &run); err != nil {
 		return nil, err
 	}
+	if source := run.SourceRuns[s.Spec]; source != "" {
+		run.ID = source
+	}
 	if run.ID == "" || published.Spec != s.Spec {
 		return nil, fmt.Errorf("invalid published baseline for %s", s.Spec)
 	}
-	sets := map[string]gearSet{}
-	for _, row := range published.Builds {
-		sets[row.ID] = row.Best
+	sidecar, err := readProvisional(filepath.Join(dir, "runs", run.ID))
+	if err != nil {
+		return nil, err
 	}
-	sets[published.Build] = published.Best
+	sets := map[string]buildRows{}
+	for _, row := range published.Builds {
+		sets[row.ID] = row.buildRows
+	}
+	sets[published.Build] = published.buildRows
 	priors := make(map[string]*priorInput)
 	for _, b := range s.Builds {
 		set, ok := sets[b.ID]
 		if !ok {
 			continue
 		}
-		if len(set.Gear) == 0 {
+		if len(set.Best.Gear) == 0 {
 			return nil, fmt.Errorf("missing published gear for %s/%s", s.Spec, b.ID)
 		}
-		priors[b.ID] = &priorInput{Run: run.ID, Gear: set.Gear}
+		priors[b.ID] = &priorInput{Run: run.ID, Gear: set.Best.Gear, Alternatives: map[string][]priorAlternative{}}
+		for name, rows := range set.Alternatives {
+			for _, r := range rows {
+				partner := historicalPartner(name, r, set.Best.Gear)
+				appendRow := func(it Item) {
+					priors[b.ID].Alternatives[name] = append(priors[b.ID].Alternatives[name], priorAlternative{Item: it, Partner: partner, Origin: "ordinary"})
+				}
+				appendRow(r.Item)
+				for _, m := range r.Item.Identical {
+					appendRow(Item{ID: m.ID, SuffixID: m.SuffixID, Enchant: r.Item.Enchant})
+				}
+			}
+		}
+		for name, rows := range sidecar[s.Spec+"/"+b.ID] {
+			priors[b.ID].Alternatives[name] = append(priors[b.ID].Alternatives[name], rows...)
+		}
+
 	}
 	return priors, nil
+}
+
+func historicalPartner(name string, row Alternative, gear []Item) *Item {
+	if row.PairedWith != nil || row.EmptyPartner || row.ReplacesOffHand || row.Item.HandType == "HandTypeTwoHand" {
+		return row.PairedWith
+	}
+	slot := adapter.MainHand
+	if name == adapter.MainHand.String() {
+		slot = adapter.OffHand
+	} else if name != adapter.OffHand.String() {
+		return nil
+	}
+	if i := slices.IndexFunc(gear, func(it Item) bool { return it.Slot == slot.String() }); i >= 0 {
+		return &gear[i]
+	}
+	return nil
+}
+
+func readProvisional(dir string) (map[string]map[string][]priorAlternative, error) {
+	var data map[string]map[string][]struct {
+		Item  Item `json:"item"`
+		Setup []struct {
+			ID      int32 `json:"id"`
+			Suffix  int32 `json:"random_suffix"`
+			Enchant int32 `json:"enchant"`
+		} `json:"setup"`
+	}
+	err := readTarget(dir, "provisional-options.json", &data)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]map[string][]priorAlternative{}
+	for build, slots := range data {
+		out[build] = map[string][]priorAlternative{}
+		for name, rows := range slots {
+			for _, opt := range rows {
+				row := priorAlternative{Item: opt.Item, Origin: "provisional"}
+				if name == adapter.MainHand.String() || name == adapter.OffHand.String() {
+					other := adapter.MainHand
+					if name == adapter.MainHand.String() {
+						other = adapter.OffHand
+					}
+					if len(opt.Setup) <= int(other) {
+						return nil, fmt.Errorf("missing provisional hand setup for %s/%s", build, name)
+					}
+					p := opt.Setup[other]
+					if p.ID != 0 {
+						row.Partner = &Item{ID: p.ID, SuffixID: p.Suffix, Enchant: p.Enchant}
+					}
+				}
+				out[build][name] = append(out[build][name], row)
+			}
+		}
+	}
+	return out, nil
 }

@@ -4,5 +4,13 @@
   "$ref": "list.schema.json",
   "if":{"properties":{"schema_version":{"minimum":7}}},
   "then":{"required":["fight","fixed_tiers"],"properties":{"fixed_tiers":{"minItems":2}}},
+  "allOf":[{"$ref":"#/$defs/weaponRows"},{"properties":{"talent_comparison":{"items":{"$ref":"#/$defs/weaponRows"}}}}],
+  "$defs":{
+    "weaponRows":{"if":{"required":["alternatives_policy"]},"then":{"properties":{"alternatives":{"properties":{
+      "ItemSlotMainHand":{"items":{"$ref":"#/$defs/resolved","properties":{"item":{"properties":{"slot":{"const":"ItemSlotMainHand"}}},"paired_with":{"properties":{"slot":{"const":"ItemSlotOffHand"}}}}}},
+      "ItemSlotOffHand":{"items":{"$ref":"#/$defs/resolved","properties":{"item":{"properties":{"slot":{"const":"ItemSlotOffHand"}}},"paired_with":{"properties":{"slot":{"const":"ItemSlotMainHand"}}}}}}
+    }}}}},
+    "resolved":{"required":["wowsims_link"],"oneOf":[{"required":["paired_with"]},{"required":["empty_partner"]}]}
+  },
   "properties": {"schema_version": {"maximum": 8}, "best": {"properties": {"constraints": false}}}
 }

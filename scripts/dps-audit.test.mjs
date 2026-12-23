@@ -4,7 +4,9 @@ import {execFileSync} from "node:child_process";
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
+import {taskID} from "./dps-target.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
   const row={item:{id:1,enchant:2},paired_with:{id:3,enchant:4},change:{dps_pct:1,tie_with_bis:false}};
@@ -138,6 +140,93 @@ test("a spec with no matching historical builds contributes zero misses to the r
   }
 });
 
+test("scheduled spec-only checkout materializes the sidecar for the spec's frozen source run",async t=>{
+  const {buildPrior}=await import("./dps-segment.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"frozen-publication-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync("git",args,{cwd:dir});
+  git("init","--quiet");
+  for (const [path,data] of [
+    ["run.json",{run_id:"new",source_runs:{mage:"old"}}],
+    ["specs/mage/dps.json",{spec:"mage",build:"frost",best:{gear:[{id:1}]}}],
+    ["runs/old/provisional-options.json",{"mage/frost":{head:[{item:{id:250599,enchant:2543}}]}}],
+    ["runs/new/provisional-options.json",{}]
+  ]) {
+    const file=join(dir,"results",path);
+    mkdirSync(join(file,".."),{recursive:true});
+    writeFileSync(file,JSON.stringify(data));
+  }
+  git("add","results");
+  git("-c","user.name=Fixture","-c","user.email=fixture@example.org","-c","core.hooksPath=NUL","commit","--quiet","-m","frozen");
+  git("sparse-checkout","set","--cone","results/specs/mage");
+  assert.equal(existsSync(join(dir,"results/runs/old/provisional-options.json")),false);
+  const prior=buildPrior({spec:"mage",build:"frost"},join(dir,"results"));
+  assert.equal(prior.alternatives.head[0].item.id,250599);
+  assert.equal(prior.run,"old");
+  assert.equal(existsSync(join(dir,"results/runs/new/provisional-options.json")),false);
+});
+
+test("completed build manifest derives policy-off children from its saved winner",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"off-bonus-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const sub of ["config",".build/acceptance/saved",".build/acceptance/reports/output"])
+    mkdirSync(join(dir,sub),{recursive:true});
+  cpSync("config/settings.json",join(dir,"config/settings.json"));
+  const output=join(dir,".build/acceptance/reports/output");
+  writeFileSync(join(output,"done"),"done");
+  writeFileSync(join(output,"snapshot.json"),JSON.stringify({bonuses:[]}));
+  const task={spec:"hunter",build:"one",kind:"build"};
+  const collect=()=>{
+    execFileSync(process.execPath,[fileURLToPath(new URL("./dps-target.mjs",import.meta.url)),"collect"],{cwd:dir,
+      env:{...process.env,TASK:JSON.stringify(task),CHILD_TARGETS:"[]",GITHUB_OUTPUT:join(dir,"outputs")}});
+    return JSON.parse(readFileSync(join(output,"winner.json")));
+  };
+  assert.equal(collect().policy_off_bonus_targets,undefined);
+  const result=join(output,"policy-off.json");
+  writeFileSync(result,JSON.stringify({build:"one",best:{set_bonuses:["Old set","Old set"]},
+    ties:[{set_bonuses:["Tied set"]}]}));
+  const manifest=collect();
+  assert.deepEqual(manifest.required,[]);
+  assert.deepEqual(manifest.policy_off_bonus_targets,[taskID({kind:"bonus",input:taskID(task),bonus:"Old set"})]);
+  writeFileSync(result,JSON.stringify({build:"one",best:{set_bonuses:null}}));
+  assert.deepEqual(collect().policy_off_bonus_targets,[]);
+});
+
+test("a downloaded incomplete checkpoint names its producer in the next segment report",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"checkpoint-lineage-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const sub of ["config",".build/simulations",".build/acceptance/saved",".build/acceptance/reports"])
+    mkdirSync(join(dir,sub),{recursive:true});
+  for (const file of ["config/settings.json","go.mod"]) cpSync(file,join(dir,file));
+  const reports=join(dir,".build/acceptance/reports"), saved=join(dir,".build/acceptance/saved");
+  writeFileSync(join(reports,"incomplete"),"boundary");
+  writeFileSync(join(reports,"calls.jsonl"),JSON.stringify({stage:"search",key:"answer",hit:false}));
+  writeFileSync(join(dir,".build/simulations/answer.sim"),"cached");
+  const env={...process.env,PUBLISH:"true",LOGICAL:"42",GITHUB_RUN_ID:"42",GITHUB_RUN_ATTEMPT:"2",SEGMENT:"7",
+    TASK:JSON.stringify({spec:"hunter",build:"one",kind:"build"}),TARGET_ID:"hunter-one-build",
+    GITHUB_REF_NAME:"main",GITHUB_REPOSITORY_ID:"1",GITHUB_OUTPUT:join(dir,"outputs"),GITHUB_STEP_SUMMARY:join(dir,"summary")};
+  const module=new URL("./dps-target.mjs",import.meta.url);
+  const invoke=(...args)=>execFileSync(process.execPath,args,{cwd:dir,env});
+  invoke(fileURLToPath(module),"collect");
+  const marker=JSON.parse(readFileSync(join(saved,"checkpoint-producer.json")));
+  assert.equal(marker.attempt,2);
+  env.GITHUB_RUN_ID="43";
+  env.SEGMENT="8";
+  const fixture=`
+    import {restore} from ${JSON.stringify(module.href)};
+    import {cpSync} from "node:fs";
+    restore((cmd,...args)=>{
+      if(cmd==="run"){cpSync(".build/acceptance/saved",args.at(-1),{recursive:true});return;}
+      if(!args.includes("--slurp")) return JSON.stringify({event:"workflow_dispatch",path:".github/workflows/dps-acceptance.yml"});
+      const hasCheckpoint=args.some(x=>x.startsWith("name=checkpoint-"));
+      return JSON.stringify([{artifacts:hasCheckpoint?[{id:1,workflow_run:{id:42,head_branch:"main",head_repository_id:1}}]:[]}]);
+    });
+  `;
+  invoke("--input-type=module","-e",fixture);
+  invoke(fileURLToPath(module),"measure");
+  assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,marker);
+});
+
 test("resuming a build reuses only the same frozen run and exact per-build gear", t=>{
   const dir=mkdtempSync(join(tmpdir(),"prior-build-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -178,6 +267,12 @@ test("resuming a build reuses only the same frozen run and exact per-build gear"
   put(list,published);
   assert.deepEqual(resume(),{run:"1",gear});
   assert.equal(resume(),"reused");
+  put(results+"runs/1/provisional-options.json",{"mage/frost":{"ItemSlotHead":[{item:{id:250599,enchant:2543}}]}});
+  const carried=resume();
+  assert.deepEqual(carried.alternatives.ItemSlotHead,[{item:{id:250599,random_suffix_id:0,enchant:2543},origin:"provisional"}]);
+  assert.equal(resume(),"reused");
+  rmSync(join(dir,results+"runs/1/provisional-options.json"));
+  assert.deepEqual(resume(),{run:"1",gear});
   gear[0].enchant=4;
   put(list,published);
   assert.deepEqual(resume(),{run:"1",gear});

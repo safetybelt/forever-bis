@@ -124,11 +124,20 @@ func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *po
 	for i := range r.Best.Gear {
 		if r.Best.Gear[i].Slot == name {
 			best = &r.Best.Gear[i]
-			bisKey = identicalKey(Alternative{Item: *best, Metrics: r.Best.Metrics, Change: difference(r.Best.Metrics, r.Best.Metrics)})
+			reference := Alternative{Item: *best, Metrics: r.Best.Metrics, Change: difference(r.Best.Metrics, r.Best.Metrics)}
+			if e.finalPolicy && (slot == adapter.MainHand || slot == adapter.OffHand) {
+				for _, it := range r.Best.Gear {
+					if it.Slot == otherHand(slot).String() {
+						reference.PairedWith = &it
+					}
+				}
+			}
+			bisKey = identicalKey(reference)
 			break
 		}
 	}
 	counts := map[string]int{}
+	seen := map[string]map[pool.ItemKey]bool{}
 	for _, group := range identicalGroups(options) {
 		if best != nil && identicalKey(group[0]) == bisKey {
 			for _, r := range group {
@@ -142,7 +151,19 @@ func (e *engine) publishSlot(r *BuildSearch, slot adapter.ItemSlot, equipped *po
 		for _, alt := range group {
 			id := pool.ItemKey{ID: alt.Item.ID, SuffixID: alt.Item.SuffixID}
 			keep = keep || auditPiece(&alt.Item) == required[slot] && (alt.PairedWith == nil || auditPiece(alt.PairedWith) == required[otherHand(slot)])
+			if alt.belowFloor {
+				continue
+			}
 			for name, size := range e.selectionGroups(e.all.items[slot][id], equipped, alt.restrictions()) {
+				if e.finalPolicy {
+					if seen[name] == nil {
+						seen[name] = map[pool.ItemKey]bool{}
+					}
+					if seen[name][id] {
+						continue
+					}
+					seen[name][id] = true
+				}
 				selection[name] = size
 			}
 		}

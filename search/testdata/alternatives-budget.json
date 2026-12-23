@@ -1,0 +1,195 @@
+{
+  "on": [
+    {
+      "id": "screen",
+      "dependencies": [],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [
+        {
+          "id": "mixed",
+          "seconds": 103
+        },
+        {
+          "id": "cached-lookup",
+          "seconds": 1,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "dependent",
+      "dependencies": [
+        "screen"
+      ],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [],
+      "decision": {
+        "reference": "winner",
+        "samples": {
+          "ordinary": {
+            "mean": 98,
+            "delta": -2,
+            "margin": 1
+          },
+          "added": {
+            "mean": 104,
+            "delta": 4,
+            "margin": 1
+          }
+        },
+        "screen": {
+          "members": [
+            "ordinary",
+            "reserve",
+            "added"
+          ],
+          "scores": {
+            "ordinary": 98,
+            "reserve": 92,
+            "added": 104
+          },
+          "depth": 1
+        }
+      },
+      "timings": {
+        "winner": {
+          "attempts": [
+            {
+              "id": "ordinary-dependent",
+              "seconds": 50
+            }
+          ]
+        },
+        "added": {
+          "attempts": [
+            {
+              "id": "promoted-dependent",
+              "seconds": 70
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "independent",
+      "dependencies": [],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [
+        {
+          "id": "overlap",
+          "seconds": 165
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "dependencies": [
+        "dependent",
+        "independent"
+      ],
+      "wait": 0,
+      "overhead": 0,
+      "dps": false,
+      "attempts": []
+    }
+  ],
+  "off": [
+    {
+      "id": "screen",
+      "dependencies": [],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [
+        {
+          "id": "ordinary",
+          "seconds": 100
+        },
+        {
+          "id": "cached-lookup",
+          "seconds": 1,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "dependent",
+      "dependencies": [
+        "screen"
+      ],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [],
+      "decision": {
+        "reference": "winner",
+        "samples": {
+          "ordinary": {
+            "mean": 98,
+            "delta": -2,
+            "margin": 1
+          }
+        },
+        "screen": {
+          "members": [
+            "ordinary",
+            "reserve"
+          ],
+          "scores": {
+            "ordinary": 98,
+            "reserve": 92
+          },
+          "depth": 1
+        }
+      },
+      "timings": {
+        "winner": {
+          "attempts": [
+            {
+              "id": "ordinary-dependent",
+              "seconds": 50
+            }
+          ]
+        },
+        "added": {
+          "attempts": [
+            {
+              "id": "promoted-dependent",
+              "seconds": 70
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "independent",
+      "dependencies": [],
+      "wait": 0,
+      "overhead": 0,
+      "dps": true,
+      "attempts": [
+        {
+          "id": "overlap",
+          "seconds": 165
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "dependencies": [
+        "dependent",
+        "independent"
+      ],
+      "wait": 0,
+      "overhead": 0,
+      "dps": false,
+      "attempts": []
+    }
+  ]
+}

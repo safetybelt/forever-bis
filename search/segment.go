@@ -81,11 +81,17 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 			journalErr = enc.Encode(value)
 		}
 	}
+	if scenario.Role == config.DPS && os.Getenv("PUBLISH") == "true" && task.Kind == "build" {
+		session.PolicyEvidence = func(v any) {
+			record(map[string]any{"policy": v, "target": task, "timestamp_ms": time.Now().UnixMilli()})
+		}
+	}
 	session.Observe = func(e adapter.CallEvent) {
 		record(struct {
-			Target Target `json:"target"`
+			Completed int64  `json:"completed_ms"`
+			Target    Target `json:"target"`
 			adapter.CallEvent
-		}{task, e})
+		}{time.Now().UnixMilli(), task, e})
 	}
 	session.OnStage = func(stage string) {
 		record(map[string]any{"target": task, "stage": stage, "at": time.Now().UnixMilli()})

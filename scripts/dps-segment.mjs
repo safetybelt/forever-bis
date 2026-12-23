@@ -20,19 +20,52 @@ const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + val
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
 
-// Only canonical build gear participates in the challenge. The audit reads
-// the complete frozen publication independently.
+// Freeze only identities. Historical scores and audit flags never seed selection.
 export function buildPrior(t, results = resolve(".build/main/results")) {
   const run = join(results,"run.json");
   const list = join(results,"specs",t.spec,"dps.json");
-  const prior = {run:existsSync(run) ? json(run).run_id : null,gear:null};
+  const manifest = existsSync(run) && json(run);
+  const prior = {run:manifest ? manifest.source_runs?.[t.spec] ?? manifest.run_id : null,gear:null};
   if (!existsSync(list)) return prior;
-  const published = json(list);
+  const bytes=readFileSync(list);
+  const published = JSON.parse(bytes);
   if (!prior.run || published.spec !== t.spec) throw Error("Invalid published baseline for "+t.spec);
   const build = published.build === t.build ? published : published.talent_comparison.find(b=>b.id===t.build);
   if (build) {
     if (!build.best?.gear?.length) throw Error("Missing published gear for "+t.spec+"/"+t.build);
     prior.gear = build.best.gear.map(({slot,id,random_suffix_id=0,enchant=0})=>({slot,id,random_suffix_id,enchant}));
+    const sidecar = join(results,"runs",prior.run,"provisional-options.json");
+    const key = t.spec+"/"+t.build;
+    const identity = (item) => item && ({id:item.id,random_suffix_id:item.random_suffix_id ?? item.random_suffix ?? 0,enchant:item.enchant ?? 0});
+    const alternatives = {};
+    for (const [slot,rows] of Object.entries(build.alternatives ?? {})) {
+      const other = slot==="ItemSlotMainHand" ? "ItemSlotOffHand" : slot==="ItemSlotOffHand" ? "ItemSlotMainHand" : null;
+      for (const row of rows) {
+        const partner = other && (row.paired_with ?? (row.empty_partner || row.replaces_off_hand || row.item.hand_type==="HandTypeTwoHand" ? null : build.best.gear.find(i=>i.slot===other)));
+        for (const member of [row.item,...(row.item.identical ?? [])]) {
+          (alternatives[slot] ??= []).push({item:identity({...member,enchant:row.item.enchant}),...(other && {partner:identity(partner) ?? null}),origin:"ordinary"});
+        }
+      }
+    }
+    // Scheduled jobs initially check out only the spec's cone.
+    const checkout = resolve(results,"..");
+    if (!existsSync(sidecar) && existsSync(join(checkout,".git","info","sparse-checkout"))) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(prior.run)) throw Error("Invalid frozen run ID");
+      execFileSync("git",["-C",checkout,"sparse-checkout","add","results/runs/"+prior.run]);
+    }
+    if (existsSync(sidecar)) {
+      const bytes = readFileSync(sidecar);
+      prior.provisional_digest = createHash("sha256").update(bytes).digest("hex");
+      for (const [slot,rows] of Object.entries(JSON.parse(bytes)[key] ?? {})) {
+        const index = slot==="ItemSlotMainHand" ? 15 : slot==="ItemSlotOffHand" ? 14 : -1;
+        for (const row of rows) {
+          if (index>=0 && (!Array.isArray(row.setup) || row.setup.length<=index)) throw Error("Missing provisional hand setup for "+key);
+          (alternatives[slot] ??= []).push({item:identity(row.item),...(index>=0 && {partner:row.setup[index]?.id ? identity(row.setup[index]) : null}),origin:"provisional"});
+        }
+      }
+    }
+    if (build.alternatives) prior.list_digest=createHash("sha256").update(bytes).digest("hex");
+    if (Object.keys(alternatives).length) prior.alternatives = alternatives;
   }
   return prior;
 }
@@ -45,6 +78,8 @@ export function continuation(complete, used, limit) {
 // The active target replays deterministic requests. Only its evicted answers
 // travel in the state artifact, which is discarded when its snapshot is ready.
 export function trim(directory, run, limits, checkpoint, keys = new Set()) {
+  // The checkpoint download in the cache writer includes the producer marker.
+  rmSync(join(directory,"checkpoint-producer.json"),{force:true});
   const historyPath = join(directory, "runs.json");
   const history = existsSync(historyPath) ? json(historyPath) : [];
   const recent = [...history.filter(id => id !== run), run].slice(-limits.keep_runs);
@@ -296,7 +331,7 @@ function simulate() {
     const tasks = stage === "builds" ? builds : plan(stage, env.SPEC);
     for (const task of tasks) {
       const prior = task.kind==="build" && env.PUBLISHED_BASELINE ? buildPrior(task) : null;
-      const id = createHash("sha256").update(JSON.stringify(prior ? [task,prior] : task)).digest("hex");
+      const id = createHash("sha256").update(JSON.stringify(prior ? ["alternatives-v1",task,prior] : task)).digest("hex");
       const marker = join(state, id + ".done");
       if (existsSync(marker)) continue;
       const active = join(state, "active.json");
@@ -364,10 +399,40 @@ export function durationTimes(targets, profile, comparisonSeconds = 0) {
 export function journalMeasurements(path, targetID, snapshotFor) {
   const snapshots = new Map();
   const stages = new Map();
+  let policy;
+  let comparing=false;
+  let prefixSeconds=0, cacheReady;
+  let replaying=false;
   let active, started;
   if (existsSync(path)) {
     for (const line of readFileSync(path, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
+      // Calibration begins in the simulator process after cache and checkpoint restoration.
+      if (e.stage==="calibration" && Number.isFinite(e.at)) cacheReady=e.at;
+      if (e.policy) {
+        if (e.policy.policy_version) {
+          policy={version:e.policy.policy_version, build:e.policy.build, spec:e.policy.spec, predecessor:e.policy.prior?.run,
+            cache_ready_by_ms:cacheReady, prefix_seconds:prefixSeconds, started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
+          comparing=true;
+        }
+        if (policy && e.policy.branch==="off") {
+          replaying=true;
+          if (e.policy.request) policy.off.push([e.policy.request,e.policy.execution_seconds,e.policy.created_run,e.policy.execution_id]);
+          if (Object.hasOwn(e.policy,"complete")) {
+            Object.assign(policy,{complete:e.policy.complete,missing:e.policy.missing,dependencies_changed:e.policy.dependencies_changed,
+              finished_ms:e.timestamp_ms});
+            comparing=false;
+            replaying=false;
+          }
+        }
+        continue;
+      }
+      if (!policy && e.key && !e.hit) prefixSeconds+=e.seconds;
+      if (policy && comparing && !replaying && e.key) {
+        if (e.hit) policy.on_hits++;
+        else {policy.on_executions++;policy.on_seconds+=e.seconds;}
+        policy.on.push([e.key,e.seconds,e.hit,e.created_run,e.execution_id]);
+      }
       const target = targetID || [e.target.Spec,e.target.Build,e.target.Kind,e.target.Bonus,e.target.Checkpoint].filter(Boolean).join(" / ");
       if (snapshotFor && !snapshots.has(target)) snapshots.set(target, snapshotFor(e.target));
       const id = target + " / " + e.stage;
@@ -388,7 +453,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
     const snapshot = snapshots.get(row.target);
     if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
-  return {targets, stages: [...stages.values()]};
+  return {targets, stages: [...stages.values()], ...(policy && {alternatives_evidence:policy})};
 }
 
 function searchMeasurements(snapshot) {
@@ -404,7 +469,8 @@ export function measure() {
       return join(state, ["dps", task.Kind, task.Spec, task.Build].join("-"), "snapshot.json");
     }
   };
-  const report = { target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json"));
   const snapshot = join(reports, "output", "snapshot.json");
   if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));
   save(join(reports, "run.json"), report);
@@ -454,6 +520,13 @@ export function specOutcomes(specs, segments, previousFailures = [], finished) {
   return { pending, failed };
 }
 
+export function workflowIntervals(workflow, github=gh) {
+  const pages=github("api","--paginate","repos/{owner}/{repo}/actions/runs/"+workflow+"/jobs?filter=all&per_page=100",
+    "--jq","[.jobs[] | {id,runner_name,run_attempt,name,created_at,started_at,completed_at,conclusion}] | @json");
+  return pages.trim().split("\n").flatMap(page=>JSON.parse(page)).map(j=>({run:workflow,id:j.id,runner:j.runner_name,
+    attempt:j.run_attempt,name:j.name,created:j.created_at,started:j.started_at,completed:j.completed_at,conclusion:j.conclusion}));
+}
+
 export function finish(github = gh) {
   const context = jsonContext();
   const previous = context.previous && context.pending ? previousReport(context.previous,undefined,github) : undefined;
@@ -490,6 +563,13 @@ export function finish(github = gh) {
     JSON.stringify([s.workflow_run,s.attempt,s.segment,s.spec,s.target_id]),s
   ])).values()];
   const original = JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+context.logical));
+  let jobIntervals=previous?.job_intervals ?? [];
+  if (context.publish) {
+    for (const workflow of new Set([previous?.workflow_run,env.GITHUB_RUN_ID].filter(Boolean))) try {
+      jobIntervals.push(...workflowIntervals(workflow,github));
+      jobIntervals=[...new Map(jobIntervals.map(j=>[j.id,j])).values()];
+    } catch (err) {console.warn("Missing job intervals for "+workflow+": "+err.message);}
+  }
   const wall = (Date.now()-Date.parse(original.created_at))/1000;
   const rows = segments.flatMap(segment => segment.stages);
   const targets = totals(rows, "target");
@@ -507,7 +587,7 @@ export function finish(github = gh) {
   save(join(root,"run.json"), {
     run_id: context.logical, workflow_run: env.GITHUB_RUN_ID, revision: context.revision, pin: readPin(),
     prior_cache:context.prior_cache,relevance_filters:context.relevance_filters,
-    phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
+    dispatch_at:original.created_at, job_intervals:jobIntervals, phase:context.phase, phase_continuations:context.phase_continuations, dependency:context.dependency, handoff_seconds:previous?.handoff_seconds ?? 0,
     compare_previous:context.compare_previous, previous_comparisons:previous?.previous_comparisons,
     previous_comparison_runner_seconds:previous?.previous_comparison_runner_seconds,
     publish:context.publish, published_baseline:context.published_baseline, specs:context.specs, as_of:context.as_of, explicitSpecs:context.explicitSpecs,
