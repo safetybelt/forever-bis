@@ -45,21 +45,23 @@ function resolveDurations(path,edge) {
     seconds:Array.isArray(a.seconds)?a.seconds[edge]:a.seconds})) : undefined}));
 }
 
-export function comparePaths(on,off) {
+export function comparePaths(on,off,sharedRunnerSeconds=0) {
   // Compatible stage rates can establish intervals for a mixed batch. An
   // absent duration on either branch remains a missing premise.
   const untimed=[...on,...off].find(job=>!Array.isArray(job.attempts));
   if (untimed) return {runner:"inconclusive",elapsed:"inconclusive",missing:"execution timings for "+untimed.id};
   const [a,b,c,d]=[pathTotals(resolveDurations(on,0)),pathTotals(resolveDurations(on,1)),
     pathTotals(resolveDurations(off,0)),pathTotals(resolveDurations(off,1))];
-  const missing=[a,b,c,d].find(p=>p.missing)?.missing || (!(c.runner>0) && "policy-off DPS runner denominator");
+  // Previous-BiS comparisons run outside target segments under both policies.
+  const offLow=c.runner+sharedRunnerSeconds, offHigh=d.runner+sharedRunnerSeconds;
+  const missing=[a,b,c,d].find(p=>p.missing)?.missing || (!(offLow>0) && "policy-off DPS runner denominator");
   if (missing) return {runner:"inconclusive",elapsed:"inconclusive",missing};
   const runner=[a.runner-d.runner,b.runner-c.runner];
   const elapsed=[a.elapsed-d.elapsed,b.elapsed-c.elapsed];
-  const pct=[100*runner[0]/d.runner,100*runner[1]/c.runner];
+  const pct=[100*runner[0]/offHigh,100*runner[1]/offLow];
   const value=([lo,hi])=>lo===hi ? lo : [lo,hi];
   return {runner:bound(...pct,3),elapsed:bound(...elapsed,900),
-    additional_runner_seconds:value(runner),policy_off_runner_seconds:value([c.runner,d.runner]),additional_elapsed_seconds:value(elapsed)};
+    additional_runner_seconds:value(runner),policy_off_runner_seconds:value([offLow,offHigh]),additional_elapsed_seconds:value(elapsed)};
 }
 
 // Resolve each dependent job from the saved decision samples for that branch.
@@ -89,10 +91,10 @@ export function replayPath(path) {
   return {jobs};
 }
 
-export function replayBudget(on,off) {
+export function replayBudget(on,off,sharedRunnerSeconds=0) {
   const a=replayPath(on), b=replayPath(off);
   if (a.missing || b.missing) return {runner:"inconclusive",elapsed:"inconclusive",missing:a.missing ?? b.missing};
-  return comparePaths(a.jobs,b.jobs);
+  return comparePaths(a.jobs,b.jobs,sharedRunnerSeconds);
 }
 
 // Recover target prerequisites from the frozen task inputs, child manifests,
@@ -476,7 +478,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   for (const reason of replay?.missing ?? []) missing.add(reason);
   const gap=compatible ? workloadGap(report,replay,jobs,ready,onRunner) : "matching logical replay paths";
   const verified=compatible && !gap && [...missing].every(id=>recovered.has(id));
-  const verdict = verified && !replay.lower_bound ? replayBudget(replay.on,replay.off)
+  const verdict = verified && !replay.lower_bound ? replayBudget(replay.on,replay.off,report.previous_comparison_runner_seconds)
     : {runner:"inconclusive",elapsed:"inconclusive"};
   if (gap) missing.add(gap);
   if (verified && replay.lower_bound) {

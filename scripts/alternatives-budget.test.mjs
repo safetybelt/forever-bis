@@ -48,6 +48,7 @@ test("a pin-change replay reconciles previous-BiS time outside target segments",
   const complete=evaluate();
   assert.equal(complete.observed_dps_runner_seconds,130);
   assert.equal(complete.previous_comparison_runner_seconds,30);
+  assert.equal(complete.policy_off_runner_seconds,130);
   assert.equal(complete.additional_runner_seconds,0);
   assert.equal(complete.additional_elapsed_seconds,0);
   assert.equal(complete.runner,"pass");
@@ -61,6 +62,22 @@ test("a pin-change replay reconciles previous-BiS time outside target segments",
   assert.match(evaluate().missing.join(" "),/archived logical DPS runner seconds/);
   report.previous_comparison_runner_seconds=-30;
   assert.match(evaluate().missing.join(" "),/invalid archived previous-BiS runner seconds/);
+});
+
+test("shared previous-BiS work counts toward the supplementary replay's 3% denominator",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  recordTimings(report,jobs,[[0,40,40],[40,103.2,63.2]]);
+  report.previous_comparison_runner_seconds=30;
+  report.duration_runner_seconds={300:133.2};
+  const ready=133200;
+  const replay=archivedReplay(report,jobs,ready);
+  delete replay.lower_bound;
+  replay.off=structuredClone(replay.on);
+  replay.off[1].overhead=60;
+  const result=alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(result.policy_off_runner_seconds,130);
+  assert.ok(Math.abs(result.additional_runner_seconds-3.2)<1e-9);
+  assert.equal(result.runner,"pass");
 });
 
 test("a supplementary audit must reconcile with its observed execution and the DPS runner total",()=>{
