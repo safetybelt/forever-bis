@@ -108,7 +108,31 @@ function targetPlan(report) {
   return plan;
 }
 
+// The same key identifies executions in the archived budget's attempts table.
+const executionId=s=>[s.workflow_run,s.attempt,s.segment,s.target_id].join("/");
+
+function conditionalChildren(report) {
+  const conditional=new Map();
+  for (const s of report.segments) {
+    const task=s.task ?? s.winner;
+    if (!task) continue;
+    const children=conditional.get(s.target_id) ?? new Set();
+    for (const child of s.winner?.required ?? []) children.add(child);
+    conditional.set(s.target_id,children);
+    if (["bonus","race"].includes(task.kind) && task.input) {
+      if (!conditional.has(task.input)) conditional.set(task.input,new Set());
+      conditional.get(task.input).add(s.target_id);
+    }
+  }
+  return conditional;
+}
+
 function workloadGap(report, replay) {
+  const plan=targetPlan(report);
+  const executions=new Map(report.segments.map(s=>[executionId(s),s]));
+  const conditional=conditionalChildren(report);
+  const canSchedule=(parent,child)=>(!plan.has(child) || ["race","bonus"].includes(plan.get(child).kind)) &&
+    conditional.get(parent)?.has(child);
   const paths = {};
   for (const branch of ["on","off"]) {
     const result = replayPath(replay[branch]);
@@ -120,7 +144,7 @@ function workloadGap(report, replay) {
   for (const id of workload) {
     const present = branch => paths[branch].some(j=>(j.target ?? j.id)===id);
     if (present("on") && present("off")) continue;
-    const decisionIds = branch => paths[branch].filter(j=>j.decision && Array.isArray(j.selected) &&
+    const decisionIds = branch => paths[branch].filter(j=>canSchedule(j.target ?? j.id,id) && j.decision && Array.isArray(j.selected) &&
       Object.values(j.timings).some(t=>t.targets?.includes(id)) && j.selected.includes(id)===present(branch)).map(j=>j.id);
     const onDecisions=decisionIds("on"), offDecisions=decisionIds("off");
     if (!onDecisions.some(parent=>offDecisions.includes(parent))) {
@@ -128,23 +152,39 @@ function workloadGap(report, replay) {
     }
     if (!present("on") && report.targets.some(t=>t.target===id)) return "on path omits observed "+id;
   }
-  const plan=targetPlan(report);
   for (const [target,node] of plan) if (!node.kind && !node.explicit) return "logical prerequisites for "+target;
   for (const [branch,jobs] of Object.entries(paths)) {
     const ancestors=new Map();
     const byId=new Map(jobs.map(job=>[job.id,job]));
+    const physical=new Map();
+    for (const job of jobs) {
+      const key=job.execution ?? job.id;
+      if (physical.has(key)) return branch+" path duplicates execution "+key;
+      physical.set(key,job);
+    }
     for (const job of jobs) {
       const target=job.target ?? job.id;
+      const segment=executions.get(job.execution ?? job.id);
+      if (segment && segment.target_id!==target) return branch+" path mismatched execution for "+job.id;
+      if (!segment && jobs.some(other=>other!==job && (other.target ?? other.id)===target))
+        return branch+" path missing recorded execution for "+job.id;
+      const previous=segment?.resumed_from;
+      const prior=previous && executions.get(executionId(previous));
+      const priorJob=prior && physical.get(executionId(prior));
+      if (previous && (prior?.status!=="incomplete" || prior.target_id!==target ||
+          !priorJob || !job.dependencies?.includes(priorJob.id)))
+        return branch+" path missing checkpoint handoff for "+job.id;
       const planned=plan.get(target)?.parents ?? new Set();
       const parents=new Set(planned);
-      const schedulesTarget=source=>source.decision && Array.isArray(source.selected) && source.selected.includes(target);
+      const schedulesTarget=source=>canSchedule(source.target ?? source.id,target) && source.decision &&
+        Array.isArray(source.selected) && source.selected.includes(target);
       for (const source of jobs.filter(schedulesTarget)) parents.add(source.target ?? source.id);
       const reached=new Set();
       for (const parent of job.dependencies ?? []) {
         if (!ancestors.has(parent)) return branch+" path missing prerequisite job "+parent+" for "+job.id;
         const source=byId.get(parent);
         const parentTarget=source.target ?? source.id;
-        if (!planned.has(parentTarget) && !schedulesTarget(source))
+        if (parentTarget===target ? source!==priorJob : !planned.has(parentTarget) && !schedulesTarget(source))
           return branch+" path unsupported dependency "+parentTarget+" -> "+target;
         reached.add(parent);
         for (const ancestor of ancestors.get(parent)) reached.add(ancestor);
@@ -245,7 +285,7 @@ export function archivedReplay(report, jobs, ready) {
 
 export function alternativesBudget(report, publication, jobs, ready, replay) {
   const targets={}, missing=new Set();
-  const segments=new Map(report.segments.map(s=>[[s.workflow_run,s.attempt,s.segment,s.target_id].join("/"),s]));
+  const segments=new Map(report.segments.map(s=>[executionId(s),s]));
   const logicalRuns=new Set([...segments.values()].map(s=>String(s.workflow_run)));
   const executions=new Set();
   for (const [attempt,segment] of segments) {
@@ -253,7 +293,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     const id=segment.target_id;
     const target=targets[id] ??= {attempts:[],on_execution_seconds:0,measured_off_seconds:0,ordinary_kept_calls:0,policy_only_calls:0,shared_calls:0};
     const e=segment.alternatives_evidence;
-    target.attempts.push({attempt,started_ms:segment.segment_started_ms,finished_ms:segment.segment_finished_ms,
+    target.attempts.push({attempt,resumed_from:segment.resumed_from,started_ms:segment.segment_started_ms,finished_ms:segment.segment_finished_ms,
       cache_ready_by_ms:e?.cache_ready_by_ms,predecessor:e?.predecessor,complete:e?.complete,missing:e?.missing});
     if (!e?.complete) missing.add(id+": "+(e?.missing ?? "completed policy-off decision samples"));
     if (!e) continue;

@@ -45,12 +45,24 @@ function checkpoint() {
   return "checkpoint-"+env.LOGICAL+"-"+completionIdentity(t,env.PUBLISHED_BASELINE,priorInput(t));
 }
 
-function restore() {
+export function restore(github=gh) {
   for (const dir of [state,reports,saved,cache]) mkdirSync(dir,{recursive:true});
+  const handoff=join(reports,"resumed-from.json");
+  const marker=join(cache,"checkpoint-producer.json");
+  rmSync(handoff,{force:true});
+  rmSync(marker,{force:true});
   const id = taskID(task());
   for (const [name,dest] of [[outputName(id),join(reports,"output")],[checkpoint(),cache]]) {
-    for (const run of dispatchArtifactRuns(name,gh)) {
-      gh("run","download",run,"--name",name,"--dir",dest);
+    for (const run of dispatchArtifactRuns(name,github)) {
+      github("run","download",run,"--name",name,"--dir",dest);
+      if (dest===cache) {
+        if (existsSync(marker)) {
+          const producer=json(marker);
+          if (producer.workflow_run===run && producer.target_id===id && producer.checkpoint===name)
+            writeFileSync(handoff,JSON.stringify(producer));
+          rmSync(marker);
+        }
+      }
       if (dest===join(reports,"output") && !completed(task())) {
         rmSync(dest,{recursive:true,force:true});
         continue;
@@ -175,7 +187,12 @@ function collect() {
     writeFileSync(join(reports,"winner.json"),manifest);
     writeFileSync(join(reports,"output/winner.json"),manifest);
   }
-  out("entries",readdirSync(saved).length);
+  const entries=readdirSync(saved).length;
+  if (entries && env.PUBLISH==="true" && existsSync(join(reports,"incomplete"))) {
+    writeFileSync(join(saved,"checkpoint-producer.json"),JSON.stringify({workflow_run:env.GITHUB_RUN_ID,
+      attempt:Number(env.GITHUB_RUN_ATTEMPT),segment:Number(env.SEGMENT),target_id:taskID(task()),checkpoint:checkpoint()}));
+  }
+  out("entries",entries);
   out("incomplete",existsSync(join(reports,"incomplete")));
 }
 

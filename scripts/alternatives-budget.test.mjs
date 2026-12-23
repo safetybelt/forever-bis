@@ -30,8 +30,13 @@ test("each replay path must account for the build and its audit",()=>{
   assert.match(out.missing.join(" "),/off path missing scheduling decision for hunter-build/);
 });
 
-test("a branch-specific audit requires the same parent's measured scheduling decision on both paths",()=>{
+test("a branch-specific bonus requires its recorded parent and measured scheduling decision",()=>{
   const {report,jobs,publication,ready}=publicationFixture();
+  const child="hunter-build-without-bonus";
+  report.segments[1].target_id=child;
+  report.segments[1].task={kind:"bonus",input:"hunter-build"};
+  report.segments[0].winner={required:[child]};
+  report.targets[1]={target:child};
   const replay=archivedReplay(report,jobs,ready);
   delete replay.lower_bound;
   replay.off.pop();
@@ -40,7 +45,7 @@ test("a branch-specific audit requires the same parent's measured scheduling dec
     parent.dps=true;
     parent.decision={reference:"old",screen:{members:["new"],scores:{new:10},depth:1},
       samples:{new:{mean:10,delta:branch==="on"?2:0,margin:1}}};
-    parent.timings={old:{targets:[]},new:{targets:["hunter-audit"]}};
+    parent.timings={old:{targets:[]},new:{targets:[child]}};
   }
   assert.equal(alternativesBudget(report,publication,jobs,ready,replay).elapsed,"pass");
   delete replay.off[0].decision.samples.new;
@@ -114,7 +119,38 @@ test("an unsupported dependency between parallel builds cannot inflate the polic
   parent.timings={old:{targets:[]},new:{targets:[second]}};
   assert.equal(evaluate().elapsed,"inconclusive");
   parent.decision.samples.new.delta=2;
-  assert.equal(evaluate().elapsed,"pass");
+  assert.equal(replayBudget(replay.on,replay.off).additional_elapsed_seconds,0);
+  const promoted=evaluate();
+  assert.equal(promoted.elapsed,"inconclusive");
+  assert.ok(promoted.missing.includes("off path unsupported dependency "+first+" -> "+second));
+  replay.off.pop();
+  assert.match(evaluate().missing.join(" "),/missing scheduling decision/);
+});
+
+test("two sequential executions require the exact archived checkpoint handoff",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const target="hunter-one-build";
+  const producer={workflow_run:"42",attempt:1,segment:1,target_id:target};
+  const resumed={...report.segments[0],...producer,workflow_run:"43",segment:2,resumed_from:producer};
+  report.segments=[{...report.segments[0],...producer,status:"incomplete"},resumed];
+  report.targets=[{target}];
+  const path=()=>[
+    {id:"first",execution:"42/1/1/"+target,target,dependencies:[],wait:0,dps:true,overhead:10,attempts:[]},
+    {id:"resume",execution:"43/1/2/"+target,target,dependencies:["first"],wait:0,dps:true,overhead:10,attempts:[]}
+  ];
+  const replay={run:report.run_id,pin:report.pin,revision:report.revision,on:path(),off:path()};
+  const result=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(result().policy_off_runner_seconds,20);
+  assert.equal(result().additional_elapsed_seconds,0);
+  assert.equal(result().elapsed,"pass");
+  assert.equal(result().runner,"pass");
+  replay.off[1].dependencies=[];
+  assert.match(result().missing.join(" "),/off path missing checkpoint handoff/);
+  replay.off[1].dependencies=["first"];
+  resumed.resumed_from={...producer,attempt:2};
+  assert.equal(result().elapsed,"inconclusive");
+  delete resumed.resumed_from;
+  assert.match(result().missing.join(" "),/unsupported dependency/);
 });
 
 test("a parallel segment starting before divergence cannot credit a later cache restore",()=>{

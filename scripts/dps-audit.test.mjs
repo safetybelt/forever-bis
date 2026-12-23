@@ -4,6 +4,7 @@ import {execFileSync} from "node:child_process";
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
@@ -162,6 +163,41 @@ test("scheduled spec-only checkout materializes the sidecar for the spec's froze
   assert.equal(prior.alternatives.head[0].item.id,250599);
   assert.equal(prior.run,"old");
   assert.equal(existsSync(join(dir,"results/runs/new/provisional-options.json")),false);
+});
+
+test("a downloaded incomplete checkpoint names its producer in the next segment report",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"checkpoint-lineage-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const sub of ["config",".build/simulations",".build/acceptance/saved",".build/acceptance/reports"])
+    mkdirSync(join(dir,sub),{recursive:true});
+  for (const file of ["config/settings.json","go.mod"]) cpSync(file,join(dir,file));
+  const reports=join(dir,".build/acceptance/reports"), saved=join(dir,".build/acceptance/saved");
+  writeFileSync(join(reports,"incomplete"),"boundary");
+  writeFileSync(join(reports,"calls.jsonl"),JSON.stringify({stage:"search",key:"answer",hit:false}));
+  writeFileSync(join(dir,".build/simulations/answer.sim"),"cached");
+  const env={...process.env,PUBLISH:"true",LOGICAL:"42",GITHUB_RUN_ID:"42",GITHUB_RUN_ATTEMPT:"2",SEGMENT:"7",
+    TASK:JSON.stringify({spec:"hunter",build:"one",kind:"build"}),TARGET_ID:"hunter-one-build",
+    GITHUB_REF_NAME:"main",GITHUB_REPOSITORY_ID:"1",GITHUB_OUTPUT:join(dir,"outputs"),GITHUB_STEP_SUMMARY:join(dir,"summary")};
+  const module=new URL("./dps-target.mjs",import.meta.url);
+  const invoke=(...args)=>execFileSync(process.execPath,args,{cwd:dir,env});
+  invoke(fileURLToPath(module),"collect");
+  const marker=JSON.parse(readFileSync(join(saved,"checkpoint-producer.json")));
+  assert.equal(marker.attempt,2);
+  env.GITHUB_RUN_ID="43";
+  env.SEGMENT="8";
+  const fixture=`
+    import {restore} from ${JSON.stringify(module.href)};
+    import {cpSync} from "node:fs";
+    restore((cmd,...args)=>{
+      if(cmd==="run"){cpSync(".build/acceptance/saved",args.at(-1),{recursive:true});return;}
+      if(!args.includes("--slurp")) return JSON.stringify({event:"workflow_dispatch",path:".github/workflows/dps-acceptance.yml"});
+      const hasCheckpoint=args.some(x=>x.startsWith("name=checkpoint-"));
+      return JSON.stringify([{artifacts:hasCheckpoint?[{id:1,workflow_run:{id:42,head_branch:"main",head_repository_id:1}}]:[]}]);
+    });
+  `;
+  invoke("--input-type=module","-e",fixture);
+  invoke(fileURLToPath(module),"measure");
+  assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,marker);
 });
 
 test("resuming a build reuses only the same frozen run and exact per-build gear", t=>{

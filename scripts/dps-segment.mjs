@@ -78,6 +78,8 @@ export function continuation(complete, used, limit) {
 // The active target replays deterministic requests. Only its evicted answers
 // travel in the state artifact, which is discarded when its snapshot is ready.
 export function trim(directory, run, limits, checkpoint, keys = new Set()) {
+  // The checkpoint download in the cache writer includes the producer marker.
+  rmSync(join(directory,"checkpoint-producer.json"),{force:true});
   const historyPath = join(directory, "runs.json");
   const history = existsSync(historyPath) ? json(historyPath) : [];
   const recent = [...history.filter(id => id !== run), run].slice(-limits.keep_runs);
@@ -468,6 +470,7 @@ export function measure() {
     }
   };
   const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json"));
   const snapshot = join(reports, "output", "snapshot.json");
   if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));
   save(join(reports, "run.json"), report);
