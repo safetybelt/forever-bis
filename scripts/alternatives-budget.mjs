@@ -132,17 +132,24 @@ function workloadGap(report, replay) {
   for (const [target,node] of plan) if (!node.kind && !node.explicit) return "logical prerequisites for "+target;
   for (const [branch,jobs] of Object.entries(paths)) {
     const ancestors=new Map();
+    const byId=new Map(jobs.map(job=>[job.id,job]));
     for (const job of jobs) {
+      const target=job.target ?? job.id;
+      const planned=plan.get(target)?.parents ?? new Set();
+      const parents=new Set(planned);
+      const schedulesTarget=source=>source.decision && Array.isArray(source.selected) && source.selected.includes(target);
+      for (const source of jobs.filter(schedulesTarget)) parents.add(source.target ?? source.id);
       const reached=new Set();
       for (const parent of job.dependencies ?? []) {
         if (!ancestors.has(parent)) return branch+" path missing prerequisite job "+parent+" for "+job.id;
+        const source=byId.get(parent);
+        const parentTarget=source.target ?? source.id;
+        if (!planned.has(parentTarget) && !schedulesTarget(source))
+          return branch+" path unsupported dependency "+parentTarget+" -> "+target;
         reached.add(parent);
         for (const ancestor of ancestors.get(parent)) reached.add(ancestor);
       }
       ancestors.set(job.id,reached);
-      const target=job.target ?? job.id;
-      const parents=new Set(plan.get(target)?.parents);
-      for (const source of jobs) if (source.selected?.includes(target)) parents.add(source.target ?? source.id);
       for (const parent of parents) {
         const required=jobs.filter(j=>(j.target ?? j.id)===parent);
         // A measured branch decision may have eliminated this prerequisite.

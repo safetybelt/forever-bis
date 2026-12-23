@@ -83,6 +83,40 @@ test("missing build-to-audit edges conceal a 950-second critical path increase",
   assert.equal(evaluate().elapsed,"miss");
 });
 
+test("an unsupported dependency between parallel builds cannot inflate the policy-off baseline",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const first="hunter-build", second="hunter-second-build";
+  report.targets[1]={target:second};
+  report.segments[1]={...report.segments[0],target_id:second};
+  const replay={run:report.run_id,revision:report.revision,pin:report.pin};
+  for (const branch of ["on","off"]) {
+    replay[branch]=[first,second].map(target=>({target,id:target+"-job",dependencies:[],wait:0,dps:true,
+      overhead:branch==="on" && target===first ? 2000 : 1000,attempts:[]}));
+  }
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(evaluate().additional_elapsed_seconds,1000);
+  assert.equal(evaluate().elapsed,"miss");
+  for (const branch of ["off","on"]) {
+    const [parent,child]=replay[branch];
+    child.dependencies=[parent.id];
+    if (branch==="off") assert.equal(replayBudget(replay.on,replay.off).additional_elapsed_seconds,0);
+    parent.selected=[second];
+    const invalid=evaluate();
+    assert.equal(invalid.elapsed,"inconclusive");
+    assert.ok(invalid.missing.includes(branch+" path unsupported dependency "+first+" -> "+second));
+    delete parent.selected;
+    child.dependencies=[];
+  }
+  const [parent,child]=replay.off;
+  child.dependencies=[parent.id];
+  parent.decision={reference:"old",screen:{members:["new"],scores:{new:10},depth:1},
+    samples:{new:{mean:10,delta:0,margin:1}}};
+  parent.timings={old:{targets:[]},new:{targets:[second]}};
+  assert.equal(evaluate().elapsed,"inconclusive");
+  parent.decision.samples.new.delta=2;
+  assert.equal(evaluate().elapsed,"pass");
+});
+
 test("a parallel segment starting before divergence cannot credit a later cache restore",()=>{
   const {report,jobs,publication}=publicationFixture();
   const other=structuredClone(report.segments[0]);
