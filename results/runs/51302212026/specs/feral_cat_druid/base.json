@@ -1,0 +1,91 @@
+{
+  "schema_version": 8,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/druid/feralcat/gear_sets/cat.gear.siml",
+    "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 25,
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "enableItemSwap": {
+      "value": true,
+      "path": "ui/specs/druid/feralcat/spec.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "itemSwap": {
+      "value": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "id": 9449,
+            "enchant": 1896
+          },
+          {},
+          {}
+        ]
+      },
+      "path": "ui/specs/druid/feralcat/spec.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "profession2": {
+      "value": "Enchanting",
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "race": {
+      "value": "RaceTauren",
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "specOptions": {
+      "value": {
+        "assumeBleedActive": true
+      },
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    },
+    "talentsString": {
+      "value": "050021-53200032123012125001-055",
+      "path": "ui/specs/druid/feralcat/presets.ts",
+      "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+    }
+  },
+  "build_upstream_files": {
+    "cat": [],
+    "hybrid": [
+      "ui/specs/druid/feralcat/gear_sets/hybrid.gear.siml"
+    ]
+  }
+}
