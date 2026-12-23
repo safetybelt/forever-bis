@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {publishBudget,resultsPullRequest} from "./dps-publish.mjs";
+import {taskID} from "./dps-target.mjs";
 import {alternativesBudget,archivedReplay,replayBudget} from "./alternatives-budget.mjs";
 
 function publicationFixture() {
@@ -50,6 +51,67 @@ test("a branch-specific bonus requires its recorded parent and measured scheduli
   assert.equal(alternativesBudget(report,publication,jobs,ready,replay).elapsed,"pass");
   delete replay.off[0].decision.samples.new;
   assert.match(alternativesBudget(report,publication,jobs,ready,replay).missing.join(" "),/deciding sample block new/);
+});
+
+test("policy-off winner alone schedules its saved set-bonus target",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const build="hunter-build", child=taskID({kind:"bonus",input:build,bonus:"Old set"});
+  report.segments[0].winner={id:build,spec:"hunter",required:[],policy_off_bonus_targets:[child]};
+  report.segments[0].alternatives_evidence.dependencies_changed=true;
+  const job=(id,dependencies,seconds)=>({id,dependencies,attempts:[],overhead:seconds,wait:0,dps:true});
+  const on=[job(build,[],100),job("hunter-audit",[build],10)];
+  const off=[...structuredClone(on),job(child,[build],25)];
+  off[0].decision={reference:"base",screen:{members:["old"],scores:{old:2},depth:1},
+    samples:{old:{mean:2,delta:2,margin:1}}};
+  off[0].timings={old:{targets:[child]}};
+  const replay={run:report.run_id,revision:report.revision,pin:report.pin,on,off,
+    recovered_blocks:[build+": old winner dependent target requests and timings"]};
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(evaluate().policy_off_runner_seconds,135);
+  assert.equal(evaluate().additional_elapsed_seconds,-15);
+  assert.equal(evaluate().runner,"pass");
+  assert.equal(evaluate().elapsed,"pass");
+  delete off[2].attempts;
+  assert.equal(evaluate().elapsed,"inconclusive");
+  off[2].attempts=[];
+  off[2].dependencies=[];
+  assert.match(evaluate().missing.join(" "),/missing dependency/);
+  off[2].dependencies=[build];
+  off.pop();
+  assert.match(evaluate().missing.join(" "),/disagrees with saved winner bonus targets/);
+  off.push(job(child,[build],25));
+  report.segments[0].winner.policy_off_bonus_targets=[];
+  assert.equal(evaluate().elapsed,"inconclusive");
+});
+
+test("omitting the completed policy-on audit continuation cannot erase a 990-second miss",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const audit=report.segments[1];
+  audit.status="incomplete";
+  const parent={workflow_run:"42",attempt:1,segment:1,target_id:audit.target_id};
+  report.segments.push({...audit,workflow_run:"43",segment:2,status:"complete",resumed_from:parent,
+    segment_started_ms:24000,segment_finished_ms:1024000});
+  jobs.push({...jobs[1],run:"43",started:new Date(24000).toISOString(),completed:new Date(1024000).toISOString()});
+  const automatic=archivedReplay(report,jobs,1025000);
+  assert.deepEqual(automatic.on.filter(j=>j.target===audit.target_id).map(j=>j.execution),
+    ["42/1/1/hunter-audit","43/1/2/hunter-audit"]);
+  const build={id:"hunter-build",dependencies:[],wait:0,dps:true,overhead:1,attempts:[]};
+  const first={id:"first",target:audit.target_id,execution:"42/1/1/hunter-audit",dependencies:[build.id],
+    wait:0,dps:true,overhead:10,attempts:[]};
+  const last={...first,id:"final",execution:"43/1/2/hunter-audit",overhead:1000,dependencies:[build.id,"first"]};
+  const replay={run:report.run_id,revision:report.revision,pin:report.pin,on:[build,first,last],
+    off:[build,{...first,overhead:20}]};
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(evaluate().additional_elapsed_seconds,990);
+  assert.equal(evaluate().elapsed,"miss");
+  replay.on.pop();
+  assert.equal(replayBudget(replay.on,replay.off).additional_elapsed_seconds,-10);
+  const omitted=evaluate();
+  assert.equal(omitted.elapsed,"inconclusive");
+  assert.equal(omitted.runner,"inconclusive");
+  assert.ok(omitted.missing.includes("on path omits observed execution "+last.execution));
+  delete first.execution;
+  assert.equal(evaluate().elapsed,"inconclusive");
 });
 
 test("assembly reconstructs a publish-ready elapsed bound and identifies absent runner intervals",()=>{

@@ -6,6 +6,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
+import {taskID} from "./dps-target.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
   const row={item:{id:1,enchant:2},paired_with:{id:3,enchant:4},change:{dps_pct:1,tie_with_bis:false}};
@@ -163,6 +164,32 @@ test("scheduled spec-only checkout materializes the sidecar for the spec's froze
   assert.equal(prior.alternatives.head[0].item.id,250599);
   assert.equal(prior.run,"old");
   assert.equal(existsSync(join(dir,"results/runs/new/provisional-options.json")),false);
+});
+
+test("completed build manifest derives policy-off children from its saved winner",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"off-bonus-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const sub of ["config",".build/acceptance/saved",".build/acceptance/reports/output"])
+    mkdirSync(join(dir,sub),{recursive:true});
+  cpSync("config/settings.json",join(dir,"config/settings.json"));
+  const output=join(dir,".build/acceptance/reports/output");
+  writeFileSync(join(output,"done"),"done");
+  writeFileSync(join(output,"snapshot.json"),JSON.stringify({bonuses:[]}));
+  const task={spec:"hunter",build:"one",kind:"build"};
+  const collect=()=>{
+    execFileSync(process.execPath,[fileURLToPath(new URL("./dps-target.mjs",import.meta.url)),"collect"],{cwd:dir,
+      env:{...process.env,TASK:JSON.stringify(task),CHILD_TARGETS:"[]",GITHUB_OUTPUT:join(dir,"outputs")}});
+    return JSON.parse(readFileSync(join(output,"winner.json")));
+  };
+  assert.equal(collect().policy_off_bonus_targets,undefined);
+  const result=join(output,"policy-off.json");
+  writeFileSync(result,JSON.stringify({build:"one",best:{set_bonuses:["Old set","Old set"]},
+    ties:[{set_bonuses:["Tied set"]}]}));
+  const manifest=collect();
+  assert.deepEqual(manifest.required,[]);
+  assert.deepEqual(manifest.policy_off_bonus_targets,[taskID({kind:"bonus",input:taskID(task),bonus:"Old set"})]);
+  writeFileSync(result,JSON.stringify({build:"one",best:{set_bonuses:null}}));
+  assert.deepEqual(collect().policy_off_bonus_targets,[]);
 });
 
 test("a downloaded incomplete checkpoint names its producer in the next segment report",t=>{

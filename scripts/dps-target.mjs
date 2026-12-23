@@ -181,7 +181,16 @@ function collect() {
     const t = task();
     const required = [env.FULL_BUILDS, env.LOCAL_BUILDS, env.CHILD_TARGETS]
       .flatMap(value => JSON.parse(value || "[]")).map(taskID);
-    const manifest=JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,
+    let offBonuses;
+    const oldResult=join(reports,"output","policy-off.json");
+    if (t.kind==="build" && existsSync(oldResult)) {
+      const old=json(oldResult);
+      const bonuses=old.best?.set_bonuses;
+      if (old.build!==t.build || !(bonuses===null || Array.isArray(bonuses) && bonuses.every(b=>typeof b==="string" && b.length)))
+        throw Error("Invalid policy-off winner bonuses for "+taskID(t));
+      offBonuses=[...new Set(bonuses)].map(bonus=>taskID({kind:"bonus",input:taskID(t),bonus}));
+    }
+    const manifest=JSON.stringify({kind:t.kind,spec:t.spec,build:t.build,required,policy_off_bonus_targets:offBonuses,
       ...(t.dependency && {completion:completionIdentity(t,env.PUBLISHED_BASELINE,null)}),
       race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"});
     writeFileSync(join(reports,"winner.json"),manifest);
