@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {publishBudget,resultsPullRequest} from "./dps-publish.mjs";
 import {alternativesBudget,archivedReplay,replayBudget} from "./alternatives-budget.mjs";
 
 function publicationFixture() {
   const build="hunter-build", audit="hunter-audit";
-  const evidence={started_ms:1000,on_seconds:10,complete:true,dependencies_changed:false,
+  const evidence={cache_ready_by_ms:500,started_ms:1000,on_seconds:10,complete:true,dependencies_changed:false,
     on:[["shared",10,false,"42","execution-1"]],off:[["shared",10,"42","execution-1"]]};
   const segments=[build,audit].map((target_id,i)=>({target_id,workflow_run:"42",segment:1,attempt:1,
     runner:"runner-"+i,segment_started_ms:i*12000,segment_finished_ms:(i+1)*12000,
@@ -59,6 +60,72 @@ test("assembly reconstructs a publish-ready elapsed bound and identifies absent 
   const sparse=evaluate(jobs.slice(1));
   assert.equal(sparse.elapsed,"inconclusive");
   assert.match(sparse.missing.join(" "),/completed runner interval for hunter-build/);
+});
+
+test("missing build-to-audit edges conceal a 950-second critical path increase",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const replay=archivedReplay(report,jobs,ready);
+  delete replay.lower_bound;
+  for (const branch of ["on","off"]) for (const job of replay[branch]) {
+    job.wait=0;
+    job.dps=true;
+    job.overhead=job.id==="hunter-build" || branch==="on"?950:0;
+    job.attempts=[];
+    job.dependencies=[];
+  }
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.equal(replayBudget(replay.on,replay.off).additional_elapsed_seconds,0);
+  assert.match(evaluate().missing.join(" "),/on path missing dependency hunter-build -> hunter-audit/);
+  replay.on[1].dependencies=["hunter-build"];
+  assert.match(evaluate().missing.join(" "),/off path missing dependency hunter-build -> hunter-audit/);
+  replay.off[1].dependencies=["hunter-build"];
+  assert.equal(evaluate().additional_elapsed_seconds,950);
+  assert.equal(evaluate().elapsed,"miss");
+});
+
+test("a parallel segment starting before divergence cannot credit a later cache restore",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  const other=structuredClone(report.segments[0]);
+  other.target_id="hunter-second-build";
+  other.alternatives_evidence.started_ms=2000;
+  other.alternatives_evidence.on_seconds=950;
+  other.alternatives_evidence.on=[["other",950,false,"42","execution-2"]];
+  other.alternatives_evidence.off=[["other",950,"42","execution-2"]];
+  report.duration_runner_seconds={300:961};
+  other.segment_finished_ms=960000;
+  other.runner="runner-2";
+  report.segments.push(other);
+  report.targets.push({target:other.target_id});
+  report.segments[1].segment_started_ms=960000;
+  report.segments[1].segment_finished_ms=961000;
+  jobs[1].completed=new Date(961000).toISOString();
+  jobs.push({...jobs[0],runner:other.runner,completed:new Date(960000).toISOString()});
+  const evaluate=()=>publishBudget({...report,job_intervals:jobs,wall_seconds:961},publication,null,()=>962000);
+  assert.equal(evaluate().elapsed,"pass");
+  assert.equal(evaluate().runner,"pass");
+  for (const restored of [1500,undefined]) {
+    other.alternatives_evidence.cache_ready_by_ms=restored;
+    const verdict=evaluate();
+    assert.equal(verdict.elapsed,"inconclusive");
+    assert.equal(verdict.additional_elapsed_upper_seconds,951);
+    assert.equal(verdict.runner,"inconclusive");
+  }
+});
+
+test("the frozen publish-ready record supplies the evidence link, bound, and PR verdict on retry",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  Object.assign(report,{job_intervals:jobs,wall_seconds:24});
+  const saved=JSON.parse(JSON.stringify(publishBudget(report,publication,null,()=>ready)));
+  assert.equal(saved.publish_ready_ms,25000);
+  assert.equal(saved.prerequisites_ready_ms,24000);
+  assert.equal(saved.additional_elapsed_upper_seconds,14);
+  assert.equal(saved.elapsed,"pass");
+  assert.ok(!saved.missing.includes("final publish-ready timestamp"));
+  assert.deepEqual(JSON.parse(JSON.stringify(publishBudget(report,publication,saved,()=>999999))),saved);
+  const pr=resultsPullRequest({run_id:"42",specs:{},wall_seconds:24,runner_seconds:11},
+    {...report,alternatives_budget:saved},{},[],[],{},"owner/repo");
+  assert.ok(pr.body.includes("Attributable publish elapsed (15 min limit): pass."));
+  assert.ok(pr.body.includes("alternatives-budget.json"));
 });
 
 test("continuations share one cached execution while an actual retry incurs its own cost",()=>{

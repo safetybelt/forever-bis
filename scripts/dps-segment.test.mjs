@@ -7,7 +7,25 @@ import { join, resolve } from "node:path";
 import test from "node:test";
 import { referenceTargets } from "./dps-reference.mjs";
 import { taskID } from "./dps-target.mjs";
-import { cleanRemote, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
+import { workflowIntervals, journalMeasurements, cleanRemote, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
+
+test("job interval collection uses gh-compatible paginated arguments and projects every page",()=>{
+  const result=workflowIntervals("123",(...args)=>{
+    assert.deepEqual(args,["api","--paginate","repos/{owner}/{repo}/actions/runs/123/jobs?filter=all&per_page=100",
+      "--jq","[.jobs[] | {id,runner_name,run_attempt,name,created_at,started_at,completed_at,conclusion}] | @json"]);
+    return [1,2].map(id=>JSON.stringify([{id,run_attempt:id,runner_name:"runner-"+id}])).join("\n");
+  });
+  assert.deepEqual(result.map(({run,id,attempt,runner})=>[run,id,attempt,runner]),
+    [["123",1,1,"runner-1"],["123",2,2,"runner-2"]]);
+});
+
+test("the journal records calibration as post-restore evidence",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"cache-ready-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,"calls.jsonl");
+  writeFileSync(file,[{at:123,stage:"calibration"},{timestamp_ms:250,policy:{policy_version:1}}].map(JSON.stringify).join("\n"));
+  assert.equal(journalMeasurements(file,"build").alternatives_evidence.cache_ready_by_ms,123);
+});
 
 test("unfinished final segment dispatches; the continuation limit retains work for manual resume", () => {
   assert.equal(continuation(false, 0, 3), "dispatch");

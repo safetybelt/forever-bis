@@ -103,6 +103,7 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
     }
   }
   const github=(...args)=>{
+    if (args[0]==="api" && args.includes("--paginate")) return "[]";
     if (args[0]==="api") return JSON.stringify({created_at:context.as_of});
     if (args[0]==="workflow") {dispatches.push(args);return;}
     assert.equal(args[1],"download");
@@ -327,6 +328,9 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
   }
   assert.throws(publish,/PR creation failed/);
   publish();
+  const budget=read(join(main,"results","runs",report.run_id,"alternatives-budget.json"));
+  assert.ok(Number.isFinite(budget.publish_ready_ms));
+  assert.ok(read(join(root,"pull-request.json")).body.includes("Attributable publish elapsed (15 min limit): "+budget.elapsed+"."));
   assert.equal(pushes,1);
   assert.equal(opens,2);
   const body=read(join(root,"pull-request.json")).body;

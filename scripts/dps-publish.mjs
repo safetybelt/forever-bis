@@ -122,6 +122,20 @@ function preChangeCalibration(report, currentRun) {
   return candidates.find(r=>JSON.stringify(Object.keys(r.targets ?? {}).filter(id=>id.endsWith("-build")).sort())===JSON.stringify(builds));
 }
 
+export function publishBudget(report,calibration,saved,now=Date.now) {
+  if (saved && (saved.logical_run!==report.run_id || saved.revision!==report.revision ||
+      saved.pin!==report.pin || saved.dispatch_at!==report.dispatch_at || !Number.isFinite(saved.publish_ready_ms)))
+    throw Error("Conflicting frozen publish-ready evidence for "+report.run_id);
+  const ready=saved ? saved.publish_ready_ms : now();
+  const jobs=report.job_intervals ?? [];
+  const replay=archivedReplay(report,jobs,ready);
+  replay.publish_ready=true;
+  const budget=alternativesBudget(report,calibration,jobs,ready,replay);
+  return {...budget,prerequisites_ready_ms:Date.parse(report.dispatch_at)+1000*report.wall_seconds,
+    dispatch_to_prerequisites_ready_seconds:report.wall_seconds,publish_ready_ms:ready,
+    dispatch_to_publish_ready_seconds:(ready-Date.parse(report.dispatch_at))/1000};
+}
+
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
@@ -216,36 +230,36 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
   }
   saveAudits(join(output,"runs",run.run_id),audits);
-  let calibration;
-  if (dps.length) {
-    // The handoff is frozen before assembly so retrying publication reproduces
-    // the same results tree. The assembly job records its actual finish time.
-    const ready=Date.parse(report.dispatch_at)+1000*report.wall_seconds;
-    const jobs=report.job_intervals ?? [];
-    calibration=preChangeCalibration(report,run.run_id);
-    report.alternatives_budget=alternativesBudget(report,calibration,jobs,ready,archivedReplay(report,jobs,ready));
-    save(join(output,"runs",run.run_id,"alternatives-budget.json"),report.alternatives_budget);
-  }
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
     const lines = failed.map(failureLine);
     writeFileSync(join(output,"runs",run.run_id,"failed-checks.md"),["# Failed checks","",...lines,""].join("\n"));
   }
 
+  if (dps.length) {
+    const file=join("runs",run.run_id,"alternatives-budget.json");
+    const calibration=preChangeCalibration(report,run.run_id);
+    let saved=existsSync(join(output,file)) && json(join(output,file));
+    // A delivery retry may start on a fresh runner after the result tree
+    // was pushed. The baseline checkout fetches all branch refs.
+    if (!saved && existsSync(join(main,".git"))) {
+      const ref="refs/remotes/origin/results/"+run.run_id;
+      if (git("for-each-ref","--format=%(refname)",ref).split("\n").includes(ref)) {
+        git("restore","--source="+ref,"--worktree","--","results/"+file.replaceAll("\\","/"));
+        saved=json(join(output,file));
+      }
+    }
+    report.alternatives_budget=publishBudget(report,calibration,saved);
+    save(join(output,file),report.alternatives_budget);
+  }
   const {fullBody,...pr} = resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits);
   if (fullBody) writeFileSync(join(output,"runs",run.run_id,"publish-summary.md"),fullBody);
   save(join(root,"pull-request.json"),pr);
   if (report.alternatives_budget) {
-    const done=Date.now(), elapsed=(done-Date.parse(report.dispatch_at))/1000;
-    const jobs=report.job_intervals ?? [];
-    const replay=archivedReplay(report,jobs,done);
-    replay.publish_ready=true;
-    const budget=alternativesBudget(report,calibration,jobs,done,replay);
+    const budget=report.alternatives_budget, done=budget.publish_ready_ms, elapsed=budget.dispatch_to_publish_ready_seconds;
     const line="Final rollout budget: runner "+budget.runner+", elapsed "+budget.elapsed+
       (Number.isFinite(budget.additional_elapsed_upper_seconds)?" (upper bound "+budget.additional_elapsed_upper_seconds.toFixed(1)+" s)":"")+
       (budget.missing.length?". Evidence needed: "+budget.missing.join("; "):"")+". Publish-ready at "+new Date(done).toISOString()+"; dispatch-to-publish-ready "+elapsed.toFixed(1)+" seconds.";
-    const before="Attributable publish elapsed (15 min limit): "+report.alternatives_budget.elapsed;
-    save(join(root,"pull-request.json"),{...pr,body:pr.body.replace(before,"Attributable publish elapsed (15 min limit): "+budget.elapsed)});
     console.log(line);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,line+"\n");
   }

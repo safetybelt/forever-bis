@@ -8,7 +8,7 @@ export function pathTotals(jobs) {
   const complete = new Map(), executions = new Map();
   let runner = 0;
   for (const job of jobs) {
-    if (complete.has(job.id) || !job.dependencies.every(id => complete.has(id)) ||
+    if (complete.has(job.id) || !Array.isArray(job.dependencies) || !job.dependencies.every(id => complete.has(id)) ||
         !Number.isFinite(job.wait) || job.wait < 0 || !Number.isFinite(job.overhead) || job.overhead < 0)
       return {missing:"dependency or timing for "+job.id};
     let duration = job.overhead;
@@ -83,8 +83,31 @@ export function replayBudget(on,off) {
   return comparePaths(a.jobs,b.jobs);
 }
 
-// A branch-specific target must be explained by a resolved scheduling
-// decision on both paths, including the decision that omitted it.
+// Recover target prerequisites from the frozen task inputs, child manifests,
+// per-spec winner selection, and ordered tank phase joins.
+function targetPlan(report) {
+  const plan=new Map(report.targets.map(row=>[row.target,{kind:row.kind,spec:row.spec,explicit:Array.isArray(row.dependencies),parents:new Set(row.dependencies ?? [])}]));
+  for (const segment of report.segments) {
+    const node=plan.get(segment.target_id);
+    if (!node) continue;
+    const task=segment.task ?? segment.winner ?? {};
+    node.kind=task.kind ?? node.kind;
+    node.spec=task.spec ?? segment.spec ?? node.spec;
+    if (task.input) node.parents.add(task.input);
+    for (const child of segment.winner?.required ?? []) plan.get(child)?.parents.add(segment.target_id);
+  }
+  const phases=["tank-survival","tank-survival-races","tank-threat","tank-threat-races"];
+  for (const [id,node] of plan) for (const [parent,prior] of plan) {
+    if (parent===id) continue;
+    const phase=phases.indexOf(node.kind);
+    if ((phase===0 && !phases.includes(prior.kind)) || (phase>0 && phases[phase-1]===prior.kind)) node.parents.add(parent);
+    if (prior.spec!==node.spec) continue;
+    if ((["race","audit","fixed"].includes(node.kind) && prior.kind==="build") ||
+        (node.kind==="fixed" && ["bonus","race"].includes(prior.kind))) node.parents.add(parent);
+  }
+  return plan;
+}
+
 function workloadGap(report, replay) {
   const paths = {};
   for (const branch of ["on","off"]) {
@@ -104,6 +127,31 @@ function workloadGap(report, replay) {
       return (present("on")?"off":"on")+" path missing scheduling decision for "+id;
     }
     if (!present("on") && report.targets.some(t=>t.target===id)) return "on path omits observed "+id;
+  }
+  const plan=targetPlan(report);
+  for (const [target,node] of plan) if (!node.kind && !node.explicit) return "logical prerequisites for "+target;
+  for (const [branch,jobs] of Object.entries(paths)) {
+    const ancestors=new Map();
+    for (const job of jobs) {
+      const reached=new Set();
+      for (const parent of job.dependencies ?? []) {
+        if (!ancestors.has(parent)) return branch+" path missing prerequisite job "+parent+" for "+job.id;
+        reached.add(parent);
+        for (const ancestor of ancestors.get(parent)) reached.add(ancestor);
+      }
+      ancestors.set(job.id,reached);
+      const target=job.target ?? job.id;
+      const parents=new Set(plan.get(target)?.parents);
+      for (const source of jobs) if (source.selected?.includes(target)) parents.add(source.target ?? source.id);
+      for (const parent of parents) {
+        const required=jobs.filter(j=>(j.target ?? j.id)===parent);
+        // A measured branch decision may have eliminated this prerequisite.
+        if (!required.length && plan.has(parent) && !paths[branch==="on"?"off":"on"].some(j=>(j.target ?? j.id)===parent))
+          return branch+" path missing prerequisite target "+parent;
+        if ((!required.length && !plan.has(parent)) || required.some(j=>!reached.has(j.id)))
+          return branch+" path missing dependency "+parent+" -> "+target;
+      }
+    }
   }
 }
 
@@ -137,9 +185,8 @@ export function archivedReplay(report, jobs, ready) {
         }
         // A miss inside this final pass proves the key was absent at its
         // start. Credit it only once even if the off branch reads it again.
-        // Only a runner already executing at the shared fork has provably
-        // restored the same cache on both paths.
-        const sharedStart=s.segment_started_ms<=first;
+        const sharedStart=Number.isFinite(e.cache_ready_by_ms) && s.segment_started_ms<=e.cache_ready_by_ms &&
+          e.cache_ready_by_ms<first;
         if (sharedStart) {
           prefixElapsed=Math.max(0,(e.started_ms-first)/1000);
           commonRunner+=e.prefix_seconds ?? 0;
@@ -164,6 +211,26 @@ export function archivedReplay(report, jobs, ready) {
     const end=Math.max(...parts.map(s=>s.segment_finished_ms));
     replay.on.push({id:target,dependencies:[],wait:(start-dispatch)/1000,overhead:(end-start)/1000,dps:false,attempts:[]});
   }
+  // The measured on-path waits are relative to dispatch. Convert them to
+  // waits after prerequisites. The off-path lower bound credits no such wait.
+  const plan=targetPlan(report);
+  const ends=new Map(replay.on.map(j=>[j.id,j.wait+j.overhead]));
+  const ordered=[];
+  const visited=new Set();
+  while (ordered.length<plan.size) {
+    const next=[...plan].find(([id,node])=>!visited.has(id) && [...node.parents].every(p=>visited.has(p)));
+    if (!next) { replay.missing.push("unresolved prerequisite in logical target plan"); break; }
+    ordered.push(next[0]);
+    visited.add(next[0]);
+  }
+  for (const branch of ["on","off"]) {
+    const byID=new Map(replay[branch].map(j=>[j.id,j]));
+    for (const job of byID.values()) {
+      job.dependencies=[...plan.get(job.id).parents];
+      if (branch==="on") job.wait-=Math.max(0,...job.dependencies.map(id=>ends.get(id)));
+    }
+    if (ordered.length===plan.size) replay[branch]=ordered.map(id=>byID.get(id));
+  }
   replay.common_runner=commonRunner;
   replay.common_elapsed=(first-dispatch)/1000;
   return replay;
@@ -180,7 +247,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     const target=targets[id] ??= {attempts:[],on_execution_seconds:0,measured_off_seconds:0,ordinary_kept_calls:0,policy_only_calls:0,shared_calls:0};
     const e=segment.alternatives_evidence;
     target.attempts.push({attempt,started_ms:segment.segment_started_ms,finished_ms:segment.segment_finished_ms,
-      predecessor:e?.predecessor,complete:e?.complete,missing:e?.missing});
+      cache_ready_by_ms:e?.cache_ready_by_ms,predecessor:e?.predecessor,complete:e?.complete,missing:e?.missing});
     if (!e?.complete) missing.add(id+": "+(e?.missing ?? "completed policy-off decision samples"));
     if (!e) continue;
     if (e.dependencies_changed) missing.add(id+": old winner dependent target requests and timings");

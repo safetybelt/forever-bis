@@ -399,16 +399,18 @@ export function journalMeasurements(path, targetID, snapshotFor) {
   const stages = new Map();
   let policy;
   let comparing=false;
-  let prefixSeconds=0;
+  let prefixSeconds=0, cacheReady;
   let replaying=false;
   let active, started;
   if (existsSync(path)) {
     for (const line of readFileSync(path, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
+      // Calibration begins in the simulator process after cache and checkpoint restoration.
+      if (e.stage==="calibration" && Number.isFinite(e.at)) cacheReady=e.at;
       if (e.policy) {
         if (e.policy.policy_version) {
           policy={version:e.policy.policy_version, build:e.policy.build, spec:e.policy.spec, predecessor:e.policy.prior?.run,
-            prefix_seconds:prefixSeconds, started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
+            cache_ready_by_ms:cacheReady, prefix_seconds:prefixSeconds, started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
           comparing=true;
         }
         if (policy && e.policy.branch==="off") {
@@ -515,6 +517,13 @@ export function specOutcomes(specs, segments, previousFailures = [], finished) {
   return { pending, failed };
 }
 
+export function workflowIntervals(workflow, github=gh) {
+  const pages=github("api","--paginate","repos/{owner}/{repo}/actions/runs/"+workflow+"/jobs?filter=all&per_page=100",
+    "--jq","[.jobs[] | {id,runner_name,run_attempt,name,created_at,started_at,completed_at,conclusion}] | @json");
+  return pages.trim().split("\n").flatMap(page=>JSON.parse(page)).map(j=>({run:workflow,id:j.id,runner:j.runner_name,
+    attempt:j.run_attempt,name:j.name,created:j.created_at,started:j.started_at,completed:j.completed_at,conclusion:j.conclusion}));
+}
+
 export function finish(github = gh) {
   const context = jsonContext();
   const previous = context.previous && context.pending ? previousReport(context.previous,undefined,github) : undefined;
@@ -554,10 +563,7 @@ export function finish(github = gh) {
   let jobIntervals=previous?.job_intervals ?? [];
   if (context.publish) {
     for (const workflow of new Set([previous?.workflow_run,env.GITHUB_RUN_ID].filter(Boolean))) try {
-      const pages=JSON.parse(github("api","--paginate","--slurp","repos/{owner}/{repo}/actions/runs/"+workflow+"/jobs?filter=all&per_page=100",
-        "--jq","map({jobs:[.jobs[] | {id,runner_name,run_attempt,name,created_at,started_at,completed_at,conclusion}]})"));
-      for (const page of pages) for (const j of page.jobs) jobIntervals.push({run:workflow,id:j.id,runner:j.runner_name,attempt:j.run_attempt,
-        name:j.name,created:j.created_at,started:j.started_at,completed:j.completed_at,conclusion:j.conclusion});
+      jobIntervals.push(...workflowIntervals(workflow,github));
       jobIntervals=[...new Map(jobIntervals.map(j=>[j.id,j])).values()];
     } catch (err) {console.warn("Missing job intervals for "+workflow+": "+err.message);}
   }
