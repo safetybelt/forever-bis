@@ -1,0 +1,20 @@
+{
+  "schema_version": 8,
+  "source": "siml",
+  "upstream_files": [
+    "ui/specs/paladin/retribution/defaults.siml",
+    "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
+    "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+    "ui/specs/paladin/retribution/buffs.siml",
+    "ui/specs/paladin/retribution/apls/default.apl.siml"
+  ],
+  "build_upstream_files": {
+    "holy-shock": [
+      "ui/specs/paladin/retribution/builds/holy_shock.siml",
+      "ui/specs/paladin/retribution/gear_sets/holy_shock.gear.siml",
+      "ui/specs/paladin/retribution/buffs.siml",
+      "ui/specs/paladin/retribution/apls/holy_shock.apl.siml"
+    ],
+    "unsealed-wrath": []
+  }
+}
