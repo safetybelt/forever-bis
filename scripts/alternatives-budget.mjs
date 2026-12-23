@@ -113,6 +113,33 @@ function targetPlan(report) {
 // The same key identifies executions in the archived budget's attempts table.
 const executionId=s=>[s.workflow_run,s.attempt,s.segment,s.target_id].join("/");
 
+// A cache lookup has its own duration, even when several lookups refer to
+// the same creating execution. Older journals also lack execution IDs.
+function journalAttempts(segment) {
+  return (segment.alternatives_evidence?.on ?? []).map(([,seconds,hit,,origin],index)=>({
+    id:(!hit && origin) || executionId(segment)+"/on/"+index,seconds,...(hit && {hit:true})
+  }));
+}
+
+function observedCallGap(segment, job, owners) {
+  const expected=journalAttempts(segment);
+  if (!expected.length) return;
+  const supplied=new Map((Array.isArray(job.attempts)?job.attempts:[]).map(a=>[a.id,a]));
+  const seen=new Set();
+  for (const {id,seconds} of expected) {
+    if (seen.has(id)) return "ambiguous observed call "+id+" in "+executionId(segment);
+    seen.add(id);
+    const attempt=supplied.get(id);
+    if (!attempt) return "on path omits observed call "+id+" in "+executionId(segment);
+    const duration=attempt.seconds;
+    if (!Number.isFinite(seconds) || seconds<0 || !(duration===seconds ||
+        Array.isArray(duration) && duration.length===2 && duration[0]===seconds && duration[1]===seconds))
+      return "on path disagrees with observed call duration for "+id+" in "+executionId(segment);
+    if (owners.get(id)!==job.id || job.dps!==true)
+      return "on path misattributes observed DPS call "+id+" in "+executionId(segment);
+  }
+}
+
 function conditionalChildren(report) {
   const conditional=new Map();
   for (const s of report.segments) {
@@ -185,7 +212,7 @@ function workloadGap(report, replay) {
     const branchPlan=branch==="off"?offPlan:plan;
     const ancestors=new Map();
     const byId=new Map(jobs.map(job=>[job.id,job]));
-    const physical=new Map(), segmentsByJob=new Map();
+    const physical=new Map(), segmentsByJob=new Map(), owners=new Map();
     for (const job of jobs) {
       const target=job.target ?? job.id;
       const parts=observed.get(target);
@@ -196,6 +223,9 @@ function workloadGap(report, replay) {
       if (physical.has(key)) return branch+" path duplicates execution "+key;
       physical.set(key,job);
       segmentsByJob.set(job.id,segment);
+      if (branch==="on" && Array.isArray(job.attempts)) for (const {id} of job.attempts) {
+        owners.set(id,owners.has(id) && owners.get(id)!==job.id ? null : job.id);
+      }
     }
     if (branch==="on") for (const key of executions.keys())
       if (!physical.has(key)) return "on path omits observed execution "+key;
@@ -236,6 +266,10 @@ function workloadGap(report, replay) {
           return branch+" path missing dependency "+parent+" -> "+target;
       }
     }
+    if (branch==="on") for (const job of jobs) {
+      const missing=observedCallGap(segmentsByJob.get(job.id),job,owners);
+      if (missing) return missing;
+    }
   }
 }
 
@@ -252,6 +286,7 @@ export function archivedReplay(report, jobs, ready) {
   if (!Number.isFinite(first) || !(dispatch<=first && first<=ready)) replay.missing.push("first policy decision time");
   if (!jobs.length) replay.missing.push("logical publish job intervals");
   let commonRunner=0;
+  const jobEnds=new Map();
   for (const {target} of report.targets) {
     const parts=segments.filter(s=>s.target_id===target);
     if (!parts.length) replay.missing.push("segment journal for "+target);
@@ -293,15 +328,19 @@ export function archivedReplay(report, jobs, ready) {
     replay.off.push({id:target,dependencies:[],wait:prefixElapsed,overhead:0,dps:true,attempts:[{id:target,seconds:required}]});
     for (const s of parts.toSorted((a,b)=>a.segment_started_ms-b.segment_started_ms)) {
       const execution=executionId(s);
-      replay.on.push({id:parts.length===1?target:execution,target,execution,
+      const id=parts.length===1?target:execution;
+      jobEnds.set(id,(s.segment_finished_ms-dispatch)/1000);
+      const attempts=journalAttempts(s);
+      const calls=attempts.reduce((n,a)=>n+a.seconds,0);
+      replay.on.push({id,target,execution,
         dependencies:s.resumed_from?[executionId(s.resumed_from)]:[],wait:(s.segment_started_ms-dispatch)/1000,
-        overhead:(s.segment_finished_ms-s.segment_started_ms)/1000,dps:false,attempts:[]});
+        overhead:(s.segment_finished_ms-s.segment_started_ms)/1000-calls,dps:s.task?.kind==="build" || target.endsWith("-build"),attempts});
     }
   }
   // The measured on-path waits are relative to dispatch. Convert them to
   // waits after prerequisites. The off-path lower bound credits no such wait.
   const plan=targetPlan(report);
-  const ends=new Map(replay.on.map(j=>[j.id,j.wait+j.overhead]));
+
   const ordered=[];
   const visited=new Set();
   while (ordered.length<plan.size) {
@@ -315,7 +354,7 @@ export function archivedReplay(report, jobs, ready) {
     for (const job of replay[branch]) {
       for (const parent of plan.get(job.target ?? job.id).parents)
         job.dependencies.push(...(byTarget.get(parent) ?? []).map(j=>j.id));
-      if (branch==="on") job.wait-=Math.max(0,...job.dependencies.map(id=>ends.get(id)));
+      if (branch==="on") job.wait-=Math.max(0,...job.dependencies.map(id=>jobEnds.get(id)));
     }
     if (ordered.length===plan.size) replay[branch]=ordered.flatMap(id=>byTarget.get(id) ?? []);
   }
@@ -389,7 +428,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
     if (on.missing || off.missing || on.elapsed>actual) missing.add(on.missing || off.missing || "publish-ready time precedes target completion");
     const runnerFloor=replay.common_runner+off.runner;
     const elapsedFloor=replay.common_elapsed+off.elapsed;
-    if (runnerFloor>0 && Number.isFinite(onRunner) && onRunner>=runnerFloor) {
+    if (!on.missing && !off.missing && runnerFloor>0 && Number.isFinite(onRunner) && onRunner>=runnerFloor) {
       verdict.policy_off_runner_lower_seconds=runnerFloor;
       verdict.additional_runner_upper_seconds=onRunner-runnerFloor;
       if (100*(onRunner-runnerFloor)<=3*runnerFloor) verdict.runner="pass";

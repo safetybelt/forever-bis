@@ -20,6 +20,61 @@ function publicationFixture() {
   return {report,jobs,ready:25000,publication:{run_id:"41",upstream_commit:"pin"}};
 }
 
+test("a submitted segment must account for each journaled call at its observed duration",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  const segment=report.segments[0], target=segment.target_id;
+  report.segments=[segment];
+  report.targets=segment.targets=[{target,runner_seconds:1010}];
+  report.duration_runner_seconds={300:1010};
+  segment.segment_finished_ms=1012000;
+  jobs[0].completed=new Date(segment.segment_finished_ms).toISOString();
+  const evidence=segment.alternatives_evidence;
+  Object.assign(evidence,{on_seconds:1010,on:[["shared",20,false,"42","shared-1"],
+    ["added",990,false,"42","added-1"]],off:[["shared",20,"42","shared-1"]]});
+  const shared={id:"shared-1",seconds:20}, added={id:"added-1",seconds:990};
+  const job={id:target,execution:"42/1/1/"+target,dependencies:[],dps:true,wait:0,overhead:0};
+  const replay={run:report.run_id,pin:report.pin,revision:report.revision,
+    on:[{...job,attempts:[shared,added]}],off:[{...job,attempts:[shared]}]};
+  const evaluate=()=>alternativesBudget(report,publication,jobs,1013000,replay);
+  const complete=evaluate();
+  assert.equal(complete.additional_elapsed_seconds,990);
+  assert.equal(complete.additional_runner_seconds,990);
+  assert.equal(complete.elapsed,"miss");
+  assert.equal(complete.runner,"miss");
+  replay.on[0].attempts.pop();
+  assert.equal(replayBudget(replay.on,replay.off).additional_elapsed_seconds,0);
+  const omitted=evaluate();
+  assert.equal(omitted.elapsed,"inconclusive");
+  assert.equal(omitted.runner,"inconclusive");
+  assert.match(omitted.missing.join(" "),/added-1/);
+  replay.on[0].attempts.push({...added,seconds:0});
+  assert.equal(evaluate().elapsed,"inconclusive");
+  replay.on[0].attempts[1]=added;
+  replay.on[0].dps=false;
+  assert.equal(evaluate().runner,"inconclusive");
+  replay.on[0].dps=true;
+  replay.on[0].decision={reference:"winner",screen:{members:[],scores:{},depth:1},samples:{}};
+  replay.on[0].timings={winner:{attempts:[shared]}};
+  assert.equal(evaluate().elapsed,"inconclusive");
+});
+
+test("repeated cache lookups cannot stand in for a timed execution of the same request",()=>{
+  const {report,jobs,publication,ready}=publicationFixture();
+  const build=report.segments[0];
+  build.alternatives_evidence.on.push(["shared",0.2,true,"42","execution-1"],["shared",0.3,true,"42","execution-1"]);
+  const replay=archivedReplay(report,jobs,ready);
+  delete replay.lower_bound;
+  const attempts=replay.on[0].attempts;
+  assert.deepEqual(attempts.map(a=>a.id),["execution-1","42/1/1/hunter-build/on/1","42/1/1/hunter-build/on/2"]);
+  const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
+  assert.notEqual(evaluate().elapsed,"inconclusive");
+  replay.on[1].attempts.push({...attempts[0]});
+  assert.match(evaluate().missing.join(" "),/misattributes.*execution-1/);
+  replay.on[1].attempts=[];
+  attempts.pop();
+  assert.match(evaluate().missing.join(" "),/omits observed call.*on\/2/);
+});
+
 test("each replay path must account for the build and its audit",()=>{
   const {report,jobs,publication,ready}=publicationFixture();
   const replay=archivedReplay(report,jobs,ready);
@@ -59,7 +114,8 @@ test("policy-off winner alone schedules its saved set-bonus target",()=>{
   report.segments[0].winner={id:build,spec:"hunter",required:[],policy_off_bonus_targets:[child]};
   report.segments[0].alternatives_evidence.dependencies_changed=true;
   const job=(id,dependencies,seconds)=>({id,dependencies,attempts:[],overhead:seconds,wait:0,dps:true});
-  const on=[job(build,[],100),job("hunter-audit",[build],10)];
+  const on=[job(build,[],90),job("hunter-audit",[build],10)];
+  on[0].attempts=[{id:"execution-1",seconds:10}];
   const off=[...structuredClone(on),job(child,[build],25)];
   off[0].decision={reference:"base",screen:{members:["old"],scores:{old:2},depth:1},
     samples:{old:{mean:2,delta:2,margin:1}}};
@@ -95,7 +151,7 @@ test("omitting the completed policy-on audit continuation cannot erase a 990-sec
   const automatic=archivedReplay(report,jobs,1025000);
   assert.deepEqual(automatic.on.filter(j=>j.target===audit.target_id).map(j=>j.execution),
     ["42/1/1/hunter-audit","43/1/2/hunter-audit"]);
-  const build={id:"hunter-build",dependencies:[],wait:0,dps:true,overhead:1,attempts:[]};
+  const build={id:"hunter-build",dependencies:[],wait:0,dps:true,overhead:0,attempts:[{id:"execution-1",seconds:10}]};
   const first={id:"first",target:audit.target_id,execution:"42/1/1/hunter-audit",dependencies:[build.id],
     wait:0,dps:true,overhead:10,attempts:[]};
   const last={...first,id:"final",execution:"43/1/2/hunter-audit",overhead:1000,dependencies:[build.id,"first"]};
@@ -136,8 +192,8 @@ test("missing build-to-audit edges conceal a 950-second critical path increase",
   for (const branch of ["on","off"]) for (const job of replay[branch]) {
     job.wait=0;
     job.dps=true;
-    job.overhead=job.id==="hunter-build" || branch==="on"?950:0;
-    job.attempts=[];
+    job.overhead=job.id==="hunter-build"?940:branch==="on"?950:0;
+    job.attempts=job.id==="hunter-build"?[{id:"execution-1",seconds:10}]:[];
     job.dependencies=[];
   }
   const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
@@ -154,11 +210,14 @@ test("an unsupported dependency between parallel builds cannot inflate the polic
   const {report,jobs,publication,ready}=publicationFixture();
   const first="hunter-build", second="hunter-second-build";
   report.targets[1]={target:second};
-  report.segments[1]={...report.segments[0],target_id:second};
+  report.segments[1]={...structuredClone(report.segments[0]),target_id:second};
+  report.segments[1].alternatives_evidence.on[0][4]="execution-2";
+  report.segments[1].alternatives_evidence.off[0][3]="execution-2";
   const replay={run:report.run_id,revision:report.revision,pin:report.pin};
   for (const branch of ["on","off"]) {
     replay[branch]=[first,second].map(target=>({target,id:target+"-job",dependencies:[],wait:0,dps:true,
-      overhead:branch==="on" && target===first ? 2000 : 1000,attempts:[]}));
+      overhead:branch==="on" && target===first ? 1990 : 990,
+      attempts:[{id:target===first?"execution-1":"execution-2",seconds:10}]}));
   }
   const evaluate=()=>alternativesBudget(report,publication,jobs,ready,replay);
   assert.equal(evaluate().additional_elapsed_seconds,1000);
@@ -193,12 +252,14 @@ test("two sequential executions require the exact archived checkpoint handoff",(
   const {report,jobs,publication,ready}=publicationFixture();
   const target="hunter-one-build";
   const producer={workflow_run:"42",attempt:1,segment:1,target_id:target};
-  const resumed={...report.segments[0],...producer,workflow_run:"43",segment:2,resumed_from:producer};
+  const resumed={...structuredClone(report.segments[0]),...producer,workflow_run:"43",segment:2,resumed_from:producer};
+  resumed.alternatives_evidence.on=[["other",10,false,"43","execution-2"]];
+  resumed.alternatives_evidence.off=[["other",10,"43","execution-2"]];
   report.segments=[{...report.segments[0],...producer,status:"incomplete"},resumed];
   report.targets=[{target}];
   const path=()=>[
-    {id:"first",execution:"42/1/1/"+target,target,dependencies:[],wait:0,dps:true,overhead:10,attempts:[]},
-    {id:"resume",execution:"43/1/2/"+target,target,dependencies:["first"],wait:0,dps:true,overhead:10,attempts:[]}
+    {id:"first",execution:"42/1/1/"+target,target,dependencies:[],wait:0,dps:true,overhead:0,attempts:[{id:"execution-1",seconds:10}]},
+    {id:"resume",execution:"43/1/2/"+target,target,dependencies:["first"],wait:0,dps:true,overhead:0,attempts:[{id:"execution-2",seconds:10}]}
   ];
   const replay={run:report.run_id,pin:report.pin,revision:report.revision,on:path(),off:path()};
   const result=()=>alternativesBudget(report,publication,jobs,ready,replay);
