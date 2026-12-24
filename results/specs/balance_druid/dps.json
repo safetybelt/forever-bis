@@ -65,7 +65,7 @@
       "floor_pct": -3.0565241435222767
     },
     "ItemSlotWrist": {
-      "candidates": 28,
+      "candidates": 29,
       "floor_pct": -2.2831358727999684
     }
   },
@@ -271,7 +271,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -7285,7 +7289,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -9979,7 +9983,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -11240,62 +11244,6 @@
       {
         "item": {
           "quality": "epic",
-          "icon": "inv_pants_cloth_02",
-          "identical": [],
-          "stats": {
-            "StatArmor": 97,
-            "StatHealingPower": 64,
-            "StatIntellect": 18,
-            "StatSpellDamage": 21,
-            "StatSpirit": 19,
-            "StatStamina": 17
-          },
-          "armor_type": "ArmorTypeCloth",
-          "enchant_spell_id": 22840,
-          "slot": "ItemSlotLegs",
-          "id": 278448,
-          "name": "Lucid Slumber Leggings",
-          "ilvl": 72,
-          "enchant": 2543,
-          "enchant_name": "Arcanum of Rapidity",
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 967.6105538336187,
-            "Error95": 1.9153775920714808,
-            "Samples": 1500
-          },
-          "tps": {
-            "Mean": 987.6275191977277,
-            "Error95": 1.926665030554277,
-            "Samples": 1500
-          },
-          "mana_left": 3037.568,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -2.7730580125437387,
-          "error_pct": 0.19431058856750621,
-          "tie_with_bis": false,
-          "tps_pct": -2.7135147993840425,
-          "mana_left_pct": -38.74616252038724,
-          "mana_left_delta": -1921.4160000000002,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
           "icon": "",
           "identical": [],
           "stats": {
@@ -12079,6 +12027,61 @@
           "tps_pct": -3.906846230130556,
           "mana_left_pct": -7.562940311967125,
           "mana_left_delta": -375.0450000000001,
+          "seconds_oom_delta": 0
+        }
+      },
+      {
+        "item": {
+          "quality": "rare",
+          "icon": "inv_pants_cloth_05",
+          "identical": [],
+          "stats": {
+            "StatArmor": 132,
+            "StatBonusArmor": 120,
+            "StatIntellect": 12,
+            "StatShadowResistance": 6,
+            "StatSpirit": 6
+          },
+          "armor_type": "ArmorTypeLeather",
+          "enchant_spell_id": 22840,
+          "slot": "ItemSlotLegs",
+          "id": 20524,
+          "name": "Shadowhide Leggings",
+          "ilvl": 52,
+          "enchant": 2543,
+          "enchant_name": "Arcanum of Rapidity",
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 947.7343243410884,
+            "Error95": 1.8710846547776117,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 967.7756906987995,
+            "Error95": 1.8816083129332488,
+            "Samples": 1500
+          },
+          "mana_left": 5423.666,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -4.7702509990640625,
+          "error_pct": 0.15035179336695445,
+          "tie_with_bis": false,
+          "tps_pct": -4.669023917877412,
+          "mana_left_pct": 9.370508152476397,
+          "mana_left_delta": 464.6819999999998,
           "seconds_oom_delta": 0
         }
       }
@@ -18848,7 +18851,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250078,
+              "npc": "Nythus the Dreambound"
             }
           ],
           "restrictions": [],
@@ -19062,66 +19069,6 @@
           "tps_pct": -1.820211189959997,
           "mana_left_pct": 5.30532060599509,
           "mana_left_delta": 263.08999999999924,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
-          "icon": "",
-          "identical": [],
-          "stats": {
-            "StatArmor": 157,
-            "StatHealingPower": 16,
-            "StatIntellect": 18,
-            "StatNatureResistance": 8,
-            "StatSpellDamage": 16,
-            "StatSpellPiercing": 5,
-            "StatStamina": 16
-          },
-          "armor_type": "ArmorTypeLeather",
-          "enchant_spell_id": 0,
-          "slot": "ItemSlotShoulder",
-          "id": 280999,
-          "name": "Grovekeeper Shoulderpads",
-          "ilvl": 70,
-          "enchant": 0,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "npc_id": 250077,
-              "npc": "Kathris"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 976.0549323359513,
-            "Error95": 1.9108473324778397,
-            "Samples": 1700
-          },
-          "tps": {
-            "Mean": 996.1077905017025,
-            "Error95": 1.9204052868074737,
-            "Samples": 1700
-          },
-          "mana_left": 5312.074,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -1.8840451380226386,
-          "error_pct": 0.26292564318822575,
-          "tie_with_bis": false,
-          "tps_pct": -1.8781636445462935,
-          "mana_left_pct": 7.120208494320601,
-          "mana_left_delta": 353.08999999999924,
           "seconds_oom_delta": 0
         }
       },
@@ -20914,7 +20861,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -21277,59 +21228,6 @@
           "tps_pct": -1.9795469883474914,
           "mana_left_pct": 0,
           "mana_left_delta": 0,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
-          "icon": "inv_misc_monsterscales_15",
-          "identical": [],
-          "stats": {
-            "StatMP5": 8
-          },
-          "enchant_spell_id": 0,
-          "slot": "ItemSlotTrinket1",
-          "id": 17064,
-          "name": "Shard of the Scale",
-          "ilvl": 68,
-          "enchant": 0,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 2159,
-              "zone": "Onyxia's Lair",
-              "npc_id": 10184,
-              "npc": "Onyxia"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 971.6507973859715,
-            "Error95": 1.8834749384012135,
-            "Samples": 1600
-          },
-          "tps": {
-            "Mean": 991.6244580984228,
-            "Error95": 1.892264793732862,
-            "Samples": 1600
-          },
-          "mana_left": 4969.224,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -2.3594056261050045,
-          "error_pct": 0.16066819258744205,
-          "tie_with_bis": false,
-          "tps_pct": -2.3197953761685874,
-          "mana_left_pct": 0.2064939108494812,
-          "mana_left_delta": 10.239999999999782,
           "seconds_oom_delta": 0
         }
       },
@@ -21885,7 +21783,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -22253,59 +22155,6 @@
       },
       {
         "item": {
-          "quality": "epic",
-          "icon": "inv_misc_monsterscales_15",
-          "identical": [],
-          "stats": {
-            "StatMP5": 8
-          },
-          "enchant_spell_id": 0,
-          "slot": "ItemSlotTrinket2",
-          "id": 17064,
-          "name": "Shard of the Scale",
-          "ilvl": 68,
-          "enchant": 0,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 2159,
-              "zone": "Onyxia's Lair",
-              "npc_id": 10184,
-              "npc": "Onyxia"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 971.6507973859715,
-            "Error95": 1.8834749384012135,
-            "Samples": 1600
-          },
-          "tps": {
-            "Mean": 991.6244580984228,
-            "Error95": 1.892264793732862,
-            "Samples": 1600
-          },
-          "mana_left": 4969.224,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -2.3594056261050045,
-          "error_pct": 0.16066819258744205,
-          "tie_with_bis": false,
-          "tps_pct": -2.3197953761685874,
-          "mana_left_pct": 0.2064939108494812,
-          "mana_left_delta": 10.239999999999782,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
           "quality": "rare",
           "icon": "inv_misc_rune_06",
           "identical": [
@@ -22658,7 +22507,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -24361,7 +24210,11 @@
           "enchant_name": "Enchant Bracer - Greater Spellpower",
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -24828,63 +24681,6 @@
           "tps_pct": -1.0468350273175275,
           "mana_left_pct": -16.707636080293874,
           "mana_left_delta": -828.5290000000005,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
-          "icon": "",
-          "identical": [],
-          "stats": {
-            "StatAgility": 19,
-            "StatArmor": 94,
-            "StatHitRating": 15,
-            "StatStamina": 10
-          },
-          "armor_type": "ArmorTypeLeather",
-          "enchant_spell_id": 1220624,
-          "slot": "ItemSlotWrist",
-          "id": 278977,
-          "name": "Nightwarden Bindings",
-          "ilvl": 72,
-          "enchant": 7665,
-          "enchant_name": "Enchant Bracer - Greater Spellpower",
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "drop_name": "Cache of the Warden"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 984.2234543522138,
-            "Error95": 1.9277625802818343,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 1004.2223598830061,
-            "Error95": 1.9343075507120564,
-            "Samples": 1400
-          },
-          "mana_left": 4920.164,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -1.1328772661726494,
-          "error_pct": 0.2118219932785199,
-          "tie_with_bis": false,
-          "tps_pct": -1.0788360451444046,
-          "mana_left_pct": -0.7828216424977552,
-          "mana_left_delta": -38.82000000000062,
           "seconds_oom_delta": 0
         }
       },
@@ -25747,7 +25543,11 @@
         "enchant": 0,
         "sources": [
           {
-            "category": "unknown"
+            "category": "raid",
+            "zone_id": 16871,
+            "zone": "The Barrow Deeps",
+            "npc_id": 259913,
+            "npc": "Umbrinoth"
           }
         ],
         "restrictions": [],
@@ -26562,7 +26362,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -27144,7 +26948,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -27726,7 +27534,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -28308,7 +28120,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -29508,7 +29324,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -30142,7 +29962,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
         "profile": "raid-v4",
         "scenario": "balance_druid/dreamstate",
         "objective": "dps",
@@ -30304,6 +30124,9 @@
             "753ae0a45070c177f048ca9c7e0ce9234930ae730ff6676716619a42c2a78913",
             "dd19753c56ae83d2b8c14384f90ffc9b5288f20da50dd4c0c905200f776eb23f"
           ],
+          "221518/0": [
+            "b93e2c3bd2192ac916399881199b3baf37c5ba8597b44eaf04a0ac4b166305c9"
+          ],
           "22335/0": [
             "20d93c5518ebd3697692e1dc8594892181ac6cc36197e39c69bd56ccbd13d937"
           ],
@@ -30342,9 +30165,6 @@
           ],
           "260214/0": [
             "3dd1de04e3723c9416de14b521ae70b3544579cbcd28b1240c5bf8b1a95a39b5"
-          ],
-          "266151/0": [
-            "b156e92d007724911ca6d86424ab83604d56a8c9b0dec685c62e308693eceab5"
           ],
           "266152/0": [
             "84cdf107b2b207aa5c4e5523196d6fd240feab8d144c28850335a4d6e9859607"
@@ -30462,7 +30282,6 @@
             "5962f9da3833c9e5d4ca262b440f6cc29fb814c9b9046e2bbc7212d8f5022033",
             "5c7b91a577f1bc5de3729d5c31272bf35ff8eecedfbb9f823e10f000ccd38a5f",
             "5de2a32ca26cc6da3cd308d70a9955fdc4c646109c0265aff6e5101697277ec0",
-            "62498afac3f6e59aece189165460e1e2ecf7ecf94eab39ed0b3aea489b658e7d",
             "758351b357cb39be0b83c1f33ca8271ace0672254844d3f5176f44860be5fc04",
             "7c3d351ac9a2f81f8517552e3203f2671765e339628d48272f430cbea1643b46",
             "7cbe57f53090a3b1d4ee95fad1fdd084e44a07b68201018581b0036d1ac4c75e",
@@ -30521,32 +30340,8 @@
             "b78274607b82d8f50b87ac26c9d377ba037f719fdc1412e7b74b81941d472b1e"
           ],
           "278668/0": [
-            "010bdc8c1e69ba075a8621a2323016bf829d31d0a9d057a2d881670870c96b3d",
-            "022d3c6aa727b32f74e23c01b0daa66e7e9d77e7aed819ae56ad67daa291c14e",
-            "05e0d24373f1b0845497cfc99d98f6f51dc7e9877ec6c2f6a27408a65a1ea552",
-            "06d5b2d6f11b6a2a5d63ad18b63a9489abddf4e3f796acb0e5425fdbbaaf5549",
-            "06d6d8790d6bc48a05bef143d40281e25c78a016d367d800837b4576e105a8a5",
-            "154e27bfc7a7786fbc0e5f57d40855d8fc8fdf9c8bd58dc75d466feb60297c87",
-            "4dd3214eecf61ccce790bcdd5fc5a0d0766b5955a27bde1c16f7dbf33c798dd2",
             "74c51929020a1a726141e67c1f0521dc124475d1593fd9265480916fdc9ca3f9",
-            "75b649688e3f844f88c3c39ae960a0f5830c9c95105281383799950357781810",
-            "7e39393d938ebea6be4f95e20b6862d4a13801dda16f3a59afd9de12678249f7",
-            "82de619cead3c5d66ccbec51c1253b42cca1f2f43ad6c46afae03aff31b5d80d",
-            "95958bb0cc2e7cfe51c202e5f0d9bcdcaeac668e44c001dc293ced678b69d525",
-            "9658843d43d96699ece8d37f33d4c9ab5b200da3a64b649150f926239c0736f8",
-            "a0c42b6c49ebfb61f5ed57be6a3a057a6db3d49b14b29be27bb3a4eac48178f5",
-            "a895a93a5682d5996a4735e62f764d5550e46fb928acb9f83b1b43f8aa01bf30",
-            "abfdfc68659150a49079f7aba8cb1715ec1a2fd6c61fd62eb5b6d75403924fe9",
-            "ad7e37dac49f1903ca7eb54b337929bc8594ea5283d62d9195bb3c186a2a7c9b",
-            "ae349c7be22ff29e2aa0d991655c14f41d7aaa4da1b39cfaef750d1f1fe1bf92",
-            "bcfb70fe40cffba27107003daaec54cfb3f88a53332c173c79ef3229c9e88a86",
-            "c2a58ffbd0a66d3f93a057423eb847f6259a44084cd7fd0b74a3b0375ebbb214",
-            "c9162a2c12be656ba9e17566d37534f3fbdcf44ec6e8f62bc5ac94eefd472a14",
-            "d3e978fe229cb71c8fe6d8937c1137db538f3f1afd4e81f85f52bbd59ed81a21",
-            "d820bff87d82988a958ece0abbadcde33df0d36e80fda3660acda683dfc1cc13",
-            "da23e236033494f1b4396567efb345a4d305f9c165e5e012ce522fe9a1fa00af",
-            "deaeb8fd470c512751dcf7c8c0e32bd07ab860df497dfba40e0de91f92b6907d",
-            "f356f328b02a1b6f0084bb5bc5e3dac313e9e8e7c023076c8568013442708e1c"
+            "ad7e37dac49f1903ca7eb54b337929bc8594ea5283d62d9195bb3c186a2a7c9b"
           ],
           "278671/0": [
             "af21417b637f07e56f7612495ce8a487b6ef0ba488a68671384b19fd88fddab1"
@@ -30596,12 +30391,10 @@
             "ffd283ea5c495384ab5d5dbf96bcbffce9be229edfc22ce86aa0b5c13789d745"
           ],
           "11904/0": [
-            "9579803edced9fe5057199f403240b2e74e6cbfde942b85be9cadacf4e1190a9",
-            "a895a93a5682d5996a4735e62f764d5550e46fb928acb9f83b1b43f8aa01bf30"
+            "9579803edced9fe5057199f403240b2e74e6cbfde942b85be9cadacf4e1190a9"
           ],
           "13353/0": [
-            "35d784522361bb76014cbf9dcd5065cc280180b9d2bd16a2f5a9838d64516bbc",
-            "d3e978fe229cb71c8fe6d8937c1137db538f3f1afd4e81f85f52bbd59ed81a21"
+            "35d784522361bb76014cbf9dcd5065cc280180b9d2bd16a2f5a9838d64516bbc"
           ],
           "15936/12734": [
             "88e83d906ed6c878e2339e0260b4e5bd722263bdaadaee6447118f8a220b650f"
@@ -30613,7 +30406,6 @@
             "cd4f0a5817d01886159b1aa4b3b8930ad519cee94d77862067ded267a6635a66"
           ],
           "15938/12734": [
-            "82de619cead3c5d66ccbec51c1253b42cca1f2f43ad6c46afae03aff31b5d80d",
             "df39691a6e6605a8d30514448ee014c26c5e85f43216cebba9daf7765c6f4b76"
           ],
           "15938/12735": [
@@ -30623,8 +30415,7 @@
             "2b40884d2892a642633fdfbe9650c5531c7ee0b1d3dfc71adf11aa0147e3586c"
           ],
           "15939/12734": [
-            "12e1e58390716f9eda2d986b19754cacacd14dfaa4ff7f3df90ecf7dbfa5c9ed",
-            "bcfb70fe40cffba27107003daaec54cfb3f88a53332c173c79ef3229c9e88a86"
+            "12e1e58390716f9eda2d986b19754cacacd14dfaa4ff7f3df90ecf7dbfa5c9ed"
           ],
           "15939/12735": [
             "3acb188711a2f29403fcd34b0ebfd932d8c753e393bdb217af4510367b1c053f"
@@ -30633,7 +30424,6 @@
             "91edc26cace9ca7741990c64d5c484ba4b7da0768a9d862761ef6f331801255b"
           ],
           "15940/12734": [
-            "022d3c6aa727b32f74e23c01b0daa66e7e9d77e7aed819ae56ad67daa291c14e",
             "b88f5597b22169c01996e8a9a7e8cab3480eb5ed84cb6a139a1908778e7582d9"
           ],
           "15940/12735": [
@@ -30643,7 +30433,6 @@
             "e1320c1a3cf9c6f48b3eeba3ae9a4cdf57355357b18bc87a6cff80dcd47e4035"
           ],
           "15941/12734": [
-            "010bdc8c1e69ba075a8621a2323016bf829d31d0a9d057a2d881670870c96b3d",
             "f30dc5d4db09455bc688efc16591682284e87f22933c8999308c5bde565399f4"
           ],
           "15941/12735": [
@@ -30653,8 +30442,7 @@
             "2c403a1f9fcd7c99d7d45d237817a22f7acbc2ecdeffeb2d1ee17edadc27c4fb"
           ],
           "15942/12734": [
-            "2c65756c3eadf188cf9188c79541f2a04c133acaf53fbd7e6a2d8b223e345298",
-            "deaeb8fd470c512751dcf7c8c0e32bd07ab860df497dfba40e0de91f92b6907d"
+            "2c65756c3eadf188cf9188c79541f2a04c133acaf53fbd7e6a2d8b223e345298"
           ],
           "15942/12735": [
             "228190a41b84685eb37e075b8a8e0a5fbdc89c1039bc5660c5044263cb3633ff"
@@ -30663,7 +30451,6 @@
             "a4ac26db2d7a90d098804f4ecc9d1b6d3360182929eed8364e277ba1613d3044"
           ],
           "15984/12734": [
-            "154e27bfc7a7786fbc0e5f57d40855d8fc8fdf9c8bd58dc75d466feb60297c87",
             "acbb8ace818e04216cec678fb966f0ada7fd636a6033a24e35c29a2ef5d195ca"
           ],
           "15984/12735": [
@@ -30673,8 +30460,7 @@
             "8b2b6cb0d0e910582675c049a5a11c49675f075860592de7bd63962d951920ee"
           ],
           "15985/12734": [
-            "3dc0958fde9b8c286e24e8aeb1dc5806dd5d9a2490009977745fb2e6d3655fa0",
-            "75b649688e3f844f88c3c39ae960a0f5830c9c95105281383799950357781810"
+            "3dc0958fde9b8c286e24e8aeb1dc5806dd5d9a2490009977745fb2e6d3655fa0"
           ],
           "15985/12735": [
             "11a162bf1a9555922d218aebc3fcd52ac657403bc5a02bce8873ff7892ebd3ca"
@@ -30683,7 +30469,6 @@
             "e14112d085e09187ff9c36f2cd83aa31220e0ebcdb1ab5b6bb0479b833f211a4"
           ],
           "15986/12734": [
-            "abfdfc68659150a49079f7aba8cb1715ec1a2fd6c61fd62eb5b6d75403924fe9",
             "d593e34d02a500cb8a3200128df5befd862751da57612fa52201104273aa8de7"
           ],
           "15986/12735": [
@@ -30693,8 +30478,7 @@
             "d5f69c6d3edd96edf16c181786c136a11fa71c5ff65a18d3de45643caed80942"
           ],
           "15987/12734": [
-            "3f294769c381ec97b282be2f9dcdabef3be226a1f4143cce209674d67d1007e6",
-            "d820bff87d82988a958ece0abbadcde33df0d36e80fda3660acda683dfc1cc13"
+            "3f294769c381ec97b282be2f9dcdabef3be226a1f4143cce209674d67d1007e6"
           ],
           "15987/12735": [
             "5121539337128d1655e777992dc3b75364406679725348c9a721a7b28d7a7b59"
@@ -30703,8 +30487,7 @@
             "5962f9da3833c9e5d4ca262b440f6cc29fb814c9b9046e2bbc7212d8f5022033"
           ],
           "15988/12734": [
-            "55ceedb5ee2b3f9dbfd7307f52900716ba742a14cc2c234a29fcfc5c64f24d80",
-            "c2a58ffbd0a66d3f93a057423eb847f6259a44084cd7fd0b74a3b0375ebbb214"
+            "55ceedb5ee2b3f9dbfd7307f52900716ba742a14cc2c234a29fcfc5c64f24d80"
           ],
           "15988/12735": [
             "bf0fe3315330b1ec9f1e13380641a723139074f75f0c3f56670e60ccd4a28a13"
@@ -30713,8 +30496,7 @@
             "5de2a32ca26cc6da3cd308d70a9955fdc4c646109c0265aff6e5101697277ec0"
           ],
           "15989/12734": [
-            "33131b73f0581646dd85e2e81b9e20bc1621546dc72866840a96cbfba8d954e5",
-            "a0c42b6c49ebfb61f5ed57be6a3a057a6db3d49b14b29be27bb3a4eac48178f5"
+            "33131b73f0581646dd85e2e81b9e20bc1621546dc72866840a96cbfba8d954e5"
           ],
           "15989/12735": [
             "2bdd481b272d438173c4e085cf8b8ac9da6a50e939907ce413ef14c52f0bebde"
@@ -30834,26 +30616,22 @@
             "fe0522c165ecd90d3124e0c4ecac1298164f9addf477d2e3e3f31f6260df1d21"
           ],
           "18316/0": [
-            "8b4af17dee0fbbf601a454bd62d5cb794e1e65cc48ff3efda12c2229b4fd638f",
-            "da23e236033494f1b4396567efb345a4d305f9c165e5e012ce522fe9a1fa00af"
+            "8b4af17dee0fbbf601a454bd62d5cb794e1e65cc48ff3efda12c2229b4fd638f"
           ],
           "18536/0": [
             "9644efe19002d78fc094ccb8e85103d3977d9b6e95ba5cd676d229d818d390a5"
           ],
           "19308/0": [
-            "8c39e8cb582f0572124e6faf08e2ec117f024dd08ae7ba894ec7da3501d4e1e8",
-            "f356f328b02a1b6f0084bb5bc5e3dac313e9e8e7c023076c8568013442708e1c"
+            "8c39e8cb582f0572124e6faf08e2ec117f024dd08ae7ba894ec7da3501d4e1e8"
           ],
           "19312/0": [
             "eb947f9816ce7123a873e5d4eb291d1b7475e4a8c57e808b5843c8756c8b9e0e"
           ],
           "19315/0": [
-            "758351b357cb39be0b83c1f33ca8271ace0672254844d3f5176f44860be5fc04",
-            "c9162a2c12be656ba9e17566d37534f3fbdcf44ec6e8f62bc5ac94eefd472a14"
+            "758351b357cb39be0b83c1f33ca8271ace0672254844d3f5176f44860be5fc04"
           ],
           "22253/0": [
-            "1ee0f00af7051cb7d210f8e0977959e7813e05b9652c44103685e0083c7a07e5",
-            "4dd3214eecf61ccce790bcdd5fc5a0d0766b5955a27bde1c16f7dbf33c798dd2"
+            "1ee0f00af7051cb7d210f8e0977959e7813e05b9652c44103685e0083c7a07e5"
           ],
           "22329/0": [
             "9603f99fc4c2797abec4667109e3725983373368670572885e8c12a4fed27916"
@@ -30862,8 +30640,7 @@
             "1d9ebecc5007bcd3732fd443af77eec99b06de4f8301df9210bc13e1a80bbed7"
           ],
           "249455/0": [
-            "5c7b91a577f1bc5de3729d5c31272bf35ff8eecedfbb9f823e10f000ccd38a5f",
-            "7e39393d938ebea6be4f95e20b6862d4a13801dda16f3a59afd9de12678249f7"
+            "5c7b91a577f1bc5de3729d5c31272bf35ff8eecedfbb9f823e10f000ccd38a5f"
           ],
           "249456/0": [
             "b2d4aa3bd9d1387f3e7d99c470b9c35bbdc3aee8851bf04a666791056231df74"
@@ -30872,7 +30649,6 @@
             "2341d491cc720e302c12daa8535b77da0675a40e87d306bc1a5106e51f51e01d"
           ],
           "271932/0": [
-            "06d6d8790d6bc48a05bef143d40281e25c78a016d367d800837b4576e105a8a5",
             "0e2bc318861b4fd03007e72045621e8e7f3564ce30ac71abd7739e0a9e78db0e"
           ],
           "271933/0": [
@@ -30882,7 +30658,6 @@
             "105d795d1d145ae9860091ccfadf2742bf58cf36428d434be74cf8198486d32d"
           ],
           "272685/0": [
-            "95958bb0cc2e7cfe51c202e5f0d9bcdcaeac668e44c001dc293ced678b69d525",
             "abe3c9fd46b02f85118477687daa9c8cf5423a7c7ee1a249317321f986c06df9"
           ],
           "272686/0": [
@@ -30892,11 +30667,9 @@
             "cb069b680b5faa1b22d5db7f6ba3d374a7efd2f312679485c8bad02a51e2963a"
           ],
           "275630/0": [
-            "05e0d24373f1b0845497cfc99d98f6f51dc7e9877ec6c2f6a27408a65a1ea552",
             "b2bfbf8c56571a5a52454cd48d108a5a3e087c021abc6c0284f84b1a32c7bf78"
           ],
           "276897/0": [
-            "06d5b2d6f11b6a2a5d63ad18b63a9489abddf4e3f796acb0e5425fdbbaaf5549",
             "09054f495e704db6d324c1c97357a087ac1e9bcd911c3524ccd122f44f18b94a"
           ],
           "277259/0": [
@@ -30906,15 +30679,10 @@
             "1a9e8eb6fc4bca56720006068c2430c19cbdf5a2ebe80d27cd1e9a356a0264de"
           ],
           "278158/0": [
-            "ad08cc62de4f34bc9fa1b4da24b5a4199c58b27b1976902b1f17030480715aad",
-            "ae349c7be22ff29e2aa0d991655c14f41d7aaa4da1b39cfaef750d1f1fe1bf92"
+            "ad08cc62de4f34bc9fa1b4da24b5a4199c58b27b1976902b1f17030480715aad"
           ],
           "278405/0": [
-            "091e1d7cc1fb43cc860893c8eff53a677044f942de5ce258a630bb89c31e1d85",
-            "9658843d43d96699ece8d37f33d4c9ab5b200da3a64b649150f926239c0736f8"
-          ],
-          "284228/0": [
-            "62498afac3f6e59aece189165460e1e2ecf7ecf94eab39ed0b3aea489b658e7d"
+            "091e1d7cc1fb43cc860893c8eff53a677044f942de5ce258a630bb89c31e1d85"
           ],
           "7557/12734": [
             "44c9f87dffdd525b11e64c3eaa131448b107674f6e7ade96d01c927492c3a6e9"
@@ -30937,7 +30705,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 205,
+          "pair": 180,
           "two_hand": 46
         },
         "records": {
@@ -31000,110 +30768,6 @@
               "reference_mean": 979.7795897685415,
               "delta": -6.857243110993105,
               "error95": 0.2575879259826868,
-              "paired_samples": 1400
-            }
-          },
-          "010bdc8c1e69ba075a8621a2323016bf829d31d0a9d057a2d881670870c96b3d": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15941,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 954.5303991981294,
-                "Error95": 1.8548215715515577,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 974.5364213081706,
-                "Error95": 1.8644649228605954,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.5303991981293,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.577027612544669,
-              "error95": 0.26493888293591183,
-              "paired_samples": 1400
-            }
-          },
-          "022d3c6aa727b32f74e23c01b0daa66e7e9d77e7aed819ae56ad67daa291c14e": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15940,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.6658314082134,
-                "Error95": 1.8532059246792074,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.6718535182547,
-                "Error95": 1.8628503676297061,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.6658314082138,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.6652686617504195,
-              "error95": 0.26470335712464627,
               "paired_samples": 1400
             }
           },
@@ -31206,173 +30870,6 @@
               "delta": -1.3497746916575348,
               "error95": 0.2743005137475186,
               "paired_samples": 1400
-            }
-          },
-          "05e0d24373f1b0845497cfc99d98f6f51dc7e9877ec6c2f6a27408a65a1ea552": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 275630,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 616,
-                  "zone": "Mount Hyjal",
-                  "quest_id": 96003,
-                  "quest": "Drawing Down the Malevolent"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 945.4643908063133,
-                "Error95": 1.8143237033089394,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 965.5586779500544,
-                "Error95": 1.8250204861195205,
-                "Samples": 1400
-              },
-              "mana_left": 4936.482,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 945.4643908063127,
-              "reference_mean": 979.7795897685415,
-              "delta": -3.502338619886458,
-              "error95": 0.262847171571147,
-              "paired_samples": 1400
-            }
-          },
-          "06d5b2d6f11b6a2a5d63ad18b63a9489abddf4e3f796acb0e5425fdbbaaf5549": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 276897,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 943.0181821157241,
-                "Error95": 1.8773191181294722,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 962.9640851913973,
-                "Error95": 1.887164850399538,
-                "Samples": 1300
-              },
-              "mana_left": 3998.627,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 943.0181821157233,
-              "reference_mean": 979.6252374964962,
-              "delta": -3.736842823111086,
-              "error95": 0.26774940441314266,
-              "paired_samples": 1300
-            }
-          },
-          "06d6d8790d6bc48a05bef143d40281e25c78a016d367d800837b4576e105a8a5": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 271932,
-              "suffix": 0,
-              "enchant": 7659,
-              "restrictions": [
-                {
-                  "kind": "faction",
-                  "faction": "Alliance"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "reputation",
-                  "faction_id": 2799,
-                  "faction": "Theramore Expeditionary Force",
-                  "standing": "Revered",
-                  "side": "Alliance"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 946.166198725897,
-                "Error95": 1.8763423144879836,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 966.2593189811565,
-                "Error95": 1.8815430071549155,
-                "Samples": 1300
-              },
-              "mana_left": 4081.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 946.166198725898,
-              "reference_mean": 979.6252374964962,
-              "delta": -3.4154937510700756,
-              "error95": 0.26822495266779367,
-              "paired_samples": 1300
             }
           },
           "07281c41a67e4987f477a8cffaf2ae4f93976407e3e0221bc81eeced933e48ba": {
@@ -32239,58 +31736,6 @@
               "reference_mean": 979.7795897685415,
               "delta": -5.536938646164813,
               "error95": 0.2617833865048522,
-              "paired_samples": 1400
-            }
-          },
-          "154e27bfc7a7786fbc0e5f57d40855d8fc8fdf9c8bd58dc75d466feb60297c87": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15984,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 951.9366958283819,
-                "Error95": 1.8499747017140244,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 971.9427179384231,
-                "Error95": 1.8596213332685525,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 951.9366958283829,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.8417507601618985,
-              "error95": 0.2642323109302994,
               "paired_samples": 1400
             }
           },
@@ -34984,61 +34429,6 @@
               "paired_samples": 1400
             }
           },
-          "4dd3214eecf61ccce790bcdd5fc5a0d0766b5955a27bde1c16f7dbf33c798dd2": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 22253,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 1583,
-                  "zone": "Blackrock Spire",
-                  "npc_id": 10363,
-                  "npc": "General Drakkisath"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 954.8219796377898,
-                "Error95": 1.8928466668217674,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 974.9150998930496,
-                "Error95": 1.8980367038839885,
-                "Samples": 1300
-              },
-              "mana_left": 4081.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.8219796377904,
-              "reference_mean": 979.6252374964962,
-              "delta": -2.5319129100932813,
-              "error95": 0.2706364444459647,
-              "paired_samples": 1300
-            }
-          },
           "4e0a40743ae32146772bc7654ba6bdc078f7a97ebc60e6061e59de3b7bd0f509": {
             "main_hand": {
               "id": 15229,
@@ -35966,61 +35356,6 @@
               "paired_samples": 1400
             }
           },
-          "62498afac3f6e59aece189165460e1e2ecf7ecf94eab39ed0b3aea489b658e7d": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 284228,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "zone_id": 361,
-                  "zone": "Felwood",
-                  "npc_id": 14340,
-                  "npc": "Alshirr Banebreath"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 947.666324444476,
-                "Error95": 1.8452322304269964,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 967.7856966632418,
-                "Error95": 1.8540293301255077,
-                "Samples": 1300
-              },
-              "mana_left": 4004.427,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 947.6663244444777,
-              "reference_mean": 979.6252374964962,
-              "delta": -3.2623611386015106,
-              "error95": 0.2685154839228334,
-              "paired_samples": 1300
-            }
-          },
           "64be0a870281e50d423f3bcb8a151ab377b1ac7bd750243c88a0a9cee58ca13f": {
             "main_hand": {
               "id": 19101,
@@ -36850,58 +36185,6 @@
               "paired_samples": 1200
             }
           },
-          "75b649688e3f844f88c3c39ae960a0f5830c9c95105281383799950357781810": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15985,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 951.9366958283819,
-                "Error95": 1.8499747017140244,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 971.9427179384231,
-                "Error95": 1.8596213332685525,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 951.9366958283829,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.8417507601618985,
-              "error95": 0.2642323109302994,
-              "paired_samples": 1400
-            }
-          },
           "7691e36de7a27e3c9d494884c3454219e72cf26053aa97a1e933e7e32cda4e63": {
             "main_hand": {
               "id": 11750,
@@ -37299,60 +36582,6 @@
               "paired_samples": 1400
             }
           },
-          "7e39393d938ebea6be4f95e20b6862d4a13801dda16f3a59afd9de12678249f7": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 249455,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Enchanting",
-                  "binding": "BoP",
-                  "spell_id": 1249069
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 948.2148177363783,
-                "Error95": 1.8942183542010957,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 968.3139584030993,
-                "Error95": 1.8990751630192848,
-                "Samples": 1300
-              },
-              "mana_left": 4096.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 948.2148177363781,
-              "reference_mean": 979.6252374964962,
-              "delta": -3.2063710241264975,
-              "error95": 0.27254464264092665,
-              "paired_samples": 1300
-            }
-          },
           "7f96564eae89380285f436e99c08ce30fe2f3a4534d717c6143662d7ea4cfa89": {
             "main_hand": {
               "id": 278209,
@@ -37572,58 +36801,6 @@
               "reference_mean": 979.7795897685415,
               "delta": -4.8349308495767795,
               "error95": 0.26114073139879346,
-              "paired_samples": 1400
-            }
-          },
-          "82de619cead3c5d66ccbec51c1253b42cca1f2f43ad6c46afae03aff31b5d80d": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15938,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 951.9366958283819,
-                "Error95": 1.8499747017140244,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 971.9427179384231,
-                "Error95": 1.8596213332685525,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 951.9366958283829,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.8417507601618985,
-              "error95": 0.2642323109302994,
               "paired_samples": 1400
             }
           },
@@ -38395,64 +37572,6 @@
               "paired_samples": 1200
             }
           },
-          "95958bb0cc2e7cfe51c202e5f0d9bcdcaeac668e44c001dc293ced678b69d525": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 272685,
-              "suffix": 0,
-              "enchant": 7659,
-              "restrictions": [
-                {
-                  "kind": "faction_source",
-                  "faction": "Horde"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "pvp",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.5951961861167,
-                "Error95": 1.8538737541635655,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.7712222918645,
-                "Error95": 1.8579028603712637,
-                "Samples": 1400
-              },
-              "mana_left": 4171.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.5951961861161,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.67247795890615,
-              "error95": 0.2640618331541154,
-              "paired_samples": 1400
-            }
-          },
           "95c300f0c53ddd2185620b6dcc9b1f1d1d661474ce098b6cd36631f96b5827ab": {
             "main_hand": {
               "id": 20070,
@@ -38629,61 +37748,6 @@
               "delta": -2.8422313641882635,
               "error95": 0.2760416236922849,
               "paired_samples": 1200
-            }
-          },
-          "9658843d43d96699ece8d37f33d4c9ab5b200da3a64b649150f926239c0736f8": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278405,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250078,
-                  "npc": "Nythus the Dreambound"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 949.5871858539205,
-                "Error95": 1.8459343314905328,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 969.7800611909621,
-                "Error95": 1.8509112828240006,
-                "Samples": 1400
-              },
-              "mana_left": 4186.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 949.5871858539206,
-              "reference_mean": 979.7795897685415,
-              "delta": -3.0815506089235223,
-              "error95": 0.2625332332379661,
-              "paired_samples": 1400
             }
           },
           "982c92f95eba2b44b19eb70c0b02083b4848045d38ff4b016889fcca4780cf4d": {
@@ -39085,58 +38149,6 @@
               "paired_samples": 1500
             }
           },
-          "a0c42b6c49ebfb61f5ed57be6a3a057a6db3d49b14b29be27bb3a4eac48178f5": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15989,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 954.5303991981294,
-                "Error95": 1.8548215715515577,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 974.5364213081706,
-                "Error95": 1.8644649228605954,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.5303991981293,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.577027612544669,
-              "error95": 0.26493888293591183,
-              "paired_samples": 1400
-            }
-          },
           "a35ba5a29e50aec6d324d06a775a50be7e911206658e0e7ed7ddacb643559813": {
             "main_hand": {
               "id": 278209,
@@ -39348,61 +38360,6 @@
               "paired_samples": 1400
             }
           },
-          "a895a93a5682d5996a4735e62f764d5550e46fb928acb9f83b1b43f8aa01bf30": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 11904,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 490,
-                  "zone": "Un'Goro Crater",
-                  "quest_id": 3962,
-                  "quest": "It's Dangerous to Go Alone"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 956.2595347779612,
-                "Error95": 1.858052935768219,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 976.2655568880024,
-                "Error95": 1.8676941090951786,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 956.2595347779617,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.4005455141330456,
-              "error95": 0.26540993996254314,
-              "paired_samples": 1400
-            }
-          },
           "aa7f7ffce5f2cea354563295f1f8b933debdc98e90df1faf2b1a2df5914da3fe": {
             "main_hand": {
               "id": 272603,
@@ -39508,58 +38465,6 @@
               "delta": -2.2933856378580253,
               "error95": 0.26974060682222667,
               "paired_samples": 1300
-            }
-          },
-          "abfdfc68659150a49079f7aba8cb1715ec1a2fd6c61fd62eb5b6d75403924fe9": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15986,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.6658314082134,
-                "Error95": 1.8532059246792074,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.6718535182547,
-                "Error95": 1.8628503676297061,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.6658314082138,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.6652686617504195,
-              "error95": 0.26470335712464627,
-              "paired_samples": 1400
             }
           },
           "ac05a3d253223082401a118a5ca0f128ecef8d2612379168de047da6ad7ae628": {
@@ -39840,64 +38745,6 @@
               "paired_samples": 1400
             }
           },
-          "ae349c7be22ff29e2aa0d991655c14f41d7aaa4da1b39cfaef750d1f1fe1bf92": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278158,
-              "suffix": 0,
-              "enchant": 7659,
-              "restrictions": [
-                {
-                  "kind": "faction_source",
-                  "faction": "Alliance"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "pvp",
-                  "side": "Alliance"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.5951961861167,
-                "Error95": 1.8538737541635655,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.7712222918645,
-                "Error95": 1.8579028603712637,
-                "Samples": 1400
-              },
-              "mana_left": 4171.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.5951961861161,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.67247795890615,
-              "error95": 0.2640618331541154,
-              "paired_samples": 1400
-            }
-          },
           "af21417b637f07e56f7612495ce8a487b6ef0ba488a68671384b19fd88fddab1": {
             "main_hand": {
               "id": 278671,
@@ -40054,48 +38901,6 @@
               "delta": -3.921747957477384,
               "error95": 0.26722248435134127,
               "paired_samples": 1400
-            }
-          },
-          "b156e92d007724911ca6d86424ab83604d56a8c9b0dec685c62e308693eceab5": {
-            "main_hand": {
-              "id": 266151,
-              "suffix": 0,
-              "enchant": 7662,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 928.4907087227622,
-                "Error95": 1.823036059800821,
-                "Samples": 1500
-              },
-              "tps": {
-                "Mean": 948.6491140352005,
-                "Error95": 1.8303271729352606,
-                "Samples": 1500
-              },
-              "mana_left": 5269.429,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 928.4907087227612,
-              "reference_mean": 979.8586265342309,
-              "delta": -5.242380525153756,
-              "error95": 0.253036461288952,
-              "paired_samples": 1500
             }
           },
           "b1fc770bcd010d71700a292c70babf06bf33109531db93c9ae2aa6509ba4adb7": {
@@ -40479,6 +39284,48 @@
               "paired_samples": 1200
             }
           },
+          "b93e2c3bd2192ac916399881199b3baf37c5ba8597b44eaf04a0ac4b166305c9": {
+            "main_hand": {
+              "id": 221518,
+              "suffix": 0,
+              "enchant": 7662,
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 0,
+              "suffix": 0,
+              "enchant": 0
+            },
+            "style": "two_hand",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 887.363051815195,
+                "Error95": 1.744863964367175,
+                "Samples": 1500
+              },
+              "tps": {
+                "Mean": 907.2784468959576,
+                "Error95": 1.7527526751848648,
+                "Samples": 1500
+              },
+              "mana_left": 4095.824,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 887.3630518151941,
+              "reference_mean": 979.8586265342309,
+              "delta": -9.439685707130474,
+              "error95": 0.2411778939960095,
+              "paired_samples": 1500
+            }
+          },
           "ba562f4c0a744702fd13d4fa283a9692c9de1d49b9d5a2a12edd6915f8bc06bf": {
             "main_hand": {
               "id": 227935,
@@ -40582,58 +39429,6 @@
               "reference_mean": 979.7795897685415,
               "delta": -4.321385911580999,
               "error95": 0.2569338033711698,
-              "paired_samples": 1400
-            }
-          },
-          "bcfb70fe40cffba27107003daaec54cfb3f88a53332c173c79ef3229c9e88a86": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15939,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 951.9366958283819,
-                "Error95": 1.8499747017140244,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 971.9427179384231,
-                "Error95": 1.8596213332685525,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 951.9366958283829,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.8417507601618985,
-              "error95": 0.2642323109302994,
               "paired_samples": 1400
             }
           },
@@ -40972,58 +39767,6 @@
               "delta": -9.40640280773496,
               "error95": 0.24462101518608728,
               "paired_samples": 1500
-            }
-          },
-          "c2a58ffbd0a66d3f93a057423eb847f6259a44084cd7fd0b74a3b0375ebbb214": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15988,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.6658314082134,
-                "Error95": 1.8532059246792074,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.6718535182547,
-                "Error95": 1.8628503676297061,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.6658314082138,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.6652686617504195,
-              "error95": 0.26470335712464627,
-              "paired_samples": 1400
             }
           },
           "c33ef8d5c7987419e96be226d5ddc2f28727bffe255de8d50388de30ebb53240": {
@@ -41396,86 +40139,6 @@
               "delta": -3.1006090046765356,
               "error95": 0.26582871994841395,
               "paired_samples": 1300
-            }
-          },
-          "c9162a2c12be656ba9e17566d37534f3fbdcf44ec6e8f62bc5ac94eefd472a14": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 19315,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13216,
-                  "npc": "Gaelden Hammersmith",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13217,
-                  "npc": "Thanthaldis Snowgleam",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13218,
-                  "npc": "Grunnda Wolfheart",
-                  "side": "Horde"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13219,
-                  "npc": "Jekyll Flandring",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 963.1760770972878,
-                "Error95": 1.870979323333797,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 983.1820992073289,
-                "Error95": 1.880611854785429,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 963.1760770972886,
-              "reference_mean": 979.7795897685415,
-              "delta": -1.6946171204867855,
-              "error95": 0.2672942394253116,
-              "paired_samples": 1400
             }
           },
           "cac23fa071a16b077c4b3fb2979e343e7912ecc60bfaa1e7cd96db1467bbbf18": {
@@ -42220,61 +40883,6 @@
               "paired_samples": 1300
             }
           },
-          "d3e978fe229cb71c8fe6d8937c1137db538f3f1afd4e81f85f52bbd59ed81a21": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 13353,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 2017,
-                  "zone": "Stratholme",
-                  "npc_id": 10812,
-                  "npc": "Balnazzar"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 955.7389956131988,
-                "Error95": 1.8963678647923439,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 960.8083888224032,
-                "Error95": 1.9011530257194895,
-                "Samples": 1400
-              },
-              "mana_left": 3378.127,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 955.7389956132007,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.45367370441143,
-              "error95": 0.2716093052388789,
-              "paired_samples": 1400
-            }
-          },
           "d481d20558c32eb11295d0bdeed68bde228ebbaf64f5ef4f8eff0650f78bfde5": {
             "main_hand": {
               "id": 15863,
@@ -42478,113 +41086,6 @@
               "delta": -3.500529438641997,
               "error95": 0.25750476678400536,
               "paired_samples": 1500
-            }
-          },
-          "d820bff87d82988a958ece0abbadcde33df0d36e80fda3660acda683dfc1cc13": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15987,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 953.6658314082134,
-                "Error95": 1.8532059246792074,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 973.6718535182547,
-                "Error95": 1.8628503676297061,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.6658314082138,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.6652686617504195,
-              "error95": 0.26470335712464627,
-              "paired_samples": 1400
-            }
-          },
-          "da23e236033494f1b4396567efb345a4d305f9c165e5e012ce522fe9a1fa00af": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 18316,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 2557,
-                  "zone": "Dire Maul",
-                  "npc_id": 14354,
-                  "npc": "Pusillin"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 955.9247272522896,
-                "Error95": 1.9005904973843122,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 976.0550711017095,
-                "Error95": 1.9061024859127662,
-                "Samples": 1400
-              },
-              "mana_left": 4111.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 955.9247272522911,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.4347172328713085,
-              "error95": 0.2640133413269506,
-              "paired_samples": 1400
             }
           },
           "da3333bd3aa7c77e39fd44f7a519c41a8fb0897c6682e02494ae9922955e4994": {
@@ -42863,58 +41364,6 @@
               "delta": -4.200912006006208,
               "error95": 0.2557608731434597,
               "paired_samples": 1500
-            }
-          },
-          "deaeb8fd470c512751dcf7c8c0e32bd07ab860df497dfba40e0de91f92b6907d": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15942,
-              "suffix": 12734,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 954.5303991981294,
-                "Error95": 1.8548215715515577,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 974.5364213081706,
-                "Error95": 1.8644649228605954,
-                "Samples": 1400
-              },
-              "mana_left": 3946.677,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.5303991981293,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.577027612544669,
-              "error95": 0.26493888293591183,
-              "paired_samples": 1400
             }
           },
           "df39691a6e6605a8d30514448ee014c26c5e85f43216cebba9daf7765c6f4b76": {
@@ -43916,86 +42365,6 @@
               "paired_samples": 1200
             }
           },
-          "f356f328b02a1b6f0084bb5bc5e3dac313e9e8e7c023076c8568013442708e1c": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 19308,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13216,
-                  "npc": "Gaelden Hammersmith",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13217,
-                  "npc": "Thanthaldis Snowgleam",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13218,
-                  "npc": "Grunnda Wolfheart",
-                  "side": "Horde"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13219,
-                  "npc": "Jekyll Flandring",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
-            "metrics": {
-              "dps": {
-                "Mean": 955.6435169760043,
-                "Error95": 1.8563755508225124,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 975.6299623347406,
-                "Error95": 1.8658059765930193,
-                "Samples": 1400
-              },
-              "mana_left": 4029.787,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 955.6435169760028,
-              "reference_mean": 979.7795897685415,
-              "delta": -2.463418614204904,
-              "error95": 0.26282340663135517,
-              "paired_samples": 1400
-            }
-          },
           "f67d1ca30d6d1ad8378b20b006059336d6f81ddfef45f1f5c39907b2276e62e9": {
             "main_hand": {
               "id": 278209,
@@ -44783,7 +43152,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -51764,7 +50137,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -54492,7 +52865,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -55809,62 +54182,6 @@
           },
           {
             "item": {
-              "quality": "epic",
-              "icon": "inv_pants_cloth_02",
-              "identical": [],
-              "stats": {
-                "StatArmor": 97,
-                "StatHealingPower": 64,
-                "StatIntellect": 18,
-                "StatSpellDamage": 21,
-                "StatSpirit": 19,
-                "StatStamina": 17
-              },
-              "armor_type": "ArmorTypeCloth",
-              "enchant_spell_id": 22840,
-              "slot": "ItemSlotLegs",
-              "id": 278448,
-              "name": "Lucid Slumber Leggings",
-              "ilvl": 72,
-              "enchant": 2543,
-              "enchant_name": "Arcanum of Rapidity",
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 952.2376237886822,
-                "Error95": 1.8421411076903775,
-                "Samples": 1500
-              },
-              "tps": {
-                "Mean": 972.24836095609,
-                "Error95": 1.8498167412074549,
-                "Samples": 1500
-              },
-              "mana_left": 3942.31,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -2.8188763151725804,
-              "error_pct": 0.1882031504971087,
-              "tie_with_bis": false,
-              "tps_pct": -2.771109436792585,
-              "mana_left_pct": 7.475649492270642,
-              "mana_left_delta": 274.21399999999994,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
               "quality": "uncommon",
               "icon": "inv_pants_13",
               "identical": [],
@@ -56540,6 +54857,61 @@
               "tps_pct": -3.854418419400474,
               "mana_left_pct": -20.873908425515587,
               "mana_left_delta": -765.6750000000002,
+              "seconds_oom_delta": 0
+            }
+          },
+          {
+            "item": {
+              "quality": "rare",
+              "icon": "inv_pants_cloth_05",
+              "identical": [],
+              "stats": {
+                "StatArmor": 132,
+                "StatBonusArmor": 120,
+                "StatIntellect": 12,
+                "StatShadowResistance": 6,
+                "StatSpirit": 6
+              },
+              "armor_type": "ArmorTypeLeather",
+              "enchant_spell_id": 22840,
+              "slot": "ItemSlotLegs",
+              "id": 20524,
+              "name": "Shadowhide Leggings",
+              "ilvl": 52,
+              "enchant": 2543,
+              "enchant_name": "Arcanum of Rapidity",
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ],
+              "restrictions": [],
+              "new_item": false,
+              "unsimulated_effect": false
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 932.6163526302964,
+                "Error95": 1.8222181253116094,
+                "Samples": 1500
+              },
+              "tps": {
+                "Mean": 952.6536570919004,
+                "Error95": 1.8278777995903803,
+                "Samples": 1500
+              },
+              "mana_left": 3718.86,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": -4.821335713605013,
+              "error_pct": 0.1472929268206806,
+              "tie_with_bis": false,
+              "tps_pct": -4.730661536994873,
+              "mana_left_pct": 1.3839332449314234,
+              "mana_left_delta": 50.764000000000124,
               "seconds_oom_delta": 0
             }
           }
@@ -63173,7 +61545,11 @@
               "enchant_name": "Chromatic Mantle of the Dawn",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -63289,7 +61665,11 @@
               "enchant_name": "Chromatic Mantle of the Dawn",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16597,
+                  "zone": "Hyjal Summit",
+                  "npc_id": 250078,
+                  "npc": "Nythus the Dreambound"
                 }
               ],
               "restrictions": [],
@@ -63567,66 +61947,6 @@
               "tps_pct": -2.2109417451588342,
               "mana_left_pct": 60.69901114910843,
               "mana_left_delta": 2226.498,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
-              "icon": "inv_shoulder_05",
-              "identical": [],
-              "stats": {
-                "StatArmor": 78,
-                "StatCritRating": 14,
-                "StatHealingPower": 31,
-                "StatIntellect": 26,
-                "StatSpellDamage": 10,
-                "StatStamina": 11
-              },
-              "armor_type": "ArmorTypeCloth",
-              "enchant_spell_id": 22599,
-              "slot": "ItemSlotShoulder",
-              "id": 278263,
-              "name": "Spritewing Mantle",
-              "ilvl": 68,
-              "enchant": 2488,
-              "enchant_name": "Chromatic Mantle of the Dawn",
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 957.59336268344,
-                "Error95": 1.9128362021555463,
-                "Samples": 1600
-              },
-              "tps": {
-                "Mean": 977.6434356417324,
-                "Error95": 1.920193105995935,
-                "Samples": 1600
-              },
-              "mana_left": 3971.237,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -2.2978765384393474,
-              "error_pct": 0.26315568282212665,
-              "tie_with_bis": false,
-              "tps_pct": -2.23157946970185,
-              "mana_left_pct": 8.26426025927347,
-              "mana_left_delta": 303.1410000000001,
               "seconds_oom_delta": 0
             }
           },
@@ -65600,7 +63920,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -66431,7 +64755,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -66960,7 +65288,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -68566,7 +66894,11 @@
               "enchant_name": "Enchant Bracer - Greater Spellpower",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -69027,65 +67359,6 @@
               "tps_pct": -1.04121493703353,
               "mana_left_pct": -6.133972502355444,
               "mana_left_delta": -225,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
-              "icon": "inv_bracer_11",
-              "identical": [],
-              "stats": {
-                "StatArmor": 50,
-                "StatHealingPower": 42,
-                "StatSpellDamage": 14,
-                "StatSpirit": 13,
-                "StatStamina": 15
-              },
-              "armor_type": "ArmorTypeCloth",
-              "enchant_spell_id": 1220624,
-              "slot": "ItemSlotWrist",
-              "id": 278505,
-              "name": "Shackles of Lost Sisters",
-              "ilvl": 75,
-              "enchant": 7665,
-              "enchant_name": "Enchant Bracer - Greater Spellpower",
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250077,
-                  "npc": "Kathris"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 969.3420943068231,
-                "Error95": 1.9048200221986964,
-                "Samples": 1500
-              },
-              "tps": {
-                "Mean": 989.2819312595757,
-                "Error95": 1.9122705158931839,
-                "Samples": 1500
-              },
-              "mana_left": 3561.546,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -1.0732703619300676,
-              "error_pct": 0.12612161657570975,
-              "tie_with_bis": false,
-              "tps_pct": -1.067681373093221,
-              "mana_left_pct": -2.9047767561154347,
-              "mana_left_delta": -106.55000000000018,
               "seconds_oom_delta": 0
             }
           },
@@ -70107,7 +68380,7 @@
           "floor_pct": -1.4440912553441265
         },
         "ItemSlotShoulder": {
-          "candidates": 53,
+          "candidates": 54,
           "floor_pct": -4.451627871976848
         },
         "ItemSlotTrinket1": {
@@ -73466,7 +71739,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
     "profile": "raid-v4",
     "scenario": "balance_druid/moonkin",
     "objective": "dps",
@@ -73616,6 +71889,9 @@
         "a3bd535cca27751354c04c7c2faee4434c9f99ca9e93d9a6228c556b3560f4cb",
         "e6b326e591cdd30ff1e968cdee05a16cad4cea64af1f50e9f3eacd75f97daed0"
       ],
+      "221518/0": [
+        "b3a4a854e2b9ec695cbdc8f810ab0327b3f2be138c6061b1d5ef6b434d7bb843"
+      ],
       "22335/0": [
         "50bffe6bd557c9feccb891c2faaaa638c778030181aecc9cf16345532583fa38"
       ],
@@ -73654,9 +71930,6 @@
       ],
       "260214/0": [
         "16a4998a533108ccfca090df0f3d22aff0d62349a6ced98d4f00ec089b3b8a71"
-      ],
-      "266151/0": [
-        "c494cecbef8db3c6b0bbcf02f81df6af66035f45979de9cc44fe4354bc770176"
       ],
       "266152/0": [
         "5e6b00328f4a03ed14893146f6e1f2acf133f3375eeb87ca9d1739879c2a0290"
@@ -73822,7 +72095,6 @@
         "ed676489b9b6f4fb4752af9aa5b2c3e5b9b0a98be4b30e10d09e39ccd34c67bc",
         "ef3ca3b0cd43d2fd76250a23863c571bad56e6902974b5564dbd7d6dbc5bddea",
         "f06dc2e06dc2bd2df8760a16ad8dbc77ae0dd119213cfb3bb71022e215db8e02",
-        "f0ba1afb9b9692b12c6b8b2801dae958ca300a025e2a73cd0836a57ec26e218b",
         "fcd7c70250236093e8e9704430fa8a38ef9f13c7283c399a34fb5ea22759eee8",
         "fe9b7b303d6bacd6514342a1d83f81dfa3bcc31399d8de8731a3cd57912bec39",
         "ffd14bb2051c203886825c2b54320e5ebf6e9d38396da192aacce0b84b5a1306"
@@ -73836,21 +72108,7 @@
         "773ebd994808a71f3657623cdb1975b64366f3d2ac281fd0db0f6cb2aac032cc"
       ],
       "278668/0": [
-        "31e60c67612b29020b8a889a4417d14962701453138fa88fde02312b56507332",
-        "3aab7f017f3c1b1f1d5647f7668f8e84e6574f3b626feb188d6157ee23bccf96",
-        "3ad1dbf6b8b25cff0214c8594c1d745d532b2108b1ccddefbde987032dab95e5",
-        "4b2457c32015235209d7db5955dc3ebdbc3f19a941c06d8bffbae43f18e6d178",
-        "5af628da379360a39b587cca309085431f1a00ed134788ea6140215aa754f544",
         "5ce09b8f6f449201ee8230bdb092db62d529682e959f644564d7d67856760960",
-        "6ae92ecc193e76583578e69b79ceb7ce6d913efdb29226dc9f4957ae76eb33f1",
-        "6e244941f59a9695fb20151c2fa7cc04ce524fd2ab585c5179079ca0c8852166",
-        "a9ea9fd94d3f4fcd0c851e21ef84293a5f3f2ed3cb46bf9afeb1c7b9f1ba7995",
-        "b0192ff2cc31710e0583faa93ca6755ac8cff37c7fd3fbddc4e85306fe84fca3",
-        "b56bff574dd824cf50ff2f73087adf76fcee3c5d644fd72242aaa1c6e9d38589",
-        "e10bfa58363e9d3ed2c08129dd860e5bec4e38c2869ed8707b3f2e05ec12a700",
-        "e6128e63d50f3e00b02562e116407f465f64eff5e2afa25b379ad7e9c579ede1",
-        "e8b5aa8abd14cb189bb40d2b2b0e6b562748fd814184fc062e226fe0700d0e2d",
-        "e9b63ba4e05837de88ab38e30bdc29f66258f450b107747bcd183bfd441fd09d",
         "efd50c579662229494a3ada9251aa12d4eac17bb4af24f52ec0186b3ffac1db6"
       ],
       "278671/0": [
@@ -73890,8 +72148,7 @@
     },
     "off_hands": {
       "10796/13055": [
-        "79e2feaf981ce13d764ae78e03d65cfdede7cf39030bd4a87616dd30acadd326",
-        "e8b5aa8abd14cb189bb40d2b2b0e6b562748fd814184fc062e226fe0700d0e2d"
+        "79e2feaf981ce13d764ae78e03d65cfdede7cf39030bd4a87616dd30acadd326"
       ],
       "10796/13056": [
         "9a96cb4711a0fc2d7d0804e892059d15c9fc22a877caa8824bbc8bf176347103"
@@ -73903,12 +72160,10 @@
         "72cec5ce153cb9985c22156a66675d0fd556809705ef90840680cfa8e90836c7"
       ],
       "11904/0": [
-        "019cae45c6891131f13d04ccdea4c2c7f1044b0a37205054897b3464f133ade0",
-        "3ad1dbf6b8b25cff0214c8594c1d745d532b2108b1ccddefbde987032dab95e5"
+        "019cae45c6891131f13d04ccdea4c2c7f1044b0a37205054897b3464f133ade0"
       ],
       "13353/0": [
-        "8e61021d39472e9360d59ba68140300b6cfd520109bf983b5c6315e47fb60df1",
-        "e10bfa58363e9d3ed2c08129dd860e5bec4e38c2869ed8707b3f2e05ec12a700"
+        "8e61021d39472e9360d59ba68140300b6cfd520109bf983b5c6315e47fb60df1"
       ],
       "13385/0": [
         "fcd7c70250236093e8e9704430fa8a38ef9f13c7283c399a34fb5ea22759eee8"
@@ -73944,7 +72199,6 @@
         "d11dc74fd3336d456a67e7b98a126543aa9fd4df847a245a14f65543bd8b700b"
       ],
       "15940/12734": [
-        "5af628da379360a39b587cca309085431f1a00ed134788ea6140215aa754f544",
         "c1ad75447a83576d5b27ba6cd9e599dfafc0753f956be684232ef388978dd822"
       ],
       "15940/12735": [
@@ -73954,8 +72208,7 @@
         "bc95f3aa98d92bd412eeeac772265df03407ea6ebf62596b23759e4057322090"
       ],
       "15941/12734": [
-        "6f800de6e0ac9d9736de2a11c66cfa7c485ba0539f6743384615b08b17e0d620",
-        "a9ea9fd94d3f4fcd0c851e21ef84293a5f3f2ed3cb46bf9afeb1c7b9f1ba7995"
+        "6f800de6e0ac9d9736de2a11c66cfa7c485ba0539f6743384615b08b17e0d620"
       ],
       "15941/12735": [
         "f06dc2e06dc2bd2df8760a16ad8dbc77ae0dd119213cfb3bb71022e215db8e02"
@@ -74138,26 +72391,22 @@
         "fe74268b0038841d21e79900d032495ccd31460fc3b2bfae9b02e6078170d361"
       ],
       "18316/0": [
-        "5c74afcbaa43f62c1f1ccadbad1b0a18229f5bcb59626f770c5894d50cdfc1f4",
-        "6ae92ecc193e76583578e69b79ceb7ce6d913efdb29226dc9f4957ae76eb33f1"
+        "5c74afcbaa43f62c1f1ccadbad1b0a18229f5bcb59626f770c5894d50cdfc1f4"
       ],
       "18536/0": [
         "e815a3c171c0c77a658c5a1d3d7f9319c921c02d6a5caa65a2c66b5745bc9fa4"
       ],
       "19308/0": [
-        "4b2457c32015235209d7db5955dc3ebdbc3f19a941c06d8bffbae43f18e6d178",
         "b650284a4391f19aac43782dc5f0079b8bef165addedbc0bbc93dda919b2c91d"
       ],
       "19312/0": [
         "157ef43af3bdb486a14007bf4e6facac7f102922184588aa77a096bdc451a069"
       ],
       "19315/0": [
-        "6e244941f59a9695fb20151c2fa7cc04ce524fd2ab585c5179079ca0c8852166",
         "b041ab28854acc771c6319e77ef41b7db2476f97f5ed283bf758f18422dd2501"
       ],
       "22253/0": [
-        "2a6bcb6120762220096b48664d5fc1e04eb8504e8ffc8672f41da0012892b2ef",
-        "b0192ff2cc31710e0583faa93ca6755ac8cff37c7fd3fbddc4e85306fe84fca3"
+        "2a6bcb6120762220096b48664d5fc1e04eb8504e8ffc8672f41da0012892b2ef"
       ],
       "22329/0": [
         "213ce4c9a9bcd99aab5314790d1f60d93e114a59897319c6e64b35222ebbab5d"
@@ -74166,7 +72415,6 @@
         "073e86abec8c09386ee8b9b77898c2783c0844ac2d59c98ca246e51993a0d9f6"
       ],
       "249455/0": [
-        "3aab7f017f3c1b1f1d5647f7668f8e84e6574f3b626feb188d6157ee23bccf96",
         "9af257f43970eba5c8f5c67b3489612b60f056633fe3a90f1cd6ea49e048c1b0"
       ],
       "249456/0": [
@@ -74176,8 +72424,7 @@
         "e610ad011f6bda5469ebc0c402ea7694fbc80a645a478ee433d4b178b034938d"
       ],
       "271932/0": [
-        "38952db7e5797cc4bfb741e645038e1adfea622099ee2bdda0347f3f724a3051",
-        "b56bff574dd824cf50ff2f73087adf76fcee3c5d644fd72242aaa1c6e9d38589"
+        "38952db7e5797cc4bfb741e645038e1adfea622099ee2bdda0347f3f724a3051"
       ],
       "271933/0": [
         "8bf34e234d98e5f8f59a1fda24b350729b1bd753ecf2bbb7fa0af99b35fdbbea"
@@ -74186,7 +72433,6 @@
         "0bd617d1c7638af2a8bb9e0826657d5b9e411073b3920ded06356af91d5979ea"
       ],
       "272685/0": [
-        "31e60c67612b29020b8a889a4417d14962701453138fa88fde02312b56507332",
         "ed676489b9b6f4fb4752af9aa5b2c3e5b9b0a98be4b30e10d09e39ccd34c67bc"
       ],
       "272686/0": [
@@ -74196,8 +72442,7 @@
         "88757554a1903f917a786792e5c8e534a1608342de47c56a513ad51f9ddba472"
       ],
       "275630/0": [
-        "468c81c58a86fd0f4859e7b5987d2ac75c17e28f17ef87b8c02ed6ff4a928e36",
-        "e6128e63d50f3e00b02562e116407f465f64eff5e2afa25b379ad7e9c579ede1"
+        "468c81c58a86fd0f4859e7b5987d2ac75c17e28f17ef87b8c02ed6ff4a928e36"
       ],
       "276897/0": [
         "ffd14bb2051c203886825c2b54320e5ebf6e9d38396da192aacce0b84b5a1306"
@@ -74210,10 +72455,6 @@
       ],
       "278405/0": [
         "5ad646a3c1aa826da67f077278ce5db828cafeafdb38639c652142b527b343bd"
-      ],
-      "282706/0": [
-        "e9b63ba4e05837de88ab38e30bdc29f66258f450b107747bcd183bfd441fd09d",
-        "f0ba1afb9b9692b12c6b8b2801dae958ca300a025e2a73cd0836a57ec26e218b"
       ],
       "4696/0": [
         "e60afed0079d8a75c29859c4c8cbd4d53a1694d8886c8b63d3db5556a802eeb8"
@@ -74233,7 +72474,7 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 195,
+      "pair": 180,
       "two_hand": 46
     },
     "records": {
@@ -76848,64 +75089,6 @@
           "paired_samples": 1500
         }
       },
-      "31e60c67612b29020b8a889a4417d14962701453138fa88fde02312b56507332": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 272685,
-          "suffix": 0,
-          "enchant": 7659,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Horde"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 965.8257622003055,
-            "Error95": 1.9256653891573738,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 985.9302848822933,
-            "Error95": 1.9332175326290435,
-            "Samples": 1400
-          },
-          "mana_left": 3640.948,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 965.8257622003061,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.9809605240534887,
-          "error95": 0.2631413745781849,
-          "paired_samples": 1400
-        }
-      },
       "3307466ecc7774f7036c70693f802b5bf85af86043fd2aad20c2eec2b12ecd1c": {
         "main_hand": {
           "id": 15863,
@@ -77334,60 +75517,6 @@
           "paired_samples": 1500
         }
       },
-      "3aab7f017f3c1b1f1d5647f7668f8e84e6574f3b626feb188d6157ee23bccf96": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 249455,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "crafted",
-              "profession": "Enchanting",
-              "binding": "BoP",
-              "spell_id": 1249069
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 961.8192263314037,
-            "Error95": 1.8908262042934136,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 981.8604784169252,
-            "Error95": 1.8952662858892542,
-            "Samples": 1400
-          },
-          "mana_left": 5127.154,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 961.819226331404,
-          "reference_mean": 995.5012618319715,
-          "delta": -3.3834246918566624,
-          "error95": 0.2593119411087965,
-          "paired_samples": 1400
-        }
-      },
       "3aae8fbdaa0f13893eac4a9baad1558d370a1cf512421e01c0d3f80a3458d146": {
         "main_hand": {
           "id": 9419,
@@ -77441,61 +75570,6 @@
           "delta": -5.0915861657675805,
           "error95": 0.25047677213926733,
           "paired_samples": 1500
-        }
-      },
-      "3ad1dbf6b8b25cff0214c8594c1d745d532b2108b1ccddefbde987032dab95e5": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 11904,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": 490,
-              "zone": "Un'Goro Crater",
-              "quest_id": 3962,
-              "quest": "It's Dangerous to Go Alone"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 968.9910094076558,
-            "Error95": 1.9010552305654724,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 988.9800570063616,
-            "Error95": 1.9092583572688075,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 968.9910094076544,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.663005406495589,
-          "error95": 0.2603287475824318,
-          "paired_samples": 1400
         }
       },
       "3cfc39fc237a2614a746c55f73ab2d5f477eb294da00731170003c37103ded27": {
@@ -78260,86 +76334,6 @@
           "paired_samples": 1500
         }
       },
-      "4b2457c32015235209d7db5955dc3ebdbc3f19a941c06d8bffbae43f18e6d178": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 19308,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13216,
-              "npc": "Gaelden Hammersmith",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13217,
-              "npc": "Thanthaldis Snowgleam",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13218,
-              "npc": "Grunnda Wolfheart",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13219,
-              "npc": "Jekyll Flandring",
-              "side": "Horde"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 968.2135254047932,
-            "Error95": 1.9060957512376084,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 988.1687941389572,
-            "Error95": 1.9134776850721935,
-            "Samples": 1400
-          },
-          "mana_left": 4983.837,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 968.2135254047929,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.7411051571107348,
-          "error95": 0.2600965985422256,
-          "paired_samples": 1400
-        }
-      },
       "4b6626fed15d09ce0c9d9d56e86034fc96b39df0cff3ffa203a5804cd61c1bb3": {
         "main_hand": {
           "id": 278209,
@@ -79026,58 +77020,6 @@
           "paired_samples": 1300
         }
       },
-      "5af628da379360a39b587cca309085431f1a00ed134788ea6140215aa754f544": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 15940,
-          "suffix": 12734,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 966.375682845078,
-            "Error95": 1.896115161678259,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 986.3647304437835,
-            "Error95": 1.904321483761825,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 966.3756828450793,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.925719946682326,
-          "error95": 0.2596388776412992,
-          "paired_samples": 1400
-        }
-      },
       "5b0222464cc4f561124f58547a92264e7ea4024b02e659779f94aa17c8bda599": {
         "main_hand": {
           "id": 10828,
@@ -79594,61 +77536,6 @@
           "paired_samples": 1400
         }
       },
-      "6ae92ecc193e76583578e69b79ceb7ce6d913efdb29226dc9f4957ae76eb33f1": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 18316,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "dungeon",
-              "zone_id": 2557,
-              "zone": "Dire Maul",
-              "npc_id": 14354,
-              "npc": "Pusillin"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 970.1339027963973,
-            "Error95": 1.9170934060498743,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 990.2173753199719,
-            "Error95": 1.9228312385352828,
-            "Samples": 1400
-          },
-          "mana_left": 5544.524,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 970.1339027963982,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.5481995862959628,
-          "error95": 0.2644257159424682,
-          "paired_samples": 1400
-        }
-      },
       "6c00e3e147ad2228ce72400cbb26316f3024cc1bf5bd03e2bb6f5a1cda76c9c6": {
         "main_hand": {
           "id": 227935,
@@ -79753,86 +77640,6 @@
           "delta": -3.791997415049686,
           "error95": 0.2653035971502158,
           "paired_samples": 1500
-        }
-      },
-      "6e244941f59a9695fb20151c2fa7cc04ce524fd2ab585c5179079ca0c8852166": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 19315,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13216,
-              "npc": "Gaelden Hammersmith",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13217,
-              "npc": "Thanthaldis Snowgleam",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13218,
-              "npc": "Grunnda Wolfheart",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13219,
-              "npc": "Jekyll Flandring",
-              "side": "Horde"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 975.9652135745293,
-            "Error95": 1.9142297193188942,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 995.954261173235,
-            "Error95": 1.9224244011290772,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 975.9652135745305,
-          "reference_mean": 995.5012618319715,
-          "delta": -1.962433299330013,
-          "error95": 0.2621684761835083,
-          "paired_samples": 1400
         }
       },
       "6e7df80e14b96ca08624d2baded50d111298aef09a6a7fbb368ec88e34e1eeda": {
@@ -83074,58 +80881,6 @@
           "paired_samples": 1500
         }
       },
-      "a9ea9fd94d3f4fcd0c851e21ef84293a5f3f2ed3cb46bf9afeb1c7b9f1ba7995": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 15941,
-          "suffix": 12734,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 967.2474583659373,
-            "Error95": 1.8977618290315048,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 987.2365059646429,
-            "Error95": 1.905967084244048,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 967.2474583659385,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.838148433286647,
-          "error95": 0.25986883255897597,
-          "paired_samples": 1400
-        }
-      },
       "aa5fecc79868b581905d21ee350b4ded87d3eeed98411104d9b2259dabbb6911": {
         "main_hand": {
           "id": 18353,
@@ -83222,61 +80977,6 @@
           "delta": -5.349165373950915,
           "error95": 0.25339579256051775,
           "paired_samples": 1500
-        }
-      },
-      "b0192ff2cc31710e0583faa93ca6755ac8cff37c7fd3fbddc4e85306fe84fca3": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 22253,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "dungeon",
-              "zone_id": 1583,
-              "zone": "Blackrock Spire",
-              "npc_id": 10363,
-              "npc": "General Drakkisath"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 967.8382810572449,
-            "Error95": 1.9101326261468552,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 987.8528571985967,
-            "Error95": 1.9154875255876453,
-            "Samples": 1400
-          },
-          "mana_left": 5112.154,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 967.8382810572448,
-          "reference_mean": 995.5012618319715,
-          "delta": -2.7787991673481005,
-          "error95": 0.2618318903117303,
-          "paired_samples": 1400
         }
       },
       "b041ab28854acc771c6319e77ef41b7db2476f97f5ed283bf758f18422dd2501": {
@@ -83727,6 +81427,48 @@
           "paired_samples": 1300
         }
       },
+      "b3a4a854e2b9ec695cbdc8f810ab0327b3f2be138c6061b1d5ef6b434d7bb843": {
+        "main_hand": {
+          "id": 221518,
+          "suffix": 0,
+          "enchant": 7662,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 0,
+          "suffix": 0,
+          "enchant": 0
+        },
+        "style": "two_hand",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 901.8812928271249,
+            "Error95": 1.800875273027808,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 921.8297979242029,
+            "Error95": 1.8109804451823104,
+            "Samples": 1500
+          },
+          "mana_left": 4446.689,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 901.8812928271253,
+          "reference_mean": 995.2082561214921,
+          "delta": -9.37763153795358,
+          "error95": 0.2459983103839938,
+          "paired_samples": 1500
+        }
+      },
       "b401651274c422d7cd93a6f48d4c318399089ab5857e850eaca2d0639ab429b5": {
         "main_hand": {
           "id": 2243,
@@ -83839,67 +81581,6 @@
           "delta": -3.9707693328499105,
           "error95": 0.2569234880168965,
           "paired_samples": 1500
-        }
-      },
-      "b56bff574dd824cf50ff2f73087adf76fcee3c5d644fd72242aaa1c6e9d38589": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 271932,
-          "suffix": 0,
-          "enchant": 7659,
-          "restrictions": [
-            {
-              "kind": "faction",
-              "faction": "Alliance"
-            }
-          ],
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 2799,
-              "faction": "Theramore Expeditionary Force",
-              "standing": "Revered",
-              "side": "Alliance"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 959.1060537118925,
-            "Error95": 1.8935481739658133,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 979.120629853245,
-            "Error95": 1.898915336621838,
-            "Samples": 1400
-          },
-          "mana_left": 5112.154,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 959.1060537118934,
-          "reference_mean": 995.5012618319715,
-          "delta": -3.6559680550381057,
-          "error95": 0.25951693450322677,
-          "paired_samples": 1400
         }
       },
       "b5d105fdd0c0ab0e79aef761eb5116691e7c94d3e81b5c5ee75f6b2b76512a7e": {
@@ -84764,48 +82445,6 @@
           "paired_samples": 1300
         }
       },
-      "c494cecbef8db3c6b0bbcf02f81df6af66035f45979de9cc44fe4354bc770176": {
-        "main_hand": {
-          "id": 266151,
-          "suffix": 0,
-          "enchant": 7662,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 0,
-          "suffix": 0,
-          "enchant": 0
-        },
-        "style": "two_hand",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 944.7541619668376,
-            "Error95": 1.838888128162618,
-            "Samples": 1500
-          },
-          "tps": {
-            "Mean": 964.8287839785289,
-            "Error95": 1.8465100432450356,
-            "Samples": 1500
-          },
-          "mana_left": 2471.877,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 944.7541619668373,
-          "reference_mean": 995.2082561214921,
-          "delta": -5.069702129610909,
-          "error95": 0.25116400172580744,
-          "paired_samples": 1500
-        }
-      },
       "c576637f97bb44cf260818d3076da2976be0c9dc4d56cbf790305a450c0d472d": {
         "main_hand": {
           "id": 271804,
@@ -85556,61 +83195,6 @@
           "paired_samples": 1300
         }
       },
-      "e10bfa58363e9d3ed2c08129dd860e5bec4e38c2869ed8707b3f2e05ec12a700": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 13353,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "dungeon",
-              "zone_id": 2017,
-              "zone": "Stratholme",
-              "npc_id": 10812,
-              "npc": "Balnazzar"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 969.643610944227,
-            "Error95": 1.9026025435319218,
-            "Samples": 1500
-          },
-          "tps": {
-            "Mean": 974.7437549864658,
-            "Error95": 1.9115723391590997,
-            "Samples": 1500
-          },
-          "mana_left": 4758.49,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 969.6436109442268,
-          "reference_mean": 995.2082561214921,
-          "delta": -2.5687734220468994,
-          "error95": 0.25510373695226907,
-          "paired_samples": 1500
-        }
-      },
       "e248ec0548c04323c6b6a2615f815075172e35bff0fa6838fd31ec716b86708d": {
         "main_hand": {
           "id": 272844,
@@ -85936,61 +83520,6 @@
           "paired_samples": 1300
         }
       },
-      "e6128e63d50f3e00b02562e116407f465f64eff5e2afa25b379ad7e9c579ede1": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 275630,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": 616,
-              "zone": "Mount Hyjal",
-              "quest_id": 96003,
-              "quest": "Drawing Down the Malevolent"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 960.5324838150252,
-            "Error95": 1.90606895222514,
-            "Samples": 1500
-          },
-          "tps": {
-            "Mean": 980.5884760788151,
-            "Error95": 1.9129871411408472,
-            "Samples": 1500
-          },
-          "mana_left": 2628.454,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 960.5324838150248,
-          "reference_mean": 995.2082561214921,
-          "delta": -3.484272974342595,
-          "error95": 0.25473684866894764,
-          "paired_samples": 1500
-        }
-      },
       "e647323f9e485fd9b6cb724fe80723385d0306688f61ff6ee0925b16f31ec648": {
         "main_hand": {
           "id": 278209,
@@ -86260,82 +83789,6 @@
           "paired_samples": 1500
         }
       },
-      "e8b5aa8abd14cb189bb40d2b2b0e6b562748fd814184fc062e226fe0700d0e2d": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 10796,
-          "suffix": 13055,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "dungeon",
-              "zone_id": 1477,
-              "zone": "The Temple of Atal'Hakkar",
-              "npc_id": 5721,
-              "npc": "Dreamscythe"
-            },
-            {
-              "category": "dungeon",
-              "zone_id": 1477,
-              "zone": "The Temple of Atal'Hakkar",
-              "npc_id": 5720,
-              "npc": "Weaver"
-            },
-            {
-              "category": "dungeon",
-              "zone_id": 1477,
-              "zone": "The Temple of Atal'Hakkar",
-              "npc_id": 5722,
-              "npc": "Hazzas"
-            },
-            {
-              "category": "dungeon",
-              "zone_id": 1477,
-              "zone": "The Temple of Atal'Hakkar",
-              "npc_id": 5719,
-              "npc": "Morphaz"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 965.503907324219,
-            "Error95": 1.8944685166795527,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 985.4929549229246,
-            "Error95": 1.9026759073824975,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 965.5039073242189,
-          "reference_mean": 995.5012618319715,
-          "delta": -3.0132914600781158,
-          "error95": 0.2594089244591214,
-          "paired_samples": 1400
-        }
-      },
       "e94147305855d9779418f4824cc0b364f5615ea861839b75e522dfa358b02465": {
         "main_hand": {
           "id": 10828,
@@ -86389,61 +83842,6 @@
           "delta": -3.877763935157752,
           "error95": 0.2504129878737832,
           "paired_samples": 1500
-        }
-      },
-      "e9b63ba4e05837de88ab38e30bdc29f66258f450b107747bcd183bfd441fd09d": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 282706,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "world_drop",
-              "zone_id": 45,
-              "zone": "Arathi Highlands",
-              "npc_id": 2601,
-              "npc": "Foulbelly"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 957.6579276364864,
-            "Error95": 1.8796497272944501,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 977.6469752351918,
-            "Error95": 1.8878668150189197,
-            "Samples": 1400
-          },
-          "mana_left": 5298.234,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 957.6579276364861,
-          "reference_mean": 995.5012618319715,
-          "delta": -3.801435080639104,
-          "error95": 0.2573394246846323,
-          "paired_samples": 1400
         }
       },
       "e9ffcba744f5be5114f0c644e3b1f1f8307234ae6e5f567049e7c4677ee81b25": {
@@ -86926,61 +84324,6 @@
           "reference_mean": 995.1583102392465,
           "delta": -3.081651793763762,
           "error95": 0.27441460792694566,
-          "paired_samples": 1300
-        }
-      },
-      "f0ba1afb9b9692b12c6b8b2801dae958ca300a025e2a73cd0836a57ec26e218b": {
-        "main_hand": {
-          "id": 278209,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "npc_id": 249790,
-              "npc": "Bandalar, Summit Guardian"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 282706,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "world_drop",
-              "zone_id": 45,
-              "zone": "Arathi Highlands",
-              "npc_id": 2601,
-              "npc": "Foulbelly"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
-        "metrics": {
-          "dps": {
-            "Mean": 960.9936804373795,
-            "Error95": 1.8963163064726538,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 981.0216852862811,
-            "Error95": 1.900594283944781,
-            "Samples": 1300
-          },
-          "mana_left": 4832.904,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 960.9936804373787,
-          "reference_mean": 995.1583102392465,
-          "delta": -3.433084912254236,
-          "error95": 0.2734394982780884,
           "paired_samples": 1300
         }
       },

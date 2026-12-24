@@ -9,7 +9,7 @@
       "floor_pct": -3.644348029725486
     },
     "ItemSlotFeet": {
-      "candidates": 63,
+      "candidates": 62,
       "floor_pct": -2.9866487679975573
     },
     "ItemSlotFinger1": {
@@ -53,7 +53,7 @@
       "floor_pct": -3.9554705187337835
     },
     "ItemSlotTrinket1": {
-      "candidates": 26,
+      "candidates": 25,
       "floor_pct": -1.9905589656002642
     },
     "ItemSlotTrinket2": {
@@ -65,7 +65,7 @@
       "floor_pct": -2.4316264747089034
     },
     "ItemSlotWrist": {
-      "candidates": 29,
+      "candidates": 30,
       "floor_pct": -2.3958803855023914
     }
   },
@@ -330,7 +330,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -9400,7 +9404,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -10252,7 +10256,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -12126,62 +12130,6 @@
       },
       {
         "item": {
-          "quality": "epic",
-          "icon": "inv_pants_cloth_02",
-          "identical": [],
-          "stats": {
-            "StatArmor": 97,
-            "StatHealingPower": 64,
-            "StatIntellect": 18,
-            "StatSpellDamage": 21,
-            "StatSpirit": 19,
-            "StatStamina": 17
-          },
-          "armor_type": "ArmorTypeCloth",
-          "enchant_spell_id": 22840,
-          "slot": "ItemSlotLegs",
-          "id": 278448,
-          "name": "Lucid Slumber Leggings",
-          "ilvl": 72,
-          "enchant": 2543,
-          "enchant_name": "Arcanum of Rapidity",
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 954.4029995985993,
-            "Error95": 1.8781382012794878,
-            "Samples": 1200
-          },
-          "tps": {
-            "Mean": 842.203669777543,
-            "Error95": 1.501245520010868,
-            "Samples": 1200
-          },
-          "mana_left": 4812.89,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -2.3244859387069328,
-          "error_pct": 0.2004077795120602,
-          "tie_with_bis": false,
-          "tps_pct": -2.2902581304238834,
-          "mana_left_pct": 5.995033778017578,
-          "mana_left_delta": 272.21500000000015,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
           "quality": "uncommon",
           "icon": "inv_pants_12",
           "identical": [],
@@ -12437,6 +12385,60 @@
           "tps_pct": -2.7919159532630355,
           "mana_left_pct": 5.003991697269683,
           "mana_left_delta": 227.21500000000015,
+          "seconds_oom_delta": 0
+        }
+      },
+      {
+        "item": {
+          "quality": "uncommon",
+          "icon": "inv_pants_06",
+          "identical": [],
+          "stats": {
+            "StatArmor": 68,
+            "StatHealingPower": 15,
+            "StatSpellDamage": 15,
+            "StatSpirit": 20
+          },
+          "armor_type": "ArmorTypeCloth",
+          "enchant_spell_id": 22840,
+          "slot": "ItemSlotLegs",
+          "id": 12107,
+          "name": "Whispersilk Leggings",
+          "ilvl": 60,
+          "enchant": 2543,
+          "enchant_name": "Arcanum of Rapidity",
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": [],
+          "new_item": false,
+          "unsimulated_effect": false
+        },
+        "metrics": {
+          "dps": {
+            "Mean": 948.3527374192173,
+            "Error95": 1.8158977254138018,
+            "Samples": 1300
+          },
+          "tps": {
+            "Mean": 836.6340346693326,
+            "Error95": 1.440088976826234,
+            "Samples": 1300
+          },
+          "mana_left": 4360.237,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "change": {
+          "dps_pct": -2.9131519844240894,
+          "error_pct": 0.19361737218840186,
+          "tie_with_bis": false,
+          "tps_pct": -2.936429155628184,
+          "mana_left_pct": -3.9738144659109076,
+          "mana_left_delta": -180.4380000000001,
           "seconds_oom_delta": 0
         }
       },
@@ -18894,7 +18896,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -19007,7 +19013,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16597,
+              "zone": "Hyjal Summit",
+              "npc_id": 250078,
+              "npc": "Nythus the Dreambound"
             }
           ],
           "restrictions": [],
@@ -19221,66 +19231,6 @@
           "tps_pct": -1.8014395098321034,
           "mana_left_pct": -7.977668518447145,
           "mana_left_delta": -362.2399999999998,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
-          "icon": "",
-          "identical": [],
-          "stats": {
-            "StatArmor": 335,
-            "StatCritRating": 14,
-            "StatHealingPower": 16,
-            "StatIntellect": 16,
-            "StatNatureResistance": 8,
-            "StatSpellDamage": 16,
-            "StatStamina": 17
-          },
-          "armor_type": "ArmorTypeMail",
-          "enchant_spell_id": 0,
-          "slot": "ItemSlotShoulder",
-          "id": 280962,
-          "name": "Spiritcaller Mantle",
-          "ilvl": 70,
-          "enchant": 0,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "npc_id": 250077,
-              "npc": "Kathris"
-            }
-          ],
-          "restrictions": [],
-          "new_item": false,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 957.0795548324104,
-            "Error95": 1.9022832728213759,
-            "Samples": 1200
-          },
-          "tps": {
-            "Mean": 846.1056287140452,
-            "Error95": 1.562599515056381,
-            "Samples": 1200
-          },
-          "mana_left": 4242.011,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -2.0505619165841815,
-          "error_pct": 0.20800238912914745,
-          "tie_with_bis": false,
-          "tps_pct": -1.8375654930574137,
-          "mana_left_pct": -6.577524266766499,
-          "mana_left_delta": -298.66399999999976,
           "seconds_oom_delta": 0
         }
       },
@@ -21562,7 +21512,11 @@
           "enchant": 0,
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "npc_id": 259913,
+              "npc": "Umbrinoth"
             }
           ],
           "restrictions": [],
@@ -24114,7 +24068,10 @@
           "enchant_name": "Enchant Bracer - Greater Spellpower",
           "sources": [
             {
-              "category": "unknown"
+              "category": "raid",
+              "zone_id": 16871,
+              "zone": "The Barrow Deeps",
+              "drop_name": "Cache of the Warden"
             }
           ],
           "restrictions": [],
@@ -25078,62 +25035,6 @@
           "tps_pct": -1.6647802331347883,
           "mana_left_pct": 5.165179185913971,
           "mana_left_delta": 234.53399999999965,
-          "seconds_oom_delta": 0
-        }
-      },
-      {
-        "item": {
-          "quality": "epic",
-          "icon": "inv_bracer_01",
-          "identical": [],
-          "stats": {
-            "StatAgility": 11,
-            "StatArmor": 94,
-            "StatHasteRating": 11,
-            "StatHitRating": 11,
-            "StatStamina": 11,
-            "StatStrength": 12
-          },
-          "armor_type": "ArmorTypeLeather",
-          "enchant_spell_id": 1220624,
-          "slot": "ItemSlotWrist",
-          "id": 278948,
-          "name": "Destructive Bindings",
-          "ilvl": 72,
-          "enchant": 7665,
-          "enchant_name": "Enchant Bracer - Greater Spellpower",
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ],
-          "restrictions": [],
-          "new_item": true,
-          "unsimulated_effect": false
-        },
-        "metrics": {
-          "dps": {
-            "Mean": 960.324753911611,
-            "Error95": 1.8843924737399835,
-            "Samples": 1100
-          },
-          "tps": {
-            "Mean": 847.9797647896658,
-            "Error95": 1.4983977076453119,
-            "Samples": 1100
-          },
-          "mana_left": 4268.689,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "change": {
-          "dps_pct": -1.729848167573611,
-          "error_pct": 0.2643972391770704,
-          "tie_with_bis": false,
-          "tps_pct": -1.6201342958914067,
-          "mana_left_pct": -5.989990474984442,
-          "mana_left_delta": -271.9859999999999,
           "seconds_oom_delta": 0
         }
       },
@@ -29564,7 +29465,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
         "profile": "raid-v4",
         "scenario": "elemental_shaman/elemental",
         "objective": "dps",
@@ -29610,8 +29511,7 @@
           ],
           "13964/0": [
             "39f85e724c59c8a6da08773551de3a03ac3e10a61b47ada9b0c49ca5873dc3c4",
-            "57816677009803c6d5f60fecccded555a6a0819efdb820d6a302f5a3b54cb848",
-            "a3aefc5a5f4140ad6bec8d3175177ed7a62eaf98f547a155d104f16f177b3a86"
+            "57816677009803c6d5f60fecccded555a6a0819efdb820d6a302f5a3b54cb848"
           ],
           "15227/12906": [
             "6a2afeb3723cd443b606312e06472f1d4c125129e16034403f702e7de74e9b39"
@@ -29753,12 +29653,10 @@
             "90394e35e57f4af1dc6eda8db619e13c2a3a27b4865853e064c75a7be7e7a954"
           ],
           "17780/0": [
-            "a04ba9597fa499bf41842e49cff50508b217243da55092d616ae4f9ca1fec925",
             "ac756dfb25f1c62e8d826ea66a464864b84650df9ac116d0e685bdf420d84fc0",
             "cd1ed74ac4997efae712a98b0b0b1e48e168accefbf23b5e945bea1b505a86ae"
           ],
           "18048/0": [
-            "333063a4c8dace3ae98743d90077b11d8b6af0365eb60cf7a77908444db26489",
             "488b50ad18d61926f581c186468db18cf4af3ff795eb9d88e5f1c31323bf3e5b",
             "92935a48e3b17eac8e5e4e13982cd50a03241bd162f4c58c1ef2e4f65877cabb"
           ],
@@ -29874,10 +29772,6 @@
           ],
           "260214/0": [
             "d3e4a3b780ae1a93382ad127afd47856c0cbd85b869073fa4012a9ea609eafa6"
-          ],
-          "266151/0": [
-            "00ffa76e463c97270b5fed4ca5d9419c8a43e71b1a9444e4977234f9da7425ce",
-            "ece7c32dc50723507ec94d8b4bbd261c7c50393474d967c7e2508e42bd461dc3"
           ],
           "266152/0": [
             "1d4f485d6efd6878bbb8e7c939d3ee9de3bd57dabd68f7525205ee915e369801",
@@ -30013,7 +29907,6 @@
             "1da527a29734bdde5bb9c76a7103f635e6d0a0a8126d592399b8354000327a29",
             "1e20b1db9b0f3f122c3082607eb80c103a7645134b4bd253a17d5071644281dd",
             "2051ce733f3eb5b991aeaa57a20f4d8d489b22a6f0a376bc58e9d5c171a23754",
-            "20f0150ce64086cffbf40de586e001ace7ab184d36d1c1b700084a613a8a1ceb",
             "21d8818ad20965a86ed6cd8479fca732f75bdb61e62de67fb7872355fca3de5d",
             "22e1d1597b465313e50c8b6e6b82dd47bd51b48556a44e3505f451deddd952af",
             "22ef94a98a4095d9d4c3653a10e8961572ea376b551b95655543fc13efda1e2f",
@@ -30037,7 +29930,6 @@
             "34dbdf3e1654d8738a06753143c496b740d5a1e8e81b9f96baab536fe1c7b893",
             "3649cef900d058720701f076c52d1db15169baf4b9298b975d8810e6e74439ad",
             "36965fec76d4f3cb114b40b2bcbafd557408551068e13a87185ca6b27ddb53fb",
-            "38464d17b2d614fb881d3fbdb2bcf8712017d7b5f7c7c64de0aa66ab7de869bf",
             "38ae4768b9e5adc154a61ffc35ea2dc6fef4dd837867d3bbb9f4791ae4a0309c",
             "396d3dab31f55e36cb780812df2a28149d7d4e27a03f8d4ca12d510327c12be8",
             "396d96f179406b48a78364b0387a1830c75746e02b6691dbec0f746500ea8e24",
@@ -30066,7 +29958,6 @@
             "4d8809a05acd3fcb901cb90b87ba018276e4e1cf5d66a9078ab0f6daa5bd8552",
             "4e5b60a95a8d121cca8db1620c9e5c7e8ba39238519ea9ccc716d9be9572b9bd",
             "4fc61b599fadb5a1781168098e7c4122b7680b282a94f6d17cb71088d47e4500",
-            "4fd62b5468c61fcdffe1e7401cf7591e771717f3c764e3224ea3509de7e8e33c",
             "50a73302697e50a39b8f1d8125ff0ee1d8cc7ecb069892dcd70dd3f8c7a7fdaa",
             "50e76e16b1692789860b2e4c2e835d6129324b2a4a310f45d0d50b53d96a33fc",
             "511ecea84fd6a62564d1f9b1628dcea78d466c2d54de19b99867670d5e200957",
@@ -30091,13 +29982,11 @@
             "5ebbf3015138bdc04ce244f161bc33c54083e5cc50ca8e68d561387c670d83a1",
             "5f5a41d11d0892524194e4718fdd0f40f384edae03758f8543858eae95edcf89",
             "5f63eadbc55a1190ebd171805691b8668aead4122817f8cd874aa2e2ac253917",
-            "604c3f4b3b43dbc0eafa27181e8567634186647cf2324fa73871d06ae73df2fb",
             "60bd231f7336a2c262d43b1f5b20a36cace288805d5db08415d99fb5b527b0e3",
             "60f8a571d16b90d064de7577ae6c9597db89b98effc8e9a18a40a2ccdc40a159",
             "6122bbca58052b524110c4c46fb92fc8be1e9643b6f38797d13a68a750b7ded3",
             "619c5516a67b5130f84fff92dc963febf274a2329727489320a5bb3830676562",
             "61b73178be82c2b55e7031e2385cc7877d7a1e6faad987fa11bfa6f2dba52300",
-            "6375c2bbf3749f9545245db902644691086285e3311ca9e481e0f8e7ee8b0a43",
             "64846d2baa37b5d5827a953cd875f6e9a50123c85b5706aa66898f3374f7d91c",
             "66d947ef9a3b4fed7b414773c40696568eca5db288cf80e0ebc8011980ab18c4",
             "68346b307c507f362212758fd2d09643b8273d86cccc43e06659a9a8d759a15b",
@@ -30245,7 +30134,6 @@
             "ef8ec1e0f728afd0fc9b5e1c02fde694326ff692d2347fa6e00e244bb87d8ccf",
             "efe464f5008b38b23386aae1a9f109b932c94c690132f8b9455471ddba89e4aa",
             "f03217bc155216e42c431c4bab2f23fe14c07d3bdefff53df55e7af0076b4e7e",
-            "f0a3144bac5bb0fc22a43bb12343397e1d4e706b179c8ec816b36e710a7f45db",
             "f0fdc01b28871af239bc62da7f7e9b7048db5a8cf2523bc86a2fe6839ea2c0a2",
             "f297879ffbab3a59a4ba1eb97b26cab522f2363e83fc3625dfb1861839112d5a",
             "f31f7ffdc39dcb8c08a4c99b33a184c51519cd91d6f84e36b1d280ac14da4fcc",
@@ -30266,15 +30154,10 @@
             "c5fc69f7d962923b65ea887b0ef64f2f1ce63c7a71ea08c3a0ae7f5f747b9dee"
           ],
           "278454/0": [
-            "8268e77e135eda184a729197f0838fa2897a9bf207ffd0dff6d73e9d19135431",
             "99d58c6864a4a7d028585bc0660d8144ca902560bf13ce45f439d5668d15f961",
             "ec1d8ab096873e297d6f63194b1b97aa070db9b629ddd7c1e08b9345b298da85"
           ],
-          "278461/0": [
-            "10037426b96a026dfbfb05344e3512ea5e2b7616813b5a2a770f7ec5b54e4cab"
-          ],
           "278668/0": [
-            "5bd4368763f2f53ee84a54bf3cce1b06db3746683e6e7369cca9e7522b17412c",
             "73bf1fe97cc5a96bd2e84a777c19f413b2bb9934be8fe12af8b30f7d44b398e5",
             "ce2d77c044a8d9771a2fe0f6f6bc260e3de8964045839c217932aedf9826fb83"
           ],
@@ -30287,7 +30170,6 @@
           ],
           "279513/0": [
             "705feb8a9293e18a8aa8d3a49f686079751ccf1782f7fac6afd0bc2bfbe43306",
-            "7c55276d929fa4f48b30ae948914d2dc973e2a34a3947671f226cec0f5f740e5",
             "c5381dc31ba11a1e7e0adb05e23cafce33c87c6bddded051f4c573efb6922754"
           ],
           "280023/0": [
@@ -30316,8 +30198,7 @@
           "287034/0": [
             "12dc2ab06e65efc9037ca52bd6822520f6d2b14a588ced75bb9c0e32bdd9069f",
             "3af9c24559c03cb14e8cd1186c3f33d2e0bb077f1cb17817bbb3df076af7d69b",
-            "a57c9a149c5ae035a482cc53e5a5aac79fa85344cbc6ba11630c2aa416549a1c",
-            "c35ae70937b9f8f4f937800da8e9d242106cd5a9c136d7a36898e6cef23d166a"
+            "a57c9a149c5ae035a482cc53e5a5aac79fa85344cbc6ba11630c2aa416549a1c"
           ],
           "7954/0": [
             "6734ae421172989b2951f95db1150458075f9e467274fa70163d0073dd9576c1",
@@ -30770,19 +30651,12 @@
             "06887edea7eafb0aa5061be36f8204c71b78d0f629b8a47058ef29dc0f0a0502",
             "1483e43b3733a922df3d29a949e26d38f0797f312a7fc4dcb9306ce258a4541f",
             "1c7e748484dfe4120f5a6d770bd52a6de8ddfe87fad6218c84a6daad4da07cc1",
-            "333063a4c8dace3ae98743d90077b11d8b6af0365eb60cf7a77908444db26489",
             "3649cef900d058720701f076c52d1db15169baf4b9298b975d8810e6e74439ad",
             "4d8809a05acd3fcb901cb90b87ba018276e4e1cf5d66a9078ab0f6daa5bd8552",
-            "5bd4368763f2f53ee84a54bf3cce1b06db3746683e6e7369cca9e7522b17412c",
             "6efc44f0996e109639caac09e7a7244cf8a49f5fa62b34dd56943faa007b8de7",
-            "7c55276d929fa4f48b30ae948914d2dc973e2a34a3947671f226cec0f5f740e5",
-            "8268e77e135eda184a729197f0838fa2897a9bf207ffd0dff6d73e9d19135431",
             "8f77822bbeaadc6557b7dc669acb59048f29002547aa8f58486eace7d5a0de2f",
             "8f893d9dcbfe8ddd22d3ed70b87369d29615fee4b8e9ae33c1e862bfacb9c957",
-            "a04ba9597fa499bf41842e49cff50508b217243da55092d616ae4f9ca1fec925",
-            "a3aefc5a5f4140ad6bec8d3175177ed7a62eaf98f547a155d104f16f177b3a86",
             "af5bc43acce66be55e9868d9c0e8966445306d6c1a8997c128d7493300b3605d",
-            "c35ae70937b9f8f4f937800da8e9d242106cd5a9c136d7a36898e6cef23d166a",
             "d2d3235dc10fe04a334df627d42168078d5639fb223068cbdb32622c76714c1d",
             "e9235dec4c9e260fa5766ae2079d481b3370dab942ff8d2ae164f2563b0639e7",
             "ec0d6835624cbde413e9c1afa3d90d5559b1badf1881911820f7573d3046455b",
@@ -30885,7 +30759,6 @@
             "0b84c196621bd46eba2c6dc7d53f28654a6b80cba130370a95e870ee0c4fcf3b",
             "0c9b0301c9eb2763513839e9c0bedccfe8ce26f7c5edfcea81a982882da21fda",
             "0d1d369ad1117d5cef4120796bcf8f72a7ff10ff29c16405a32a44e9f165d91d",
-            "10037426b96a026dfbfb05344e3512ea5e2b7616813b5a2a770f7ec5b54e4cab",
             "12613ac19e603202a30a0a3e78cf55b033b43545c190e2aab3158630c7a579c4",
             "12dc2ab06e65efc9037ca52bd6822520f6d2b14a588ced75bb9c0e32bdd9069f",
             "138d91d90645844c7b9f1982df9be7a1c53540c1523ad56258fa862fb042048d",
@@ -31063,18 +30936,6 @@
             "0d02db60e8b64c73acedd90049b2c84d997e3ebe4eae00806b12117cdb69769b",
             "6ec6572b13c269dd9a74ca1fef3623b1c81e490a7ffd78d667c2c6c54c7962cf"
           ],
-          "9899/12734": [
-            "4fd62b5468c61fcdffe1e7401cf7591e771717f3c764e3224ea3509de7e8e33c",
-            "6375c2bbf3749f9545245db902644691086285e3311ca9e481e0f8e7ee8b0a43"
-          ],
-          "9899/12746": [
-            "20f0150ce64086cffbf40de586e001ace7ab184d36d1c1b700084a613a8a1ceb",
-            "604c3f4b3b43dbc0eafa27181e8567634186647cf2324fa73871d06ae73df2fb"
-          ],
-          "9899/12760": [
-            "38464d17b2d614fb881d3fbdb2bcf8712017d7b5f7c7c64de0aa66ab7de869bf",
-            "f0a3144bac5bb0fc22a43bb12343397e1d4e706b179c8ec816b36e710a7f45db"
-          ],
           "9944/12734": [
             "1087f10f6c7375ec2ed7c364ec43be921558aaba892328ad4ae86d44efaed357",
             "307ffa3daa009e842cd2c55668fbd4ed5e57442b01c62f0c165bd6ef6f5ecfa5"
@@ -31090,8 +30951,8 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 464,
-          "two_hand": 55
+          "pair": 450,
+          "two_hand": 53
         },
         "records": {
           "0028bb7d2cba585dd02c174e878e2355ef302f2ee9631e03570ca7711b0094b9": {
@@ -31301,48 +31162,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -2.173330098049786,
               "error95": 0.21813606328359864,
-              "paired_samples": 1300
-            }
-          },
-          "00ffa76e463c97270b5fed4ca5d9419c8a43e71b1a9444e4977234f9da7425ce": {
-            "main_hand": {
-              "id": 266151,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 911.0509376477963,
-                "Error95": 1.7836752015329997,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 806.0414302223938,
-                "Error95": 1.4236166411599034,
-                "Samples": 1400
-              },
-              "mana_left": 4039.561,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 910.6602706854873,
-              "reference_mean": 976.9658497430663,
-              "delta": -6.7868881061724835,
-              "error95": 0.21886160228365306,
               "paired_samples": 1300
             }
           },
@@ -32823,57 +32642,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -9.491662664745471,
               "error95": 0.2202284736992456,
-              "paired_samples": 1300
-            }
-          },
-          "10037426b96a026dfbfb05344e3512ea5e2b7616813b5a2a770f7ec5b54e4cab": {
-            "main_hand": {
-              "id": 278461,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278658,
-              "suffix": 0,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259907,
-                  "npc": "Amethrax"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 909.1988680403456,
-                "Error95": 1.7622464790337926,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 803.09145173353,
-                "Error95": 1.3985000838324861,
-                "Samples": 1300
-              },
-              "mana_left": 4322.389,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 909.1988680403463,
-              "reference_mean": 976.9658497430663,
-              "delta": -6.936473953571887,
-              "error95": 0.09282651103659566,
               "paired_samples": 1300
             }
           },
@@ -34850,58 +34618,6 @@
               "paired_samples": 1300
             }
           },
-          "20f0150ce64086cffbf40de586e001ace7ab184d36d1c1b700084a613a8a1ceb": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12746,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 955.4648067695556,
-                "Error95": 1.8999603273254801,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 843.5483256657558,
-                "Error95": 1.55769797442269,
-                "Samples": 1300
-              },
-              "mana_left": 3745.714,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 955.4648067695534,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.2007978046691634,
-              "error95": 0.19139705188643283,
-              "paired_samples": 1300
-            }
-          },
           "21d8818ad20965a86ed6cd8479fca732f75bdb61e62de67fb7872355fca3de5d": {
             "main_hand": {
               "id": 278209,
@@ -36706,61 +36422,6 @@
               "paired_samples": 1300
             }
           },
-          "333063a4c8dace3ae98743d90077b11d8b6af0365eb60cf7a77908444db26489": {
-            "main_hand": {
-              "id": 18048,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 1583,
-                  "zone": "Blackrock Spire",
-                  "npc_id": 10899,
-                  "npc": "Goraluk Anvilcrack "
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 952.9486468353349,
-                "Error95": 1.8930495871682225,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 829.3936376788506,
-                "Error95": 1.5189002256544404,
-                "Samples": 1300
-              },
-              "mana_left": 4753.248,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 952.9486468353325,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.4583462066816497,
-              "error95": 0.2578767836766494,
-              "paired_samples": 1300
-            }
-          },
           "3338a41515d000e0169d606053712bd84850e83ce013994e6c92e4a02f6de74e": {
             "main_hand": {
               "id": 278209,
@@ -37119,58 +36780,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -4.366948496959067,
               "error95": 0.2020777946582567,
-              "paired_samples": 1300
-            }
-          },
-          "38464d17b2d614fb881d3fbdb2bcf8712017d7b5f7c7c64de0aa66ab7de869bf": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12760,
-              "enchant": 43,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 953.1748285074266,
-                "Error95": 1.8471193454192505,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 842.1038706634841,
-                "Error95": 1.5014330819071753,
-                "Samples": 1400
-              },
-              "mana_left": 4318.159,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 953.3433398507669,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.417946328268472,
-              "error95": 0.21769946313570862,
               "paired_samples": 1300
             }
           },
@@ -39574,58 +39183,6 @@
               "paired_samples": 1300
             }
           },
-          "4fd62b5468c61fcdffe1e7401cf7591e771717f3c764e3224ea3509de7e8e33c": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12734,
-              "enchant": 43,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 952.79671467315,
-                "Error95": 1.8446404455503638,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 841.872375431682,
-                "Error95": 1.4995561771239676,
-                "Samples": 1400
-              },
-              "mana_left": 4318.159,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 952.9648946873821,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.4566831135393707,
-              "error95": 0.217493618888344,
-              "paired_samples": 1300
-            }
-          },
           "50a73302697e50a39b8f1d8125ff0ee1d8cc7ecb069892dcd70dd3f8c7a7fdaa": {
             "main_hand": {
               "id": 278209,
@@ -40873,61 +40430,6 @@
               "paired_samples": 1300
             }
           },
-          "5bd4368763f2f53ee84a54bf3cce1b06db3746683e6e7369cca9e7522b17412c": {
-            "main_hand": {
-              "id": 278668,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16871,
-                  "zone": "The Barrow Deeps",
-                  "npc_id": 259904,
-                  "npc": "Elder Tangleclaw"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 970.9750461950787,
-                "Error95": 1.9199702308582354,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 845.083294000056,
-                "Error95": 1.5521994643818515,
-                "Samples": 1400
-              },
-              "mana_left": 3945.898,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 970.8095196660911,
-              "reference_mean": 976.9658497430663,
-              "delta": -0.630147929796554,
-              "error95": 0.26759931041198043,
-              "paired_samples": 1300
-            }
-          },
           "5bfe7ef0c20b008198b39255c2605848c4cbfbef74c7799e02c8ea83ef0010b7": {
             "main_hand": {
               "id": 278209,
@@ -41540,58 +41042,6 @@
               "paired_samples": 1300
             }
           },
-          "604c3f4b3b43dbc0eafa27181e8567634186647cf2324fa73871d06ae73df2fb": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12746,
-              "enchant": 43,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 948.5309153873937,
-                "Error95": 1.8517595798741922,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 838.2231355582471,
-                "Error95": 1.510764914689089,
-                "Samples": 1400
-              },
-              "mana_left": 4248.014,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 948.6683314251455,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.896469546541758,
-              "error95": 0.20765872995734883,
-              "paired_samples": 1300
-            }
-          },
           "60bd231f7336a2c262d43b1f5b20a36cace288805d5db08415d99fb5b527b0e3": {
             "main_hand": {
               "id": 278209,
@@ -42147,58 +41597,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -4.913450427203358,
               "error95": 0.24711244864510407,
-              "paired_samples": 1300
-            }
-          },
-          "6375c2bbf3749f9545245db902644691086285e3311ca9e481e0f8e7ee8b0a43": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12734,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 959.8094738560741,
-                "Error95": 1.8523911012541499,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 847.3908274175715,
-                "Error95": 1.5036288957455333,
-                "Samples": 1400
-              },
-              "mana_left": 3815.859,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 959.5959687241899,
-              "reference_mean": 976.9658497430663,
-              "delta": -1.7779414729229837,
-              "error95": 0.21545899674143254,
               "paired_samples": 1300
             }
           },
@@ -44485,60 +43883,6 @@
               "paired_samples": 1300
             }
           },
-          "7c55276d929fa4f48b30ae948914d2dc973e2a34a3947671f226cec0f5f740e5": {
-            "main_hand": {
-              "id": 279513,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "drop_name": "Trash"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 970.6147970842322,
-                "Error95": 1.9090529692352203,
-                "Samples": 1300
-              },
-              "tps": {
-                "Mean": 844.5511785017982,
-                "Error95": 1.5397488995335513,
-                "Samples": 1300
-              },
-              "mana_left": 3871.898,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 970.6147970842327,
-              "reference_mean": 976.9658497430663,
-              "delta": -0.6500792899264529,
-              "error95": 0.2626990348357926,
-              "paired_samples": 1300
-            }
-          },
           "7c66095bfb749ebc75bdce0c9dc3eeb913b6380d527a35453f04f544fb769735": {
             "main_hand": {
               "id": 278209,
@@ -45112,60 +44456,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -1.9205956297434934,
               "error95": 0.2151398526504966,
-              "paired_samples": 1300
-            }
-          },
-          "8268e77e135eda184a729197f0838fa2897a9bf207ffd0dff6d73e9d19135431": {
-            "main_hand": {
-              "id": 278454,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "drop_name": "Council of Thorns"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 968.8363596900664,
-                "Error95": 1.9374319308426544,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 843.3844547782145,
-                "Error95": 1.5614142985605484,
-                "Samples": 1400
-              },
-              "mana_left": 4722.248,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 968.6293438389525,
-              "reference_mean": 976.9658497430663,
-              "delta": -0.8533057635849106,
-              "error95": 0.26460321511637497,
               "paired_samples": 1300
             }
           },
@@ -48672,61 +47962,6 @@
               "paired_samples": 1300
             }
           },
-          "a04ba9597fa499bf41842e49cff50508b217243da55092d616ae4f9ca1fec925": {
-            "main_hand": {
-              "id": 17780,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 2100,
-                  "zone": "Maraudon",
-                  "npc_id": 12201,
-                  "npc": "Princess Theradras"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 945.898870318247,
-                "Error95": 1.8881652408012304,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 824.8851812913977,
-                "Error95": 1.4848801155897204,
-                "Samples": 1400
-              },
-              "mana_left": 4066.732,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 945.591817302883,
-              "reference_mean": 976.9658497430663,
-              "delta": -3.2113745274140904,
-              "error95": 0.25243557765053676,
-              "paired_samples": 1300
-            }
-          },
           "a09a4cc47f2ca2146beaf59c63bfe0c151d0567729bf9a1c7a85a7a4b74f0b67": {
             "main_hand": {
               "id": 278209,
@@ -48984,61 +48219,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -1.9608153364324532,
               "error95": 0.21861790619841615,
-              "paired_samples": 1300
-            }
-          },
-          "a3aefc5a5f4140ad6bec8d3175177ed7a62eaf98f547a155d104f16f177b3a86": {
-            "main_hand": {
-              "id": 13964,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 2057,
-                  "zone": "Scholomance",
-                  "npc_id": 1853,
-                  "npc": "Darkmaster Gandling"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 954.4439872543462,
-                "Error95": 1.8874103151787212,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 830.8899210192694,
-                "Error95": 1.5263192604099771,
-                "Samples": 1400
-              },
-              "mana_left": 3945.898,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.2879134583586,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.3212619244236454,
-              "error95": 0.26303356554074997,
               "paired_samples": 1300
             }
           },
@@ -51830,58 +51010,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -2.173330098049786,
               "error95": 0.21813606328359864,
-              "paired_samples": 1300
-            }
-          },
-          "c35ae70937b9f8f4f937800da8e9d242106cd5a9c136d7a36898e6cef23d166a": {
-            "main_hand": {
-              "id": 287034,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 950.4644719047184,
-                "Error95": 1.8962822741678032,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 827.3890399815514,
-                "Error95": 1.500756691281073,
-                "Samples": 1400
-              },
-              "mana_left": 4610.565,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 950.3392006257409,
-              "reference_mean": 976.9658497430663,
-              "delta": -2.725443179444609,
-              "error95": 0.2590377830956456,
               "paired_samples": 1300
             }
           },
@@ -56777,48 +55905,6 @@
               "paired_samples": 1300
             }
           },
-          "ece7c32dc50723507ec94d8b4bbd261c7c50393474d967c7e2508e42bd461dc3": {
-            "main_hand": {
-              "id": 266151,
-              "suffix": 0,
-              "enchant": 7662,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 923.4982514008065,
-                "Error95": 1.8211614746715787,
-                "Samples": 1500
-              },
-              "tps": {
-                "Mean": 814.9295337862044,
-                "Error95": 1.4436559039432604,
-                "Samples": 1500
-              },
-              "mana_left": 4707.98,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 922.9927346665738,
-              "reference_mean": 976.9658497430663,
-              "delta": -5.524565171923568,
-              "error95": 0.2569382955081935,
-              "paired_samples": 1300
-            }
-          },
           "edf8cedcd7d914bb31da04406fe4701be907eb3179cb619d84b9550daf714a6a": {
             "main_hand": {
               "id": 278209,
@@ -57184,58 +56270,6 @@
               "reference_mean": 976.9658497430663,
               "delta": -2.4566831135393707,
               "error95": 0.217493618888344,
-              "paired_samples": 1300
-            }
-          },
-          "f0a3144bac5bb0fc22a43bb12343397e1d4e706b179c8ec816b36e710a7f45db": {
-            "main_hand": {
-              "id": 278209,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249790,
-                  "npc": "Bandalar, Summit Guardian"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9899,
-              "suffix": 12760,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "003a96ca37832e1a97730249cb5becaf4ba688ce80972545cfe9da5b50bdc712",
-            "metrics": {
-              "dps": {
-                "Mean": 960.1885906494218,
-                "Error95": 1.8549024363186375,
-                "Samples": 1400
-              },
-              "tps": {
-                "Mean": 847.6215679660934,
-                "Error95": 1.5055330715267699,
-                "Samples": 1400
-              },
-              "mana_left": 3815.859,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 959.9752896748556,
-              "reference_mean": 976.9658497430663,
-              "delta": -1.7391150440600467,
-              "error95": 0.21566887668011755,
               "paired_samples": 1300
             }
           },
@@ -59087,7 +58121,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -63632,61 +62670,6 @@
               "tps_pct": -2.367441723299857,
               "mana_left_pct": -2.5369607535424055,
               "mana_left_delta": -109.20000000000073,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
-              "icon": "inv_boots_chain_03",
-              "identical": [],
-              "stats": {
-                "StatAgility": 22,
-                "StatArmor": 315,
-                "StatHitRating": 12,
-                "StatIntellect": 19,
-                "StatStamina": 11
-              },
-              "armor_type": "ArmorTypeMail",
-              "enchant_spell_id": 1254770,
-              "slot": "ItemSlotFeet",
-              "id": 278444,
-              "name": "Boots of Emerald Lightning",
-              "ilvl": 72,
-              "enchant": 8492,
-              "enchant_name": "Mystic Rugged Armor Kit",
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 952.3592958312113,
-                "Error95": 1.8377726354939767,
-                "Samples": 1200
-              },
-              "tps": {
-                "Mean": 840.1825582309942,
-                "Error95": 1.4546600942076209,
-                "Samples": 1200
-              },
-              "mana_left": 3669.715,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -2.547325912499343,
-              "error_pct": 0.2584474493291194,
-              "tie_with_bis": false,
-              "tps_pct": -2.4881755135680805,
-              "mana_left_pct": -14.744295497382542,
-              "mana_left_delta": -634.6480000000001,
               "seconds_oom_delta": 0
             }
           },
@@ -69075,7 +68058,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -70718,62 +69701,6 @@
           },
           {
             "item": {
-              "quality": "epic",
-              "icon": "inv_pants_cloth_02",
-              "identical": [],
-              "stats": {
-                "StatArmor": 97,
-                "StatHealingPower": 64,
-                "StatIntellect": 18,
-                "StatSpellDamage": 21,
-                "StatSpirit": 19,
-                "StatStamina": 17
-              },
-              "armor_type": "ArmorTypeCloth",
-              "enchant_spell_id": 22840,
-              "slot": "ItemSlotLegs",
-              "id": 278448,
-              "name": "Lucid Slumber Leggings",
-              "ilvl": 72,
-              "enchant": 2543,
-              "enchant_name": "Arcanum of Rapidity",
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ],
-              "restrictions": [],
-              "new_item": false,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 954.2968870843974,
-                "Error95": 1.8645728757770625,
-                "Samples": 1200
-              },
-              "tps": {
-                "Mean": 841.9802704164059,
-                "Error95": 1.4828218808037654,
-                "Samples": 1200
-              },
-              "mana_left": 4251.539,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -2.349056782625769,
-              "error_pct": 0.20598771650165598,
-              "tie_with_bis": false,
-              "tps_pct": -2.279532530702466,
-              "mana_left_pct": -1.2272199161641462,
-              "mana_left_delta": -52.824000000000524,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
               "quality": "rare",
               "icon": "inv_pants_03",
               "identical": [],
@@ -71108,6 +70035,60 @@
               "tps_pct": -2.9121666756601328,
               "mana_left_pct": -6.149365190621703,
               "mana_left_delta": -264.69100000000026,
+              "seconds_oom_delta": 0
+            }
+          },
+          {
+            "item": {
+              "quality": "uncommon",
+              "icon": "inv_pants_06",
+              "identical": [],
+              "stats": {
+                "StatArmor": 68,
+                "StatHealingPower": 15,
+                "StatSpellDamage": 15,
+                "StatSpirit": 20
+              },
+              "armor_type": "ArmorTypeCloth",
+              "enchant_spell_id": 22840,
+              "slot": "ItemSlotLegs",
+              "id": 12107,
+              "name": "Whispersilk Leggings",
+              "ilvl": 60,
+              "enchant": 2543,
+              "enchant_name": "Arcanum of Rapidity",
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ],
+              "restrictions": [],
+              "new_item": false,
+              "unsimulated_effect": false
+            },
+            "metrics": {
+              "dps": {
+                "Mean": 946.6076448199245,
+                "Error95": 1.8459344864906746,
+                "Samples": 1200
+              },
+              "tps": {
+                "Mean": 835.4887965745163,
+                "Error95": 1.4614597787968993,
+                "Samples": 1200
+              },
+              "mana_left": 4384.54,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "change": {
+              "dps_pct": -3.1358787558658174,
+              "error_pct": 0.19153589321399736,
+              "tie_with_bis": false,
+              "tps_pct": -3.0329348142030588,
+              "mana_left_pct": 1.8626914133403671,
+              "mana_left_delta": 80.17699999999968,
               "seconds_oom_delta": 0
             }
           },
@@ -77588,7 +76569,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "npc_id": 259913,
+                  "npc": "Umbrinoth"
                 }
               ],
               "restrictions": [],
@@ -77701,7 +76686,11 @@
               "enchant": 0,
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16597,
+                  "zone": "Hyjal Summit",
+                  "npc_id": 250078,
+                  "npc": "Nythus the Dreambound"
                 }
               ],
               "restrictions": [],
@@ -82591,7 +81580,10 @@
               "enchant_name": "Enchant Bracer - Greater Spellpower",
               "sources": [
                 {
-                  "category": "unknown"
+                  "category": "raid",
+                  "zone_id": 16871,
+                  "zone": "The Barrow Deeps",
+                  "drop_name": "Cache of the Warden"
                 }
               ],
               "restrictions": [],
@@ -83205,62 +82197,6 @@
               "tps_pct": -1.4041257551381414,
               "mana_left_pct": -2.979256164036359,
               "mana_left_delta": -128.23800000000028,
-              "seconds_oom_delta": 0
-            }
-          },
-          {
-            "item": {
-              "quality": "epic",
-              "icon": "inv_bracer_01",
-              "identical": [],
-              "stats": {
-                "StatAgility": 11,
-                "StatArmor": 94,
-                "StatHasteRating": 11,
-                "StatHitRating": 11,
-                "StatStamina": 11,
-                "StatStrength": 12
-              },
-              "armor_type": "ArmorTypeLeather",
-              "enchant_spell_id": 1220624,
-              "slot": "ItemSlotWrist",
-              "id": 278948,
-              "name": "Destructive Bindings",
-              "ilvl": 72,
-              "enchant": 7665,
-              "enchant_name": "Enchant Bracer - Greater Spellpower",
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ],
-              "restrictions": [],
-              "new_item": true,
-              "unsimulated_effect": false
-            },
-            "metrics": {
-              "dps": {
-                "Mean": 962.8568605179073,
-                "Error95": 1.8379348938328195,
-                "Samples": 1200
-              },
-              "tps": {
-                "Mean": 849.3279187617064,
-                "Error95": 1.4696309313344453,
-                "Samples": 1200
-              },
-              "mana_left": 4023.419,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "change": {
-              "dps_pct": -1.4731349484344736,
-              "error_pct": 0.25699356201698986,
-              "tie_with_bis": false,
-              "tps_pct": -1.4267623930510398,
-              "mana_left_pct": -6.526958809003802,
-              "mana_left_delta": -280.9440000000004,
               "seconds_oom_delta": 0
             }
           },
@@ -84166,7 +83102,7 @@
           "floor_pct": -3.7540409992973256
         },
         "ItemSlotFeet": {
-          "candidates": 63,
+          "candidates": 62,
           "floor_pct": -3.2110316251070192
         },
         "ItemSlotFinger1": {
@@ -84222,7 +83158,7 @@
           "floor_pct": -2.7552270759524933
         },
         "ItemSlotWrist": {
-          "candidates": 29,
+          "candidates": 30,
           "floor_pct": -2.532462504891586
         }
       },
@@ -89326,7 +88262,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
     "profile": "raid-v4",
     "scenario": "elemental_shaman/mana-tide",
     "objective": "dps",
@@ -89639,10 +88575,6 @@
       ],
       "260214/0": [
         "15eaa8558cda977c57c0cd36d6707fdbb7548fa6829d4e0a51f4f53ccaffd27c"
-      ],
-      "266151/0": [
-        "4d4d4f79c4724dd81a22e30921dcfa00053bf1b4ce3defde290c077ba68aa949",
-        "631fdaf258660c5d9c5ba63759b03eba1ba4c0753b24ba11b120f15fa8364e83"
       ],
       "266152/0": [
         "aedcc0690567705b284ad38a9725c43dfcb93342be96ee980fbc082f9d6e0f3d",
@@ -90026,9 +88958,6 @@
       "278454/0": [
         "5e29091636f3019e2e3b6e1d629da23e6136e7bf4dbbd948ae0752eb447efd31",
         "e3dd043e473782cee8a0cdd40343c2f84da6dd8e7214dd2d93a40e997c7d1e1b"
-      ],
-      "278461/0": [
-        "821ed21cd1bc1675a1c9bca7538969a45608d9fdc56241b0d12360de055dbd50"
       ],
       "278668/0": [
         "48b1b1a0da33dc37ef3fef03cdc4c1a39433050af1607fc47dd236d0fdeb51a2",
@@ -90689,7 +89618,6 @@
         "7e362fb3f7a0c4202eedf183a07f70a7134b85ad41956db0d1bd703bfd68a2b3",
         "7eb71fe1510a02047ba037dbe05d488eb7b28465540d905794ef1cb0a9e55503",
         "8174b787b3912799de77b8021f0174d5a079376c8aefc80a9afedd5b5570d0eb",
-        "821ed21cd1bc1675a1c9bca7538969a45608d9fdc56241b0d12360de055dbd50",
         "83592902c929973fbaac1bccabc71883c67b0e544e2bd471636770ff3837a954",
         "8522b38973f28b2eabce371f5ca4b4f9a72ea2c417ca70b62d05e2b3af710e9e",
         "855d182de06b334d1b39eebdd2c9fb1585402eb25585d69692add23a7f6d6b68",
@@ -90823,8 +89751,8 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 450,
-      "two_hand": 56
+      "pair": 449,
+      "two_hand": 54
     },
     "records": {
       "007ed7daf47fc052819ae710290ef8af71750911c57f89bd241b499a4fcff4ff": {
@@ -98324,48 +97252,6 @@
           "paired_samples": 1200
         }
       },
-      "4d4d4f79c4724dd81a22e30921dcfa00053bf1b4ce3defde290c077ba68aa949": {
-        "main_hand": {
-          "id": 266151,
-          "suffix": 0,
-          "enchant": 7662,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 0,
-          "suffix": 0,
-          "enchant": 0
-        },
-        "style": "two_hand",
-        "context": "a1337dda6c0234b2278e54922b12bf268c2b9a2ea9525f40698dd5ef4ac37d0a",
-        "metrics": {
-          "dps": {
-            "Mean": 922.93354385614,
-            "Error95": 1.8441557274312972,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 814.9906018686289,
-            "Error95": 1.4954682858288455,
-            "Samples": 1400
-          },
-          "mana_left": 4901.547,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 922.9328221375323,
-          "reference_mean": 977.1159218058423,
-          "delta": -5.54520691548781,
-          "error95": 0.25382970427197665,
-          "paired_samples": 1200
-        }
-      },
       "4e31eabbfcb8545bf1f5f0b083643000bc998c497d0949f381602143c7de0a36": {
         "main_hand": {
           "id": 277248,
@@ -100815,48 +99701,6 @@
           "reference_mean": 977.1159218058423,
           "delta": -2.343264853955973,
           "error95": 0.20946951847254766,
-          "paired_samples": 1200
-        }
-      },
-      "631fdaf258660c5d9c5ba63759b03eba1ba4c0753b24ba11b120f15fa8364e83": {
-        "main_hand": {
-          "id": 266151,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 0,
-          "suffix": 0,
-          "enchant": 0
-        },
-        "style": "two_hand",
-        "context": "a1337dda6c0234b2278e54922b12bf268c2b9a2ea9525f40698dd5ef4ac37d0a",
-        "metrics": {
-          "dps": {
-            "Mean": 911.2535816712813,
-            "Error95": 1.7819884304114206,
-            "Samples": 1500
-          },
-          "tps": {
-            "Mean": 806.8645446827919,
-            "Error95": 1.4278059810213273,
-            "Samples": 1500
-          },
-          "mana_left": 4944.772,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 911.7625494550409,
-          "reference_mean": 977.1159218058423,
-          "delta": -6.688394989001867,
-          "error95": 0.22925546400279304,
           "paired_samples": 1200
         }
       },
@@ -103857,57 +102701,6 @@
           "reference_mean": 977.1159218058423,
           "delta": -5.858305712748568,
           "error95": 0.2501776753027912,
-          "paired_samples": 1200
-        }
-      },
-      "821ed21cd1bc1675a1c9bca7538969a45608d9fdc56241b0d12360de055dbd50": {
-        "main_hand": {
-          "id": 278461,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "a1337dda6c0234b2278e54922b12bf268c2b9a2ea9525f40698dd5ef4ac37d0a",
-        "metrics": {
-          "dps": {
-            "Mean": 907.7491454963155,
-            "Error95": 1.7950030909874288,
-            "Samples": 1200
-          },
-          "tps": {
-            "Mean": 802.7923616522941,
-            "Error95": 1.400079424246949,
-            "Samples": 1200
-          },
-          "mana_left": 3911.375,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 907.7491454963149,
-          "reference_mean": 977.1159218058423,
-          "delta": -7.099134786518279,
-          "error95": 0.24378760947166836,
           "paired_samples": 1200
         }
       },

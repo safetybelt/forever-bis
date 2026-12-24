@@ -269,10 +269,6 @@
         {
           "spec": "mage",
           "list": "dps"
-        },
-        {
-          "spec": "retribution_paladin",
-          "list": "dps"
         }
       ]
     },
@@ -561,10 +557,6 @@
       "name": "Magister's Robes",
       "results": [
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "mage",
           "list": "dps"
         }
@@ -727,6 +719,10 @@
       "name": "Shadowcraft Boots",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "feral_cat_druid",
           "list": "dps"
         },
@@ -770,32 +766,6 @@
         },
         {
           "spec": "rogue",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_belt_11",
-      "id": 16723,
-      "random_suffix_id": 0,
-      "name": "Lightforge Belt",
-      "results": [
-        {
-          "spec": "retribution_paladin",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_chest_plate03",
-      "id": 16726,
-      "random_suffix_id": 0,
-      "name": "Lightforge Breastplate",
-      "results": [
-        {
-          "spec": "retribution_paladin",
           "list": "dps"
         }
       ]
@@ -956,10 +926,6 @@
       "name": "Eskhandar's Pelt",
       "results": [
         {
-          "spec": "dps_priest",
-          "list": "dps"
-        },
-        {
           "spec": "dps_warrior",
           "list": "dps"
         },
@@ -1036,6 +1002,10 @@
       "results": [
         {
           "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -1297,6 +1267,10 @@
           "list": "dps"
         },
         {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
+        {
           "spec": "mage",
           "list": "dps"
         },
@@ -1445,6 +1419,10 @@
         },
         {
           "spec": "elemental_shaman",
+          "list": "dps"
+        },
+        {
+          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -2293,19 +2271,6 @@
     },
     {
       "quality": "rare",
-      "icon": "inv_belt_11",
-      "id": 226971,
-      "random_suffix_id": 0,
-      "name": "Soulforge Belt",
-      "results": [
-        {
-          "spec": "retribution_paladin",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
       "icon": "inv_pants_04",
       "id": 226972,
       "random_suffix_id": 0,
@@ -2443,19 +2408,6 @@
       "results": [
         {
           "spec": "rogue",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
-      "icon": "",
-      "id": 266151,
-      "random_suffix_id": 0,
-      "name": "Twisted Bough of the World Tree",
-      "results": [
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         }
       ]
@@ -3517,6 +3469,10 @@
         {
           "spec": "dps_warrior",
           "list": "dps"
+        },
+        {
+          "spec": "retribution_paladin",
+          "list": "dps"
         }
       ]
     },
@@ -3587,14 +3543,6 @@
         },
         {
           "spec": "mage",
-          "list": "dps"
-        },
-        {
-          "spec": "retribution_paladin",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
           "list": "dps"
         },
         {
