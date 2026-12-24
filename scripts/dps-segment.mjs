@@ -481,12 +481,28 @@ export function measure() {
   appendFileSync(env.GITHUB_STEP_SUMMARY, lines.join("\n")+"\n");
 }
 
-export function cleanRemote(github = gh) {
+const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// Waits between cache list lookups. The list endpoint is eventually
+// consistent, so a key saved moments ago can be missing at first (#391).
+export const cacheListBackoffMs = [1000, 2000, 4000, 8000, 16000];
+
+// Runs only after actions/cache/save reported success, so a key the list
+// never shows is still a saved entry: warn and leave older entries for the
+// next save's cleanup instead of failing the job.
+export function cleanRemote(github = gh, sleep = sleepSync) {
   const endpoint = "repos/{owner}/{repo}/actions/caches";
-  const pages = JSON.parse(github("api","--paginate","--slurp","--method","GET",endpoint,"-f","ref="+env.GITHUB_REF,"-f","key="+env.PREFIX,"-f","per_page=100"));
-  const entries = pages.flatMap(page => page.actions_caches).filter(c => c.ref === env.GITHUB_REF && c.key.startsWith(env.PREFIX));
-  const saved = entries.find(c => c.key === env.KEY);
-  if (!saved) throw Error("Cache service did not confirm save of " + env.KEY);
+  let entries, saved;
+  for (let lookup = 0; ; lookup++) {
+    const pages = JSON.parse(github("api","--paginate","--slurp","--method","GET",endpoint,"-f","ref="+env.GITHUB_REF,"-f","key="+env.PREFIX,"-f","per_page=100"));
+    entries = pages.flatMap(page => page.actions_caches ?? []).filter(c => c.ref === env.GITHUB_REF && c.key.startsWith(env.PREFIX));
+    saved = entries.find(c => c.key === env.KEY);
+    if (saved || lookup === cacheListBackoffMs.length) break;
+    sleep(cacheListBackoffMs[lookup]);
+  }
+  if (!saved) {
+    console.warn("::warning::Cache list did not show saved key " + env.KEY + " after " + (cacheListBackoffMs.length + 1) + " lookups; skipping cleanup of superseded entries");
+    return;
+  }
   for (const entry of entries.filter(c => c.id < saved.id)) {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
