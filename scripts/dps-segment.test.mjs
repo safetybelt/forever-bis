@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import test from "node:test";
 import { referenceTargets } from "./dps-reference.mjs";
 import { taskID } from "./dps-target.mjs";
-import { workflowIntervals, journalMeasurements, cleanRemote, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
+import { workflowIntervals, journalMeasurements, cacheListBackoffMs, cleanRemote, continuation, restoreTarget, resumeContext, segmentDeadline, specOutcomes, trim, verifyTargetCoverage } from "./dps-segment.mjs";
 
 test("job interval collection uses gh-compatible paginated arguments and projects every page",()=>{
   const result=workflowIntervals("123",(...args)=>{
@@ -113,8 +113,35 @@ test("cache cleanup confirms the save, retries twice, and continues past failed 
   assert.equal(warnings.mock.callCount(),1);
   assert.match(warnings.mock.calls[0].arguments[0],/warning.*cache 1/);
   process.env.KEY = prefix+"unconfirmed";
-  assert.throws(()=>cleanRemote(github),/Cache service did not confirm save/);
+  const waits = [];
+  cleanRemote(github, ms=>waits.push(ms));
+  assert.deepEqual(waits,cacheListBackoffMs);
   assert.equal(attempts.length,8);
+  assert.equal(warnings.mock.callCount(),2);
+  assert.match(warnings.mock.calls[1].arguments[0],/warning.*did not show saved key.*skipping cleanup/);
+});
+
+test("cache cleanup waits for a lagging cache list to show the saved key before deleting older entries", t => {
+  const ref = "refs/heads/main", prefix = "sims-hunter-";
+  const previous = [process.env.GITHUB_REF,process.env.PREFIX,process.env.KEY];
+  const keys = ["GITHUB_REF","PREFIX","KEY"];
+  t.after(()=>keys.forEach((key,i)=>previous[i]===undefined ? delete process.env[key] : process.env[key]=previous[i]));
+  Object.assign(process.env,{GITHUB_REF:ref,PREFIX:prefix,KEY:prefix+"3"});
+  const warnings = t.mock.method(console,"warn",()=>{});
+  let lookups = 0;
+  const deleted = [], waits = [];
+  const github = (...args) => {
+    if (args.includes("DELETE")) { deleted.push(Number(args.at(-1).split("/").pop())); return ""; }
+    lookups++;
+    // The just-saved entry appears on the third lookup, on a later page.
+    const visible = lookups < 3 ? [1,2] : [1,2,3];
+    return JSON.stringify([{actions_caches:visible.slice(0,2).map(id=>({id,ref,key:prefix+id}))},{actions_caches:visible.slice(2).map(id=>({id,ref,key:prefix+id}))}]);
+  };
+  cleanRemote(github, ms=>waits.push(ms));
+  assert.equal(lookups,3);
+  assert.deepEqual(waits,cacheListBackoffMs.slice(0,2));
+  assert.deepEqual(deleted,[1,2]);
+  assert.equal(warnings.mock.callCount(),0);
 });
 
 test("parallel targets require progress at a sim limit and resume after a canonical dependency wait", async t => {
