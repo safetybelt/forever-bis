@@ -617,6 +617,8 @@ github.com/wowsims/forever v1.0.121-0.20261222061952-262e1ca1ebcd h1:2UcTGqKIdOz
 github.com/wowsims/forever v1.0.121-0.20261222061952-262e1ca1ebcd/go.mod h1:jE2z8dfVmooBc/S2bE8pUjpCl0vp1YV8ZnzfEthZe0Q=
 github.com/wowsims/forever v1.0.130-0.20261223072636-4286fefb720f h1:CJCKc5vBoc0l0q9i6isKNgyRwm7JrqE3P0Ee5mzs7Z8=
 github.com/wowsims/forever v1.0.130-0.20261223072636-4286fefb720f/go.mod h1:ln2Pid6ShR2wg9WsXCHuvSygiIWkWLFurLbHyulrBTQ=
+github.com/wowsims/forever v1.0.136 h1:revguyJYzPTI9Ro+h+N9BcDwY79YBFXPBEb8LchGa/E=
+github.com/wowsims/forever v1.0.136/go.mod h1:ln2Pid6ShR2wg9WsXCHuvSygiIWkWLFurLbHyulrBTQ=
 github.com/xen0n/gosmopolitan v1.3.0 h1:zAZI1zefvo7gcpbCOrPSHJZJYA9ZgLfJqtKzZ5pHqQM=
 github.com/xen0n/gosmopolitan v1.3.0/go.mod h1:rckfr5T6o4lBtM1ga7mLGKZmLxswUoH1zxHgNXOsEt4=
 github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
