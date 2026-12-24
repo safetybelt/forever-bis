@@ -45,22 +45,22 @@
       "race": {
         "value": "RaceHuman",
         "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "talentsString": {
         "value": "050205223101311531-5500003-003",
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession2": {
         "value": "Tailoring",
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "specOptions": {
         "value": {
@@ -69,32 +69,32 @@
           }
         },
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "distanceFromTarget": {
         "value": 20,
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "channelClipDelayMs": {
         "value": 100,
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "channelClipDelayMaxMs": {
         "value": 250,
         "path": "ui/specs/mage/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       }
     }
   }

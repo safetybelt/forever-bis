@@ -36,22 +36,22 @@
       "race": {
         "value": "RaceOrc",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "talentsString": {
         "value": "30303213102-050530035122100231",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession2": {
         "value": "Blacksmithing",
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "specOptions": {
         "value": {
@@ -65,22 +65,22 @@
           }
         },
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "distanceFromTarget": {
         "value": 25,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/specs/warrior/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       }
     }
   }

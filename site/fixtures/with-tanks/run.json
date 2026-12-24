@@ -3,7 +3,7 @@
   "continuations": 0,
   "run_id": "sample-with-tanks",
   "timestamp": "2026-12-13T08:00:00Z",
-  "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+  "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
   "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "status": "complete",
   "wall_seconds": 5,
@@ -33,21 +33,21 @@
   },
   "fight_profile_provenance": {
     "raid": {
-      "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+      "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
       "upstream_files": [
         "ui/specs/paladin/retribution/defaults.siml",
         "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
-        "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+        "ui/specs/paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml",
         "ui/specs/paladin/retribution/buffs.siml",
         "assets/database/db.bin"
       ]
     },
     "tank-raid": {
-      "upstream_commit": "4286fefb720f6126b3967cee764faec8e0b747af",
+      "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
       "upstream_files": [
         "ui/specs/paladin/retribution/defaults.siml",
         "ui/specs/paladin/retribution/builds/unsealed_wrath.siml",
-        "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+        "ui/specs/paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml",
         "ui/specs/paladin/retribution/buffs.siml",
         "assets/database/db.bin"
       ]

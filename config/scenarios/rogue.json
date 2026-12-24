@@ -41,49 +41,49 @@
       "race": {
         "value": "RaceHuman",
         "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "talentsString": {
         "value": "00530320201-3200132202012321551",
         "path": "ui/specs/rogue/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession1": {
         "value": "Engineering",
         "path": "ui/features/settings/model/apply_defaults.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "profession2": {
         "value": "ProfessionUnknown",
         "path": "ui/features/settings/model/apply_defaults.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "aplBooleans": {
         "value": { "Use Slice and Dice": true },
         "path": "ui/specs/rogue/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "specOptions": {
         "value": {
           "classOptions": {}
         },
         "path": "ui/specs/rogue/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "distanceFromTarget": {
         "value": 5,
         "path": "ui/specs/rogue/dps/presets.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMs": {
         "value": 150,
         "path": "ui/sim/player/player.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       },
       "reactionTimeMaxMs": {
         "value": 350,
         "path": "ui/sim/player/player.ts",
-        "commit": "4286fefb720f6126b3967cee764faec8e0b747af"
+        "commit": "4226019690c510b59e35680e867ee602dab5374a"
       }
     }
   }

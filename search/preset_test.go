@@ -24,14 +24,15 @@ func TestPresetMeasurementsRepeat(t *testing.T) {
 	// Each explicit variant and the gear carried by upstream build files must
 	// use the matching preset even when the search starts on shared base gear.
 	want := map[string]string{
-		"dps_warrior/arms":               "warrior/dps/gear_sets/bis_arms.gear.json",
-		"dps_warrior/fury-two-handed":    "warrior/dps/gear_sets/bis_fury_2h.gear.json",
-		"mage/fire":                      "mage/dps/gear_sets/preraidFire.gear.json",
-		"mage/frost":                     "mage/dps/gear_sets/preraidFrost.gear.json",
-		"feral_cat_druid/hybrid":         "druid/feralcat/gear_sets/hybrid.gear.siml",
-		"hunter/marksman":                "hunter/dps/gear_sets/prebis_turret.gear.siml",
-		"warlock/destruction":            "warlock/dps/gear_sets/destro.gear.json",
-		"retribution_paladin/holy-shock": "paladin/retribution/gear_sets/holy_shock.gear.siml",
+		"dps_warrior/arms":                   "warrior/dps/gear_sets/bis_arms.gear.json",
+		"dps_warrior/fury-two-handed":        "warrior/dps/gear_sets/bis_fury_2h.gear.json",
+		"mage/fire":                          "mage/dps/gear_sets/preraidFire.gear.json",
+		"mage/frost":                         "mage/dps/gear_sets/preraidFrost.gear.json",
+		"feral_cat_druid/hybrid":             "druid/feralcat/gear_sets/hybrid.gear.siml",
+		"hunter/marksman":                    "hunter/dps/gear_sets/prebis_turret.gear.siml",
+		"warlock/destruction":                "warlock/dps/gear_sets/destro.gear.json",
+		"retribution_paladin/unsealed-wrath": "paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml",
+		"retribution_paladin/holy-shock":     "paladin/retribution/gear_sets/p1_holy_shock.gear.siml",
 	}
 	for _, s := range c.Scenarios {
 		if s.Role != config.DPS {
