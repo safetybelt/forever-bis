@@ -9,42 +9,42 @@
     "channelClipDelayMaxMs": {
       "value": 250,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "channelClipDelayMs": {
       "value": 100,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "distanceFromTarget": {
       "value": 20,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "profession2": {
       "value": "Tailoring",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "race": {
       "value": "RaceHuman",
       "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "specOptions": {
       "value": {
@@ -53,12 +53,12 @@
         }
       },
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     },
     "talentsString": {
       "value": "050205223101311531-5500003-003",
       "path": "ui/specs/mage/dps/presets.ts",
-      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
     }
   },
   "build_upstream_files": {
