@@ -1,0 +1,74 @@
+{
+  "schema_version": 8,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/druid/feralbear/gear_sets/bear.gear.siml",
+    "ui/specs/druid/feralbear/apls/adaptive.apl.siml"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 25,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "inFrontOfTarget": {
+      "value": true,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "profession2": {
+      "value": "Blacksmithing",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "race": {
+      "value": "RaceTauren",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "specOptions": {
+      "value": {
+        "assumeBleedActive": true,
+        "startingRage": 0
+      },
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "talentsString": {
+      "value": "-50230332123110125511-055",
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    },
+    "tanks": {
+      "value": [
+        {
+          "type": "Player",
+          "index": 0
+        }
+      ],
+      "path": "ui/specs/druid/feralbear/presets.ts",
+      "commit": "4226019690c510b59e35680e867ee602dab5374a"
+    }
+  },
+  "build_upstream_files": {
+    "bear": [],
+    "hybrid": [
+      "ui/specs/druid/feralbear/gear_sets/hybrid.gear.siml"
+    ]
+  }
+}
