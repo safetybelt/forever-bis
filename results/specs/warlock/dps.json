@@ -163,7 +163,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -13930,7 +13930,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -21145,7 +21145,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -22080,7 +22080,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -30157,7 +30157,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "warlock/demo-fire-brand",
         "objective": "dps",
@@ -42650,7 +42650,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -55769,7 +55769,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -62962,7 +62962,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -63843,7 +63843,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -71599,7 +71599,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "warlock/demo-shadow-brand",
         "objective": "dps",
@@ -83902,7 +83902,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -97723,7 +97723,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -105058,7 +105058,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -106079,7 +106079,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -114795,7 +114795,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "warlock/destruction",
         "objective": "dps",
@@ -130174,7 +130174,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -143750,7 +143750,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -151094,7 +151094,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -152043,7 +152043,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -160844,7 +160844,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "warlock/affliction-wrack",
     "objective": "dps",

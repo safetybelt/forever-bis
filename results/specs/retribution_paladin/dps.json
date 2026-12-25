@@ -102,7 +102,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -27153,7 +27153,7 @@
           }
         ],
         "restrictions": [],
-        "new_item": true,
+        "new_item": false,
         "unsimulated_effect": false
       },
       {
@@ -27946,7 +27946,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -28469,7 +28469,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -28992,7 +28992,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -30034,7 +30034,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -30646,7 +30646,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "retribution_paladin/holy-shock",
         "objective": "dps",
@@ -30791,7 +30791,6 @@
             "155531e41d607ef2ce7c19196de72fcedc9f5f9738a2b7bff042a4138b9d0e93",
             "15a7443d167dade4791bf5f886dee9abed79dd8ec26d7e42377d0593e8b0711b",
             "166f8a7363778b42c76a2c06559f603354a76dbf24aae1cd4d31ade8b3cf4412",
-            "168a9bc87ff6bd5133df29ec8ae1b090580d298f2067e20523c1e67c115e9b44",
             "18b9e48e2b40747b55e0d3a2b7967a9d65607cc83fd89251d8d7813c05cf4979",
             "1acba212a7f6e13bfdaea2785337cc783f1a20cf2b9d7f0b20634ea36deb9a4b",
             "1c51b2ce38fcd9b50c3181a427b1afa9900fee9a32e7d8087b4665e97d4f00a6",
@@ -30832,7 +30831,6 @@
             "484e572da391c079c2923e72385c24b346f5883bd202b8c7ecea4d2d2fa14e8a",
             "4ba2c6b0d9c42e81a530bf929e62faa0f672eba8050d8bb2c5a949b58a8838b7",
             "4cbe1ca92f8fe2a68e642d55478abad32c7e78d6ad3d8df32a621b47532a5275",
-            "4cbf5be7e778d01e0a7b8fb442183d9786968af225821db789fdff5468dd1d94",
             "4d3ae98c96eaf7ca1b25c418b83db5a6a95c462756509cbd571d46a9ef16977e",
             "4f8f1f9f1dac10e3bd46398a7f92fe2f83dbfd311db26d26b4218a47c1003907",
             "51af14227f8a64cc1806094eb68bb519184a78b68070d6b9971f251079daf2f7",
@@ -30874,13 +30872,11 @@
             "7c48ab34140a6e4507e5b20474702d0adfb47b31f895cf7799ec76c4b370d17f",
             "7ddb41c409077f591d68400b7c147aa408d6cb57c0dafbdba6c9f23f8641c0e8",
             "7eaa2d936972d1ae28bd9759a6fa6528da2874b1138f506159d3ed984874d9ea",
-            "7fcee503eabe106d59f45f66f62036cf056461c1fc850c716a5e551157489bc0",
             "7ff56ae473edbae66e62d09d8ee265f7308c0927cfd2df4debfdb98e5e34d810",
             "802d037dea3806ff1d2c48a6f902f4e6ae9a4287793d532ce50c4f775f199791",
             "809cce225141c89a708666a52087c477ddbf8375878f2d2e034cd0d88a4c1979",
             "8162bb79f26ca18b828ffa0eb716cbe5558cb31c4f20e3f7b5df9f48b45640bb",
             "8365e08526a357b9476e74923553322e8f4d07b0481912f9e603b69480688cd7",
-            "84a28710c7fe31f67e8253a7acf642ee6b3f507511f273c0c6d190e2988584dd",
             "84f15ce3ab0847b4040fc526991808efa8b2b7ce40c6386f15f6b5bbc265ee6e",
             "853491922949f43973dbfb3b33a04d5069587c37c8ce48a235539dccf99c0d2e",
             "854d9eb812228683443ab1b8a9e97daedb3ffbb4be696c3760e67cfc5f531bba",
@@ -30902,7 +30898,6 @@
             "9691ac9440ef11fb70ac5b553a9b0a7f564dd172fef71d7a3c0b4fbe33968d99",
             "971a7db740bd34a98bb25ff7af9f69ffe83612ffd361122a674297d957da80fd",
             "971e7b269d06f6050f9dfc03df9806f288041eddfce7f1ed66fd4f43e6600e4c",
-            "98a54813e7860fbd0a1b5ff415c938dd48af84824494a9e3ee289ff08ea36f55",
             "9b009835c9ebe29016c4572448232fee9129354e17e9f8a3c8303e43235a0c73",
             "9b10738646611676dd18c1280b33ce613e12f9f3d4e0baacd4c5540704b07f1f",
             "9bd4e8193cb7c5d0d3d1be8b15789697f7b9378e7e2ab8a7a9c21f20e7443b07",
@@ -30921,7 +30916,6 @@
             "ac52c55799fed11840a1f22a92128fc15d5f93279eaee8ec06a4441b6fe0b794",
             "ac931f872308e8e647c01c03d35cfc70a0ff58f7563c31aede7256a77b252d23",
             "ae10592c842cbfda370102422e30c5db87c65554517caf96e6788e43d386112f",
-            "ae78a22ec8b1420776cf25902e8b1778209bb87986e3b77d24378eca8c7f2a3a",
             "b076f40bb3b10ed149a0c8790ab4a2167a4ec0b0ebf4a65ee11dee2701667191",
             "b196790dcaff7bc1eddeb0099c4d9a29f43e5b7aeaf9886f61b51f972c66183e",
             "b20353d3e6f9f5b71dbb9bef83f647939aaa554c6286cb4fdcfc3ed8ab1933c3",
@@ -31447,10 +31441,6 @@
             "44dce9624723b8e78aeb0b58bf06f9af29d94f93538113dfe612c24557c66efb",
             "b76bbdd65d09ca049566c70986a623f3a145e5184b6420155a02c7af1db805d1"
           ],
-          "10158/12723": [
-            "7fcee503eabe106d59f45f66f62036cf056461c1fc850c716a5e551157489bc0",
-            "ae78a22ec8b1420776cf25902e8b1778209bb87986e3b77d24378eca8c7f2a3a"
-          ],
           "10158/12727": [
             "bed5587f15e66f0065a0a99c584ec07e1ac6c76f8aff274f52eb3d7c73878662",
             "ca74e04bf08b8493eed67b971d4ed1c66f4fa1b41b81ffd4b92a1a76145c61ce"
@@ -31486,10 +31476,6 @@
           "10204/12759": [
             "5cdef55c2ab65e031f7edd5c812f6aae5188753d7c60154f2f66c9f0801807e0",
             "da078db5cb0bc494f644bbc0f02f4897b4e4af9283e1fd655c05877affd23f7f"
-          ],
-          "10271/12723": [
-            "4cbf5be7e778d01e0a7b8fb442183d9786968af225821db789fdff5468dd1d94",
-            "84a28710c7fe31f67e8253a7acf642ee6b3f507511f273c0c6d190e2988584dd"
           ],
           "10271/12727": [
             "891a4a2320e9d45688bdcbe2e4eb894aa11b9dbbb91863427a01470b5fa23883",
@@ -31562,10 +31548,6 @@
           "10366/12759": [
             "155531e41d607ef2ce7c19196de72fcedc9f5f9738a2b7bff042a4138b9d0e93",
             "b24db7b42ed1e258954326d7eacb5c736b2d992b56744dc51c540ec3a5be5b96"
-          ],
-          "10367/12723": [
-            "168a9bc87ff6bd5133df29ec8ae1b090580d298f2067e20523c1e67c115e9b44",
-            "98a54813e7860fbd0a1b5ff415c938dd48af84824494a9e3ee289ff08ea36f55"
           ],
           "10367/12727": [
             "3c38a6bcb96371d4dfc0e89e21d7521c58fcb942a32cea897d90d2f07e8b9d1b",
@@ -31994,7 +31976,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 284,
+          "pair": 278,
           "two_hand": 327
         },
         "records": {
@@ -34542,58 +34524,6 @@
               "delta": -18.195390261929223,
               "error95": 0.2357663641183513,
               "paired_samples": 2500
-            }
-          },
-          "168a9bc87ff6bd5133df29ec8ae1b090580d298f2067e20523c1e67c115e9b44": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10367,
-              "suffix": 12723,
-              "enchant": 0,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 752.8248814081608,
-                "Error95": 1.4854379259361392,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 779.7139322048905,
-                "Error95": 1.4922103274866072,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 752.8248814081616,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.78267383169294,
-              "error95": 0.2328276190276171,
-              "paired_samples": 2600
             }
           },
           "183daed360a37a968fb7388bcae148e60617c9c6a5bab0a62ef57589eaf46ef9": {
@@ -39730,58 +39660,6 @@
               "reference_mean": 915.6523527255728,
               "delta": -17.67536143000723,
               "error95": 0.23320796405939703,
-              "paired_samples": 2600
-            }
-          },
-          "4cbf5be7e778d01e0a7b8fb442183d9786968af225821db789fdff5468dd1d94": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10271,
-              "suffix": 12723,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 758.4066013054321,
-                "Error95": 1.4952066425343264,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 785.2956521021617,
-                "Error95": 1.502073924122533,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 758.4066013054318,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.1730844082993,
-              "error95": 0.23449445673957503,
               "paired_samples": 2600
             }
           },
@@ -45872,58 +45750,6 @@
               "paired_samples": 3000
             }
           },
-          "7fcee503eabe106d59f45f66f62036cf056461c1fc850c716a5e551157489bc0": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10158,
-              "suffix": 12723,
-              "enchant": 0,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 752.8248814081608,
-                "Error95": 1.4854379259361392,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 779.7139322048905,
-                "Error95": 1.4922103274866072,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 752.8248814081616,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.78267383169294,
-              "error95": 0.2328276190276171,
-              "paired_samples": 2600
-            }
-          },
           "7ff56ae473edbae66e62d09d8ee265f7308c0927cfd2df4debfdb98e5e34d810": {
             "main_hand": {
               "id": 17068,
@@ -46689,58 +46515,6 @@
               "delta": -6.634392671250067,
               "error95": 0.2604372451729252,
               "paired_samples": 3100
-            }
-          },
-          "84a28710c7fe31f67e8253a7acf642ee6b3f507511f273c0c6d190e2988584dd": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10271,
-              "suffix": 12723,
-              "enchant": 0,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 752.8248814081608,
-                "Error95": 1.4854379259361392,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 779.7139322048905,
-                "Error95": 1.4922103274866072,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 752.8248814081616,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.78267383169294,
-              "error95": 0.2328276190276171,
-              "paired_samples": 2600
             }
           },
           "84a46b75c4b9e243c4c77388bfdecfae9327cfedf145365ac5717025fef61ed0": {
@@ -49665,58 +49439,6 @@
               "paired_samples": 2900
             }
           },
-          "98a54813e7860fbd0a1b5ff415c938dd48af84824494a9e3ee289ff08ea36f55": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10367,
-              "suffix": 12723,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 758.4066013054321,
-                "Error95": 1.4952066425343264,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 785.2956521021617,
-                "Error95": 1.502073924122533,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 758.4066013054318,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.1730844082993,
-              "error95": 0.23449445673957503,
-              "paired_samples": 2600
-            }
-          },
           "99690bc72e760eef7e723fba4f5f2187495686d83e751c94f480a39813b73ede": {
             "main_hand": {
               "id": 12790,
@@ -52281,58 +52003,6 @@
               "delta": -17.242170779245736,
               "error95": 0.2384425706268147,
               "paired_samples": 2500
-            }
-          },
-          "ae78a22ec8b1420776cf25902e8b1778209bb87986e3b77d24378eca8c7f2a3a": {
-            "main_hand": {
-              "id": 17068,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 10158,
-              "suffix": 12723,
-              "enchant": 7664,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
-            "metrics": {
-              "dps": {
-                "Mean": 758.4066013054321,
-                "Error95": 1.4952066425343264,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 785.2956521021617,
-                "Error95": 1.502073924122533,
-                "Samples": 2600
-              },
-              "mana_left": 3428.184,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 758.4066013054318,
-              "reference_mean": 915.6523527255728,
-              "delta": -17.1730844082993,
-              "error95": 0.23449445673957503,
-              "paired_samples": 2600
             }
           },
           "aef2cfd4a0c7413240703ae9ae0e736ea020f438cf3483f4ffd776ef0fc48482": {
@@ -63709,7 +63379,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -85781,9 +85451,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -86746,9 +86414,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -90953,7 +90619,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -91484,7 +91150,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -92015,7 +91681,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": false
               },
               {
@@ -92716,7 +92382,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": false
           },
           {
@@ -93294,7 +92960,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "retribution_paladin/unsealed-wrath",
     "objective": "dps",

@@ -1,0 +1,687 @@
+[
+  {
+    "spec": "balance_druid",
+    "entries": [
+      {
+        "build": "moonkin",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 995.1299493991515,
+            "Error95": 1.932099438063636,
+            "Samples": 1600
+          },
+          "tps": {
+            "Mean": 1015.1744275282695,
+            "Error95": 1.9399050933839284,
+            "Samples": 1600
+          },
+          "mana_left": 4958.984,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "dreamstate",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 979.85862653423,
+            "Error95": 1.9588768650824007,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 999.9582997648648,
+            "Error95": 1.9648579926249516,
+            "Samples": 1500
+          },
+          "mana_left": 3668.096,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "dps_priest",
+    "entries": [
+      {
+        "build": "shadow",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 990.6017021952377,
+            "Error95": 1.6295564486654424,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 736.3681149135735,
+            "Error95": 1.1648224232869901,
+            "Samples": 1000
+          },
+          "mana_left": 4534.139,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "mental-strength",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 982.3594621386319,
+            "Error95": 1.619973142249472,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 729.2035923175454,
+            "Error95": 1.1487815800610117,
+            "Samples": 1000
+          },
+          "mana_left": 3965.447,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "dps_warrior",
+    "entries": [
+      {
+        "build": "fury",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1052.1087450689297,
+            "Error95": 2.085019634614944,
+            "Samples": 2700
+          },
+          "tps": {
+            "Mean": 893.5593227218408,
+            "Error95": 1.7712006368549622,
+            "Samples": 2700
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "arms",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1086.8656394144093,
+            "Error95": 2.1483023929029597,
+            "Samples": 3700
+          },
+          "tps": {
+            "Mean": 896.3357777794707,
+            "Error95": 1.773138047304911,
+            "Samples": 3700
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "fury-two-handed",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1023.511502906162,
+            "Error95": 2.023537696135833,
+            "Samples": 3900
+          },
+          "tps": {
+            "Mean": 855.6499641084802,
+            "Error95": 1.714654281945473,
+            "Samples": 3900
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "elemental_shaman",
+    "entries": [
+      {
+        "build": "elemental",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 976.9658497430656,
+            "Error95": 1.9200785733429522,
+            "Samples": 1300
+          },
+          "tps": {
+            "Mean": 861.621206100907,
+            "Error95": 1.5130460281223848,
+            "Samples": 1300
+          },
+          "mana_left": 4304.363,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "mana-tide",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 977.1159218058416,
+            "Error95": 1.9351806726773177,
+            "Samples": 1200
+          },
+          "tps": {
+            "Mean": 861.9444219817144,
+            "Error95": 1.5565912719432848,
+            "Samples": 1200
+          },
+          "mana_left": 4540.675,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "enhancement_shaman",
+    "entries": [
+      {
+        "build": "enhancement",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1011.6682001793747,
+            "Error95": 2.0039756717543105,
+            "Samples": 3400
+          },
+          "tps": {
+            "Mean": 822.3600757395304,
+            "Error95": 1.4561583164137253,
+            "Samples": 3400
+          },
+          "mana_left": 2225.527,
+          "mana_left_samples": 1,
+          "seconds_oom": 4.277778640157941,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "ancestral-knowledge",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1017.1969020409989,
+            "Error95": 2.014195221676898,
+            "Samples": 3500
+          },
+          "tps": {
+            "Mean": 825.5622896923792,
+            "Error95": 1.4538466015949878,
+            "Samples": 3500
+          },
+          "mana_left": 2956.928,
+          "mana_left_samples": 1,
+          "seconds_oom": 2.0629333093145714,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "feral_cat_druid",
+    "entries": [
+      {
+        "build": "cat",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1061.1307396198524,
+            "Error95": 1.8749139413009506,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 781.442733554686,
+            "Error95": 1.3501072186290044,
+            "Samples": 1000
+          },
+          "mana_left": 1479.841,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "hybrid",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 993.2296696760334,
+            "Error95": 1.7247798707187731,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 733.9963648923081,
+            "Error95": 1.2433531028513696,
+            "Samples": 1000
+          },
+          "mana_left": 2270.482,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "hunter",
+    "entries": [
+      {
+        "build": "survival-weave",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1083.971572013476,
+            "Error95": 2.1412589110591194,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 1113.1009888355989,
+            "Error95": 2.150339676716059,
+            "Samples": 1500
+          },
+          "mana_left": 4588.971,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "marksman",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1016.2361018728446,
+            "Error95": 2.0161143387492015,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 891.4231208571626,
+            "Error95": 1.928157365997157,
+            "Samples": 1000
+          },
+          "mana_left": 2197.853,
+          "mana_left_samples": 1,
+          "seconds_oom": 0.007794425666000001,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "beast-mastery",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1039.6003221248588,
+            "Error95": 1.7559807227143374,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 705.3284088185469,
+            "Error95": 1.457403899436623,
+            "Samples": 1000
+          },
+          "mana_left": 3882.62,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "mage",
+    "entries": [
+      {
+        "build": "arcane",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 922.7503745106305,
+            "Error95": 1.8206832520699439,
+            "Samples": 2100
+          },
+          "tps": {
+            "Mean": 706.6043465226505,
+            "Error95": 1.3431041819086458,
+            "Samples": 2100
+          },
+          "mana_left": 5895.952,
+          "mana_left_samples": 1,
+          "seconds_oom": 0.39251346236571427,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "fire",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1059.4892203398392,
+            "Error95": 2.079768013616665,
+            "Samples": 1800
+          },
+          "tps": {
+            "Mean": 1040.0564809386947,
+            "Error95": 2.1507619210555697,
+            "Samples": 1800
+          },
+          "mana_left": 1625.352,
+          "mana_left_samples": 1,
+          "seconds_oom": 1.976209185959444,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "frost",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 959.3295646296527,
+            "Error95": 1.9005933332470388,
+            "Samples": 3600
+          },
+          "tps": {
+            "Mean": 976.9046726337174,
+            "Error95": 1.9275412487991397,
+            "Samples": 3600
+          },
+          "mana_left": 5890.672,
+          "mana_left_samples": 1,
+          "seconds_oom": 1.7891222524022226,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "arcane-fire",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1055.6470507332047,
+            "Error95": 2.0894490441389926,
+            "Samples": 2200
+          },
+          "tps": {
+            "Mean": 885.0428795802441,
+            "Error95": 1.62274726551254,
+            "Samples": 2200
+          },
+          "mana_left": 335.748,
+          "mana_left_samples": 1,
+          "seconds_oom": 7.188878370593183,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "retribution_paladin",
+    "entries": [
+      {
+        "build": "unsealed-wrath",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 957.8296833499772,
+            "Error95": 1.8971742429660872,
+            "Samples": 3300
+          },
+          "tps": {
+            "Mean": 790.5825852536553,
+            "Error95": 1.5263806691110893,
+            "Samples": 3300
+          },
+          "mana_left": 3651.975,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "holy-shock",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 915.1676862651827,
+            "Error95": 1.8246851519076077,
+            "Samples": 3100
+          },
+          "tps": {
+            "Mean": 758.1546385544793,
+            "Error95": 1.4695215589375434,
+            "Samples": 3100
+          },
+          "mana_left": 1462.684,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "rogue",
+    "entries": [
+      {
+        "build": "combat-sinister",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1081.380347565072,
+            "Error95": 2.0906703005303857,
+            "Samples": 1600
+          },
+          "tps": {
+            "Mean": 767.7800467712012,
+            "Error95": 1.4843759133764303,
+            "Samples": 1600
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "combat-venom",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1107.845494155908,
+            "Error95": 2.1831460727682,
+            "Samples": 1300
+          },
+          "tps": {
+            "Mean": 786.5703008506945,
+            "Error95": 1.5500337116655227,
+            "Samples": 1300
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "subtlety-death-mark",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1221.4762494975128,
+            "Error95": 2.3308458672084345,
+            "Samples": 1100
+          },
+          "tps": {
+            "Mean": 867.248137143234,
+            "Error95": 1.654900565718405,
+            "Samples": 1100
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "assassination-mutilate",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1099.63444219076,
+            "Error95": 2.1755194993284777,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 780.7404539554395,
+            "Error95": 1.5446188445230677,
+            "Samples": 1500
+          },
+          "mana_left": 0,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  },
+  {
+    "spec": "warlock",
+    "entries": [
+      {
+        "build": "demo-fire-brand",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1065.3072526959627,
+            "Error95": 1.796301930407035,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 847.5728189457343,
+            "Error95": 1.7072054443990474,
+            "Samples": 1000
+          },
+          "mana_left": 566.436,
+          "mana_left_samples": 1,
+          "seconds_oom": 4.634508414080001,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "demo-shadow-brand",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1070.9401968896998,
+            "Error95": 2.1286327528498874,
+            "Samples": 2000
+          },
+          "tps": {
+            "Mean": 886.7624018310737,
+            "Error95": 2.027778677050131,
+            "Samples": 2000
+          },
+          "mana_left": 293.149,
+          "mana_left_samples": 1,
+          "seconds_oom": 5.225389012785502,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "destruction",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1003.5513348666015,
+            "Error95": 2.0040523469114686,
+            "Samples": 1200
+          },
+          "tps": {
+            "Mean": 808.0706929863805,
+            "Error95": 1.6036150838718977,
+            "Samples": 1200
+          },
+          "mana_left": 219.609,
+          "mana_left_samples": 1,
+          "seconds_oom": 6.522904120479998,
+          "met_precision": true
+        },
+        "miss": false
+      },
+      {
+        "build": "affliction-wrack",
+        "slot": "BiS",
+        "original": {
+          "dps": {
+            "Mean": 1071.9355580400909,
+            "Error95": 1.9450566258446265,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 882.5070069367811,
+            "Error95": 1.5643744701612112,
+            "Samples": 1000
+          },
+          "mana_left": 430.278,
+          "mana_left_samples": 1,
+          "seconds_oom": 0.393961102156,
+          "met_precision": true
+        },
+        "miss": false
+      }
+    ]
+  }
+]

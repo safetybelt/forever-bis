@@ -12236,7 +12236,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -16594,7 +16594,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -21695,9 +21695,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -22444,9 +22442,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -37600,7 +37596,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "rogue/combat-sinister",
         "objective": "dps",
@@ -132828,7 +132824,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -136556,7 +136552,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -142587,9 +142583,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -143276,9 +143270,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -155280,7 +155272,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "rogue/combat-venom",
         "objective": "dps",
@@ -258649,7 +258641,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -262134,7 +262126,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -268562,9 +268554,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -269344,9 +269334,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -284078,7 +284066,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "rogue/assassination-mutilate",
         "objective": "dps",
@@ -346320,7 +346308,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -350272,7 +350260,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -354219,9 +354207,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -354973,9 +354959,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -367671,7 +367655,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "rogue/subtlety-death-mark",
     "objective": "dps",
