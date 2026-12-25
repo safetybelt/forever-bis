@@ -3602,39 +3602,6 @@
       ]
     },
     {
-      "quality": "epic",
-      "icon": "inv_misc_horn_03",
-      "id": 280573,
-      "random_suffix_id": 0,
-      "name": "Right Tusk of Umbrinoth",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "feral_cat_druid",
-          "list": "dps"
-        },
-        {
-          "spec": "hunter",
-          "list": "dps"
-        },
-        {
-          "spec": "retribution_paladin",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
-          "list": "dps"
-        }
-      ]
-    },
-    {
       "quality": "rare",
       "icon": "inv_jewelry_ring_17",
       "id": 284102,

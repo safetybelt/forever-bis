@@ -337,7 +337,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -14570,7 +14570,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "item": {
@@ -14663,7 +14663,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "item": {
@@ -16122,7 +16122,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -20120,9 +20120,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -20592,7 +20590,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": true
         },
         "metrics": {
@@ -20930,9 +20928,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -34200,7 +34196,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "hunter/marksman",
         "objective": "dps",
@@ -195521,7 +195517,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -207667,7 +207663,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -207700,7 +207696,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -207762,7 +207758,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -207858,7 +207854,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -207956,7 +207952,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -208054,7 +208050,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -208153,7 +208149,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -208277,7 +208273,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -208649,7 +208645,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -208956,7 +208952,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209053,7 +209049,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209236,7 +209232,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209334,7 +209330,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209611,7 +209607,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209704,7 +209700,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -209934,7 +209930,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -210038,7 +210034,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -223112,7 +223108,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -223779,7 +223775,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -224446,7 +224442,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -225113,7 +225109,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -225780,7 +225776,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -226412,7 +226408,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -227044,7 +227040,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -227676,7 +227672,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -228424,7 +228420,7 @@
                   }
                 ],
                 "restrictions": [],
-                "new_item": true,
+                "new_item": false,
                 "unsimulated_effect": true
               },
               {
@@ -229075,7 +229071,7 @@
               }
             ],
             "restrictions": [],
-            "new_item": true,
+            "new_item": false,
             "unsimulated_effect": true
           },
           {
@@ -229330,7 +229326,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "hunter/beast-mastery",
         "objective": "dps",
@@ -390996,7 +390992,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391029,7 +391025,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -391155,7 +391151,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391253,7 +391249,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391349,7 +391345,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391444,7 +391440,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391575,7 +391571,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391706,7 +391702,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -391957,7 +391953,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392054,7 +392050,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392151,7 +392147,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392246,7 +392242,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392377,7 +392373,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392543,7 +392539,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392639,7 +392635,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392733,7 +392729,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -392892,7 +392888,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -393041,7 +393037,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -393138,7 +393134,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -393235,7 +393231,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -393515,7 +393511,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -393607,7 +393603,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395038,7 +395034,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395071,7 +395067,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -395132,7 +395128,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395227,7 +395223,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395324,7 +395320,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395422,7 +395418,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395519,7 +395515,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395642,7 +395638,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395739,7 +395735,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -395921,7 +395917,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396292,7 +396288,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396389,7 +396385,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396507,7 +396503,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396600,7 +396596,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396697,7 +396693,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -396949,7 +396945,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -397041,7 +397037,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -397285,7 +397281,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -397558,7 +397554,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -397654,7 +397650,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "item": {
@@ -400965,7 +400961,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": true
             },
             "metrics": {
@@ -401517,9 +401513,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -402284,8 +402278,7 @@
                     }
                   ],
                   "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "unsimulated_effect": true
                 }
               ],
               "stats": {
@@ -402590,9 +402583,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -412465,7 +412456,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "hunter/survival-weave",
     "objective": "dps",

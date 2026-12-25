@@ -1,0 +1,78 @@
+{
+  "schema_version": 8,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/warrior/protection/gear_sets/bis_balanced.gear.json",
+    "ui/specs/warrior/protection/apls/default.apl.json"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 0,
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "inFrontOfTarget": {
+      "value": true,
+      "path": "ui/sim/player/player.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "profession2": {
+      "value": "Blacksmithing",
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "race": {
+      "value": "RaceOrc",
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/sim/player/player.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/sim/player/player.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "specOptions": {
+      "value": {
+        "classOptions": {
+          "queueDelay": 250,
+          "startingRage": 0,
+          "useBattleShout": true,
+          "defaultStance": "WarriorStanceDefensive",
+          "hasBsT2": false,
+          "stanceSnapshot": true
+        }
+      },
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "talentsString": {
+      "value": "04-05050005-050530120301021351",
+      "path": "ui/specs/warrior/protection/presets.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    },
+    "tanks": {
+      "value": [
+        {
+          "type": "Player",
+          "index": 0
+        }
+      ],
+      "path": "ui/features/settings/model/apply_defaults.ts",
+      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+    }
+  },
+  "build_upstream_files": {
+    "balanced": [],
+    "offensive": []
+  }
+}

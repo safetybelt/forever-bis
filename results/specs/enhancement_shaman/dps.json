@@ -281,7 +281,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -22698,9 +22698,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -23389,9 +23387,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -23847,8 +23843,7 @@
                 }
               ],
               "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "unsimulated_effect": true
             }
           ],
           "stats": {
@@ -31844,7 +31839,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "enhancement_shaman/enhancement",
         "objective": "dps",
@@ -60931,7 +60926,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -83265,9 +83260,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -84439,9 +84432,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -98646,7 +98637,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "enhancement_shaman/ancestral-knowledge",
     "objective": "dps",
@@ -98895,7 +98886,6 @@
         "9703d44a6a7b39f042f52753652a5c72ee016d612be98b001211048dcb2ce059",
         "9932e9fd054b81fda0bd53ae1fe0cce39391edf24c2bf9647ef7e12904007543",
         "9936906af5df762527a7bbda73d32b19d33dc446457608e3fd20d2aed5656416",
-        "99f6d470ba57f41991c8f4160821a6461bb54b06ecc05eae3909546dc88b2cfd",
         "9ac6885a543177fc2950f5fcf57efb8ca5feceb4c77e6a6dac1314649e226c92",
         "a0c36f19033a6a5e44906b1395dc42bea608ddd13dc7224d186fdaa10b28fe40",
         "a17440c7d7abecdf63cbcceb28322fb173e25a2d9697bf5108ff39df3a033d9c",
@@ -99706,9 +99696,6 @@
       "19115/0": [
         "a0c36f19033a6a5e44906b1395dc42bea608ddd13dc7224d186fdaa10b28fe40"
       ],
-      "19310/0": [
-        "99f6d470ba57f41991c8f4160821a6461bb54b06ecc05eae3909546dc88b2cfd"
-      ],
       "19312/0": [
         "33da14e84c5224a6823f045a98219bad14f7b10ad5f610264ec2a7793ce682ab"
       ],
@@ -99836,7 +99823,7 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 226,
+      "pair": 225,
       "two_hand": 315
     },
     "records": {
@@ -117734,86 +117721,6 @@
           "reference_mean": 1017.663862227161,
           "delta": -8.513098878924962,
           "error95": 0.25211773010348637,
-          "paired_samples": 2900
-        }
-      },
-      "99f6d470ba57f41991c8f4160821a6461bb54b06ecc05eae3909546dc88b2cfd": {
-        "main_hand": {
-          "id": 17068,
-          "suffix": 0,
-          "enchant": 1900,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 2159,
-              "zone": "Onyxia's Lair",
-              "npc_id": 10184,
-              "npc": "Onyxia"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 19310,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13216,
-              "npc": "Gaelden Hammersmith",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13217,
-              "npc": "Thanthaldis Snowgleam",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13218,
-              "npc": "Grunnda Wolfheart",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13219,
-              "npc": "Jekyll Flandring",
-              "side": "Horde"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "1001b45d6f7fa24494aceef06f85c3fc42005809f61a2b804bf9fe878b8eabb2",
-        "metrics": {
-          "dps": {
-            "Mean": 923.3454674865972,
-            "Error95": 1.845356886518305,
-            "Samples": 2900
-          },
-          "tps": {
-            "Mean": 759.9974164005747,
-            "Error95": 1.3334389002240652,
-            "Samples": 2900
-          },
-          "mana_left": 1089.534,
-          "mana_left_samples": 1,
-          "seconds_oom": 0.2175526106265517,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 923.3454674865982,
-          "reference_mean": 1017.663862227161,
-          "delta": -9.268128528623066,
-          "error95": 0.24772982330398746,
           "paired_samples": 2900
         }
       },

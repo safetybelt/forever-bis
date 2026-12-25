@@ -18353,9 +18353,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -19213,9 +19211,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true,
-              "new_item": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -31306,7 +31302,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
         "profile": "raid-v4",
         "scenario": "feral_cat_druid/hybrid",
         "objective": "dps",
@@ -106086,9 +106082,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -106914,9 +106908,7 @@
                       "npc": "Umbrinoth"
                     }
                   ],
-                  "restrictions": [],
-                  "unsimulated_effect": true,
-                  "new_item": true
+                  "restrictions": []
                 }
               ],
               "stats": {
@@ -114272,7 +114264,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "4226019690c510b59e35680e867ee602dab5374a",
+    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
     "profile": "raid-v4",
     "scenario": "feral_cat_druid/cat",
     "objective": "dps",
