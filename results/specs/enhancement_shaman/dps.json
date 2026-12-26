@@ -31839,7 +31839,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
+        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
         "profile": "raid-v4",
         "scenario": "enhancement_shaman/enhancement",
         "objective": "dps",
@@ -98637,7 +98637,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
+    "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
     "profile": "raid-v4",
     "scenario": "enhancement_shaman/ancestral-knowledge",
     "objective": "dps",
