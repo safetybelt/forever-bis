@@ -11,49 +11,49 @@
         "Use Slice and Dice": true
       },
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "distanceFromTarget": {
       "value": 5,
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "profession2": {
       "value": "ProfessionUnknown",
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "race": {
       "value": "RaceHuman",
       "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/sim/player/player.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/sim/player/player.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "specOptions": {
       "value": {
         "classOptions": {}
       },
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     },
     "talentsString": {
       "value": "00530320201-3200132202012321551",
       "path": "ui/specs/rogue/dps/presets.ts",
-      "commit": "81ff9b7f08928f05adc89a037d4101682f432475"
+      "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d"
     }
   },
   "build_upstream_files": {

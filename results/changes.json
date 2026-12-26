@@ -1,6 +1,38 @@
 {
   "schema_version": 8,
   "first_run": false,
-  "previous_run": "51658169584",
-  "changes": []
+  "previous_run": "51734524060",
+  "changes": [
+    {
+      "spec": "dps_warrior",
+      "list": "dps",
+      "reason": "upstream_change",
+      "before_metric": {
+        "Mean": 1086.8656394144093,
+        "Error95": 2.1483023929029597,
+        "Samples": 3700
+      },
+      "after_metric": {
+        "Mean": 1086.8656394144093,
+        "Error95": 2.1483023929029597,
+        "Samples": 3700
+      },
+      "items": [
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_belt_39",
+            "id": 278989,
+            "random_suffix_id": 0,
+            "name": "Worldbreaker Belt",
+            "enchant": 0
+          },
+          "after": null
+        }
+      ]
+    }
+  ]
 }

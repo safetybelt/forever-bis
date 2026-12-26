@@ -41,7 +41,7 @@
       "floor_pct": -2.71749022842227
     },
     "ItemSlotOffHand": {
-      "candidates": 138,
+      "candidates": 139,
       "floor_pct": -20.851815862403143
     },
     "ItemSlotRanged": {
@@ -61,7 +61,7 @@
       "floor_pct": -1.7831168660709218
     },
     "ItemSlotWaist": {
-      "candidates": 49,
+      "candidates": 50,
       "floor_pct": -2.7182159068055434
     },
     "ItemSlotWrist": {
@@ -27305,7 +27305,11 @@
         "enchant": 0,
         "sources": [
           {
-            "category": "unknown"
+            "category": "raid",
+            "zone_id": 16871,
+            "zone": "The Barrow Deeps",
+            "npc_id": 259913,
+            "npc": "Umbrinoth"
           }
         ],
         "restrictions": [],
@@ -28098,7 +28102,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -28621,7 +28629,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -29144,7 +29156,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -30186,7 +30202,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -30646,7 +30666,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
+        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
         "profile": "raid-v4",
         "scenario": "retribution_paladin/holy-shock",
         "objective": "dps",
@@ -40963,13 +40983,13 @@
             "context": "6965a5dbc1c63f5b334778875908bd18f92b34f2c93bb026dbfaa427236e51f4",
             "metrics": {
               "dps": {
-                "Mean": 763.0256369987046,
-                "Error95": 1.5229746474041732,
+                "Mean": 763.222056384816,
+                "Error95": 1.5131782570013594,
                 "Samples": 2500
               },
               "tps": {
-                "Mean": 773.8335820523811,
-                "Error95": 1.5284362867636123,
+                "Mean": 774.0258755181865,
+                "Error95": 1.5184558224005273,
                 "Samples": 2500
               },
               "mana_left": 2899.248,
@@ -40978,10 +40998,10 @@
               "met_precision": true
             },
             "comparison": {
-              "candidate_mean": 763.0256369987039,
+              "candidate_mean": 763.2220563848159,
               "reference_mean": 915.6615242280586,
-              "delta": -16.66946608442821,
-              "error95": 0.23636527256424691,
+              "delta": -16.64801499350489,
+              "error95": 0.23772216685481426,
               "paired_samples": 2500
             }
           },
@@ -90509,7 +90529,7 @@
           "floor_pct": -1.549510376405605
         },
         "ItemSlotWaist": {
-          "candidates": 48,
+          "candidates": 49,
           "floor_pct": -2.5998908584238256
         },
         "ItemSlotWrist": {
@@ -90773,7 +90793,11 @@
                 "enchant": 0,
                 "sources": [
                   {
-                    "category": "unknown"
+                    "category": "raid",
+                    "zone_id": 16871,
+                    "zone": "The Barrow Deeps",
+                    "npc_id": 259913,
+                    "npc": "Umbrinoth"
                   }
                 ],
                 "restrictions": [],
@@ -91304,7 +91328,11 @@
                 "enchant": 0,
                 "sources": [
                   {
-                    "category": "unknown"
+                    "category": "raid",
+                    "zone_id": 16871,
+                    "zone": "The Barrow Deeps",
+                    "npc_id": 259913,
+                    "npc": "Umbrinoth"
                   }
                 ],
                 "restrictions": [],
@@ -91835,7 +91863,11 @@
                 "enchant": 0,
                 "sources": [
                   {
-                    "category": "unknown"
+                    "category": "raid",
+                    "zone_id": 16871,
+                    "zone": "The Barrow Deeps",
+                    "npc_id": 259913,
+                    "npc": "Umbrinoth"
                   }
                 ],
                 "restrictions": [],
@@ -92536,7 +92568,11 @@
             "enchant": 0,
             "sources": [
               {
-                "category": "unknown"
+                "category": "raid",
+                "zone_id": 16871,
+                "zone": "The Barrow Deeps",
+                "npc_id": 259913,
+                "npc": "Umbrinoth"
               }
             ],
             "restrictions": [],
@@ -92960,7 +92996,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "81ff9b7f08928f05adc89a037d4101682f432475",
+    "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
     "profile": "raid-v4",
     "scenario": "retribution_paladin/unsealed-wrath",
     "objective": "dps",
@@ -93065,6 +93101,7 @@
         "0b9fb7d1936d1c2451292229630380e282fe6bdbb27ce1b53dbc41ee79801e63",
         "0e7a80129153ba42e39f6e7b90f4ebadba61087df73622b620f544c044b951a1",
         "0efc806df741238f4f3f12f01da0530c5fd73d70039a889fb071944c4055510b",
+        "0f121e69cd6ffdaa8d3d38ce0c205029fded295d8c0d4898fc5fca10d3fec6d7",
         "0f2924208922adb0c385ca47117d2a0b735e268f776cb50539ef689f38dbb274",
         "112e004b739dd48d00c812e5d5dd3b968fed93d2cd93ee0887ef9e7f95da3b91",
         "138b9ad87095f0e28b401592b93f67b858776534ff2aec969a9d4d50af76f65a",
@@ -93474,9 +93511,6 @@
         "e69e8e15d1f2202d48b53117277c3d1b64ac9d4874cc5700412ac27712d1b59d",
         "f771f0744d2a6e19f4ae585979f6c1430c90bf7dae2f646ba9c2d78980d31df9"
       ],
-      "272681/0": [
-        "7c91b6467e63e380a01c503468071da5b8c0efb58477c6829907fbf342a7a2bc"
-      ],
       "272682/0": [
         "164e630dc6bed6605aaee8d7b6a45308424a576537da4eb1a8f2dc0639c4098a",
         "28fc07a350f9b0231e66d33b36addd483d2ade0ecf34193681df5c0cd9f90eb1",
@@ -93488,6 +93522,9 @@
         "cb900abd810a0dc43c99a22350b40fbae489a2f0aa68f9c3e60c84e31f51453d",
         "ea726f89e58208ce4cb657105d8631e8021c5d29442cf711b6e8248550437e50",
         "faf33ed8a84afc2dc87b1557411d5438bd6714bcc7ca888b3e54c808e010edfe"
+      ],
+      "272684/0": [
+        "7a08935bfed6622f73690faab69a4cbc61421a05ef8fbded5287cc7af8381836"
       ],
       "272839/0": [
         "02668e25476ae5fca832cfd34355d8669027d8a3f5f413e7d20ca5a2d30652e1",
@@ -93558,9 +93595,6 @@
         "ac308115e5656d59960e9a2c9b749f687ac015d7b356e27d11b04d0e50b8c75e",
         "d7521c27225da50d9be4eb34037f9de829c1fc8ce80f3e619d7887ecd8bd8069",
         "ff0883e55dad090c4dbf782c639f0d6fdafda7b9afd0609e3c90e90dbc2e3b42"
-      ],
-      "272859/0": [
-        "56d8deb357d6d09caa7f0e3ddeda808583f8df220be402a6ca33227bb84d393d"
       ],
       "274419/0": [
         "075035dcdb2db018ea848ce6fcad879af1e91e04fd59f266071cd2a820ad4067",
@@ -94088,7 +94122,6 @@
         "4ef82b8cd389a9d21d204e49e43d5bd3329d1e36459160663c51f7d3c15f833f",
         "4f0066f952fe4a0a0ab4a92995cbd9a5412e0c84650a430f7d081c55202db5e5",
         "517dbc1856f185fd55375a0041684a65126ef6b1e3285f7e031c4f6d316a59d2",
-        "56d8deb357d6d09caa7f0e3ddeda808583f8df220be402a6ca33227bb84d393d",
         "60e4e978eaffe86eed5806347bd419b45025d09144e5abcb39cc69dce78e6141",
         "61748662c40af0eb566631b5b40f03239f895f85807b6b42936c55f55e9f4f51",
         "6306f3b3931ef105a60a49b337f1d3f50c79146ad8d5ce0035fa8f6711924e31",
@@ -94098,8 +94131,8 @@
         "731079099f91638de3bf8899cde885e602aa5cd526a6c550fea24079c1a307c5",
         "75331987b974eac5ce6539e278fcfe552046250ecc739086a74c538c548d7c6a",
         "76a43e43d9c15f6ff34a3d4370af1d5eb5438172d8fa333e4ed4605f26e3caa6",
+        "7a08935bfed6622f73690faab69a4cbc61421a05ef8fbded5287cc7af8381836",
         "7a7d0b0d74e7e4326b53cb68a9eca511f439c25bff843c6f8de4faa1cfb82233",
-        "7c91b6467e63e380a01c503468071da5b8c0efb58477c6829907fbf342a7a2bc",
         "8bc14aa4d77e7eb9763b194f385d6e9a77d9b03f5283034ef9fa0e72ba66fb90",
         "927de79e8a794cf57775b5653e16a4def9c9b61b72432cf03aee7e1197f79149",
         "967dfc54a32fcf9fb5ff22e60c5b0358a94355b5b6f2d5be244573579541b815",
@@ -94209,6 +94242,9 @@
       ],
       "4984/0": [
         "f2c5b5534fa4115ea12f432627b76dce8c9ff6369c191994fc58aba977a21ace"
+      ],
+      "5028/0": [
+        "0f121e69cd6ffdaa8d3d38ce0c205029fded295d8c0d4898fc5fca10d3fec6d7"
       ],
       "7536/12727": [
         "1741c16acbd357881e736b6b2d3d5b10432b890ec48520b294c44b2090aba731",
@@ -95635,6 +95671,61 @@
           "reference_mean": 958.9174762124138,
           "delta": -20.394606111256675,
           "error95": 0.21926307662212674,
+          "paired_samples": 2900
+        }
+      },
+      "0f121e69cd6ffdaa8d3d38ce0c205029fded295d8c0d4898fc5fca10d3fec6d7": {
+        "main_hand": {
+          "id": 17068,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 5028,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "world_drop",
+              "zone_id": 33,
+              "zone": "Stranglethorn Vale",
+              "npc_id": 2541,
+              "npc": "Lord Sakrasis"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
+        "metrics": {
+          "dps": {
+            "Mean": 760.3151441300432,
+            "Error95": 1.5024378295141376,
+            "Samples": 2900
+          },
+          "tps": {
+            "Mean": 786.4374985768817,
+            "Error95": 1.5150120575443073,
+            "Samples": 2900
+          },
+          "mana_left": 3499.738,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 760.3151441300425,
+          "reference_mean": 958.9174762124138,
+          "delta": -20.71109735811906,
+          "error95": 0.22428116091150754,
           "paired_samples": 2900
         }
       },
@@ -104293,64 +104384,6 @@
           "paired_samples": 3000
         }
       },
-      "56d8deb357d6d09caa7f0e3ddeda808583f8df220be402a6ca33227bb84d393d": {
-        "main_hand": {
-          "id": 272859,
-          "suffix": 0,
-          "enchant": 1900,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Alliance"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Alliance"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 17067,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 2159,
-              "zone": "Onyxia's Lair",
-              "npc_id": 10184,
-              "npc": "Onyxia"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
-        "metrics": {
-          "dps": {
-            "Mean": 704.7719309214712,
-            "Error95": 1.385596222708812,
-            "Samples": 1900
-          },
-          "tps": {
-            "Mean": 721.4576291025386,
-            "Error95": 1.406845829878224,
-            "Samples": 1900
-          },
-          "mana_left": 945.264,
-          "mana_left_samples": 1,
-          "seconds_oom": 0.011822474917368419,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 704.7719309214708,
-          "reference_mean": 958.6379257303242,
-          "delta": -26.481947771412162,
-          "error95": 0.23879049787590703,
-          "paired_samples": 1900
-        }
-      },
       "57a17bbace3cfd399376fe221dd0f25bc53f38e2eb014bfb84d5063715bc9259": {
         "main_hand": {
           "id": 13285,
@@ -108938,6 +108971,64 @@
           "paired_samples": 2900
         }
       },
+      "7a08935bfed6622f73690faab69a4cbc61421a05ef8fbded5287cc7af8381836": {
+        "main_hand": {
+          "id": 272684,
+          "suffix": 0,
+          "enchant": 1900,
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Horde"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
+        "metrics": {
+          "dps": {
+            "Mean": 704.7719309214712,
+            "Error95": 1.385596222708812,
+            "Samples": 1900
+          },
+          "tps": {
+            "Mean": 721.4576291025386,
+            "Error95": 1.406845829878224,
+            "Samples": 1900
+          },
+          "mana_left": 945.264,
+          "mana_left_samples": 1,
+          "seconds_oom": 0.011822474917368419,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 704.7719309214708,
+          "reference_mean": 958.6379257303242,
+          "delta": -26.481947771412162,
+          "error95": 0.23879049787590703,
+          "paired_samples": 1900
+        }
+      },
       "7a630a4c086c52c22582f5962ce8098250745f0b39ce13733368b3056e50f29a": {
         "main_hand": {
           "id": 280206,
@@ -109146,64 +109237,6 @@
           "delta": -20.28832160765568,
           "error95": 0.21962677981546852,
           "paired_samples": 2900
-        }
-      },
-      "7c91b6467e63e380a01c503468071da5b8c0efb58477c6829907fbf342a7a2bc": {
-        "main_hand": {
-          "id": 272681,
-          "suffix": 0,
-          "enchant": 1900,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 17067,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 2159,
-              "zone": "Onyxia's Lair",
-              "npc_id": 10184,
-              "npc": "Onyxia"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
-        "metrics": {
-          "dps": {
-            "Mean": 739.4513014007912,
-            "Error95": 1.4528729114730055,
-            "Samples": 2600
-          },
-          "tps": {
-            "Mean": 749.1764592385564,
-            "Error95": 1.4610009207758667,
-            "Samples": 2600
-          },
-          "mana_left": 2991.844,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 739.4513014007913,
-          "reference_mean": 959.415453218384,
-          "delta": -22.926892732415048,
-          "error95": 0.220598735180335,
-          "paired_samples": 2600
         }
       },
       "7cbcd3e2d775f629bb9cbea5305f1f904ac18ebecd6caed542548a31f73ea32f": {
@@ -116281,13 +116314,13 @@
         "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
         "metrics": {
           "dps": {
-            "Mean": 773.5494135418865,
-            "Error95": 1.5389035619979639,
+            "Mean": 773.9647751954124,
+            "Error95": 1.5305515403109324,
             "Samples": 2700
           },
           "tps": {
-            "Mean": 783.5910067250165,
-            "Error95": 1.5498252342750993,
+            "Mean": 784.0232160603639,
+            "Error95": 1.5425942486884399,
             "Samples": 2700
           },
           "mana_left": 2087.458,
@@ -116296,10 +116329,10 @@
           "met_precision": true
         },
         "comparison": {
-          "candidate_mean": 773.5494135418855,
+          "candidate_mean": 773.9647751954125,
           "reference_mean": 959.30799385541,
-          "delta": -19.363810319871323,
-          "error95": 0.2311883986920576,
+          "delta": -19.320512270007526,
+          "error95": 0.22937698625635475,
           "paired_samples": 2700
         }
       },
@@ -120571,13 +120604,13 @@
         "context": "786c8d02cae903282f53db661aa237ca77ae2ba81bc59cecc53476639b0adc8f",
         "metrics": {
           "dps": {
-            "Mean": 764.5679840260216,
-            "Error95": 1.524182584312147,
+            "Mean": 764.8331630968769,
+            "Error95": 1.5088114576697254,
             "Samples": 2400
           },
           "tps": {
-            "Mean": 774.9007074943112,
-            "Error95": 1.5380464522835335,
+            "Mean": 775.1544067187259,
+            "Error95": 1.5216419310952911,
             "Samples": 2400
           },
           "mana_left": 3432.902,
@@ -120586,10 +120619,10 @@
           "met_precision": true
         },
         "comparison": {
-          "candidate_mean": 764.5679840260207,
+          "candidate_mean": 764.8331630968777,
           "reference_mean": 959.3667684405079,
-          "delta": -20.30493350641498,
-          "error95": 0.2373269509589271,
+          "delta": -20.277292454047902,
+          "error95": 0.2359297849845845,
           "paired_samples": 2400
         }
       },

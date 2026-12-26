@@ -193,6 +193,10 @@
       "name": "Smolderweb's Eye",
       "results": [
         {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
+        {
           "spec": "elemental_shaman",
           "list": "dps"
         },
@@ -262,6 +266,10 @@
       "random_suffix_id": 0,
       "name": "Cannonball Runner",
       "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        },
         {
           "spec": "enhancement_shaman",
           "list": "dps"
@@ -635,10 +643,6 @@
         },
         {
           "spec": "mage",
-          "list": "dps"
-        },
-        {
-          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -1083,19 +1087,6 @@
       "id": 19991,
       "random_suffix_id": 0,
       "name": "Devilsaur Eye",
-      "results": [
-        {
-          "spec": "hunter",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_misc_bone_07",
-      "id": 19992,
-      "random_suffix_id": 0,
-      "name": "Devilsaur Tooth",
       "results": [
         {
           "spec": "hunter",
@@ -1872,6 +1863,19 @@
       "id": 226870,
       "random_suffix_id": 0,
       "name": "Handguards of Heroism",
+      "results": [
+        {
+          "spec": "dps_warrior",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "epic",
+      "icon": "inv_boots_plate_03",
+      "id": 226871,
+      "random_suffix_id": 0,
+      "name": "Sabatons of Heroism",
       "results": [
         {
           "spec": "dps_warrior",
@@ -3376,31 +3380,6 @@
         },
         {
           "spec": "mage",
-          "list": "dps"
-        },
-        {
-          "spec": "warlock",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
-      "icon": "inv_sword_1h_raidbarrowc60_d_01",
-      "id": 276786,
-      "random_suffix_id": 0,
-      "name": "Quel'Shalla, the Perfect Darkness",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
-          "spec": "hunter",
-          "list": "dps"
-        },
-        {
-          "spec": "rogue",
           "list": "dps"
         },
         {
