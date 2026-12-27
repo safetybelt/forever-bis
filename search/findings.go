@@ -1,7 +1,6 @@
 package search
 
 import (
-	"cmp"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -11,7 +10,7 @@ import (
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
-	"github.com/safetybelt/forever-bis/pool"
+
 	pb "google.golang.org/protobuf/proto"
 )
 
@@ -126,13 +125,19 @@ func pendingFinding(f auditEntry, reason, run, pin string) auditEntry {
 }
 
 type auditSample struct {
-	DPS    adapter.Estimate `json:"dps"`
-	Values []float64        `json:"values"`
+	Origin adapter.SampleOrigin `json:"origin"`
+	DPS    adapter.Estimate     `json:"dps"`
+	Values []float64            `json:"values"`
 }
 
 func (s auditSample) valid(cfg config.Ranking) bool {
 	return len(s.Values) >= 2 && int(s.DPS.Samples) == len(s.Values) && s.DPS.Samples <= cfg.MaxIterations && (s.DPS.Samples == cfg.MaxIterations || s.DPS.Error95 <= s.DPS.Mean*cfg.TargetErrorPct/100)
 }
+func (e *engine) currentAuditSample(key string) (auditSample, bool) {
+	sample, ok := e.auditSamples[key]
+	return sample, ok && sample.valid(e.cfg) && sample.Origin.Matches(e.auditRun, e.upstreamPin)
+}
+
 func (e *engine) auditRequest(g loadout) (string, error) {
 	pair, ok := e.pair(g)
 	if !ok {
@@ -162,7 +167,7 @@ func (r *buildRun) samplesForAudit() (map[string]auditSample, error) {
 		bare[slot].enchant = 0
 		needed = append(needed, base, empty, bare)
 		for _, row := range r.report.Alternatives[slot.String()] {
-			needed = append(needed, r.auditRowGear(r.best, slot, row))
+			needed = append(needed, auditAliases(r.auditRowGear(r.best, slot, row), slot, row.Item)...)
 		}
 		for _, row := range r.history[slot.String()] {
 			if row.Origin == "finding" {
@@ -171,7 +176,7 @@ func (r *buildRun) samplesForAudit() (map[string]auditSample, error) {
 		}
 		for _, g := range needed {
 			m := r.sampled[g]
-			sample := auditSample{m.DPS, m.iterations}
+			sample := auditSample{m.sampleOrigin, m.DPS, m.iterations}
 			if !sample.valid(r.cfg) {
 				continue
 			}
@@ -219,13 +224,14 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 	}
 	f.CandidateRequest = key
 	_, auditHit := e.auditCache[g]
-	f.Admitted = e.auditSamples[key].valid(e.cfg)
+	_, f.Admitted = e.currentAuditSample(key)
 	f.Shared = f.Admitted || auditHit
 	candidate, err := e.objectiveMetrics(g)
 	if err != nil {
 		return pendingFinding(f, err.Error(), run, e.upstreamPin), nil
 	}
 	f.Original = &candidate
+	f.CandidateOrigin = &candidate.sampleOrigin
 	f.Unresolved = false
 	f.Skipped = ""
 	rows := current.Alternatives[f.Slot]
@@ -275,65 +281,42 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 			}
 		}
 	}
-	type measuredRow struct {
-		gear        loadout
-		metrics     Metrics
-		members     []pool.ItemKey
-		represented bool
-	}
-	var ranked []measuredRow
-	for _, row := range rows {
-		gear := e.auditRowGear(winner, slot, row)
-		r := measuredRow{gear: gear}
-		for _, alias := range auditAliases(gear, slot, row.Item) {
+	var ranked []measuredCutoff
+	for index, row := range rows {
+		representative := e.auditRowGear(winner, slot, row)
+		for _, alias := range auditAliases(representative, slot, row.Item) {
 			if e.unavailable(alias) != "" || e.auditGroups(winner, alias, slot)[group] == 0 {
 				continue
 			}
-			r.members = append(r.members, alias[slot].ItemKey)
-			r.represented = r.represented || alias == g
-		}
-		if len(r.members) == 0 {
-			continue
-		}
-		if e.unavailable(gear) != "" {
-			return groupDisposition{Status: "outstanding", Reason: "cutoff row unavailable"}, nil
-		}
-		measured, err := e.objectiveMetrics(gear)
-		if err != nil {
-			return missing, err
-		}
-		if len(measured.iterations) < 2 {
-			return missing, nil
-		}
-		if r.represented && row.Metrics.DPS == measured.DPS && slices.Equal(measured.iterations, m.iterations) {
-			represented = gear.equipment()
-		}
-		if aboveFloor(measured, floor) {
-			r.metrics = measured
-			ranked = append(ranked, r)
+			measured, err := e.objectiveMetrics(alias)
+			if err != nil {
+				return missing, err
+			}
+			if len(measured.iterations) < 2 {
+				return missing, nil
+			}
+			if alias == g && row.Metrics.DPS == measured.DPS && slices.Equal(measured.iterations, m.iterations) {
+				ref, err := e.objectiveMetrics(representative)
+				if err != nil {
+					return missing, err
+				}
+				if slices.Equal(ref.iterations, measured.iterations) {
+					represented = representative.equipment()
+				}
+			}
+			if aboveFloor(measured, floor) {
+				ranked = append(ranked, measuredCutoff{cutoffMember{alias, index}, measured})
+			}
 		}
 	}
-	slices.SortStableFunc(ranked, func(a, b measuredRow) int { return cmp.Compare(b.metrics.DPS.Mean, a.metrics.DPS.Mean) })
+	qualified := qualifyingRows(ranked, slot)
 	ref := floor
 	d := groupDisposition{Status: "resolved", Floor: true, Reference: base.equipment()}
-	seen := map[pool.ItemKey]bool{}
-	count := 0
-	for _, r := range ranked {
-		fresh := false
-		for _, id := range r.members {
-			fresh = fresh || !seen[id]
-			seen[id] = true
-		}
-		if !fresh {
-			continue
-		}
-		count++
-		if count == size {
-			ref = r.metrics
-			d.Floor = false
-			d.Reference = r.gear.equipment()
-			break
-		}
+	if size > 0 && len(qualified) >= size {
+		cutoff := qualified[size-1]
+		ref = cutoff.metrics
+		d.Floor = false
+		d.Reference = cutoff.gear.equipment()
 	}
 	gain := pairedGain(m.iterations, ref.iterations)
 	d.Gain, d.Threshold = &gain, &ref.DPS

@@ -3,6 +3,7 @@ package search
 import (
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -79,6 +80,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 			if run.history == nil {
 				run.history = map[string][]priorAlternative{}
 			}
+			run.auditRun = os.Getenv("LOGICAL")
 			run.sampled = map[loadout]Metrics{}
 			for _, f := range findings {
 				run.history[f.Slot] = append(slices.Clone(run.history[f.Slot]), priorAlternative{Item: *f.Item, Partner: f.Partner, Origin: "finding"})

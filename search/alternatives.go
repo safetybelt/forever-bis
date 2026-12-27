@@ -532,11 +532,14 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		if e.sampled != nil {
 			// An identical item may already have populated the search cache by folding.
 			// The audit needs samples for this exact request.
-			if _, exact := e.sampled[g]; !exact {
+			if prior, exact := e.sampled[g]; !exact || !prior.sampleOrigin.Matches(e.auditRun, e.upstreamPin) {
 				delete(e.measured, g)
 			}
 		}
-		if _, err := e.measure(g); err != nil {
+		restore := adapter.RequireCurrentSamples()
+		_, err := e.measure(g)
+		restore()
+		if err != nil {
 			return nil, err
 		}
 		key := g[slot].ItemKey
@@ -785,15 +788,15 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 // Empty weapon slots can legitimately deal zero DPS.
 func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 	if e.auditCache != nil {
-		if m, ok := e.auditCache[g]; ok {
+		if m, ok := e.auditCache[g]; ok && m.sampleOrigin.Matches(e.auditRun, e.upstreamPin) {
 			return m, nil
 		}
 		key, err := e.auditRequest(g)
 		if err != nil {
 			return Metrics{}, err
 		}
-		if sample, ok := e.auditSamples[key]; ok && sample.valid(e.cfg) {
-			m := Metrics{scenario: e.id, iterations: sample.Values, DPS: sample.DPS}
+		if sample, ok := e.currentAuditSample(key); ok {
+			m := Metrics{sampleOrigin: sample.Origin, scenario: e.id, iterations: sample.Values, DPS: sample.DPS}
 			e.auditCache[g] = m
 			return m, nil
 		}
@@ -819,8 +822,11 @@ func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 			e.weaponFinals[g] = weaponFinal{measurement: measurement{pair: pair, metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}}}
 		}
 	}
-	result := Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}
-	if e.auditCache != nil {
+	result := Metrics{sampleOrigin: m.Origin, scenario: e.id, iterations: m.Iterations, DPS: m.DPS}
+	if e.currentEvidence && !m.Origin.Matches(e.auditRun, e.upstreamPin) {
+		return Metrics{}, fmt.Errorf("no current-run samples for %s", e.id)
+	}
+	if e.auditCache != nil && m.Origin.Matches(e.auditRun, e.upstreamPin) {
 		e.auditCache[g] = result
 	}
 	if e.sampled != nil {

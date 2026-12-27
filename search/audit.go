@@ -33,6 +33,7 @@ type auditEntry struct {
 	Groups           map[string]groupDisposition `json:"groups,omitempty"`
 	Unresolved       bool                        `json:"unresolved,omitempty"`
 	Shared           bool                        `json:"shared_sample,omitempty"`
+	CandidateOrigin  *adapter.SampleOrigin       `json:"candidate_origin,omitempty"`
 	CandidateRequest string                      `json:"candidate_request,omitempty"`
 	Cutoffs          map[string]auditCutoff      `json:"intersection_cutoffs,omitempty"`
 	Build            string                      `json:"build"`
@@ -111,29 +112,43 @@ func (e *engine) auditGroups(winner, g loadout, slot adapter.ItemSlot) map[strin
 	return groups
 }
 
-// Read each published row once in measured order. A folded member must supply
-// both its source and faction in the same legal setup.
-func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winner loadout) map[string][]loadout {
-	rows = slices.Clone(rows)
-	slices.SortStableFunc(rows, func(a, b Alternative) int { return cmp.Compare(b.Metrics.DPS.Mean, a.Metrics.DPS.Mean) })
-	thresholds := map[string][]loadout{}
-	for _, row := range rows {
-		g := e.auditRowGear(winner, slot, row)
-		add := func(p piece) {
-			alias := g
-			alias[slot] = p
-			if e.unavailable(alias) != "" {
-				return
-			}
-			for group := range e.auditGroups(winner, alias, slot) {
-				if !slices.Contains(thresholds[group], g) {
-					thresholds[group] = append(thresholds[group], g)
-				}
-			}
+// Keep the published row identity when expanding folded members: a group
+// counts that row once, using a member that independently qualifies for it.
+type cutoffMember struct {
+	gear loadout
+	row  int
+}
+type measuredCutoff struct {
+	cutoffMember
+	metrics Metrics
+}
+
+func qualifyingRows(members []measuredCutoff, slot adapter.ItemSlot) []measuredCutoff {
+	slices.SortStableFunc(members, func(a, b measuredCutoff) int { return cmp.Compare(b.metrics.DPS.Mean, a.metrics.DPS.Mean) })
+	seen := map[pool.ItemKey]bool{}
+	counted := map[int]bool{}
+	qualified := members[:0]
+	for _, member := range members {
+		id := member.gear[slot].ItemKey
+		if seen[id] || counted[member.row] {
+			continue
 		}
-		add(g[slot])
-		for _, member := range row.Item.Identical {
-			add(piece{pool.ItemKey{ID: member.ID, SuffixID: member.SuffixID}, row.Item.Enchant})
+		seen[id], counted[member.row] = true, true
+		qualified = append(qualified, member)
+	}
+	return qualified
+}
+
+func (e *engine) auditThresholds(rows []Alternative, slot adapter.ItemSlot, winner loadout) map[string][]cutoffMember {
+	thresholds := map[string][]cutoffMember{}
+	for i, row := range rows {
+		for _, g := range auditAliases(e.auditRowGear(winner, slot, row), slot, row.Item) {
+			if e.unavailable(g) != "" {
+				continue
+			}
+			for group := range e.auditGroups(winner, g, slot) {
+				thresholds[group] = append(thresholds[group], cutoffMember{g, i})
+			}
 		}
 	}
 	return thresholds
@@ -225,7 +240,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				record(alias, gear)
 			}
 		}
-		qualified := map[string][]loadout{}
+		qualified := map[string][]measuredCutoff{}
 		var floor *Metrics
 		for _, row := range old.Alternatives[name] {
 			if slot == adapter.MainHand || slot == adapter.OffHand {
@@ -300,45 +315,32 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 						}
 						floor = &f
 					}
-					last := thresholds[group]
-					if strings.HasPrefix(group, "intersection/") {
-						if _, ok := qualified[group]; !ok {
-							qualified[group] = nil
-							seen := map[pool.ItemKey]bool{}
-							for _, g := range last {
-								if seen[g[slot].ItemKey] {
-									continue
-								}
-								measured, err := measurementFor(g)
-								if err != nil {
-									return nil, err
-								}
-								if aboveFloor(measured, *floor) {
-									qualified[group] = append(qualified[group], g)
-									seen[g[slot].ItemKey] = true
-								}
+					last, ok := qualified[group]
+					if !ok {
+						for _, member := range thresholds[group] {
+							measured, err := measurementFor(member.gear)
+							if err != nil {
+								return nil, err
 							}
-							slices.SortStableFunc(qualified[group], func(a, b loadout) int { return cmp.Compare(comparisons[b].DPS.Mean, comparisons[a].DPS.Mean) })
+							if aboveFloor(measured, *floor) {
+								last = append(last, measuredCutoff{member, measured})
+							}
 						}
-						last = qualified[group]
+						last = qualifyingRows(last, slot)
+						qualified[group] = last
+					}
+					if strings.HasPrefix(group, "intersection/") {
 						if entry.Cutoffs == nil {
 							entry.Cutoffs = map[string]auditCutoff{}
 						}
 						cutoff := auditCutoff{Count: len(last), Threshold: floor.DPS.Mean, Floor: len(last) < size}
 						if !cutoff.Floor {
-							threshold, err := measurementFor(last[size-1])
-							if err != nil {
-								return nil, err
-							}
-							cutoff.Threshold = threshold.DPS.Mean
+							cutoff.Threshold = last[size-1].metrics.DPS.Mean
 						}
 						entry.Cutoffs[group] = cutoff
 					}
 					if len(last) >= size {
-						miss, err := beats(m, last[size-1])
-						if err != nil {
-							return nil, err
-						}
+						miss := promotes(m, last[size-1].metrics)
 						variantMiss = variantMiss || miss
 						continue
 					}
@@ -355,7 +357,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 	return entries, nil
 }
 
-func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations) error {
+func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims simulations) error {
 	journal := adapter.PolicyJournal()
 	if journal == nil {
 		return searchAuditBranch(s, all, cfg, dir, sims, false)
@@ -374,7 +376,7 @@ func runSearchAudit(s config.Scenario, all *catalog, cfg config.Ranking, dir str
 	return nil
 }
 
-func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims buildSimulations, replay bool) error {
+func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir string, sims simulations, replay bool) error {
 	var previous Result
 	if err := readTarget(filepath.Join(dir, "input"), "previous.json", &previous); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
@@ -456,6 +458,7 @@ func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir 
 			if snap.Build != b.ID || snap.Spec != s.Spec || snap.Gear == nil {
 				return fmt.Errorf("unexpected audit snapshot for %s", b.ID)
 			}
+			e.auditRun = runs.Current
 			if snap.AuditRun == runs.Current {
 				e.auditSamples = snap.AuditSamples
 			}
@@ -489,14 +492,11 @@ func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir 
 			report.Entries = append(report.Entries, e.exactMisses(row, winner, runs.Current)...)
 		}
 		if len(findings) > 0 {
-			adapter.SimulationStage("outstanding findings " + e.id)
-		}
-		for _, f := range findings {
-			settled, err := e.disposition(f, current, winner, runs.Current)
+			settled, err := e.settleFindings(findings, current, winner, runs.Current)
 			if err != nil {
 				return err
 			}
-			report.Entries = append(report.Entries, settled)
+			report.Entries = append(report.Entries, settled...)
 		}
 	}
 	if replay {
@@ -555,4 +555,21 @@ func (e *engine) exactMisses(row auditEntry, winner loadout, run string) []audit
 		entries = append(entries, exact)
 	}
 	return entries
+}
+
+func (e *engine) settleFindings(findings []auditEntry, current BuildSearch, winner loadout, run string) ([]auditEntry, error) {
+	defer adapter.StageScope("outstanding findings " + e.id)()
+	defer adapter.RequireCurrentSamples()()
+	// The ordinary historical audit permits warm-cache floor probes.
+	e.floors = nil
+	e.currentEvidence = true
+	var rows []auditEntry
+	for _, f := range findings {
+		settled, err := e.disposition(f, current, winner, run)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, settled)
+	}
+	return rows, nil
 }

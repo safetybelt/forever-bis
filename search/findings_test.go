@@ -60,7 +60,7 @@ func (s *findingSim) loadout(_ string, settings *adapter.Settings, _ config.Rank
 	g := fromProto(settings.Player.Equipment)
 	s.calls[g]++
 	value := s.score(g)
-	return adapter.DPSMeasurement{RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: value, Samples: 4}}, Iterations: []float64{value, value, value, value}}, nil
+	return adapter.DPSMeasurement{Origin: adapter.SampleOrigin{LogicalRun: "three", UpstreamPin: "fixture-pin", WorkflowRun: "fixture-job"}, RankMetrics: adapter.RankMetrics{DPS: adapter.Estimate{Mean: value, Samples: 4}}, Iterations: []float64{value, value, value, value}}, nil
 }
 
 func TestRolloutSelectionAndAudit(t *testing.T) {
@@ -88,6 +88,7 @@ func TestRolloutSelectionAndAudit(t *testing.T) {
 			e := fixtureEngine(t, full, nil)
 			e.finalPolicy = true
 			e.id = r.Spec + "/" + f.Build
+			e.auditRun, e.upstreamPin = "three", "fixture-pin"
 			e.cfg.MaxIterations = 4
 			e.policy = &config.SearchPolicy{}
 			e.selection = config.Alternatives{Top: 1, PerSource: 1, ScreenMargin: 1}

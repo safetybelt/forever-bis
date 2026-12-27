@@ -18,6 +18,8 @@ type contender struct {
 
 type engine struct {
 	profile         string
+	auditRun        string
+	currentEvidence bool
 	auditSamples    map[string]auditSample
 	auditCache      map[loadout]Metrics
 	sampled         map[loadout]Metrics
@@ -188,7 +190,7 @@ func (e *engine) measure(g loadout) (measurement, error) {
 	if journal := e.journal; journal != nil {
 		journal(map[string]any{"final": g.equipment(), "mean": m.DPS, "sample_count": len(m.Iterations), "professions": pair})
 	}
-	result := measurement{metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets: sets, pair: pair}
+	result := measurement{metrics: Metrics{sampleOrigin: m.Origin, scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, ManaLeft: end, ManaSamples: 1, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}, sets: sets, pair: pair}
 	if e.sampled != nil {
 		e.sampled[g] = result.metrics
 	}
