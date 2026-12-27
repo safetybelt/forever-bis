@@ -952,3 +952,21 @@ tr[aria-current="page"] {
   padding: 0.75rem;
   border-left: 3px solid var(--gold);
 }
+
+#weapon-alternatives {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--line);
+}
+#weapon-alternatives summary small,
+#weapon-alternatives [data-hand] small {
+  display: block;
+  color: var(--muted);
+}
+#weapon-alternatives [data-hand] + [data-hand] {
+  margin-top: 0.4rem;
+}
+#weapon-alternatives td,
+#weapon-alternatives th {
+  padding: 0.35rem;
+  text-align: left;
+}

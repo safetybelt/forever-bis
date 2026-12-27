@@ -462,6 +462,9 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     return choice(row.item, "name") + identicalChip(row.item) + detail;
   });
   const gearCell = (render) => view((row) => (row?.item ? render(row.item) : ""));
+  const equippedRow = `<tr data-slot="${escapeHtml(slot)}"><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr>`;
+  if (objective === "dps" && r.weapon_partners && [mainHand, offHand].includes(slot))
+    return equippedRow;
   const equippedOffHand = gear.get(offHand);
   const { entries: alternatives, bounds } = reachable(
     group,
@@ -499,7 +502,7 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     r.audit_panels && r.weapon_partners && [mainHand, offHand].includes(slot)
       ? `<a href="#measured-weapons">Compare measured ${slot === mainHand ? "main" : "off"} hands</a>`
       : "";
-  return `<tr><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr><tr class="panel-row"><td colspan="4">
+  return `${equippedRow}<tr class="panel-row"><td colspan="4">
     ${comparisons}<details class="slot-panel"${offHandChanged ? " data-challenger-reference-changed" : ""} data-bounds='${JSON.stringify(bounds)}' style="--largest:${Number(largest.toFixed(4)) || 1}" id="alt-${escapeHtml(slot)}"><summary>${r.audit_panels?.[slot] ? "Provisional alternatives" : "Alternatives"} (<span>${count}</span>)</summary>
     ${content}${auditTable(r.audit_panels?.[slot], slot)}<p data-empty${group.length || longRows.length ? " hidden" : ""}>No option from the selected sources in this slot</p>
     ${candidates != null ? `<small>Best of ${number(candidates)} candidates</small>` : ""}</details></td></tr>`;
@@ -630,7 +633,21 @@ export function renderList(
   }
   for (const rows of Object.values(r.audit_panels ?? {}))
     for (const row of rows) for (const source of row.item.sources) present.add(source.category);
-  const weapons = r.audit_panels ? measuredWeapons(r, list, objective, present) : "";
+  const primaryWeapons = list === "dps" && r.weapon_partners;
+  const handAudits = primaryWeapons
+    ? [mainHand, offHand]
+        .filter((slot) => r.audit_panels?.[slot])
+        .map(
+          (slot) =>
+            `<section id="audit-${slot}">${auditTable(r.audit_panels[slot], slot)}</section>`,
+        )
+        .join("")
+    : "";
+  const weapons =
+    primaryWeapons || r.audit_panels
+      ? measuredWeapons(r, list, objective, present, { top, perSource, handAudits, published })
+      : "";
+  const lastHand = slots.findLast((slot) => slot === mainHand || slot === offHand);
   const sourceIds = Object.keys(categories).filter((category) => present.has(category));
   const lastTrinket = slots.findLast((slot) => slot.startsWith("ItemSlotTrinket"));
   const notes = new Map();
@@ -654,7 +671,7 @@ export function renderList(
   const gearRows = rows(
     slots,
     (slot) =>
-      `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}${slot === lastTrinket ? noteRows : ""}</tbody>`,
+      `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}${primaryWeapons && slot === lastHand ? `<tr class="panel-row"><td colspan="4">${weapons}</td></tr>` : ""}${slot === lastTrinket ? noteRows : ""}</tbody>`,
   );
   const constraints = c
     ? `<p class="note" id="tank-constraints"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
@@ -676,7 +693,7 @@ export function renderList(
     )}<button type="button" data-all>All</button><button type="button" data-none>None</button><span class="source-summary" aria-live="polite"></span></div>
     <div class="controls"><button type="button" id="expand">Expand all</button><button type="button" id="collapse">Collapse all</button></div>
     <div class="gear" data-top="${top}" data-per-source="${perSource}"><table aria-label="Best in slot gear">${gearRows}</table></div>
-    ${weapons}
+    ${primaryWeapons ? "" : weapons}
     ${rows(r.ties, (s, i) => setToggle(`Tied BiS set ${i + 1}`, s, objective))}
     ${rows(r.without_bonus, (b) => setToggle(`Without ${b.bonus}`, b.best, objective, change(b.change, objective)))}
     ${talentComparison(r, objective, published, list)}${raceComparison(r, objective, settings.race_to_faction.value, r.build !== published.build, challengerView(r, objective, factionGear, challenger))}`;

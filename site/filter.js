@@ -113,6 +113,8 @@ function setupGear() {
   const sourceSummary = document.querySelector(".source-summary");
   const gear = document.querySelector(".gear");
   const updateWeapons = setupMeasuredWeapons();
+  const weaponPanel = gear.querySelector("#weapon-alternatives");
+  const updateAlternatives = setupWeaponAlternatives(weaponPanel, gear.dataset);
   const panels = gear.querySelectorAll(".slot-panel");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
   const groupByChip = new WeakMap();
@@ -159,6 +161,7 @@ function setupGear() {
     const sourcesOn = chips.filter((button) => !hiddenSources.has(button.dataset.source));
     const includesSource = (category) => !hiddenSources.has(category);
     updateWeapons(side, includesSource);
+    updateAlternatives(side, includesSource, sourcesOn.length);
     for (const block of document.querySelectorAll("[data-audit-block]")) {
       const lookup = block.querySelector("[data-audit-lookup]");
       const eligibleWeapons = new Set();
@@ -207,8 +210,10 @@ function setupGear() {
         selected !== members[0] &&
         !chip.closest(".slot-panel, [data-view][hidden]")
       ) {
-        const panel = chip.closest("tr").nextElementSibling.querySelector(".slot-panel");
-        equippedChanges.set(panel.id.slice(4), selected.element.dataset.member);
+        equippedChanges.set(
+          chip.closest("[data-slot]").dataset.slot,
+          selected.element.dataset.member,
+        );
       }
       if (selected !== group.selected) {
         showMember(fields, selected?.element);
@@ -366,31 +371,48 @@ function setupGear() {
     const changes = new Map(
       Array.from(row.querySelectorAll("[data-changed]"), (el) => [el.dataset.changed, el]),
     );
-    for (const panel of panels) {
-      const slot = panel.id.slice(4);
+    if (
+      weaponPanel &&
+      entry.challenger &&
+      (changes.has("ItemSlotMainHand") || changes.has("ItemSlotOffHand"))
+    ) {
+      const results = weaponPanel.querySelector("[data-weapon-results]");
+      const note = weaponPanel.querySelector("[data-weapon-challenger]");
+      results.hidden = true;
+      note.hidden = false;
+      undo.push(() => {
+        results.hidden = false;
+        note.hidden = true;
+      });
+    }
+    for (const equipped of gear.querySelectorAll("[data-slot]")) {
+      const slot = equipped.dataset.slot;
+      const panel = document.getElementById("alt-" + slot);
       const change = changes.get(slot);
       const changedReference =
-        entry.challenger && panel.hasAttribute("data-challenger-reference-changed");
-      const cells = panel.closest("tr").previousElementSibling.querySelectorAll(":scope > td");
-      const note = document.createElement("p");
-      note.className = "measured";
-      note.textContent =
-        change && !changedReference
-          ? `Alternatives were measured for the ${searchedName} BiS.`
-          : `Measured on ${searchedName}`;
-      panel.querySelector("summary").after(note);
-      undo.push(() => {
-        note.remove();
-        panel.classList.remove("challenger");
-      });
-      if (change || changedReference) {
-        panel.classList.add("challenger");
-        replaceCell(
-          panel.querySelector("summary"),
-          (panel.querySelector("[data-audit-block]")
-            ? "Provisional alternatives"
-            : "Alternatives") + "<span hidden></span>",
-        );
+        entry.challenger && panel?.hasAttribute("data-challenger-reference-changed");
+      const cells = equipped.querySelectorAll(":scope > td");
+      if (panel) {
+        const note = document.createElement("p");
+        note.className = "measured";
+        note.textContent =
+          change && !changedReference
+            ? `Alternatives were measured for the ${searchedName} BiS.`
+            : `Measured on ${searchedName}`;
+        panel.querySelector("summary").after(note);
+        undo.push(() => {
+          note.remove();
+          panel.classList.remove("challenger");
+        });
+        if (change || changedReference) {
+          panel.classList.add("challenger");
+          replaceCell(
+            panel.querySelector("summary"),
+            (panel.querySelector("[data-audit-block]")
+              ? "Provisional alternatives"
+              : "Alternatives") + "<span hidden></span>",
+          );
+        }
       }
       if (change) {
         const details = (change.querySelector("template")?.content ?? change.querySelector("dd"))
@@ -451,12 +473,25 @@ function setupGear() {
     filter(differences[option?.value]?.challenger);
     const slot = state.get("slot");
     if (followSlot || slot !== currentSlot) {
-      const target = document.getElementById(slot);
+      const handLink = ["alt-ItemSlotMainHand", "alt-ItemSlotOffHand"].includes(slot);
+      const target = document.getElementById(slot) ?? (handLink ? weaponPanel : null);
+      if (target === weaponPanel && weaponPanel) {
+        weaponPanel.open = true;
+        weaponPanel.scrollIntoView();
+      }
+      if (target?.closest("#weapon-alternatives") && target !== weaponPanel) {
+        for (
+          let parent = target.closest("details");
+          parent;
+          parent = parent.parentElement.closest("details")
+        )
+          parent.open = true;
+      }
       if (target?.matches("[data-audited]")) {
         target.closest("details").open = true;
         target.scrollIntoView();
       }
-      if (target?.matches("#measured-weapons")) target.scrollIntoView();
+      if (target?.matches('#measured-weapons, section[id^="audit-"]')) target.scrollIntoView();
       if (target?.matches(".slot-panel, #warnings")) {
         target.setAttribute("open", "");
         target.scrollIntoView();
@@ -495,10 +530,11 @@ function setupGear() {
   ])
     document.getElementById(id).addEventListener("click", () => {
       for (const panel of panels) panel.toggleAttribute("open", open);
+      weaponPanel?.toggleAttribute("open", open);
     });
   document.addEventListener("click", (event) => {
     const anchor = event.target.closest(
-      'a[href^="#alt-"], a[href="#warnings"], a[href="#measured-weapons"]',
+      'a[href^="#alt-"], a[href^="#audit-"], a[href="#warnings"], a[href="#measured-weapons"]',
     );
     if (
       !anchor ||
@@ -630,5 +666,51 @@ function setupMeasuredWeapons() {
       : "No measured alternate style under these filters.";
     output.textContent = "";
     delete output.dataset.requestId;
+  };
+}
+
+function setupWeaponAlternatives(panel, limits) {
+  if (!panel) return () => {};
+  const records = Array.from(panel.querySelectorAll("[data-combination]"), (row) => ({
+    row,
+    hands: Array.from(row.querySelectorAll("[data-hand]"), (hand) =>
+      Array.from(hand.querySelectorAll("[data-route]"), (element) => ({
+        element,
+        category: element.dataset.route,
+        sides: element.dataset.sides.split(" "),
+      })),
+    ),
+  }));
+  const empty = panel.querySelector("[data-weapon-empty]");
+  const noMatches = empty.textContent;
+  return (side, includesSource, chipCount) => {
+    const best = new Map();
+    const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
+    for (const { row, hands } of records) {
+      row.hidden = true;
+      if (!chipCount) continue;
+      for (const faction of side === "Any" ? ["Alliance", "Horde"] : [side]) {
+        const selected = hands.map((routes) =>
+          routes.find((route) => route.sides.includes(faction) && includesSource(route.category)),
+        );
+        if (!selected.every(Boolean)) continue;
+        const mean = Number(row.dataset.mean);
+        const incumbent = best.get(row.dataset.combination);
+        if (!incumbent || mean > incumbent.mean) {
+          best.set(row.dataset.combination, { row, hands, selected, mean });
+        }
+        break;
+      }
+    }
+    const ranked = [...best.values()].sort((a, b) => b.mean - a.mean);
+    for (const { row, hands, selected } of ranked.slice(0, limit)) {
+      row.hidden = false;
+      hands.forEach((routes, i) => {
+        for (const route of routes) route.element.hidden = route !== selected[i];
+      });
+    }
+    empty.hidden = best.size > 0;
+    empty.textContent = chipCount ? noMatches : "Pick at least one source";
+    panel.dataset.qualifying = best.size;
   };
 }

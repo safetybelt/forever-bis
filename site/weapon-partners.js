@@ -1,5 +1,5 @@
 import { escapeHtml, number, rows, table, words } from "./html.js";
-import { restriction, usable } from "./items.js";
+import { categories, itemName, restriction, source, usable, wowhead } from "./items.js";
 
 const key = (hand) => `${hand.id}/${hand.suffix}`;
 const panels = [
@@ -21,7 +21,11 @@ function eligible(record, capture, list, constraints) {
   )
     return false;
   if (list === "dps")
-    return comparison.paired_samples >= 2 && metrics.dps.Samples >= comparison.paired_samples;
+    return (
+      comparison.paired_samples >= 2 &&
+      metrics.dps.Samples >= comparison.paired_samples &&
+      Number.isFinite(metrics.dps.Mean)
+    );
   if (
     !constraints ||
     !c?.crit_immune ||
@@ -49,7 +53,13 @@ function eligible(record, capture, list, constraints) {
 }
 
 // Only labels come from ordinary gear. Scores, partners and effects come from one captured request.
-export function measuredWeapons(result, list, metric, sourceCategories) {
+export function measuredWeapons(
+  result,
+  list,
+  metric,
+  sourceCategories,
+  { top, perSource, handAudits, published },
+) {
   const c = result.weapon_partners;
   if (!c) return "";
   const provisional = result.audit_panels?.ItemSlotMainHand || result.audit_panels?.ItemSlotOffHand;
@@ -81,7 +91,7 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
           (h.random_suffix_id ? " · suffix " + h.random_suffix_id : "") +
           (h.enchant ? " · enchant #" + h.enchant : " · no enchant");
         records.push(
-          `<tr hidden data-audited data-focal="${k}" data-audit-sides="Any ${entry.sides.join(" ")}" ${source}><td>${label(focal)}</td><td>${other ? label(other) : "Empty off hand"}</td><td>${entry.metric.Mean.toFixed(2)} ± ${entry.metric.Error95.toFixed(2)}</td><td>${entry.metric.Samples}</td><td><a href="#slot=audit-${entry.index}">Original audit row</a></td></tr>`,
+          `<tr hidden data-audited data-focal="${k}" data-audit-sides="Any ${entry.sides.join(" ")}" ${source}><td>${label(focal)}</td><td>${other ? label(other) : "Empty off hand"}</td><td>${entry.metric.Mean.toFixed(2)} ± ${entry.metric.Error95.toFixed(2)}</td><td>${entry.metric.Samples}</td><td><a href="#audit-${entry.index}">Original audit row</a></td></tr>`,
         );
       }
     }
@@ -94,6 +104,7 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
         "",
       )}</select></label>${table(["Selected hand", "Partner", "Mean DPS ± 95% error", "Samples", "Evidence"], records.join(""))}<p data-audit-empty>Choose a weapon to view the measured setups.</p></section>`;
   }
+  const primary = list === "dps";
   const heading = '<h2 id="measured-weapons">Measured weapon setups</h2>';
   const ref = c.records?.[c.reference];
   if (
@@ -103,20 +114,26 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
     c.objective !== list ||
     !eligible(ref, c, list, result.best.constraints)
   )
-    return heading + "<p>No measurement for this setup.</p>";
+    return primary
+      ? weaponPanel(result, [], "", { top, perSource }, sourceCategories)
+      : heading + "<p>No measurement for this setup.</p>";
   const names = new Map(),
     enchants = new Map();
-  const items = [
-    ...result.best.gear,
-    ...Object.values(result.alternatives ?? {})
-      .flat()
-      .flatMap((row) => (row ? [row.item, row.paired_with] : [])),
-  ];
-  for (const item of items) {
-    if (!item) continue;
-    for (const i of [item, ...(item.identical ?? [])])
-      names.set(`${i.id}/${i.random_suffix_id || 0}`, i.name);
-    if (item.enchant_name) enchants.set(item.enchant, item.enchant_name);
+  // A captured hand can lack a display name in this build but appear as
+  // ordinary gear in another build of the same publication.
+  for (const build of new Set([published, ...published.talent_comparison, result])) {
+    const items = [
+      ...(build.best?.gear ?? []),
+      ...Object.values(build.alternatives ?? {})
+        .flat()
+        .flatMap((row) => (row ? [row.item, row.paired_with] : [])),
+    ];
+    for (const item of items) {
+      if (!item) continue;
+      for (const i of [item, ...(item.identical ?? [])])
+        names.set(`${i.id}/${i.random_suffix_id || 0}`, i.name);
+      if (item.enchant_name) enchants.set(item.enchant, item.enchant_name);
+    }
   }
   const name = (hand) =>
     names.get(key(hand)) ?? `Item #${hand.id}${hand.suffix ? ` · suffix ${hand.suffix}` : ""}`;
@@ -190,5 +207,76 @@ export function measuredWeapons(result, list, metric, sourceCategories) {
   const restricted = fixedGear
     .filter((i) => i.restrictions?.length)
     .map((i) => `${i.name} (${i.restrictions.map((r) => restriction(r, i.sources)).join(", ")})`);
-  return `<section class="weapon-comparison" data-reference-style="${ref.style}">${heading}${auditLookup()}${provisional ? '<p><a href="#alt-ItemSlotMainHand">Audited main-hand setups</a> · <a href="#alt-ItemSlotOffHand">Audited off-hand setups</a>.</p>' : ""}<p>Measured on ${escapeHtml(words(result.race))} against this build’s overall BiS. Coverage is partial.${metric === "tmi" ? " Lower TMI is better." : ""}${restricted.length ? " Restricted reference gear · " + escapeHtml(restricted.join(", ")) : ""}</p><p data-alternate-style></p>${panels.map(groupPanel).join("")}<output data-selected-setup aria-live="polite"></output></section>`;
+  const auditLinks = provisional
+    ? ["ItemSlotMainHand", "ItemSlotOffHand"]
+        .filter((slot) => result.audit_panels[slot])
+        .map(
+          (slot) =>
+            `<a href="#${primary ? "audit" : "alt"}-${slot}">Audited ${words(slot).toLowerCase()} setups</a>`,
+        )
+        .join(" · ")
+    : "";
+  const drillDown = `<section class="weapon-comparison" data-reference-style="${ref.style}">${heading}${auditLookup()}${auditLinks && `<p>${auditLinks}</p>`}${handAudits}<p>Measured on ${escapeHtml(words(result.race))} against this build’s overall BiS. Coverage is partial.${metric === "tmi" ? " Lower TMI is better." : ""}${restricted.length ? " Restricted reference gear · " + escapeHtml(restricted.join(", ")) : ""}</p><p data-alternate-style></p>${panels.map(groupPanel).join("")}<output data-selected-setup aria-live="polite"></output></section>`;
+  if (!primary) return drillDown;
+  const combination = (r) => key(r.main_hand) + "+" + key(r.off_hand);
+  const candidates = ranked.flatMap(([, r]) => {
+    if (!["pair", "two_hand"].includes(r.style) || combination(r) === combination(ref)) return [];
+    const hands = [r.main_hand, r.off_hand].filter((h) => h.id);
+    if (hands.length !== (r.style === "pair" ? 2 : 1)) return [];
+    const routes = hands.map((h) =>
+      (h.sources ?? [])
+        .filter((s) => s.category !== "unknown" && Object.hasOwn(categories, s.category))
+        .map((s) => ({
+          category: s.category,
+          sides: ["Alliance", "Horde"].filter(
+            (side) => usable({ item: h }, side) && (!s.side || s.side === side),
+          ),
+          label:
+            source(s, true) + (s.side && s.category !== "quest" ? " · " + escapeHtml(s.side) : ""),
+        })),
+    );
+    for (const hand of routes) for (const route of hand) sourceCategories.add(route.category);
+    const defaultSide = ["Alliance", "Horde"].find((side) =>
+      routes.every((hand) => hand.some((route) => route.sides.includes(side))),
+    );
+    if (!defaultSide) return [];
+    return [
+      {
+        defaultSide,
+        combination: combination(r),
+        names: hands.map((h) => wowhead("item", h.id, name(h)) + " · " + escapeHtml(effect(h))),
+        routes,
+        mean: r.metrics.dps.Mean,
+        loss: -r.comparison.delta,
+        absolute: r.comparison.absolute,
+      },
+    ];
+  });
+  return weaponPanel(result, candidates, drillDown, { top, perSource }, sourceCategories);
+}
+
+function weaponPanel(result, candidates, drillDown, limits, sourceCategories) {
+  const reference = result.best.gear
+    .filter((i) => ["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot))
+    .map(
+      (i) =>
+        itemName(i) +
+        " · " +
+        escapeHtml(i.enchant_name || (i.enchant ? "Effect #" + i.enchant : "No enchant")),
+    )
+    .join(" + ");
+  const initial = new Set();
+  const limit = sourceCategories.size === 1 ? limits.perSource : limits.top;
+  const body = rows(candidates, (c) => {
+    // Default/All uses the same common-faction rule as the source controls.
+    const visible = initial.size < limit && !initial.has(c.combination);
+    if (visible) initial.add(c.combination);
+    const hands = c.names.map((label, index) => {
+      const routes = c.routes[index];
+      const selected = routes.find((route) => route.sides.includes(c.defaultSide));
+      return `<div data-hand>${label}<small>${rows(routes, (route) => `<span data-route="${route.category}" data-sides="${route.sides.join(" ")}"${route === selected ? "" : " hidden"}>${route.label}</span>`)}</small></div>`;
+    });
+    return `<tr data-combination="${escapeHtml(c.combination)}" data-mean="${c.mean}"${visible ? "" : " hidden"}><td>${hands.join("")}</td><td>${number(c.mean)}</td><td>${c.loss.toFixed(2)}${c.absolute ? " DPS" : "%"}</td></tr>`;
+  });
+  return `<details id="weapon-alternatives"><summary><strong>Weapon alternatives</strong><small>Unrestricted BiS · ${reference}</small><small>Measured on ${escapeHtml(words(result.race))}</small></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results>${table(["Weapon, enchant and acquisition", "Mean DPS", "Paired loss vs unrestricted BiS"], body)}<p data-weapon-empty${initial.size ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${drillDown && `<details><summary>Best among measured partners by hand</summary>${drillDown}</details>`}</div></details>`;
 }
