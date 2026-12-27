@@ -32429,7 +32429,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+        "upstream_commit": "0f941a8969037dde3c94f05cefc078c1a060e510",
         "profile": "raid-v4",
         "scenario": "dps_priest/mental-strength",
         "objective": "dps",
@@ -78687,7 +78687,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "upstream_commit": "0f941a8969037dde3c94f05cefc078c1a060e510",
     "profile": "raid-v4",
     "scenario": "dps_priest/shadow",
     "objective": "dps",
@@ -79076,6 +79076,9 @@
         "fc96b3e20c75188e15e201b2f48ad35719cd6ae52e02258925aa03e3af799642",
         "fe17da1722f9ed5b04ab76d95500dc052d45cd32c64b57d4befd1677f63c2a28"
       ],
+      "278551/0": [
+        "ec06a18130aa66051198934830f1827f8d46cbcf9ecf1111863dc033c9b1fd0f"
+      ],
       "278664/0": [
         "7e02d80bfe987910b63aaec9cec04ce135a76bb218d4c22715e873eaa028911d"
       ],
@@ -79403,6 +79406,7 @@
         "e6ad12ff19df1c488e507a9db0fa265d42debe546d4592db9ec681d90c252566",
         "e7eae2e45cc5ddfa61464d420e5ac24de9510573b58dbe7ced4bcd0f47bb2cc3",
         "eac338c13612f127e5e5c23b1b64d804dc4616be7c003c4a2d066baace3b493e",
+        "ec06a18130aa66051198934830f1827f8d46cbcf9ecf1111863dc033c9b1fd0f",
         "eeae46fad01b4cde9bb71ccfd79969b7439df85366760d3e34b130dc98fbb8c4",
         "ef294b4a14682a46d02708bed5866bb5052f8d8cc60376f616a5fbfdf1422a63",
         "f0368fc011165c1d2465ec0d9e488ac3e209c858f529c07640f9145bef090654",
@@ -79497,7 +79501,7 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 220,
+      "pair": 221,
       "two_hand": 43
     },
     "records": {
@@ -92865,6 +92869,61 @@
           "reference_mean": 990.6017021952377,
           "delta": -4.407610015119479,
           "error95": 0.20382650777112823,
+          "paired_samples": 1000
+        }
+      },
+      "ec06a18130aa66051198934830f1827f8d46cbcf9ecf1111863dc033c9b1fd0f": {
+        "main_hand": {
+          "id": 278551,
+          "suffix": 0,
+          "enchant": 2504,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "6dd1e1ec706ae7c028b7f83637df7fa13892cc3ee5202b9712718beda8247e91",
+        "metrics": {
+          "dps": {
+            "Mean": 958.1334822727484,
+            "Error95": 1.591948221256926,
+            "Samples": 1000
+          },
+          "tps": {
+            "Mean": 701.3004157826961,
+            "Error95": 1.1469356209149804,
+            "Samples": 1000
+          },
+          "mana_left": 3912.49,
+          "mana_left_samples": 1,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 958.1334822727493,
+          "reference_mean": 990.6017021952377,
+          "delta": -3.277626098414399,
+          "error95": 0.20604439296244398,
           "paired_samples": 1000
         }
       },
