@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
+import { frozenAudit, buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
 import { handoffDir, restoreDependency } from "./tank-publish.mjs";
 
@@ -31,12 +31,16 @@ export function taskID(task) {
 
 function task() { return JSON.parse(env.TASK); }
 function priorInput(t) {
+  if (t.kind==="audit" && existsSync(join(publishedResults,"run.json"))) {
+    const audit=frozenAudit(publishedResults,json(join(publishedResults,"run.json")),t.spec);
+    return audit ? {run:audit.run,audit_digest:audit.digest} : null;
+  }
   return (env.PUBLISHED_BASELINE || env.PUBLISH==="true") && t.kind==="build" ? buildPrior(t) : null;
 }
 
 export function completionIdentity(t, baseline, prior) {
   if (t.dependency) return taskID(t)+"-"+digest(JSON.stringify([baseline,t.dependency]));
-  const inputs=t.kind==="build" ? ["alternatives-v1",baseline,prior] : [baseline,prior];
+  const inputs=t.kind==="build" ? ["alternatives-v2",baseline,prior] : [baseline,prior];
   return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify(inputs)) : taskID(t);
 }
 
@@ -104,6 +108,10 @@ export function run(simulate = spawnSync) {
       mkdirSync(input,{recursive:true});
       if (t.kind === "audit") {
         const previous = join(publishedResults,"specs",t.spec,"dps.json");
+        const manifestFile=join(publishedResults,"run.json");
+        const audit=existsSync(manifestFile) && frozenAudit(publishedResults,json(manifestFile),t.spec);
+        writeFileSync(join(input,"audit.json"),JSON.stringify(audit ? [audit.report] : []));
+        writeFileSync(join(input,"audit-runs.json"),JSON.stringify({previous:audit?.run,current:env.LOGICAL}));
         if (existsSync(previous)) {
           copyFileSync(previous,join(input,"previous.json"));
           const manifest = join(publishedResults,"run.json");

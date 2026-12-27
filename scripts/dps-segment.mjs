@@ -20,12 +20,41 @@ const output = (key, value) => appendFileSync(env.GITHUB_OUTPUT, key + "=" + val
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const plan = (stage, spec) => JSON.parse(execFileSync("node", ["scripts/dps-acceptance-matrix.mjs", stage, state, spec], { encoding: "utf8" }).trim().slice("tasks=".length));
 
-// Freeze only identities. Historical scores and audit flags never seed selection.
+// A subset publication may carry a spec's gear from an older release.
+export function frozenAudit(results,manifest,spec) {
+  for (const run of new Set([manifest?.run_id,manifest?.source_runs?.[spec]].filter(Boolean))) {
+    if (!/^[a-zA-Z0-9_-]+$/.test(run)) throw Error("Invalid frozen run ID");
+    const dir=join(results,"runs",run), checkout=resolve(results,"..");
+    if (!existsSync(dir) && existsSync(join(checkout,".git","info","sparse-checkout")) &&
+        execFileSync("git",["-C",checkout,"ls-tree","HEAD","results/runs/"+run+"/audit.json"],{encoding:"utf8"}).trim())
+      execFileSync("git",["-C",checkout,"sparse-checkout","add","results/runs/"+run]);
+    const path=join(dir,"audit.json");
+    if (!existsSync(path)) continue;
+    const bytes=readFileSync(path);
+    const report=JSON.parse(bytes).find(a=>a.spec===spec);
+    if (report) return {run,report,digest:createHash("sha256").update(bytes).digest("hex")};
+  }
+}
+
 export function buildPrior(t, results = resolve(".build/main/results")) {
   const run = join(results,"run.json");
   const list = join(results,"specs",t.spec,"dps.json");
   const manifest = existsSync(run) && json(run);
   const prior = {run:manifest ? manifest.source_runs?.[t.spec] ?? manifest.run_id : null,gear:null};
+  const audit=frozenAudit(results,manifest,t.spec);
+  if (audit) {
+    prior.audit_digest=audit.digest;
+    prior.audit_run=audit.run;
+    const findings=audit.report.entries.filter(row=>row.build===t.build && row.item && (row.miss || row.unresolved));
+    if (findings.length) {
+      const piece=({id,random_suffix_id=0,enchant=0})=>({id,random_suffix_id,enchant});
+      prior.findings=findings.map(row=>({build:row.build,slot:row.slot,objective:row.objective,
+        item:piece(row.item),partner:row.partner ? piece(row.partner) : null,origins:row.origins,unresolved:true,
+        groups:Object.fromEntries([...Object.keys(row.intersection_cutoffs ?? {}),
+          ...Object.keys(row.groups ?? {}).filter(g=>["miss","outstanding"].includes(row.groups[g].status))]
+          .map(g=>[g,{status:"outstanding"}]))}));
+    }
+  }
   if (!existsSync(list)) return prior;
   const bytes=readFileSync(list);
   const published = JSON.parse(bytes);
@@ -47,8 +76,7 @@ export function buildPrior(t, results = resolve(".build/main/results")) {
         }
       }
     }
-    // Scheduled jobs initially check out only the spec's cone.
-    const checkout = resolve(results,"..");
+    const checkout=resolve(results,"..");
     if (!existsSync(sidecar) && existsSync(join(checkout,".git","info","sparse-checkout"))) {
       if (!/^[a-zA-Z0-9_-]+$/.test(prior.run)) throw Error("Invalid frozen run ID");
       execFileSync("git",["-C",checkout,"sparse-checkout","add","results/runs/"+prior.run]);
@@ -331,7 +359,7 @@ function simulate() {
     const tasks = stage === "builds" ? builds : plan(stage, env.SPEC);
     for (const task of tasks) {
       const prior = task.kind==="build" && env.PUBLISHED_BASELINE ? buildPrior(task) : null;
-      const id = createHash("sha256").update(JSON.stringify(prior ? ["alternatives-v1",task,prior] : task)).digest("hex");
+      const id = createHash("sha256").update(JSON.stringify(prior ? ["alternatives-v2",task,prior] : task)).digest("hex");
       const marker = join(state, id + ".done");
       if (existsSync(marker)) continue;
       const active = join(state, "active.json");

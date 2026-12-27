@@ -1,0 +1,522 @@
+[
+  {
+    "spec": "dps_warrior",
+    "entries": [
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 272452,
+          "name": "Premier High Warlord's Blade",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Horde"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ]
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/pvp/Horde": {
+            "count": 3,
+            "threshold": 982.7650186917424
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 1728,
+          "name": "Teebu's Blazing Longsword",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "world_drop",
+              "drop_name": "World Drop"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/world_drop/Alliance": {
+            "count": 3,
+            "threshold": 1013.2962618290273
+          },
+          "intersection/world_drop/Horde": {
+            "count": 3,
+            "threshold": 1013.2962618290273
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 276786,
+          "name": "Quel'Shalla, the Perfect Darkness",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/unknown/Alliance": {
+            "count": 3,
+            "threshold": 880.3309609084363
+          },
+          "intersection/unknown/Horde": {
+            "count": 3,
+            "threshold": 880.3309609084363
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 22384,
+          "name": "Persuader",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 27830
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/crafted/Alliance": {
+            "count": 3,
+            "threshold": 1004.2332528471846
+          },
+          "intersection/crafted/Horde": {
+            "count": 3,
+            "threshold": 1004.2332528471846
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 11684,
+          "name": "Ironfoe",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1584,
+              "zone": "Blackrock Depths",
+              "npc_id": 9019,
+              "npc": "Emperor Dagran Thaurissan"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/dungeon/Alliance": {
+            "count": 3,
+            "threshold": 1003.1780808147885
+          },
+          "intersection/dungeon/Horde": {
+            "count": 3,
+            "threshold": 1003.1780808147885
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 12940,
+          "name": "Dal'Rend's Sacred Charge",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1583,
+              "zone": "Blackrock Spire",
+              "npc_id": 10429,
+              "npc": "Warchief Rend Blackhand"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/dungeon/Alliance": {
+            "count": 3,
+            "threshold": 1003.1780808147885
+          },
+          "intersection/dungeon/Horde": {
+            "count": 3,
+            "threshold": 1003.1780808147885
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 17705,
+          "name": "Thrash Blade",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "quest",
+              "zone_id": 2100,
+              "zone": "Maraudon",
+              "quest_id": 7064,
+              "quest": "Corruption of Earth and Seed",
+              "side": "Horde"
+            },
+            {
+              "category": "quest",
+              "zone_id": 2100,
+              "zone": "Maraudon",
+              "quest_id": 7065,
+              "quest": "Corruption of Earth and Seed",
+              "side": "Alliance"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/quest/Alliance": {
+            "count": 4,
+            "threshold": 992.8526694623364
+          },
+          "intersection/quest/Horde": {
+            "count": 3,
+            "threshold": 988.1574441780641
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 272091,
+          "name": "Darkspear Skirmisher's Bludgeon",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2798,
+              "faction": "Darkspear Raiders",
+              "standing": "Revered",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 17,
+              "zone": "The Barrens",
+              "npc_id": 263570,
+              "npc": "Creeg Bothunk",
+              "side": "Horde"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Horde"
+            }
+          ]
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/reputation/Horde": {
+            "count": 3,
+            "threshold": 828.4192066338039
+          },
+          "intersection/vendor/Horde": {
+            "count": 6,
+            "threshold": 1004.9382872437524
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 271936,
+          "name": "Guerrilla's Jagged Mace",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2799,
+              "faction": "Theramore Expeditionary Force",
+              "standing": "Revered",
+              "side": "Alliance"
+            }
+          ],
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ]
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/reputation/Alliance": {
+            "count": 3,
+            "threshold": 828.4192066338039
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 19550,
+          "name": "Legionnaire's Sword",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 17,
+              "zone": "The Barrens",
+              "npc_id": 14754,
+              "npc": "Kelm Hargunth",
+              "side": "Horde"
+            },
+            {
+              "category": "pvp"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/pvp/Alliance": {
+            "count": 3,
+            "threshold": 982.7650186917424
+          },
+          "intersection/pvp/Horde": {
+            "count": 3,
+            "threshold": 982.7650186917424
+          },
+          "intersection/vendor/Alliance": {
+            "count": 3,
+            "threshold": 932.3961647975254
+          },
+          "intersection/vendor/Horde": {
+            "count": 6,
+            "threshold": 1004.9382872437524
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "fury",
+        "slot": "ItemSlotMainHand",
+        "item": {
+          "id": 277244,
+          "name": "Guardian's Maulers",
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 278218,
+          "enchant": 1900
+        },
+        "intersection_cutoffs": {
+          "intersection/unknown/Alliance": {
+            "count": 3,
+            "threshold": 880.3309609084363
+          },
+          "intersection/unknown/Horde": {
+            "count": 3,
+            "threshold": 880.3309609084363
+          }
+        },
+        "miss": true
+      }
+    ]
+  },
+  {
+    "spec": "hunter",
+    "entries": [
+      {
+        "build": "beast-mastery",
+        "slot": "ItemSlotOffHand",
+        "item": {
+          "id": 276786,
+          "name": "Quel'Shalla, the Perfect Darkness",
+          "enchant": 2564,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 276786,
+          "enchant": 2564
+        },
+        "intersection_cutoffs": {
+          "intersection/unknown/Alliance": {
+            "count": 2,
+            "threshold": 1020.219530381559,
+            "floor": true
+          },
+          "intersection/unknown/Horde": {
+            "count": 2,
+            "threshold": 1020.219530381559,
+            "floor": true
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "beast-mastery",
+        "slot": "ItemSlotOffHand",
+        "item": {
+          "id": 12783,
+          "name": "Heartseeker",
+          "enchant": 2564,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 16995
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 276786,
+          "enchant": 2564
+        },
+        "intersection_cutoffs": {
+          "intersection/crafted/Alliance": {
+            "count": 4,
+            "threshold": 1029.038893754012
+          },
+          "intersection/crafted/Horde": {
+            "count": 4,
+            "threshold": 1029.038893754012
+          }
+        },
+        "miss": true
+      },
+      {
+        "build": "beast-mastery",
+        "slot": "ItemSlotOffHand",
+        "item": {
+          "id": 274753,
+          "name": "Jhordy's Misplaced Screwdriver",
+          "enchant": 2564,
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 369,
+              "faction": "Gadgetzan",
+              "standing": "Honored"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 440,
+              "zone": "Tanaris",
+              "npc_id": 265576,
+              "npc": "Rettrick"
+            }
+          ],
+          "restrictions": []
+        },
+        "partner": {
+          "id": 276786,
+          "enchant": 2564
+        },
+        "intersection_cutoffs": {
+          "intersection/reputation/Alliance": {
+            "count": 1,
+            "threshold": 1020.219530381559,
+            "floor": true
+          },
+          "intersection/reputation/Horde": {
+            "count": 1,
+            "threshold": 1020.219530381559,
+            "floor": true
+          },
+          "intersection/vendor/Alliance": {
+            "count": 4,
+            "threshold": 1027.1819133032877
+          },
+          "intersection/vendor/Horde": {
+            "count": 4,
+            "threshold": 1027.1819133032877
+          }
+        },
+        "miss": true
+      }
+    ]
+  }
+]

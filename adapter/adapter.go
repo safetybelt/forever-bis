@@ -48,17 +48,20 @@ func seededOptions(scenario string, options *proto.SimOptions) *proto.SimOptions
 }
 
 func RaidSim(scenario string, request *RaidSimRequest) *RaidSimResult {
+	return raidSim(scenario, request, nil)
+}
+func raidSim(scenario string, request *RaidSimRequest, origin *SampleOrigin) *RaidSimResult {
 	if request == nil {
 		return &RaidSimResult{Error: &proto.ErrorOutcome{Message: "missing raid sim request"}}
 	}
 	req := pb.CloneOf(request)
 	req.SimOptions = seededOptions(scenario, req.SimOptions)
-	answer, err := cachedCall("raid", req, &RaidSimResult{}, int64(req.SimOptions.Iterations), func(req *RaidSimRequest) *RaidSimResult {
+	answer, err := cachedCallWithOrigin("raid", req, &RaidSimResult{}, int64(req.SimOptions.Iterations), func(req *RaidSimRequest) *RaidSimResult {
 		if req.SimOptions.GetPrecision() != nil {
 			return core.RunRaidSimConcurrent(req)
 		}
 		return core.RunRaidSim(req)
-	}, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) })
+	}, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) }, origin)
 	if err != nil {
 		return &RaidSimResult{Error: &proto.ErrorOutcome{Message: err.Error()}}
 	}

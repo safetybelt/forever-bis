@@ -11,6 +11,7 @@ import (
 )
 
 type Metrics struct {
+	sampleOrigin  adapter.SampleOrigin
 	scenario      string
 	iterations    []float64
 	DPS           adapter.Estimate  `json:"dps"`

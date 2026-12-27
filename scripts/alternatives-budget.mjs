@@ -353,7 +353,7 @@ export function archivedReplay(report, jobs, ready) {
     for (const s of parts) {
       if (!hasJobInterval(jobs,s)) replay.missing.push("completed runner interval for "+target+" segment "+s.segment);
       const e=s.alternatives_evidence;
-      if (s.task?.kind==="build" || target.endsWith("-build")) {
+      if (s.task?.kind==="build" || target.endsWith("-build") || e?.version===2 && s.task?.kind==="audit") {
         if (!e?.complete || e.dependencies_changed!==false) {
           replay.missing.push(target+": "+(e?.missing || (e?.dependencies_changed?"old winner dependent timings":"completed old-policy replay")));
           continue;
@@ -427,7 +427,7 @@ export function alternativesBudget(report, publication, jobs, ready, replay) {
   const logicalRuns=new Set([...segments.values()].map(s=>String(s.workflow_run)));
   const executions=new Set();
   for (const [attempt,segment] of segments) {
-    if (segment.task?.kind!=="build" && !segment.target_id?.endsWith("-build")) continue;
+    if (segment.task?.kind!=="build" && !segment.target_id?.endsWith("-build") && !(segment.task?.kind==="audit" && segment.alternatives_evidence?.version===2)) continue;
     const id=segment.target_id;
     const target=targets[id] ??= {attempts:[],on_execution_seconds:0,measured_off_seconds:0,ordinary_kept_calls:0,policy_only_calls:0,shared_calls:0};
     const e=segment.alternatives_evidence;

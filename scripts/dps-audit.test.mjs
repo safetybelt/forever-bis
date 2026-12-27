@@ -5,7 +5,7 @@ import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSyn
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
+import {findingCounts,auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
 import {taskID} from "./dps-target.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
@@ -282,4 +282,37 @@ test("resuming a build reuses only the same frozen run and exact per-build gear"
   assert.deepEqual(resume(),{run:"2",gear:null});
   put(list,{...published,build:"frost",best:{gear},talent_comparison:[]});
   assert.deepEqual(resume(),{run:"2",gear});
+});
+
+test("the frozen rollout audit supplies all 14 pairs even without ordinary or provisional rows",async t=>{
+  const {buildPrior}=await import("./dps-segment.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"legacy-findings-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const run="51906698361";
+  const archive=join(dir,"runs",run);
+  mkdirSync(archive,{recursive:true});
+  writeFileSync(join(dir,"run.json"),JSON.stringify({run_id:run}));
+  cpSync("search/testdata/findings-51906698361.json",join(archive,"audit.json"));
+  for (const [spec,build,count] of [["dps_warrior","fury",11],["hunter","beast-mastery",3]]) {
+    const prior=buildPrior({spec,build},dir);
+    assert.equal(prior.findings.length,count);
+    assert.equal(prior.gear,null);
+    assert.equal(prior.audit_run,run);
+    const entries=JSON.parse(readFileSync(join(archive,"audit.json"))).find(r=>r.spec===spec).entries;
+    for (const [i,f] of prior.findings.entries()) {
+      assert.equal(f.item.id,entries[i].item.id);
+      assert.equal(f.partner.id,entries[i].partner.id);
+      assert.deepEqual(Object.keys(f.groups),Object.keys(entries[i].intersection_cutoffs));
+    }
+    const key=prior.audit_digest;
+    writeFileSync(join(archive,"audit.json"),readFileSync(join(archive,"audit.json"),"utf8")+" ");
+    assert.notEqual(buildPrior({spec,build},dir).audit_digest,key);
+  }
+});
+
+test("the rollout budget records build dispositions and the audit's executed work",()=>{
+  const row={build:"fury",slot:"ItemSlotMainHand",item:{id:272452},origins:["51906698361"],admitted:true,shared_sample:true};
+  const reports=[{spec:"dps_warrior",entries:[row,{...row,item:{id:1728},admitted:false,shared_sample:false,unresolved:true}]}];
+  assert.deepEqual(findingCounts(reports,[{target_stage:"dps_warrior-audit / outstanding findings dps_warrior/fury",runner_seconds:2,sims_run:1}]),
+    {"dps_warrior/fury":{admitted:1,shared:1,resolved:1,outstanding:1,audit_executions:1,audit_runner_seconds:2}});
 });

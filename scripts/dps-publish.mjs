@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSyn
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
-import { durationTimes, verifyTargetCoverage } from "./dps-segment.mjs";
+import { durationTimes, frozenAudit, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
 
@@ -104,6 +104,35 @@ function winners(report,github,kind) {
   return {directory,checks};
 }
 
+export function findingCounts(audits,stages) {
+  const builds={}, findings=new Map();
+  for (const {spec,entries} of audits) for (const row of entries) {
+    if (!row.origins && !(row.item && row.miss)) continue;
+    const key=spec+"/"+row.build;
+    const counts=builds[key] ??= {admitted:0,shared:0,resolved:0,outstanding:0,audit_executions:0,audit_runner_seconds:0};
+    const piece=it=>it && [it.id,it.random_suffix_id ?? 0,it.enchant ?? 0];
+    const id=JSON.stringify([key,row.slot,piece(row.item),piece(row.partner)]);
+    const finding=findings.get(id) ?? {counts};
+    finding.admitted ||= row.admitted;
+    finding.shared ||= row.shared_sample;
+    finding.outstanding ||= row.unresolved || row.miss;
+    findings.set(id,finding);
+  }
+  for (const f of findings.values()) {
+    if (f.admitted) f.counts.admitted++;
+    if (f.shared) f.counts.shared++;
+    f.counts[f.outstanding ? "outstanding":"resolved"]++;
+  }
+  for (const row of stages ?? []) {
+    const id=row.target_stage.split(" / outstanding findings ")[1];
+    if (builds[id]) {
+      builds[id].audit_executions+=row.sims_run;
+      builds[id].audit_runner_seconds+=row.runner_seconds;
+    }
+  }
+  return builds;
+}
+
 export function saveAudits(directory,audits) {
   save(join(directory,"audit.json"),audits);
   const replay = audits.find(a=>a.weapon_replay)?.weapon_replay;
@@ -116,10 +145,14 @@ function preChangeCalibration(report, currentRun) {
   const builds=report.targets.map(t=>t.target).filter(id=>id.endsWith("-build")).sort();
   const archive=join(output,"runs");
   const candidates=readdirSync(archive,{withFileTypes:true}).filter(e=>e.isDirectory() && e.name!==currentRun &&
-    existsSync(join(archive,e.name,"run.json")) && !existsSync(join(archive,e.name,"alternatives-budget.json")))
+    existsSync(join(archive,e.name,"run.json")))
     .map(e=>json(join(archive,e.name,"run.json"))).filter(r=>r.status==="complete" && r.duration_runner_seconds)
     .sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
-  return candidates.find(r=>JSON.stringify(Object.keys(r.targets ?? {}).filter(id=>id.endsWith("-build")).sort())===JSON.stringify(builds));
+  return candidates.find(r=>{
+    if (JSON.stringify(Object.keys(r.targets ?? {}).filter(id=>id.endsWith("-build")).sort())!==JSON.stringify(builds)) return false;
+    const path=join(archive,r.run_id,"audit.json");
+    return !existsSync(path) || !json(path).some(report=>report.finding_policy);
+  });
 }
 
 export function publishBudget(report,calibration,saved,now=Date.now) {
@@ -229,6 +262,18 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
       if (floor.tps_min!==limits.tps_min || floor.tps_rule!==limits.tps_rule) throw Error("Carried tank "+spec+" requires a new DPS floor. Include it in the run.");
     }
   }
+  for (const spec of Object.keys(sourceRuns).filter(spec=>run.specs[spec].role==="dps")) {
+    const previous=frozenAudit(output,published,spec);
+    if (!previous) continue;
+    const entries=previous.report.entries.filter(r=>r.item && (r.miss || r.unresolved)).map(r=>{
+      const reason=r.skipped || "build carried over";
+      const groups=Object.fromEntries(Object.keys(r.intersection_cutoffs ?? {}).map(g=>[g,{status:"outstanding",reason}]));
+      for (const [g,d] of Object.entries(r.groups ?? {})) if (["outstanding","miss"].includes(d.status)) groups[g]={...d,status:"outstanding",reason:d.reason || reason};
+      return {build:r.build,slot:r.slot,item:r.item,partner:r.partner,origins:r.origins ?? [previous.run],objective:"dps",
+        run:run.run_id,pin:run.upstream_commit,groups,miss:false,unresolved:true,skipped:"build carried over"};
+    });
+    audits.push({spec,entries,finding_policy:1});
+  }
   saveAudits(join(output,"runs",run.run_id),audits);
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
@@ -250,6 +295,8 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
       }
     }
     report.alternatives_budget=publishBudget(report,calibration,saved);
+    report.alternatives_budget.policy="outstanding_alternatives_407";
+    report.alternatives_budget.findings=findingCounts(audits,report.stages);
     save(join(output,file),report.alternatives_budget);
   }
   const {fullBody,...pr} = resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,process.env.GITHUB_REPOSITORY,previous,audits);

@@ -21,19 +21,21 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
-	replay           bool
-	PolicyEvidence   func(any)
-	Identity         *SimIdentity
-	Directory, RunID string
-	Deadline         time.Time
-	MaxCall          time.Duration
-	OnBoundary       func(kind string, estimate time.Duration)
-	OnStage          func(string)
-	Observe          func(CallEvent)
-	Stage            string
-	BulkPerIteration time.Duration
-	perIteration     time.Duration
-	lastDuration     time.Duration
+	requireCurrentSamples   bool
+	LogicalRun, UpstreamPin string
+	replay                  bool
+	PolicyEvidence          func(any)
+	Identity                *SimIdentity
+	Directory, RunID        string
+	Deadline                time.Time
+	MaxCall                 time.Duration
+	OnBoundary              func(kind string, estimate time.Duration)
+	OnStage                 func(string)
+	Observe                 func(CallEvent)
+	Stage                   string
+	BulkPerIteration        time.Duration
+	perIteration            time.Duration
+	lastDuration            time.Duration
 }
 type CallEvent struct {
 	EstimatedSeconds float64 `json:"estimated_seconds"`
@@ -106,7 +108,31 @@ func ReplayCached(f func() error) error {
 	return f()
 }
 
+// SampleOrigin identifies the execution that produced a paired sample block.
+type SampleOrigin struct {
+	LogicalRun  string `json:"logical_run"`
+	UpstreamPin string `json:"upstream_pin"`
+	WorkflowRun string `json:"workflow_run"`
+}
+
+func (o SampleOrigin) Matches(run, pin string) bool {
+	return run != "" && pin != "" && o.LogicalRun == run && o.UpstreamPin == pin && o.WorkflowRun != ""
+}
+
+// RequireCurrentSamples scopes paired DPS requests to the logical publication.
+// Compatible requests elsewhere keep their ordinary cross-publication cache.
+func RequireCurrentSamples() func() {
+	s := currentSession.Load()
+	if s == nil {
+		return func() {}
+	}
+	previous := s.requireCurrentSamples
+	s.requireCurrentSamples = true
+	return func() { s.requireCurrentSamples = previous }
+}
+
 type entryHeader struct {
+	Origin                           SampleOrigin `json:",omitzero"`
 	Key, Checksum, Created, LastUsed string
 	Duration                         time.Duration
 	ExecutionID                      string `json:",omitempty"`
@@ -163,6 +189,10 @@ func decodeEntry(data []byte, key string, answer pb.Message) (entryHeader, []byt
 // The header is separate from the compressed protobuf so eviction can inspect it
 // without decoding answers, and hits can update last use without recompression.
 func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64) (R, error) {
+	return cachedCallWithOrigin(kind, req, blank, planned, call, iterations, nil)
+}
+
+func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64, origin *SampleOrigin) (R, error) {
 	s := currentSession.Load()
 	if s == nil {
 		return call(req), nil
@@ -184,9 +214,31 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 		}
 	}
 	data, err := os.ReadFile(path)
+	requireCurrent := origin != nil && s.requireCurrentSamples
+	if requireCurrent {
+		var header entryHeader
+		line, _, _ := bytes.Cut(data, []byte{'\n'})
+		validHeader := json.Unmarshal(line, &header) == nil && header.Origin.Matches(s.LogicalRun, s.UpstreamPin)
+		if (err == nil && !validHeader) || errors.Is(err, os.ErrNotExist) {
+			// An older compatible answer must remain available for ordinary search
+			// and replay. Continuations may have restored just the scoped answer.
+			scopedKey, keyErr := s.Identity.key(kind+"/publication/"+s.LogicalRun+"/"+s.UpstreamPin, req)
+			if keyErr != nil {
+				return blank, keyErr
+			}
+			scopedPath := filepath.Join(s.Directory, scopedKey+".sim")
+			scoped, readErr := os.ReadFile(scopedPath)
+			if err == nil || !errors.Is(readErr, os.ErrNotExist) {
+				key, path, data, err = scopedKey, scopedPath, scoped, readErr
+			}
+		}
+	}
 	if err == nil {
 		h, compressed, decodeErr := decodeEntry(data, key, blank)
-		if decodeErr == nil {
+		if decodeErr == nil && (!requireCurrent || h.Origin.Matches(s.LogicalRun, s.UpstreamPin)) {
+			if origin != nil {
+				*origin = h.Origin
+			}
 			if s.replay {
 				s.PolicyEvidence(map[string]any{"branch": "off", "request": key, "kind": kind, "sample_iterations": iterations(blank), "execution_seconds": h.Duration.Seconds(), "created_run": h.Created, "execution_id": h.ExecutionID})
 				s.lastDuration = h.Duration
@@ -202,12 +254,14 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 			observe(true, h.Created, h.ExecutionID, 0)
 			return blank, nil
 		}
-		if s.replay {
-			return blank, fmt.Errorf("unreadable policy-off sample block %s: %w", key, decodeErr)
-		}
-		log.Printf("warning: deleting corrupt %s entry %s: %v", kind, key, decodeErr)
-		if err := os.Remove(path); err != nil {
-			return blank, err
+		if decodeErr != nil {
+			if s.replay {
+				return blank, fmt.Errorf("unreadable policy-off sample block %s: %w", key, decodeErr)
+			}
+			log.Printf("warning: deleting corrupt %s entry %s: %v", kind, key, decodeErr)
+			if err := os.Remove(path); err != nil {
+				return blank, err
+			}
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return blank, err
@@ -250,7 +304,12 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 	}
 	sum := sha256.Sum256(buf.Bytes())
 	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
-	err = storeEntry(path, entryHeader{key, hex.EncodeToString(sum[:]), s.RunID, s.RunID, s.lastDuration, executionID}, buf.Bytes())
+	header := entryHeader{Key: key, Checksum: hex.EncodeToString(sum[:]), Created: s.RunID, LastUsed: s.RunID, Duration: s.lastDuration, ExecutionID: executionID}
+	header.Origin = SampleOrigin{LogicalRun: s.LogicalRun, UpstreamPin: s.UpstreamPin, WorkflowRun: s.RunID}
+	if origin != nil {
+		*origin = header.Origin
+	}
+	err = storeEntry(path, header, buf.Bytes())
 	if err == nil {
 		observe(false, s.RunID, executionID, iterations(result))
 	}
