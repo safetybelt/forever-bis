@@ -520,6 +520,30 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		}
 		journal(map[string]any{"pass": len(e.passCounts), "slot": slot.String(), "admitted": admitted, "reference": winner.equipment(), "pair": e.bestPair.equipment()})
 	}
+	// A finding is entitled to a current measurement even outside the bulk window.
+	for _, row := range e.history[slot.String()] {
+		if !e.finalPolicy || row.Origin != "finding" {
+			continue
+		}
+		g := exactSetup(winner, slot, row.Item, row.Partner)
+		if e.unavailable(g) != "" || g == winner {
+			continue
+		}
+		if e.sampled != nil {
+			// An identical item may already have populated the search cache by folding.
+			// The audit needs samples for this exact request.
+			if _, exact := e.sampled[g]; !exact {
+				delete(e.measured, g)
+			}
+		}
+		if _, err := e.measure(g); err != nil {
+			return nil, err
+		}
+		key := g[slot].ItemKey
+		if !slices.Contains(candidates[key], g) {
+			candidates[key] = append(candidates[key], g)
+		}
+	}
 	for _, item := range items {
 		if e.policy != nil && item.Key() == winner[slot].ItemKey && len(history[item.Key()]) == 0 {
 			continue
@@ -552,7 +576,11 @@ func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promoti
 		// The retained pair always gets a row. Measure its enchant variants
 		// against the retained setup, even if another item wins every group.
 		if e.policy == nil || base != winner && base[slot].ItemKey == item.Key() {
-			candidates[item.Key()] = eq.distinct(variants)
+			for _, g := range eq.distinct(variants) {
+				if !slices.Contains(candidates[item.Key()], g) {
+					candidates[item.Key()] = append(candidates[item.Key()], g)
+				}
+			}
 		}
 		if e.policy == nil {
 			continue
@@ -756,7 +784,20 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 // Read the objective and its paired samples without retaining a full set.
 // Empty weapon slots can legitimately deal zero DPS.
 func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
-	if m, ok := e.measured[g]; ok {
+	if e.auditCache != nil {
+		if m, ok := e.auditCache[g]; ok {
+			return m, nil
+		}
+		key, err := e.auditRequest(g)
+		if err != nil {
+			return Metrics{}, err
+		}
+		if sample, ok := e.auditSamples[key]; ok && sample.valid(e.cfg) {
+			m := Metrics{scenario: e.id, iterations: sample.Values, DPS: sample.DPS}
+			e.auditCache[g] = m
+			return m, nil
+		}
+	} else if m, ok := e.measured[g]; ok {
 		return m.metrics, nil
 	}
 	pair, ok := e.pair(g)
@@ -778,7 +819,14 @@ func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 			e.weaponFinals[g] = weaponFinal{measurement: measurement{pair: pair, metrics: Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS, TPS: m.TPS, SecondsOOM: m.SecondsOOM, MetPrecision: m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100}}}
 		}
 	}
-	return Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}, nil
+	result := Metrics{scenario: e.id, iterations: m.Iterations, DPS: m.DPS}
+	if e.auditCache != nil {
+		e.auditCache[g] = result
+	}
+	if e.sampled != nil {
+		e.sampled[g] = result
+	}
+	return result, nil
 }
 
 type floorKey struct {

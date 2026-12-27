@@ -19,7 +19,12 @@ type buildRun struct {
 	best           loadout
 	report         BuildSearch
 	breaking       map[string]contender
-	policyOff      *BuildSearch
+	policyOff      *replayedBuild
+}
+
+type replayedBuild struct {
+	BuildSearch
+	BestPair *adapter.EquipmentSpec `json:"best_pair"`
 }
 
 type buildSearchMode int
@@ -65,8 +70,20 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	run.finalPolicy = race == s.DefaultRace && mode != challengerGearSearch && (s.Policy != nil || s.OpeningPolicy != nil)
+	var ordinaryHistory map[string][]priorAlternative
 	if input != nil {
-		run.history = input.Alternatives
+		ordinaryHistory = input.Alternatives
+		run.history = maps.Clone(input.Alternatives)
+		findings := outstanding(input.Findings, b.ID, input.AuditRun)
+		if len(findings) > 0 {
+			if run.history == nil {
+				run.history = map[string][]priorAlternative{}
+			}
+			run.sampled = map[loadout]Metrics{}
+			for _, f := range findings {
+				run.history[f.Slot] = append(slices.Clone(run.history[f.Slot]), priorAlternative{Item: *f.Item, Partner: f.Partner, Origin: "finding"})
+			}
+		}
 	}
 	if s.Policy == nil {
 		input = nil
@@ -139,16 +156,25 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		run.journal = journal
 		saved := run.engine
 		saved.journal = func(v any) { journal(map[string]any{"branch": "off", "decision": v}) }
-		saved.finalPolicy = false
-		saved.history = nil
+		saved.history = ordinaryHistory
+		saved.sampled = nil
 		saved.measured = maps.Clone(run.measured)
 		saved.weaponFinals = nil
 		saved.floors = maps.Clone(run.floors)
 		off = &saved
-		journal(map[string]any{"ordinary_candidates": snapshotBuild(s, run).Candidates, "weights": run.weights, "spec": s.Spec, "build": b.ID, "mode": mode, "start": finalists[0].gear.equipment(), "settings": run.base, "ranking": rc, "prior": input, "policy_version": 1, "selection": s.Alternatives, "search": s.Policy, "pin": run.upstreamPin})
+		journal(map[string]any{"ordinary_candidates": snapshotBuild(s, run).Candidates, "weights": run.weights, "spec": s.Spec, "build": b.ID, "mode": mode, "start": finalists[0].gear.equipment(), "settings": run.base, "ranking": rc, "prior": input, "policy_version": 2, "selection": s.Alternatives, "search": s.Policy, "pin": run.upstreamPin})
 	}
 	g, swaps, err := run.refineBuildTarget(mode, finalists)
 	run.refineFinalists = nil
+	if err != nil {
+		return nil, err
+	}
+	if !run.meetsPrior(run.measured[g].metrics) {
+		return nil, fmt.Errorf("%s: final winner loses to eligible published prior", run.id)
+	}
+	run.best = g
+	run.breaking = run.bestBreakingSwaps(g, swaps)
+	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +189,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 			}
 			ordinary, replayErr := off.report(b.ID, old, finalists, swaps, true)
 			if replayErr == nil {
-				run.policyOff = &ordinary
+				run.policyOff = &replayedBuild{ordinary, off.bestPair.equipment()}
 			}
 			return replayErr
 		})
@@ -176,13 +202,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		}
 		journal(outcome)
 	}
-	if !run.meetsPrior(run.measured[g].metrics) {
-		return nil, fmt.Errorf("%s: final winner loses to eligible published prior", run.id)
-	}
-	run.best = g
-	run.breaking = run.bestBreakingSwaps(g, swaps)
-	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
-	if err == nil && capture {
+	if capture {
 		run.report.WeaponPartners = run.captureWeapons(g, run.upstreamPin, s.FightProfileVersion)
 	}
 	return run, err

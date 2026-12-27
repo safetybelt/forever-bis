@@ -24,7 +24,6 @@ func (e *engine) admitAlternatives(winner loadout, slot adapter.ItemSlot) ([]*po
 			}
 			continue
 		}
-		admitted[p.ItemKey] = true
 		g := winner
 		g[slot] = p
 		if slot == adapter.MainHand || slot == adapter.OffHand {
@@ -33,6 +32,9 @@ func (e *engine) admitAlternatives(winner loadout, slot adapter.ItemSlot) ([]*po
 		reason := e.unavailable(g)
 		if e.journal != nil {
 			e.journal(map[string]any{"slot": slot.String(), "origin": row.Origin, "setup": gearDelta(winner, g), "reject": reason})
+		}
+		if row.Origin != "finding" || reason == "" {
+			admitted[p.ItemKey] = true
 		}
 		if reason == "" && !slices.Contains(history[p.ItemKey], g) {
 			history[p.ItemKey] = append(history[p.ItemKey], g)

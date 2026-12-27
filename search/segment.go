@@ -81,7 +81,7 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 			journalErr = enc.Encode(value)
 		}
 	}
-	if scenario.Role == config.DPS && os.Getenv("PUBLISH") == "true" && task.Kind == "build" {
+	if scenario.Role == config.DPS && os.Getenv("PUBLISH") == "true" && (task.Kind == "build" || task.Kind == "audit") {
 		session.PolicyEvidence = func(v any) {
 			record(map[string]any{"policy": v, "target": task, "timestamp_ms": time.Now().UnixMilli()})
 		}

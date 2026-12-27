@@ -46,6 +46,8 @@ type Target struct {
 // A later job needs the exact retained suffixes and weights of the last
 // pruning round. Re-pruning at the winner could select a different pool.
 type targetSnapshot struct {
+	AuditRun           string                              `json:"audit_run,omitempty"`
+	AuditSamples       map[string]auditSample              `json:"audit_samples,omitempty"`
 	Prior              *PriorComparison                    `json:"prior_comparison,omitempty"`
 	BestPair           *adapter.EquipmentSpec              `json:"best_pair,omitempty"`
 	AlternativesPasses []AlternativesPassCounts            `json:"alternatives_passes,omitempty"`
@@ -221,7 +223,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if err != nil {
 		return err
 	}
-	fingerprint = fmt.Sprintf("alternatives-v1/%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
+	fingerprint = fmt.Sprintf("alternatives-v2/%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "build" {
 		var prior *priorInput
 		if s.Policy != nil || s.OpeningPolicy != nil {
@@ -321,6 +323,14 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	}
 	snap := snapshotBuild(s, run)
 	snap.SearchFingerprint = fingerprint
+	if task.Kind == "build" && len(run.sampled) > 0 {
+		snap.AuditRun = os.Getenv("LOGICAL")
+		run.profile = s.FightProfileVersion
+		snap.AuditSamples, err = run.samplesForAudit()
+		if err != nil {
+			return err
+		}
+	}
 	if task.Kind == "build" || gap == nil {
 		_, pair, reason := all.presetEligibility(b)
 		check := Check{Name: "beat the preset", Subject: b.ID, Passed: true, Skipped: reason}

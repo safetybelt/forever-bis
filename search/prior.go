@@ -13,6 +13,9 @@ import (
 
 // priorInput identifies the exact canonical gear for a build at a frozen publication.
 type priorInput struct {
+	AuditRun          string                        `json:"audit_run,omitempty"`
+	Findings          []auditEntry                  `json:"findings,omitempty"`
+	AuditDigest       string                        `json:"audit_digest,omitempty"`
 	ListDigest        string                        `json:"list_digest,omitempty"`
 	ProvisionalDigest string                        `json:"provisional_digest,omitempty"`
 	Run               string                        `json:"run"`
@@ -103,10 +106,8 @@ func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, e
 		} `json:"talent_comparison"`
 	}
 	err := readTarget(filepath.Join(dir, "specs", s.Spec), "dps.json", &published)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
+	missingList := errors.Is(err, os.ErrNotExist)
+	if err != nil && !missingList {
 		return nil, err
 	}
 	var run struct {
@@ -114,15 +115,27 @@ func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, e
 		SourceRuns map[string]string `json:"source_runs"`
 	}
 	if err := readTarget(dir, "run.json", &run); err != nil {
+		if missingList && errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
 		return nil, err
 	}
+	latest := run.ID
 	if source := run.SourceRuns[s.Spec]; source != "" {
 		run.ID = source
 	}
-	if run.ID == "" || published.Spec != s.Spec {
+	if run.ID == "" || (!missingList && published.Spec != s.Spec) {
 		return nil, fmt.Errorf("invalid published baseline for %s", s.Spec)
 	}
 	sidecar, err := readProvisional(filepath.Join(dir, "runs", run.ID))
+	if err != nil {
+		return nil, err
+	}
+	archive, err := readAudit(filepath.Join(dir, "runs", latest), s.Spec)
+	if err == nil && archive == nil && latest != run.ID {
+		latest = run.ID
+		archive, err = readAudit(filepath.Join(dir, "runs", latest), s.Spec)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -134,13 +147,14 @@ func publicationPriors(dir string, s config.Scenario) (map[string]*priorInput, e
 	priors := make(map[string]*priorInput)
 	for _, b := range s.Builds {
 		set, ok := sets[b.ID]
-		if !ok {
+		findings := outstanding(archive, b.ID, latest)
+		if !ok && len(findings) == 0 {
 			continue
 		}
-		if len(set.Best.Gear) == 0 {
+		if ok && len(set.Best.Gear) == 0 {
 			return nil, fmt.Errorf("missing published gear for %s/%s", s.Spec, b.ID)
 		}
-		priors[b.ID] = &priorInput{Run: run.ID, Gear: set.Best.Gear, Alternatives: map[string][]priorAlternative{}}
+		priors[b.ID] = &priorInput{Findings: findings, AuditRun: latest, Run: run.ID, Gear: set.Best.Gear, Alternatives: map[string][]priorAlternative{}}
 		for name, rows := range set.Alternatives {
 			for _, r := range rows {
 				partner := historicalPartner(name, r, set.Best.Gear)
