@@ -29,7 +29,7 @@
   },
   "race_to_faction": {
     "path": "ui/sim/proto/utils.ts",
-    "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "commit": "0f941a8969037dde3c94f05cefc078c1a060e510",
     "value": {
       "RaceDwarf": "Alliance",
       "RaceGnome": "Alliance",
@@ -46,7 +46,7 @@
   },
   "spec_icons": {
     "path": "ui/sim/player/specs/",
-    "commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "commit": "0f941a8969037dde3c94f05cefc078c1a060e510",
     "value": {
       "balance_druid": "spell_nature_starfall",
       "feral_cat_druid": "ability_druid_catform",
