@@ -371,6 +371,20 @@ function setupGear() {
     const changes = new Map(
       Array.from(row.querySelectorAll("[data-changed]"), (el) => [el.dataset.changed, el]),
     );
+    if (
+      weaponPanel &&
+      entry.challenger &&
+      (changes.has("ItemSlotMainHand") || changes.has("ItemSlotOffHand"))
+    ) {
+      const results = weaponPanel.querySelector("[data-weapon-results]");
+      const note = weaponPanel.querySelector("[data-weapon-challenger]");
+      results.hidden = true;
+      note.hidden = false;
+      undo.push(() => {
+        results.hidden = false;
+        note.hidden = true;
+      });
+    }
     for (const equipped of gear.querySelectorAll("[data-slot]")) {
       const slot = equipped.dataset.slot;
       const panel = document.getElementById("alt-" + slot);
@@ -477,7 +491,7 @@ function setupGear() {
         target.closest("details").open = true;
         target.scrollIntoView();
       }
-      if (target?.matches("#measured-weapons")) target.scrollIntoView();
+      if (target?.matches('#measured-weapons, section[id^="audit-"]')) target.scrollIntoView();
       if (target?.matches(".slot-panel, #warnings")) {
         target.setAttribute("open", "");
         target.scrollIntoView();
@@ -520,7 +534,7 @@ function setupGear() {
     });
   document.addEventListener("click", (event) => {
     const anchor = event.target.closest(
-      'a[href^="#alt-"], a[href="#warnings"], a[href="#measured-weapons"]',
+      'a[href^="#alt-"], a[href^="#audit-"], a[href="#warnings"], a[href="#measured-weapons"]',
     );
     if (
       !anchor ||

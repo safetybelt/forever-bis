@@ -1728,3 +1728,75 @@ test("A present empty export keeps the reference and both empty states", () => {
   document.querySelector("[data-none]").click();
   assert.equal(empty.textContent, "Pick at least one source");
 });
+
+test("Weapon ranking retains its searched race and suppresses changed challenger hands", () => {
+  for (const changed of [null, "ItemSlotMainHand", "ItemSlotOffHand"]) {
+    const result = archivedMage("51734524060");
+    if (changed) {
+      const hand = result.other_race_bis.best.gear.find((item) => item.slot === changed);
+      hand.id += 1;
+    }
+    const { document, pick } = browser(result);
+    const panel = document.querySelector("#weapon-alternatives");
+    panel.open = true;
+    pick("race", "undead");
+    assert.equal(document.querySelector("#race-name").textContent, "Undead");
+    assert.match(panel.querySelector("summary").textContent, /Measured on Human/);
+    assert.match(panel.querySelector("summary").textContent, /Unrestricted BiS/);
+    const ranking = panel.querySelector("[data-combination]");
+    const drillDown = panel.querySelector("[data-hand-panel]");
+    assert.equal(Boolean(ranking.parentElement.closest("[hidden]")), Boolean(changed));
+    assert.equal(Boolean(drillDown.closest("[hidden]")), Boolean(changed));
+    if (changed) assert.match(displayedText(panel), /Alternatives were measured for the Human BiS/);
+    pick("race", "human");
+    assert.equal(ranking.parentElement.closest("[hidden]"), null);
+    assert.equal(drillDown.closest("[hidden]"), null);
+    assert.ok(weaponRows(document).length);
+  }
+});
+
+test("Audited hand and original row links keep the selected faction and sources", () => {
+  const { result } = measuredFixture();
+  const slot = "ItemSlotMainHand";
+  const item = result.best.gear.find((i) => i.slot === slot);
+  const entry = {
+    item,
+    hands: [item],
+    index: 109,
+    sides: ["Alliance"],
+    race: result.race,
+    professions: [],
+    metric: { Mean: 1000, Error95: 1, Samples: 100 },
+  };
+  result.audit_panels = {
+    [slot]: [entry, { ...entry, item: { ...item, sources: [{ category: "raid" }] }, index: 110 }],
+  };
+  const { document, window, pick, location } = browser(result);
+  pick("faction", "Alliance");
+  pick("source", "dungeon");
+  const filters = location.hash;
+  const panel = document.querySelector("#weapon-alternatives");
+  panel.open = true;
+  const lookup = panel.querySelector("[data-audit-lookup]");
+  lookup.closest("details").open = true;
+  lookup.options[1].selected = true;
+  lookup.dispatchEvent(new window.Event("change"));
+  for (const [label, id] of [
+    ["Audited main hand setups", "audit-ItemSlotMainHand"],
+    ["Original audit row", "audit-109"],
+  ]) {
+    const anchor = [...panel.querySelectorAll("a")].find((a) => a.textContent === label);
+    assert.equal(anchor.closest("[hidden]"), null);
+    const target = document.getElementById(id);
+    let scrolled = false;
+    target.scrollIntoView = () => {
+      scrolled = true;
+    };
+    anchor.click();
+    assert.equal(location.hash, filters + "&slot=" + id);
+    assert.equal(target.closest("details").open, true);
+    assert.equal(scrolled, true);
+    assert.equal(document.getElementById("audit-109").hidden, false);
+    assert.equal(document.getElementById("audit-110").hidden, true);
+  }
+});

@@ -91,7 +91,7 @@ export function measuredWeapons(
           (h.random_suffix_id ? " · suffix " + h.random_suffix_id : "") +
           (h.enchant ? " · enchant #" + h.enchant : " · no enchant");
         records.push(
-          `<tr hidden data-audited data-focal="${k}" data-audit-sides="Any ${entry.sides.join(" ")}" ${source}><td>${label(focal)}</td><td>${other ? label(other) : "Empty off hand"}</td><td>${entry.metric.Mean.toFixed(2)} ± ${entry.metric.Error95.toFixed(2)}</td><td>${entry.metric.Samples}</td><td><a href="#slot=audit-${entry.index}">Original audit row</a></td></tr>`,
+          `<tr hidden data-audited data-focal="${k}" data-audit-sides="Any ${entry.sides.join(" ")}" ${source}><td>${label(focal)}</td><td>${other ? label(other) : "Empty off hand"}</td><td>${entry.metric.Mean.toFixed(2)} ± ${entry.metric.Error95.toFixed(2)}</td><td>${entry.metric.Samples}</td><td><a href="#audit-${entry.index}">Original audit row</a></td></tr>`,
         );
       }
     }
@@ -278,5 +278,5 @@ function weaponPanel(result, candidates, drillDown, limits, sourceCategories) {
     });
     return `<tr data-combination="${escapeHtml(c.combination)}" data-mean="${c.mean}"${visible ? "" : " hidden"}><td>${hands.join("")}</td><td>${number(c.mean)}</td><td>${c.loss.toFixed(2)}${c.absolute ? " DPS" : "%"}</td></tr>`;
   });
-  return `<details id="weapon-alternatives"><summary><strong>Weapon alternatives</strong><small>Unrestricted BiS · ${reference}</small></summary>${table(["Weapon, enchant and acquisition", "Mean DPS", "Paired loss vs unrestricted BiS"], body)}<p data-weapon-empty${initial.size ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${drillDown && `<details><summary>Best among measured partners by hand</summary>${drillDown}</details>`}</details>`;
+  return `<details id="weapon-alternatives"><summary><strong>Weapon alternatives</strong><small>Unrestricted BiS · ${reference}</small><small>Measured on ${escapeHtml(words(result.race))}</small></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results>${table(["Weapon, enchant and acquisition", "Mean DPS", "Paired loss vs unrestricted BiS"], body)}<p data-weapon-empty${initial.size ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${drillDown && `<details><summary>Best among measured partners by hand</summary>${drillDown}</details>`}</div></details>`;
 }
