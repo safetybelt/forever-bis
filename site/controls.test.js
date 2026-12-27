@@ -1522,3 +1522,209 @@ test("Alliance sees the ranked Sageblade with its measured Grimoire and link", (
   assert.match(visibleRows[0].textContent, /Grimoire enchant/);
   assert.ok(Array.from(visibleRows[0].querySelectorAll("a")).some((a) => a.href === archivedLink));
 });
+
+const archivedMage = (run) => JSON.parse(read(`../results/runs/${run}/specs/mage/dps.json`));
+const weaponRows = (document) =>
+  [...document.querySelectorAll("[data-combination]")].filter((row) => !row.hidden);
+
+test("Run #396 Mage pages rank all obtainable combinations against unrestricted BiS", () => {
+  const published = archivedMage("51734524060");
+  for (const [id, withoutRaidPvp, dungeon] of [
+    ["fire", 84, 7],
+    ["arcane", 71, 1],
+    ["frost", 17, 7],
+    ["arcane-fire", 7, 1],
+  ]) {
+    const build = published.talent_comparison.find((b) => b.id === id);
+    const view =
+      id === published.build
+        ? published
+        : {
+            ...build,
+            spec: "mage",
+            race: published.race,
+            build: id,
+            talent_comparison: published.talent_comparison,
+          };
+    const { document, pick, location } = browser(view, "", published);
+    const panel = document.getElementById("weapon-alternatives");
+    const reference = panel.querySelector("summary").textContent;
+    assert.equal(panel.closest("tr").previousElementSibling.dataset.slot, "ItemSlotOffHand");
+    assert.equal(document.querySelector("#alt-ItemSlotMainHand"), null);
+    pick("faction", "Alliance");
+    if (id === "arcane-fire") {
+      assert.match(
+        reference,
+        /Unrestricted BiS.*Premier High Warlord's Spellblade.*Revelation.*Ancient Cornerstone Grimoire.*Superior Intellect/,
+      );
+      const equipped = displayedText(document.querySelector('[data-slot="ItemSlotMainHand"] td'));
+      assert.doesNotMatch(equipped, /Premier High Warlord/);
+      assert.match(equipped, /Premier Grand Marshal's Mageblade/);
+      assert.equal(panel.querySelector("summary").textContent, reference);
+    }
+    panel.open = true;
+    assert.equal(panel.querySelector("summary").textContent, reference);
+    for (const category of ["raid", "pvp"])
+      document.querySelector(`[data-source="${category}"]`).click();
+    assert.equal(Number(panel.dataset.qualifying), withoutRaidPvp, id);
+    assert.equal(weaponRows(document).length, 5);
+    pick("source", "dungeon");
+    assert.equal(Number(panel.dataset.qualifying), dungeon, id);
+    assert.equal(weaponRows(document).length, Math.min(dungeon, 3));
+    assert.match(location.hash, /faction=alliance&hide=/);
+    const drillDown = panel.querySelector("[data-hand-panel]");
+    drillDown.querySelector("[data-select-setup]").click();
+    assert.match(drillDown.querySelector("output").textContent, /Selected setup/);
+    if (id === "arcane-fire") {
+      assert.match(displayedText(weaponRows(document)[0]), /Headmaster's Charge/);
+      const restored = browser(view, location.hash, published);
+      assert.deepEqual(
+        weaponRows(restored.document).map(displayedText),
+        weaponRows(document).map(displayedText),
+      );
+    }
+  }
+});
+
+test("Legacy Mage keeps both ordinary weapon panels", () => {
+  const result = archivedMage("50437318232");
+  assert.equal(result.weapon_partners, undefined);
+  assert.equal(result.alternatives.ItemSlotMainHand.length, 19);
+  assert.equal(result.alternatives.ItemSlotOffHand.length, 17);
+  const { document, panel, pick, visible } = browser(result);
+  assert.equal(document.querySelector("#weapon-alternatives"), null);
+  pick("source", "dungeon");
+  for (const slot of ["MainHand", "OffHand"]) {
+    assert.ok(panel(slot));
+    assert.ok(visible(slot).length <= 5);
+  }
+});
+
+function measuredFixture() {
+  const { result, staff } = weaponFixture();
+  const dungeon = { category: "dungeon", npc: "Dungeon keeper" };
+  for (const item of [
+    ...result.best.gear,
+    ...Object.values(result.alternatives)
+      .flat()
+      .flatMap((r) => [r.item, r.paired_with])
+      .filter(Boolean),
+  ]) {
+    for (const member of [item, ...(item.identical ?? [])]) member.sources = [dungeon];
+  }
+  delete result.other_race_bis;
+  delete result.long_cooldown_alternatives;
+  const capture = {
+    version: 1,
+    mode: "capture",
+    scenario: result.spec + "/" + result.build,
+    objective: "dps",
+    contexts: { fixed: {} },
+    reference: "bis",
+    records: {},
+    main_hands: {},
+    off_hands: {},
+  };
+  result.weapon_partners = capture;
+  function add(id, mean, mh, oh, enchant = 0, suffix = 0) {
+    const hand = (input) =>
+      input
+        ? { id: input[0], sources: input[1] || [dungeon], suffix: 0, enchant: 0 }
+        : { id: 0, suffix: 0, enchant: 0 };
+    const main = { ...hand(mh), suffix, enchant },
+      off = hand(oh);
+    capture.records[id] = {
+      main_hand: main,
+      off_hand: off,
+      style: oh ? "pair" : "two_hand",
+      context: "fixed",
+      metrics: { dps: { Mean: mean, Samples: 100 } },
+      comparison: {
+        candidate_mean: mean,
+        reference_mean: 130,
+        delta: -1.23,
+        error95: 0.1,
+        paired_samples: 100,
+      },
+    };
+    for (const [index, item] of [
+      [capture.main_hands, main],
+      [capture.off_hands, off],
+    ]) {
+      if (!item.id) continue;
+      const key = `${item.id}/${item.suffix}`;
+      index[key] ??= [];
+      index[key].push(id);
+    }
+  }
+  add("bis", 130, [staff.id]);
+  add("bis-enchant", 129, [staff.id], null, 5);
+  for (let i = 1; i <= 4; i++) add("staff" + i, 100 + i, [i]);
+  return { result, add, dungeon };
+}
+
+test("One available chip caps Default and All at the same three complete setups", () => {
+  const { result } = measuredFixture();
+  const { document } = browser(result);
+  assert.equal(document.querySelectorAll("[data-source]").length, 1);
+  const ids = () => weaponRows(document).map((r) => r.dataset.combination);
+  const expected = ["4/0+0/0", "3/0+0/0", "2/0+0/0"];
+  assert.deepEqual(ids(), expected);
+  document.querySelector("[data-none]").click();
+  assert.equal(
+    document.querySelector("[data-weapon-empty]").textContent,
+    "Pick at least one source",
+  );
+  assert.deepEqual(ids(), []);
+  document.querySelector("[data-all]").click();
+  assert.deepEqual(ids(), expected);
+});
+
+test("Both routes must work for one faction before choosing partners and enchant variants", () => {
+  const { result, add, dungeon } = measuredFixture();
+  const raid = { category: "raid", side: "Alliance", npc: "Raid keeper" };
+  const vendor = { category: "vendor", side: "Horde", npc: "Battleground supplier" };
+  add("mixed", 125, [10, [dungeon]], [11, [raid]], 7);
+  add("variant", 124, [10, [dungeon]], [11, [dungeon]], 8);
+  add("other", 120, [10], [12]);
+  add("raid-only-partner", 121, [10], [14, [raid]]);
+  add("restricted", 126, [15], [16, [raid]]);
+  result.weapon_partners.records.restricted.main_hand.restrictions = [
+    { kind: "faction", faction: "Horde" },
+  ];
+  add("opposed", 127, [11, [raid]], [13, [vendor]]);
+  add("reverse", 119, [12], [10]);
+  add("suffix", 118, [10], [12], 0, 9);
+  const { document, pick } = browser(result);
+  const visible = () => weaponRows(document).map(displayedText);
+  assert.doesNotMatch(visible().join(" "), /Battleground supplier/);
+  pick("faction", "Alliance");
+  const mixed = weaponRows(document)[0];
+  assert.match(displayedText(mixed), /Effect #7.*Dungeon keeper.*Raid keeper.*Alliance.*1.23%/);
+  assert.equal(weaponRows(document).length, 5);
+  pick("source", "dungeon");
+  assert.match(visible()[0], /Effect #8/);
+  assert.deepEqual(
+    weaponRows(document).map((r) => r.dataset.combination),
+    ["10/0+11/0", "10/0+12/0", "12/0+10/0"],
+  );
+  pick("source", "vendor");
+  assert.deepEqual(visible(), []);
+  assert.equal(
+    document.querySelector("[data-weapon-empty]").textContent,
+    "No qualifying measured weapon alternatives were published for this selection.",
+  );
+});
+
+test("A present empty export keeps the reference and both empty states", () => {
+  const { result } = measuredFixture();
+  result.weapon_partners.records = {};
+  const { document } = browser(result);
+  const panel = document.querySelector("#weapon-alternatives");
+  assert.match(panel.querySelector("summary").textContent, /Unrestricted BiS/);
+  const empty = panel.querySelector("[data-weapon-empty]");
+  assert.equal(empty.hidden, false);
+  assert.match(empty.textContent, /No qualifying measured weapon alternatives/);
+  document.querySelector("[data-none]").click();
+  assert.equal(empty.textContent, "Pick at least one source");
+});
