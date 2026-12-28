@@ -970,3 +970,37 @@ tr[aria-current="page"] {
   padding: 0.35rem;
   text-align: left;
 }
+
+#weapon-alternatives {
+  margin: 0;
+  background: var(--ground);
+}
+#weapon-alternatives [data-hand] small {
+  padding-left: calc(28px + 0.55rem);
+}
+#weapon-alternatives [data-weapon-list] tr > :first-child {
+  width: 67%;
+}
+#weapon-alternatives td {
+  padding: 0.65rem 0.35rem;
+}
+#weapon-alternatives td details {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 0.85rem;
+}
+#weapon-alternatives .weapon-change {
+  font-variant-numeric: tabular-nums;
+}
+#weapon-alternatives .weapon-change.loss {
+  color: var(--loss);
+}
+#weapon-alternatives .hand-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+#weapon-alternatives .weapon-identical [data-hands] {
+  margin-top: 0.5rem;
+}

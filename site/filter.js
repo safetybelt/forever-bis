@@ -473,7 +473,9 @@ function setupGear() {
     filter(differences[option?.value]?.challenger);
     const slot = state.get("slot");
     if (followSlot || slot !== currentSlot) {
-      const handLink = ["alt-ItemSlotMainHand", "alt-ItemSlotOffHand"].includes(slot);
+      const handLink = ["alt-ItemSlotMainHand", "alt-ItemSlotOffHand", "measured-weapons"].includes(
+        slot,
+      );
       const target = document.getElementById(slot) ?? (handLink ? weaponPanel : null);
       if (target === weaponPanel && weaponPanel) {
         weaponPanel.open = true;
@@ -671,46 +673,38 @@ function setupMeasuredWeapons() {
 
 function setupWeaponAlternatives(panel, limits) {
   if (!panel) return () => {};
-  const records = Array.from(panel.querySelectorAll("[data-combination]"), (row) => ({
-    row,
-    hands: Array.from(row.querySelectorAll("[data-hand]"), (hand) =>
-      Array.from(hand.querySelectorAll("[data-route]"), (element) => ({
-        element,
-        category: element.dataset.route,
-        sides: element.dataset.sides.split(" "),
-      })),
-    ),
-  }));
+  const records = JSON.parse(panel.querySelector("script").textContent);
+  const rows = panel.querySelectorAll("[data-combination]");
   const empty = panel.querySelector("[data-weapon-empty]");
+  const list = panel.querySelector("[data-weapon-list]");
   const noMatches = empty.textContent;
-  return (side, includesSource, chipCount) => {
-    const best = new Map();
-    const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
-    for (const { row, hands } of records) {
-      row.hidden = true;
-      if (!chipCount) continue;
-      for (const faction of side === "Any" ? ["Alliance", "Horde"] : [side]) {
-        const selected = hands.map((routes) =>
-          routes.find((route) => route.sides.includes(faction) && includesSource(route.category)),
-        );
-        if (!selected.every(Boolean)) continue;
-        const mean = Number(row.dataset.mean);
-        const incumbent = best.get(row.dataset.combination);
-        if (!incumbent || mean > incumbent.mean) {
-          best.set(row.dataset.combination, { row, hands, selected, mean });
-        }
-        break;
-      }
-    }
-    const ranked = [...best.values()].sort((a, b) => b.mean - a.mean);
-    for (const { row, hands, selected } of ranked.slice(0, limit)) {
-      row.hidden = false;
-      hands.forEach((routes, i) => {
-        for (const route of routes) route.element.hidden = route !== selected[i];
+  function showRoutes({ record, routes }) {
+    const hands = rows[record.rank].querySelector("[data-hands]");
+    hands.querySelectorAll("[data-hand]").forEach((hand, i) => {
+      hand.querySelectorAll("[data-route]").forEach((route, j) => {
+        route.hidden = routes[i] !== j;
       });
+    });
+    return hands;
+  }
+  return (side, includesSource, chipCount) => {
+    const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
+    const { groups, qualifying } = selectWeaponSetups(records, side, includesSource, limit);
+    for (const row of rows) row.hidden = true;
+    for (const { rep, others } of groups) {
+      const row = rows[rep.record.rank];
+      showRoutes(rep);
+      row.hidden = false;
+      const identical = row.querySelector("[data-identical]");
+      identical.hidden = !others.length;
+      identical.querySelector("summary").textContent = `+${others.length} identical`;
+      identical
+        .querySelector("div")
+        .replaceChildren(...others.map((member) => showRoutes(member).cloneNode(true)));
     }
-    empty.hidden = best.size > 0;
+    empty.hidden = Boolean(groups.length);
+    list.hidden = !groups.length;
     empty.textContent = chipCount ? noMatches : "Pick at least one source";
-    panel.dataset.qualifying = best.size;
+    panel.dataset.qualifying = qualifying;
   };
 }

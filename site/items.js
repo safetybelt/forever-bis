@@ -16,7 +16,7 @@ export function wowhead(kind, id, label) {
   return id ? link(`https://www.wowhead.com/forever/${kind}=${id}`, label) : escapeHtml(label);
 }
 
-export function source(s, tagged = false) {
+export function source(s, tagged = false, fullRoute = false) {
   const place = (kind, id, name) =>
     (id || name) && wowhead(kind, id, name || `${words(kind)} #${id}`);
   const zone = place("zone", s.zone_id, s.zone);
@@ -30,11 +30,16 @@ export function source(s, tagged = false) {
       s.profession && text(words(s.profession)),
       s.binding?.toLowerCase() !== "unknown" && text(s.binding),
     ],
-    quest: [place("quest", s.quest_id, s.quest), text(s.side)],
+    quest: [place("quest", s.quest_id, s.quest), fullRoute && zone, text(s.side)],
     vendor: [text(s.condition), npc, zone],
-    reputation: [place("faction", s.faction_id, s.faction), text(s.standing)],
+    reputation: [
+      place("faction", s.faction_id, s.faction),
+      text(s.standing),
+      fullRoute && npc,
+      fullRoute && zone,
+    ],
     world_drop: [text(s.condition), named && npc, zone],
-    pvp: [text(s.pvp_rank)],
+    pvp: [text(s.pvp_rank), fullRoute && text(s.condition), fullRoute && npc, fullRoute && zone],
     unknown: [],
   };
   return [

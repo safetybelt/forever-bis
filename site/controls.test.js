@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import { raceComparison } from "./comparisons.js";
 import { renderList } from "./gear.js";
+import { weaponExample } from "./weapon-fixtures.js";
 import { rankings } from "./pages.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -31,7 +32,7 @@ function browser(result, hash = "", published = result, navigator = {}) {
     },
   };
   for (const target of document.querySelectorAll("details")) target.scrollIntoView = () => {};
-  runInNewContext(read("filter.js"), {
+  runInNewContext(read("weapon-selection.cjs") + "\n" + read("filter.js"), {
     window,
     document,
     location,
@@ -1141,7 +1142,7 @@ test("The page script fills tier list spec icons like item icons", () => {
   const tiers = JSON.parse(read("fixtures/with-tanks/tierlist.json"));
   const run = JSON.parse(read("fixtures/with-tanks/run.json"));
   const { window, document } = parseHTML(`<main>${rankings(tiers, run)}</main>`);
-  runInNewContext(read("filter.js"), {
+  runInNewContext(read("weapon-selection.cjs") + "\n" + read("filter.js"), {
     window,
     document,
     location: new URL("https://example.com/"),
@@ -1573,8 +1574,7 @@ test("Run #396 Mage pages rank all obtainable combinations against unrestricted 
     assert.equal(weaponRows(document).length, Math.min(dungeon, 3));
     assert.match(location.hash, /faction=alliance&hide=/);
     const drillDown = panel.querySelector("[data-hand-panel]");
-    drillDown.querySelector("[data-select-setup]").click();
-    assert.match(drillDown.querySelector("output").textContent, /Selected setup/);
+    assert.equal(drillDown, null);
     if (id === "arcane-fire") {
       assert.match(displayedText(weaponRows(document)[0]), /Headmaster's Charge/);
       const restored = browser(view, location.hash, published);
@@ -1638,7 +1638,14 @@ function measuredFixture() {
       off_hand: off,
       style: oh ? "pair" : "two_hand",
       context: "fixed",
-      metrics: { dps: { Mean: mean, Samples: 100 } },
+      metrics: {
+        dps: { Mean: mean, Samples: 100, Error95: 0.1 },
+        tps: { Mean: 80, Error95: 0.1, Samples: 100 },
+        mana_left: 0,
+        mana_left_samples: 1,
+        seconds_oom: 0,
+        met_precision: true,
+      },
       comparison: {
         candidate_mean: mean,
         reference_mean: 130,
@@ -1657,7 +1664,7 @@ function measuredFixture() {
       index[key].push(id);
     }
   }
-  add("bis", 130, [staff.id]);
+  add("bis", 130, [staff.id], null, staff.enchant || 0, staff.random_suffix_id || 0);
   add("bis-enchant", 129, [staff.id], null, 5);
   for (let i = 1; i <= 4; i++) add("staff" + i, 100 + i, [i]);
   return { result, add, dungeon };
@@ -1700,7 +1707,7 @@ test("Both routes must work for one faction before choosing partners and enchant
   assert.doesNotMatch(visible().join(" "), /Battleground supplier/);
   pick("faction", "Alliance");
   const mixed = weaponRows(document)[0];
-  assert.match(displayedText(mixed), /Effect #7.*Dungeon keeper.*Raid keeper.*Alliance.*1.23%/);
+  assert.match(displayedText(mixed), /Dungeon keeper.*Raid keeper.*Alliance.*1.23%/);
   assert.equal(weaponRows(document).length, 5);
   pick("source", "dungeon");
   assert.match(visible()[0], /Effect #8/);
@@ -1746,11 +1753,11 @@ test("Weapon ranking retains its searched race and suppresses changed challenger
     const ranking = panel.querySelector("[data-combination]");
     const drillDown = panel.querySelector("[data-hand-panel]");
     assert.equal(Boolean(ranking.parentElement.closest("[hidden]")), Boolean(changed));
-    assert.equal(Boolean(drillDown.closest("[hidden]")), Boolean(changed));
+    assert.equal(drillDown, null);
     if (changed) assert.match(displayedText(panel), /Alternatives were measured for the Human BiS/);
     pick("race", "human");
     assert.equal(ranking.parentElement.closest("[hidden]"), null);
-    assert.equal(drillDown.closest("[hidden]"), null);
+
     assert.ok(weaponRows(document).length);
   }
 });
@@ -1798,5 +1805,156 @@ test("Audited hand and original row links keep the selected faction and sources"
     assert.equal(scrolled, true);
     assert.equal(document.getElementById("audit-109").hidden, false);
     assert.equal(document.getElementById("audit-110").hidden, true);
+  }
+});
+
+test("Horde PvP folds the four measured Fury two-handers and ranks an exact pair alongside", () => {
+  const { published, view } = weaponExample("pvp");
+  const { document, pick } = browser(view, "", published);
+  pick("faction", "Horde");
+  pick("source", "pvp");
+  document.querySelector("#weapon-alternatives").open = true;
+  const shown = weaponRows(document);
+  const group = shown.find(
+    (row) => row.querySelector("[data-identical] summary").textContent === "+3 identical",
+  );
+  assert.ok(group);
+  assert.match(group.querySelector(".weapon-change").textContent, /−11.87% ± 0.27%/);
+  const members = group.querySelector("[data-identical]");
+  assert.ok(!members.open);
+  members.open = true;
+  assert.equal(group.querySelectorAll("[data-hand]").length, 4);
+  for (const name of ["Battle Axe", "Pig Sticker", "Greatsword", "Pulverizer"])
+    assert.match(displayedText(group), new RegExp(name + ".*PvP · Horde"));
+  assert.match(
+    displayedText(group.querySelector("td:nth-child(2) details")),
+    /Crusader #1900.*mean DPS.*samples/,
+  );
+  const pair = shown.find((row) => row.dataset.combination === "272592/0+272598/0");
+  assert.ok(shown.indexOf(pair) > shown.indexOf(group));
+  assert.match(
+    displayedText(pair),
+    /MH.*Cleaver.*PvP · Horde.*OH.*Left Claw.*PvP · Horde.*−12.50% ± 0.23%/,
+  );
+});
+
+test("Dungeon choices show an exact pair, one empty state or one measured staff", () => {
+  for (const example of ["dungeon-pair", "dungeon-empty", "dungeon-staff"]) {
+    const { published, view } = weaponExample(example);
+    if (example === "dungeon-empty")
+      assert.equal(
+        Object.values(view.weapon_partners.records).filter((r) => r.style === "pair").length,
+        785,
+      );
+    const { document, pick } = browser(view, "", published);
+    pick("source", "dungeon");
+    const shown = weaponRows(document);
+    if (example === "dungeon-empty") {
+      assert.equal(shown.length, 0);
+      assert.equal(document.querySelector("[data-weapon-list]").hidden, true);
+      assert.equal(document.querySelector("[data-weapon-empty]").hidden, false);
+    } else {
+      assert.equal(shown.length, 1);
+      assert.match(
+        displayedText(shown[0]),
+        example === "dungeon-pair"
+          ? /Ironfoe.*Emperor Dagran Thaurissan.*Blackrock Depths.*Felstriker.*Warchief Rend Blackhand.*Blackrock Spire.*−7.25% ± 0.31%/
+          : /Headmaster's Charge/,
+      );
+    }
+  }
+});
+
+test("Alliance Quest Moonkin keeps the ID-only staff at its measured rank", () => {
+  const { published, view } = weaponExample("quest");
+  const { document, pick } = browser(view, "", published);
+  pick("faction", "Alliance");
+  pick("source", "quest");
+  const row = weaponRows(document)[2];
+  const link = row.querySelector("a.item");
+  assert.equal(link.textContent, "Item #260214");
+  assert.equal(link.href, "https://www.wowhead.com/forever/item=260214");
+  assert.equal(link.querySelector("i").dataset.i, "");
+  assert.match(
+    displayedText(row),
+    /Claws That Rend, Tusks that Gore.*Blackmaw Hold.*−5.67% ± 0.25%/,
+  );
+});
+
+test("Identical members need exact comparison evidence with the same partner", () => {
+  const { result, add } = measuredFixture();
+  add("first", 125, [210], [310]);
+  add("id-only", 125, [211], [310], 0, 8);
+  add("rounded", 124.9999, [212], [310]);
+  add("different-context", 125, [213], [310]);
+  const c = result.weapon_partners;
+  c.contexts.other = "another seed";
+  c.records["different-context"].context = "other";
+  const { document, pick } = browser(result);
+  pick("source", "dungeon");
+  const shown = weaponRows(document);
+  assert.deepEqual(
+    shown.map((r) => r.dataset.combination),
+    ["210/0+310/0", "213/0+310/0", "212/0+310/0"],
+  );
+  const details = shown[0].querySelector("[data-identical]");
+  details.open = true;
+  assert.equal(details.querySelector("summary").textContent, "+1 identical");
+  const member = details.querySelector("a.item");
+  assert.equal(member.textContent, "Item #211 · suffix 8");
+  assert.equal(member.href, "https://www.wowhead.com/forever/item=211");
+  assert.equal(member.querySelector("i").dataset.i, "");
+  assert.match(displayedText(details), /Item #211 · suffix 8.*Dungeon keeper/);
+});
+
+test("Exact enchant ties use MH then OH IDs, with full precision taking precedence", () => {
+  const { result, add } = measuredFixture();
+  add("a", 125, [310], [311], 21);
+  add("z", 125, [310], [311], 20);
+  add("b", 125, [310], [311], 20);
+  const capture = result.weapon_partners;
+  capture.records.z.off_hand.enchant = 2;
+  capture.records.b.off_hand.enchant = 3;
+  const details = () =>
+    weaponRows(browser(result).document)[0].querySelector("td:nth-child(2) details").innerHTML;
+  assert.match(details(), /Effect #20.*Effect #2\b/);
+  capture.records.a.metrics.dps.Mean += 0.00001;
+  assert.match(details(), /Effect #21/);
+});
+
+test("Secondary estimates, error, sample count, enchants and paired evidence prevent false folds", () => {
+  const { result, add } = measuredFixture();
+  add("first", 124, [710], [810]);
+  for (const mutate of [
+    (r) => {
+      r.metrics.tps.Mean++;
+    },
+    (r) => {
+      r.metrics.dps.Error95 += 0.00001;
+    },
+    (r) => {
+      r.metrics.dps.Samples++;
+    },
+    (r) => {
+      r.metrics.met_precision = false;
+    },
+    (r) => {
+      r.comparison.error95 += 0.00001;
+    },
+    (r) => {
+      r.off_hand.enchant++;
+    },
+    (r) => {
+      delete r.metrics.tps;
+    },
+  ]) {
+    add("second", 124, [711], [810]);
+    mutate(result.weapon_partners.records.second);
+    const shown = weaponRows(browser(result).document);
+    assert.deepEqual(
+      shown.slice(0, 2).map((row) => row.dataset.combination),
+      ["710/0+810/0", "711/0+810/0"],
+    );
+    assert.ok(shown.every((row) => row.querySelector("[data-identical]").hidden));
   }
 });
