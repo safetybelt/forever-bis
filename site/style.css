@@ -625,17 +625,17 @@ dd b {
 .slot-panel td.tied {
   color: var(--muted);
 }
-.slot-panel td.loss {
+.slot-panel .loss {
   --bar: calc(100% * var(--amount) / var(--largest));
 }
-.slot-panel td.loss:after {
+.slot-panel .loss:after {
   content: "";
   display: block;
   width: min(7rem, 100%);
   height: 4px;
   border-radius: 2px;
   margin-top: 0.3rem;
-  background: linear-gradient(90deg, var(--loss) var(--bar, 0%), var(--line) 0);
+  background: linear-gradient(90deg, var(--bar-color, var(--loss)) var(--bar, 0%), var(--line) 0);
 }
 .lost {
   color: var(--orange);
@@ -953,36 +953,56 @@ tr[aria-current="page"] {
   border-left: 3px solid var(--gold);
 }
 
-#weapon-alternatives {
-  padding: 0.65rem 1rem;
-  border-top: 1px solid var(--line);
-}
-#weapon-alternatives summary small,
-#weapon-alternatives [data-hand] small {
-  display: block;
+.weapon-reference {
+  margin: 0 1rem 0.65rem calc(8% + 1rem);
   color: var(--muted);
+  font-size: 0.85rem;
 }
-#weapon-alternatives [data-hand] + [data-hand] {
+#weapon-alternatives [data-hand] {
+  position: relative;
+  min-width: 0;
+}
+#weapon-alternatives [data-hand] + [data-hand],
+#weapon-alternatives .weapon-identical [data-hands] {
   margin-top: 0.4rem;
 }
-#weapon-alternatives td,
-#weapon-alternatives th {
-  padding: 0.35rem;
-  text-align: left;
+#weapon-alternatives [data-hand] .item {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: center;
 }
-
-#weapon-alternatives {
-  margin: 0;
-  background: var(--ground);
+#weapon-alternatives [data-hand] .item > i {
+  align-self: start;
 }
 #weapon-alternatives [data-hand] small {
-  padding-left: calc(28px + 0.55rem);
+  display: block;
+  margin-left: calc(28px + 0.55rem);
+  color: var(--muted);
+  font-size: 0.85rem;
 }
-#weapon-alternatives [data-weapon-list] tr > :first-child {
-  width: 67%;
+.hand-label {
+  white-space: nowrap;
+  position: absolute;
+  right: calc(100% + 0.55rem);
+  top: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--muted);
 }
-#weapon-alternatives td {
-  padding: 0.65rem 0.35rem;
+#weapon-alternatives .weapon-dps {
+  grid-area: 1 / 2;
+  padding: 0;
+  align-self: center;
+  font-size: inherit;
+}
+.weapon-change {
+  font-weight: 700;
+  color: var(--bar-color, var(--loss));
+}
+.weapon-change.gain {
+  --bar-color: #86d99d;
 }
 #weapon-alternatives td details {
   margin: 0.25rem 0 0;
@@ -991,16 +1011,25 @@ tr[aria-current="page"] {
   border: 0;
   font-size: 0.85rem;
 }
-#weapon-alternatives .weapon-change {
-  font-variant-numeric: tabular-nums;
-}
-#weapon-alternatives .weapon-change.loss {
-  color: var(--loss);
-}
-#weapon-alternatives .hand-label {
+.weapon-dps summary {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-weight: 400;
 }
-#weapon-alternatives .weapon-identical [data-hands] {
-  margin-top: 0.5rem;
+@media (max-width: 40rem) {
+  .weapon-reference {
+    margin: 0.35rem 0.9rem 0.65rem;
+  }
+  .hand-label {
+    left: 0;
+    top: 28px;
+    width: 28px;
+    text-align: center;
+    right: auto;
+  }
+  #weapon-alternatives .weapon-dps {
+    max-width: 8rem;
+  }
+  #weapon-alternatives td summary {
+    min-height: 1.8rem;
+  }
 }

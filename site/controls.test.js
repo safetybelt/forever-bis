@@ -1549,22 +1549,23 @@ test("Run #396 Mage pages rank all obtainable combinations against unrestricted 
           };
     const { document, pick, location } = browser(view, "", published);
     const panel = document.getElementById("weapon-alternatives");
-    const reference = panel.querySelector("summary").textContent;
+    const reference = panel.previousElementSibling;
+    assert.doesNotMatch(displayedText(reference), /Spellblade/);
     assert.equal(panel.closest("tr").previousElementSibling.dataset.slot, "ItemSlotOffHand");
     assert.equal(document.querySelector("#alt-ItemSlotMainHand"), null);
     pick("faction", "Alliance");
     if (id === "arcane-fire") {
       assert.match(
-        reference,
+        displayedText(reference),
         /Unrestricted BiS.*Premier High Warlord's Spellblade.*Revelation.*Ancient Cornerstone Grimoire.*Superior Intellect/,
       );
       const equipped = displayedText(document.querySelector('[data-slot="ItemSlotMainHand"] td'));
       assert.doesNotMatch(equipped, /Premier High Warlord/);
       assert.match(equipped, /Premier Grand Marshal's Mageblade/);
-      assert.equal(panel.querySelector("summary").textContent, reference);
+      assert.equal(reference.hidden, false);
     }
     panel.open = true;
-    assert.equal(panel.querySelector("summary").textContent, reference);
+    assert.equal(reference.hidden, false);
     for (const category of ["raid", "pvp"])
       document.querySelector(`[data-source="${category}"]`).click();
     assert.equal(Number(panel.dataset.qualifying), withoutRaidPvp, id);
@@ -1728,7 +1729,7 @@ test("A present empty export keeps the reference and both empty states", () => {
   result.weapon_partners.records = {};
   const { document } = browser(result);
   const panel = document.querySelector("#weapon-alternatives");
-  assert.match(panel.querySelector("summary").textContent, /Unrestricted BiS/);
+  assert.match(displayedText(panel.previousElementSibling), /Unrestricted BiS/);
   const empty = panel.querySelector("[data-weapon-empty]");
   assert.equal(empty.hidden, false);
   assert.match(empty.textContent, /No qualifying measured weapon alternatives/);
@@ -1748,8 +1749,8 @@ test("Weapon ranking retains its searched race and suppresses changed challenger
     panel.open = true;
     pick("race", "undead");
     assert.equal(document.querySelector("#race-name").textContent, "Undead");
-    assert.match(panel.querySelector("summary").textContent, /Measured on Human/);
-    assert.match(panel.querySelector("summary").textContent, /Unrestricted BiS/);
+    assert.match(displayedText(panel.previousElementSibling), /Measured on Human/);
+    assert.match(displayedText(panel.previousElementSibling), /Unrestricted BiS/);
     const ranking = panel.querySelector("[data-combination]");
     const drillDown = panel.querySelector("[data-hand-panel]");
     assert.equal(Boolean(ranking.parentElement.closest("[hidden]")), Boolean(changed));
@@ -1957,4 +1958,29 @@ test("Secondary estimates, error, sample count, enchants and paired evidence pre
     );
     assert.ok(shown.every((row) => row.querySelector("[data-identical]").hidden));
   }
+});
+
+test("Fury displays one change per complete setup alongside ordinary Ranged alternatives", () => {
+  const { published, view } = weaponExample("dungeon-empty");
+  const { document, pick } = browser(view, "", published);
+  const panel = document.querySelector("#weapon-alternatives");
+  panel.open = true;
+  const ranged = document.querySelector("#alt-ItemSlotRanged");
+  ranged.open = true;
+  assert.equal(panel.closest("tbody").nextElementSibling, ranged.closest("tbody"));
+  assert.equal(panel.querySelector("summary").textContent, "Alternatives (5)");
+  assert.equal(displayedText(panel.previousElementSibling), "Unrestricted BiS · Measured on Orc");
+  const [first, second] = weaponRows(document);
+  assert.deepEqual(
+    [...first.querySelectorAll("[data-hands] .item")].map((a) => a.textContent),
+    ["Deathbringer", "Rumination"],
+  );
+  const value = first.querySelector(".weapon-dps");
+  assert.equal(value.querySelector(".weapon-change").textContent, "−0.54% ± 0.27%");
+  assert.equal(value.querySelector("em").textContent, "± 0.27%");
+  assert.equal(first.querySelectorAll(".loss").length, 1);
+  assert.ok(!value.querySelector("details").open);
+  assert.equal(second.querySelector("[data-hands] a").textContent, "Deathbringer");
+  pick("source", "dungeon");
+  assert.equal(panel.querySelector("summary").textContent, "Alternatives (0)");
 });

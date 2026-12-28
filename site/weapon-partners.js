@@ -375,8 +375,13 @@ export function measuredWeapons(
 }
 
 function weaponPanel(result, candidates, audit, limits, sourceCategories) {
-  const reference = result.best.gear
-    .filter((i) => ["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot))
+  const equipped = result.best.gear.filter((i) =>
+    ["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot),
+  );
+  const replacementSides = ["Alliance", "Horde"].filter((side) =>
+    equipped.some((item) => !usable({ item }, side)),
+  );
+  const reference = equipped
     .map(
       (i) =>
         itemName(i) +
@@ -391,15 +396,15 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
     rows(
       c.names,
       (label, i) =>
-        `<div data-hand>${c.names.length === 2 ? `<b class="hand-label">${i ? "OH" : "MH"}</b> ` : ""}${label}<small>${rows(c.routes[i], (route, j) => `<span data-route${selected?.[i] === j ? "" : " hidden"}>${route.label}</span>`)}</small></div>`,
+        `<div data-hand>${c.names.length === 2 ? `<span class="hand-label">${i ? "OH" : "MH"}</span> ` : ""}${label}<small>${rows(c.routes[i], (route, j) => `<span data-route${selected?.[i] === j ? "" : " hidden"}>${route.label}</span>`)}</small></div>`,
     );
   const body = rows(
     [...candidates].sort((a, b) => a.rank - b.rank),
     (c) => {
       const group = initial.get(c);
       const unit = c.absolute ? " DPS" : "%";
-      const change = `${c.delta < 0 ? "−" : "+"}${Math.abs(c.delta).toFixed(2)}${unit} ± ${c.error.toFixed(2)}${unit}`;
-      return `<tr data-combination="${c.combination}"${group ? "" : " hidden"}><td><div data-hands>${lines(c, group?.rep.routes)}</div><details class="weapon-identical" data-identical${group?.others.length ? "" : " hidden"}><summary>+${group?.others.length || 0} identical</summary><div>${rows(group?.others, (m) => lines(m.record, m.routes))}</div></details></td><td><strong class="weapon-change ${c.delta < 0 ? "loss" : "gain"}">${change}</strong><details><summary>Details</summary><small>${c.enchants.map((e, i) => (i ? "OH" : "MH") + " · " + e).join("<br>")}<br>${c.mean.toFixed(2)} mean DPS · ${c.samples} samples · ${c.paired} paired</small></details></td></tr>`;
+      const change = `${c.delta < 0 ? "−" : "+"}${Math.abs(c.delta).toFixed(2)}${unit} <em>± ${c.error.toFixed(2)}${unit}</em>`;
+      return `<tr data-combination="${c.combination}"${group ? "" : " hidden"}><td><div data-hands>${lines(c, group?.rep.routes)}</div><details class="weapon-identical" data-identical${group?.others.length ? "" : " hidden"}><summary>+${group?.others.length || 0} identical</summary><div>${rows(group?.others, (m) => lines(m.record, m.routes))}</div></details></td><td class="weapon-dps"><div class="weapon-change loss${c.delta > 0 ? " gain" : ""}" style="--amount:${Math.abs(c.delta)}">${change}</div><details><summary>Details</summary><small>${c.enchants.map((e, i) => (i ? "OH" : "MH") + " · " + e).join("<br>")}<br>${c.mean.toFixed(2)} mean DPS · ${c.samples} samples · ${c.paired} paired</small></details></td></tr>`;
     },
   );
   const model = candidates.map(({ combination, proof, mh, oh, preference, rank, routes }) => ({
@@ -411,5 +416,6 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
     rank,
     routes: routes.map((h) => h.map(({ category, sides }) => ({ category, sides }))),
   }));
-  return `<details id="weapon-alternatives"><summary><strong>Alternatives</strong><small>Unrestricted BiS · ${reference}</small><small>Measured on ${escapeHtml(words(result.race))}</small></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
+  const largest = Math.max(0, ...groups.map((g) => Math.abs(g.rep.record.delta))) || 1;
+  return `<p class="weapon-reference">Unrestricted BiS<span hidden data-replacement-sides="${replacementSides.join(" ")}"> · ${reference}</span> · Measured on ${escapeHtml(words(result.race))}</p><details class="slot-panel" id="weapon-alternatives" style="--largest:${largest}"><summary>Alternatives (<span>${groups.length}</span>)</summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
 }

@@ -115,7 +115,7 @@ function setupGear() {
   const updateWeapons = setupMeasuredWeapons();
   const weaponPanel = gear.querySelector("#weapon-alternatives");
   const updateAlternatives = setupWeaponAlternatives(weaponPanel, gear.dataset);
-  const panels = gear.querySelectorAll(".slot-panel");
+  const panels = gear.querySelectorAll(".slot-panel[data-bounds]");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
   const groupByChip = new WeakMap();
   function identicalGroup(chip) {
@@ -702,6 +702,17 @@ function setupWeaponAlternatives(panel, limits) {
         .querySelector("div")
         .replaceChildren(...others.map((member) => showRoutes(member).cloneNode(true)));
     }
+    const reference = panel.previousElementSibling.querySelector("[data-replacement-sides]");
+    const changedHands = !panel.querySelector("[data-weapon-challenger]").hidden;
+    reference.hidden =
+      !changedHands && !reference.dataset.replacementSides.split(" ").includes(side);
+    panel.querySelector("summary span").textContent = changedHands ? 0 : groups.length;
+    const amounts = groups.map(({ rep }) =>
+      Number(
+        rows[rep.record.rank].querySelector(".weapon-change").style.getPropertyValue("--amount"),
+      ),
+    );
+    panel.style.setProperty("--largest", String(Math.max(0, ...amounts) || 1));
     empty.hidden = Boolean(groups.length);
     list.hidden = !groups.length;
     empty.textContent = chipCount ? noMatches : "Pick at least one source";
