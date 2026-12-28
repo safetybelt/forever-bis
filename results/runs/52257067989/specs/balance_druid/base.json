@@ -1,0 +1,11 @@
+{
+  "schema_version": 8,
+  "source": "siml",
+  "upstream_files": [
+    "ui/specs/druid/balance/defaults.siml"
+  ],
+  "build_upstream_files": {
+    "dreamstate": [],
+    "moonkin": []
+  }
+}

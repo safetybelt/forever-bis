@@ -1,0 +1,3969 @@
+{
+  "schema_version": 8,
+  "first_run": false,
+  "previous_run": "51906698361",
+  "changes": [
+    {
+      "spec": "dps_warrior",
+      "list": "dps",
+      "reason": "upstream_change",
+      "before_metric": {
+        "Mean": 1086.8656394144093,
+        "Error95": 2.1483023929029597,
+        "Samples": 3700
+      },
+      "after_metric": {
+        "Mean": 1098.4857008662793,
+        "Error95": 2.1964903006038,
+        "Samples": 3600
+      },
+      "items": [
+        {
+          "slot": "ItemSlotBack",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_cape_02",
+            "id": 18496,
+            "random_suffix_id": 0,
+            "name": "Heliotrope Cloak",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotBack",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_misc_cape_02",
+            "id": 18509,
+            "random_suffix_id": 0,
+            "name": "Chromatic Cloak",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_05",
+            "id": 278275,
+            "random_suffix_id": 0,
+            "name": "Cuirass of the Broken Oath",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278935,
+            "random_suffix_id": 0,
+            "name": "Scarletfang Vest",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_boots_plate_06",
+            "id": 9387,
+            "random_suffix_id": 12727,
+            "name": "Revelosh's Boots of the Tiger",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_boots_08",
+            "id": 16711,
+            "random_suffix_id": 0,
+            "name": "Shadowcraft Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_22",
+            "id": 13258,
+            "random_suffix_id": 13018,
+            "name": "Slaghide Gauntlets of the Tiger",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_23",
+            "id": 16406,
+            "random_suffix_id": 0,
+            "name": "Knight-Lieutenant's Plate Gauntlets",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_13",
+            "id": 18722,
+            "random_suffix_id": 0,
+            "name": "Death Grips",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "",
+            "id": 276200,
+            "random_suffix_id": 0,
+            "name": "Crawler's Clackers",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_gauntlets_26",
+            "id": 278205,
+            "random_suffix_id": 0,
+            "name": "Longwatch Handguards",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_gauntlets_19",
+            "id": 278390,
+            "random_suffix_id": 0,
+            "name": "Godhunter Grips",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_gauntlets_30",
+            "id": 278496,
+            "random_suffix_id": 0,
+            "name": "Starbreaker Gauntlets",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_gauntlets_31",
+            "id": 278537,
+            "random_suffix_id": 0,
+            "name": "Great-Horn Gauntlets",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 287010,
+            "random_suffix_id": 0,
+            "name": "Outrider's Gloves",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_helmet_02",
+            "id": 7540,
+            "random_suffix_id": 12727,
+            "name": "Champion's Helmet of the Tiger",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_helmet_02",
+            "id": 7540,
+            "random_suffix_id": 12727,
+            "name": "Champion's Helmet of the Tiger",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_misc_bandana_01",
+            "id": 278237,
+            "random_suffix_id": 0,
+            "name": "Mask of Festering Madness",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_01",
+            "id": 278258,
+            "random_suffix_id": 0,
+            "name": "Greathelm of the Colossus",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_43",
+            "id": 278524,
+            "random_suffix_id": 0,
+            "name": "Moon Guard Warhelm",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_20",
+            "id": 278960,
+            "random_suffix_id": 0,
+            "name": "Crown of the Blackmaw",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278488,
+            "random_suffix_id": 0,
+            "name": "Thaloruun, Crown of the Wild King",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278488,
+            "random_suffix_id": 0,
+            "name": "Thaloruun, Crown of the Wild King",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotLegs",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278319,
+            "random_suffix_id": 0,
+            "name": "Leggings of the White Summit",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotLegs",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_pants_mail_15",
+            "id": 278611,
+            "random_suffix_id": 0,
+            "name": "Legguards of Bitter Cold",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotLegs",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_pants_plate_05",
+            "id": 278486,
+            "random_suffix_id": 0,
+            "name": "Mortal King Legguards",
+            "enchant": 1506,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_pants_plate_05",
+            "id": 278486,
+            "random_suffix_id": 0,
+            "name": "Mortal King Legguards",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_belt_12",
+            "id": 18205,
+            "random_suffix_id": 0,
+            "name": "Eskhandar's Collar",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_necklace_29",
+            "id": 278933,
+            "random_suffix_id": 0,
+            "name": "Riptide Pendant",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_sword_10",
+            "id": 8190,
+            "random_suffix_id": 0,
+            "name": "Hanzo Sword",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_sword_23",
+            "id": 15219,
+            "random_suffix_id": 12727,
+            "name": "Dimensional Blade of the Tiger",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_sword_23",
+            "id": 15219,
+            "random_suffix_id": 12727,
+            "name": "Dimensional Blade of the Tiger",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_sword_23",
+            "id": 15219,
+            "random_suffix_id": 12732,
+            "name": "Dimensional Blade of Strength",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_sword_23",
+            "id": 15219,
+            "random_suffix_id": 12732,
+            "name": "Dimensional Blade of Strength",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_sword_23",
+            "id": 15219,
+            "random_suffix_id": 12733,
+            "name": "Dimensional Blade of Power",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_sword_34",
+            "id": 15806,
+            "random_suffix_id": 0,
+            "name": "Mirah's Song",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_sword_34",
+            "id": 15806,
+            "random_suffix_id": 0,
+            "name": "Mirah's Song",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_sword_31",
+            "id": 19550,
+            "random_suffix_id": 0,
+            "name": "Legionnaire's Sword",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_sword_31",
+            "id": 19550,
+            "random_suffix_id": 0,
+            "name": "Legionnaire's Sword",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_sword_31",
+            "id": 19551,
+            "random_suffix_id": 0,
+            "name": "Legionnaire's Sword",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_sword_31",
+            "id": 19551,
+            "random_suffix_id": 0,
+            "name": "Legionnaire's Sword",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_sword_11",
+            "id": 272452,
+            "random_suffix_id": 0,
+            "name": "Premier High Warlord's Blade",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_sword_11",
+            "id": 272452,
+            "random_suffix_id": 0,
+            "name": "Premier High Warlord's Blade",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_sword_05",
+            "id": 272684,
+            "random_suffix_id": 0,
+            "name": "Premier High Warlord's Quickblade",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_sword_05",
+            "id": 272684,
+            "random_suffix_id": 0,
+            "name": "Premier High Warlord's Quickblade",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 277243,
+            "random_suffix_id": 0,
+            "name": "Silverbane Slicer",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "",
+            "id": 277243,
+            "random_suffix_id": 0,
+            "name": "Silverbane Slicer",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 277244,
+            "random_suffix_id": 0,
+            "name": "Guardian's Maulers",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "",
+            "id": 277244,
+            "random_suffix_id": 0,
+            "name": "Guardian's Maulers",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 280012,
+            "random_suffix_id": 0,
+            "name": "Talon of Tor'Rel",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "",
+            "id": 280012,
+            "random_suffix_id": 0,
+            "name": "Talon of Tor'Rel",
+            "enchant": 2563,
+            "enchant_name": "Enchant Weapon - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_weapon_rifle_06",
+            "id": 2100,
+            "random_suffix_id": 0,
+            "name": "Precisely Calibrated Boomstick",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_weapon_rifle_06",
+            "id": 2100,
+            "random_suffix_id": 0,
+            "name": "Precisely Calibrated Boomstick",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_rifle_05",
+            "id": 3430,
+            "random_suffix_id": 12727,
+            "name": "Sniper Rifle of the Tiger",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_rifle_05",
+            "id": 3430,
+            "random_suffix_id": 12727,
+            "name": "Sniper Rifle of the Tiger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_rifle_05",
+            "id": 3430,
+            "random_suffix_id": 12732,
+            "name": "Sniper Rifle of Strength",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_rifle_07",
+            "id": 10508,
+            "random_suffix_id": 0,
+            "name": "Mithril Blunderbuss",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_rifle_07",
+            "id": 10508,
+            "random_suffix_id": 0,
+            "name": "Mithril Blunderbuss",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_08",
+            "id": 10624,
+            "random_suffix_id": 0,
+            "name": "Stinging Bow",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_08",
+            "id": 10624,
+            "random_suffix_id": 0,
+            "name": "Stinging Bow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_04",
+            "id": 12651,
+            "random_suffix_id": 0,
+            "name": "Blackcrow",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_04",
+            "id": 12651,
+            "random_suffix_id": 0,
+            "name": "Blackcrow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_04",
+            "id": 13037,
+            "random_suffix_id": 0,
+            "name": "Crystalpine Stinger",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_04",
+            "id": 13037,
+            "random_suffix_id": 0,
+            "name": "Crystalpine Stinger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_bow_07",
+            "id": 15288,
+            "random_suffix_id": 12727,
+            "name": "Blasthorn Bow of the Tiger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_bow_06",
+            "id": 15289,
+            "random_suffix_id": 12727,
+            "name": "Archstrike Bow of the Tiger",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_bow_06",
+            "id": 15289,
+            "random_suffix_id": 12727,
+            "name": "Archstrike Bow of the Tiger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_03",
+            "id": 18323,
+            "random_suffix_id": 0,
+            "name": "Satyr's Bow",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_03",
+            "id": 18323,
+            "random_suffix_id": 0,
+            "name": "Satyr's Bow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_08",
+            "id": 18680,
+            "random_suffix_id": 0,
+            "name": "Ancient Bone Bow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_07",
+            "id": 19107,
+            "random_suffix_id": 0,
+            "name": "Bloodseeker",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_crossbow_07",
+            "id": 19107,
+            "random_suffix_id": 0,
+            "name": "Bloodseeker",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_06",
+            "id": 19559,
+            "random_suffix_id": 0,
+            "name": "Outrider's Bow",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_weapon_bow_06",
+            "id": 19559,
+            "random_suffix_id": 0,
+            "name": "Outrider's Bow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_throwingaxe_06",
+            "id": 21135,
+            "random_suffix_id": 0,
+            "name": "Assassin's Throwing Axe",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_throwingaxe_04",
+            "id": 274643,
+            "random_suffix_id": 0,
+            "name": "Gutcutter Hatchet",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 274748,
+            "random_suffix_id": 0,
+            "name": "Booty Bay Bruiser's Buckshot",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "",
+            "id": 274748,
+            "random_suffix_id": 0,
+            "name": "Booty Bay Bruiser's Buckshot",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 280020,
+            "random_suffix_id": 0,
+            "name": "Deep Jungle Rifle",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "",
+            "id": 280020,
+            "random_suffix_id": 0,
+            "name": "Deep Jungle Rifle",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_weapon_shortblade_26",
+            "id": 285284,
+            "random_suffix_id": 12727,
+            "name": "Balanced Knives of the Tiger",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278666,
+            "random_suffix_id": 0,
+            "name": "Crystalstring Hornbow",
+            "enchant": 8720,
+            "enchant_name": "SAF-T Ultra Precision Scope"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278666,
+            "random_suffix_id": 0,
+            "name": "Crystalstring Hornbow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_25",
+            "id": 9389,
+            "random_suffix_id": 12727,
+            "name": "Revelosh's Spaulders of the Tiger",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_25",
+            "id": 9389,
+            "random_suffix_id": 12727,
+            "name": "Revelosh's Spaulders of the Tiger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_25",
+            "id": 9647,
+            "random_suffix_id": 0,
+            "name": "Failed Flying Experiment",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_25",
+            "id": 9647,
+            "random_suffix_id": 0,
+            "name": "Failed Flying Experiment",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 10263,
+            "random_suffix_id": 12727,
+            "name": "Adventurer's Shoulders of the Tiger",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 10263,
+            "random_suffix_id": 12727,
+            "name": "Adventurer's Shoulders of the Tiger",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 10263,
+            "random_suffix_id": 12732,
+            "name": "Adventurer's Shoulders of Strength",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 10263,
+            "random_suffix_id": 12732,
+            "name": "Adventurer's Shoulders of Strength",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 12617,
+            "random_suffix_id": 0,
+            "name": "Savage Mail Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 12617,
+            "random_suffix_id": 0,
+            "name": "Savage Mail Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 12927,
+            "random_suffix_id": 0,
+            "name": "Truestrike Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 12927,
+            "random_suffix_id": 0,
+            "name": "Truestrike Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_25",
+            "id": 14503,
+            "random_suffix_id": 0,
+            "name": "Death's Clutch",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 16679,
+            "random_suffix_id": 0,
+            "name": "Beaststalker's Mantle",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 16679,
+            "random_suffix_id": 0,
+            "name": "Beaststalker's Mantle",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 16729,
+            "random_suffix_id": 0,
+            "name": "Lightforge Spaulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_10",
+            "id": 16729,
+            "random_suffix_id": 0,
+            "name": "Lightforge Spaulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_26",
+            "id": 19058,
+            "random_suffix_id": 0,
+            "name": "Golden Mantle of the Dawn",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_26",
+            "id": 19058,
+            "random_suffix_id": 0,
+            "name": "Golden Mantle of the Dawn",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_01",
+            "id": 20057,
+            "random_suffix_id": 0,
+            "name": "Highlander's Plate Spaulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_01",
+            "id": 20057,
+            "random_suffix_id": 0,
+            "name": "Highlander's Plate Spaulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_24",
+            "id": 20059,
+            "random_suffix_id": 0,
+            "name": "Highlander's Leather Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_24",
+            "id": 20059,
+            "random_suffix_id": 0,
+            "name": "Highlander's Leather Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_24",
+            "id": 20060,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_24",
+            "id": 20060,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_16",
+            "id": 20517,
+            "random_suffix_id": 0,
+            "name": "Razorsteel Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_16",
+            "id": 20517,
+            "random_suffix_id": 0,
+            "name": "Razorsteel Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 250576,
+            "random_suffix_id": 0,
+            "name": "Officer's Pauldrons",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_06",
+            "id": 271955,
+            "random_suffix_id": 0,
+            "name": "Theramore Pauldrons",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_06",
+            "id": 271955,
+            "random_suffix_id": 0,
+            "name": "Theramore Pauldrons",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_11",
+            "id": 272509,
+            "random_suffix_id": 0,
+            "name": "Premier General's Mortarplate Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_11",
+            "id": 272509,
+            "random_suffix_id": 0,
+            "name": "Premier General's Mortarplate Shoulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 273946,
+            "random_suffix_id": 0,
+            "name": "Shoulders of Glory",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 273946,
+            "random_suffix_id": 0,
+            "name": "Shoulders of Glory",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 273950,
+            "random_suffix_id": 0,
+            "name": "Pauldrons of Glory",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_11",
+            "id": 275737,
+            "random_suffix_id": 0,
+            "name": "Hermit's Pauldron",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_shoulder_11",
+            "id": 275737,
+            "random_suffix_id": 0,
+            "name": "Hermit's Pauldron",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shoulder_02",
+            "id": 277117,
+            "random_suffix_id": 0,
+            "name": "Savage Gladiator Shoulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_26",
+            "id": 278297,
+            "random_suffix_id": 0,
+            "name": "Thundercrest Pauldrons",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_26",
+            "id": 278297,
+            "random_suffix_id": 0,
+            "name": "Thundercrest Pauldrons",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_07",
+            "id": 278660,
+            "random_suffix_id": 0,
+            "name": "Twin Fang Mantle",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_07",
+            "id": 278660,
+            "random_suffix_id": 0,
+            "name": "Twin Fang Mantle",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_03",
+            "id": 278946,
+            "random_suffix_id": 0,
+            "name": "Deepburn Mantle",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_03",
+            "id": 278946,
+            "random_suffix_id": 0,
+            "name": "Deepburn Mantle",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_16",
+            "id": 278987,
+            "random_suffix_id": 0,
+            "name": "Doomwarden Spaulders",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_16",
+            "id": 278987,
+            "random_suffix_id": 0,
+            "name": "Doomwarden Spaulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280903,
+            "random_suffix_id": 0,
+            "name": "Shoulders of Glory",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_27",
+            "id": 278915,
+            "random_suffix_id": 0,
+            "name": "Pauldrons of Shattered Summits",
+            "enchant": 2488,
+            "enchant_name": "Chromatic Mantle of the Dawn"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_27",
+            "id": 278915,
+            "random_suffix_id": 0,
+            "name": "Pauldrons of Shattered Summits",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_bomb_04",
+            "id": 13382,
+            "random_suffix_id": 0,
+            "name": "Cannonball Runner",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_gem_sapphire_01",
+            "id": 249469,
+            "random_suffix_id": 0,
+            "name": "Frozen Heart of the Mountain",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "ability_hunter_pet_boar",
+            "id": 280060,
+            "random_suffix_id": 0,
+            "name": "Lucky Shovelnose Tuft",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_gem_pearl_01",
+            "id": 13213,
+            "random_suffix_id": 0,
+            "name": "Smolderweb's Eye",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_bomb_04",
+            "id": 13382,
+            "random_suffix_id": 0,
+            "name": "Cannonball Runner",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_blizzcon09_graphicscard",
+            "id": 272438,
+            "random_suffix_id": 0,
+            "name": "Weakness Analyzer",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "ability_hunter_pet_boar",
+            "id": 280060,
+            "random_suffix_id": 0,
+            "name": "Lucky Shovelnose Tuft",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_belt_20",
+            "id": 20043,
+            "random_suffix_id": 0,
+            "name": "Highlander's Chain Girdle",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_bracer_01",
+            "id": 278948,
+            "random_suffix_id": 0,
+            "name": "Destructive Bindings",
+            "enchant": 1885,
+            "enchant_name": "Enchant Bracer - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278977,
+            "random_suffix_id": 0,
+            "name": "Nightwarden Bindings",
+            "enchant": 1885,
+            "enchant_name": "Enchant Bracer - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278977,
+            "random_suffix_id": 0,
+            "name": "Nightwarden Bindings",
+            "enchant": 1885,
+            "enchant_name": "Enchant Bracer - Superior Strength"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_bracer_01",
+            "id": 278948,
+            "random_suffix_id": 0,
+            "name": "Destructive Bindings",
+            "enchant": 1885,
+            "enchant_name": "Enchant Bracer - Superior Strength"
+          }
+        }
+      ]
+    },
+    {
+      "spec": "enhancement_shaman",
+      "list": "dps",
+      "reason": "upstream_change",
+      "before_metric": {
+        "Mean": 1017.1969020409989,
+        "Error95": 2.014195221676898,
+        "Samples": 3500
+      },
+      "after_metric": {
+        "Mean": 1012.4133054865474,
+        "Error95": 2.0141631105322273,
+        "Samples": 3700
+      },
+      "items": [
+        {
+          "slot": "ItemSlotBack",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_misc_cape_16",
+            "id": 17078,
+            "random_suffix_id": 0,
+            "name": "Sapphiron Drape",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotBack",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_misc_cape_07",
+            "id": 18204,
+            "random_suffix_id": 0,
+            "name": "Eskhandar's Pelt",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotBack",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_cape_16",
+            "id": 19083,
+            "random_suffix_id": 0,
+            "name": "Frostwolf Legionnaire's Cloak",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotBack",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_misc_cape_07",
+            "id": 18204,
+            "random_suffix_id": 0,
+            "name": "Eskhandar's Pelt",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278539,
+            "random_suffix_id": 0,
+            "name": "Astral Veil",
+            "enchant": 7667,
+            "enchant_name": "Enchant Cloak - Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_chest_cloth_05",
+            "id": 10151,
+            "random_suffix_id": 12724,
+            "name": "Mighty Tunic of the Falcon",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_chest_cloth_05",
+            "id": 10151,
+            "random_suffix_id": 12724,
+            "name": "Mighty Tunic of the Falcon",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_15",
+            "id": 11726,
+            "random_suffix_id": 0,
+            "name": "Savage Gladiator Chain",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_15",
+            "id": 11726,
+            "random_suffix_id": 0,
+            "name": "Savage Gladiator Chain",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_13",
+            "id": 12757,
+            "random_suffix_id": 0,
+            "name": "Breastplate of Bloodthirst",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_13",
+            "id": 12757,
+            "random_suffix_id": 0,
+            "name": "Breastplate of Bloodthirst",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_chest_cloth_02",
+            "id": 13080,
+            "random_suffix_id": 0,
+            "name": "Widow's Clutch",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_chest_cloth_02",
+            "id": 13080,
+            "random_suffix_id": 0,
+            "name": "Widow's Clutch",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_16",
+            "id": 13090,
+            "random_suffix_id": 0,
+            "name": "Breastplate of the Chosen",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_16",
+            "id": 13090,
+            "random_suffix_id": 0,
+            "name": "Breastplate of the Chosen",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_17",
+            "id": 13944,
+            "random_suffix_id": 0,
+            "name": "Tombstone Breastplate",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_17",
+            "id": 13944,
+            "random_suffix_id": 0,
+            "name": "Tombstone Breastplate",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_plate06",
+            "id": 15141,
+            "random_suffix_id": 0,
+            "name": "Onyxia Scale Breastplate",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_plate06",
+            "id": 15141,
+            "random_suffix_id": 0,
+            "name": "Onyxia Scale Breastplate",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_11",
+            "id": 227016,
+            "random_suffix_id": 0,
+            "name": "Tunic of The Five Thunders",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_11",
+            "id": 227016,
+            "random_suffix_id": 0,
+            "name": "Tunic of The Five Thunders",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 252483,
+            "random_suffix_id": 0,
+            "name": "Dawn Armor",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 252483,
+            "random_suffix_id": 0,
+            "name": "Dawn Armor",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 252484,
+            "random_suffix_id": 0,
+            "name": "Timbermaw Tunic",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 252484,
+            "random_suffix_id": 0,
+            "name": "Timbermaw Tunic",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_chest_leather_06",
+            "id": 275832,
+            "random_suffix_id": 0,
+            "name": "Crowfeather Tunic",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_chest_leather_06",
+            "id": 275832,
+            "random_suffix_id": 0,
+            "name": "Crowfeather Tunic",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_07",
+            "id": 278314,
+            "random_suffix_id": 0,
+            "name": "Chain of the Dark Elder",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_07",
+            "id": 278314,
+            "random_suffix_id": 0,
+            "name": "Chain of the Dark Elder",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_11",
+            "id": 278931,
+            "random_suffix_id": 0,
+            "name": "Breastplate of the Drowned Moon",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_chest_chain_11",
+            "id": 278931,
+            "random_suffix_id": 0,
+            "name": "Breastplate of the Drowned Moon",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          }
+        },
+        {
+          "slot": "ItemSlotChest",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_06",
+            "id": 282027,
+            "random_suffix_id": 0,
+            "name": "Scales of the Devourer",
+            "enchant": 1891,
+            "enchant_name": "Enchant Chest - Greater Stats"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_chest_chain_06",
+            "id": 282027,
+            "random_suffix_id": 0,
+            "name": "Scales of the Devourer",
+            "enchant": 1893,
+            "enchant_name": "Enchant Chest - Major Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_boots_plate_07",
+            "id": 10192,
+            "random_suffix_id": 12723,
+            "name": "Crusader's Boots of the Gorilla",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_boots_plate_03",
+            "id": 10270,
+            "random_suffix_id": 12729,
+            "name": "Masterwork Boots of Intellect",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_boots_plate_03",
+            "id": 10270,
+            "random_suffix_id": 12746,
+            "name": "Masterwork Boots of the Elder",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_boots_01",
+            "id": 14616,
+            "random_suffix_id": 0,
+            "name": "Bloodmail Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_boots_05",
+            "id": 15802,
+            "random_suffix_id": 0,
+            "name": "Mooncloth Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_boots_chain_02",
+            "id": 20050,
+            "random_suffix_id": 0,
+            "name": "Highlander's Chain Greaves",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_boots_cloth_04",
+            "id": 20053,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_boots_cloth_04",
+            "id": 20053,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Boots",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_boots_cloth_07",
+            "id": 20054,
+            "random_suffix_id": 0,
+            "name": "Highlander's Cloth Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_boots_cloth_04",
+            "id": 20100,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_boots_cloth_04",
+            "id": 20100,
+            "random_suffix_id": 0,
+            "name": "Highlander's Lizardhide Boots",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_boots_wolf",
+            "id": 227015,
+            "random_suffix_id": 0,
+            "name": "Greaves of The Five Thunders",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_boots_wolf",
+            "id": 227015,
+            "random_suffix_id": 0,
+            "name": "Greaves of The Five Thunders",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_boots_05",
+            "id": 269503,
+            "random_suffix_id": 0,
+            "name": "Poacher Boots",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_boots_05",
+            "id": 269503,
+            "random_suffix_id": 0,
+            "name": "Poacher Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_boots_plate_06",
+            "id": 273336,
+            "random_suffix_id": 0,
+            "name": "Premier Centurion's Mail Boots",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_boots_plate_06",
+            "id": 273336,
+            "random_suffix_id": 0,
+            "name": "Premier Centurion's Mail Boots",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 273935,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Treads",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 273935,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Treads",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "",
+            "id": 280078,
+            "random_suffix_id": 0,
+            "name": "Apprentice's Protective Treads",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFeet",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280953,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Treads",
+            "enchant": 1887,
+            "enchant_name": "Enchant Boots - Greater Agility"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280953,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Treads",
+            "enchant": 8491,
+            "enchant_name": "Forceful Rugged Armor Kit"
+          }
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_ring_05",
+            "id": 11980,
+            "random_suffix_id": 12724,
+            "name": "Opal Ring of the Falcon",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_jewelry_ring_18",
+            "id": 13098,
+            "random_suffix_id": 0,
+            "name": "Painweaver Band",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_jewelry_ring_16",
+            "id": 13345,
+            "random_suffix_id": 0,
+            "name": "Seal of Rivendare",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_34",
+            "id": 21563,
+            "random_suffix_id": 0,
+            "name": "Don Rodrigo's Band",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_34",
+            "id": 278311,
+            "random_suffix_id": 0,
+            "name": "Ring of Last Light",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_28",
+            "id": 278547,
+            "random_suffix_id": 0,
+            "name": "Nighthunt Signet",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_jewelry_ring_17",
+            "id": 284102,
+            "random_suffix_id": 0,
+            "name": "Signet of the Soulless Rider",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger1",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_ahnqiraj_05",
+            "id": 280212,
+            "random_suffix_id": 0,
+            "name": "Band of Fallen Ambition",
+            "enchant": 0
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_09",
+            "id": 278921,
+            "random_suffix_id": 0,
+            "name": "Ring of Violet Diamonds",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_ring_14",
+            "id": 11979,
+            "random_suffix_id": 12723,
+            "name": "Peridot Circle of the Gorilla",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_ring_05",
+            "id": 11980,
+            "random_suffix_id": 12724,
+            "name": "Opal Ring of the Falcon",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_jewelry_ring_12",
+            "id": 13001,
+            "random_suffix_id": 0,
+            "name": "Maiden's Circle",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_21",
+            "id": 278945,
+            "random_suffix_id": 0,
+            "name": "The Uncertain Circle",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_16",
+            "id": 278981,
+            "random_suffix_id": 0,
+            "name": "Signet of Darkhallow",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_24",
+            "id": 279512,
+            "random_suffix_id": 0,
+            "name": "Ring of Feral Hunger",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_ahnqiraj_05",
+            "id": 280212,
+            "random_suffix_id": 0,
+            "name": "Band of Fallen Ambition",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_jewelry_ring_17",
+            "id": 284102,
+            "random_suffix_id": 0,
+            "name": "Signet of the Soulless Rider",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotFinger2",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_09",
+            "id": 278921,
+            "random_suffix_id": 0,
+            "name": "Ring of Violet Diamonds",
+            "enchant": 0
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_jewelry_ring_34",
+            "id": 278311,
+            "random_suffix_id": 0,
+            "name": "Ring of Last Light",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_26",
+            "id": 14615,
+            "random_suffix_id": 0,
+            "name": "Bloodmail Gauntlets",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_32",
+            "id": 16705,
+            "random_suffix_id": 0,
+            "name": "Dreadmist Wraps",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_16",
+            "id": 18387,
+            "random_suffix_id": 0,
+            "name": "Brightspark Gloves",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_gauntlets_24",
+            "id": 278923,
+            "random_suffix_id": 0,
+            "name": "Grips of Tortured Worlds",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotHands",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_gauntlets_15",
+            "id": 286989,
+            "random_suffix_id": 0,
+            "name": "Violet Sorcerer's Wraps",
+            "enchant": 2563,
+            "enchant_name": "Enchant Gloves - Superior Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12723,
+            "name": "Adventurer's Bandana of the Gorilla",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12723,
+            "name": "Adventurer's Bandana of the Gorilla",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12724,
+            "name": "Adventurer's Bandana of the Falcon",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12724,
+            "name": "Adventurer's Bandana of the Falcon",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12727,
+            "name": "Adventurer's Bandana of the Tiger",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_bandana_03",
+            "id": 10261,
+            "random_suffix_id": 12729,
+            "name": "Adventurer's Bandana of Intellect",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_helmet_46",
+            "id": 11735,
+            "random_suffix_id": 0,
+            "name": "Ragefury Eyepatch",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_helmet_46",
+            "id": 12587,
+            "random_suffix_id": 0,
+            "name": "Eye of Rend",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_59",
+            "id": 12752,
+            "random_suffix_id": 0,
+            "name": "Cap of the Scarlet Savant",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_59",
+            "id": 12752,
+            "random_suffix_id": 0,
+            "name": "Cap of the Scarlet Savant",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_bandage_15",
+            "id": 13390,
+            "random_suffix_id": 0,
+            "name": "The Postmaster's Band",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_helmet_09",
+            "id": 16521,
+            "random_suffix_id": 0,
+            "name": "Champion's Mail Helm",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_helmet_09",
+            "id": 16521,
+            "random_suffix_id": 0,
+            "name": "Champion's Mail Helm",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_crown_02",
+            "id": 16686,
+            "random_suffix_id": 0,
+            "name": "Magister's Crown",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_helmet_24",
+            "id": 18807,
+            "random_suffix_id": 0,
+            "name": "Helm of Latent Power",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_helmet_24",
+            "id": 18807,
+            "random_suffix_id": 0,
+            "name": "Helm of Latent Power",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 252604,
+            "random_suffix_id": 0,
+            "name": "Blue Dragonscale Helm",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "",
+            "id": 274756,
+            "random_suffix_id": 0,
+            "name": "Impractical Headwarmer",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "",
+            "id": 274756,
+            "random_suffix_id": 0,
+            "name": "Impractical Headwarmer",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_helmet_32",
+            "id": 278280,
+            "random_suffix_id": 0,
+            "name": "Tempestwing Circlet",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_helmet_32",
+            "id": 278280,
+            "random_suffix_id": 0,
+            "name": "Tempestwing Circlet",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_misc_bandana_03",
+            "id": 279253,
+            "random_suffix_id": 0,
+            "name": "Outlaw's Collar",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotHead",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280957,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Crown",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280957,
+            "random_suffix_id": 0,
+            "name": "Spiritcaller Crown",
+            "enchant": 1509,
+            "enchant_name": "Lesser Arcane Amalgamation"
+          }
+        },
+        {
+          "slot": "ItemSlotLegs",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_pants_03",
+            "id": 12105,
+            "random_suffix_id": 0,
+            "name": "Pridemail Leggings",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotLegs",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_pants_cloth_05",
+            "id": 20524,
+            "random_suffix_id": 0,
+            "name": "Shadowhide Leggings",
+            "enchant": 2543,
+            "enchant_name": "Arcanum of Rapidity"
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_hammer_07",
+            "id": 15418,
+            "random_suffix_id": 0,
+            "name": "Shimmering Platinum Warhammer",
+            "enchant": 7662,
+            "enchant_name": "Enchant 2H Weapon - Spellblasting"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_hammer_07",
+            "id": 15418,
+            "random_suffix_id": 0,
+            "name": "Shimmering Platinum Warhammer",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_axe_10",
+            "id": 18538,
+            "random_suffix_id": 0,
+            "name": "Treant's Bane",
+            "enchant": 7662,
+            "enchant_name": "Enchant 2H Weapon - Spellblasting"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_axe_10",
+            "id": 18538,
+            "random_suffix_id": 0,
+            "name": "Treant's Bane",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280206,
+            "random_suffix_id": 0,
+            "name": "Abysswalker Greathammer",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 280206,
+            "random_suffix_id": 0,
+            "name": "Abysswalker Greathammer",
+            "enchant": 7662,
+            "enchant_name": "Enchant 2H Weapon - Spellblasting"
+          }
+        },
+        {
+          "slot": "ItemSlotMainHand",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_axe_2h_raidhyjalc60_d_01",
+            "id": 278217,
+            "random_suffix_id": 0,
+            "name": "Wyr'raendor, the Rotcleaver",
+            "enchant": 7662,
+            "enchant_name": "Enchant 2H Weapon - Spellblasting"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_axe_2h_raidhyjalc60_d_01",
+            "id": 278217,
+            "random_suffix_id": 0,
+            "name": "Wyr'raendor, the Rotcleaver",
+            "enchant": 1900,
+            "enchant_name": "Enchant Weapon - Crusader"
+          }
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_necklace_02",
+            "id": 11946,
+            "random_suffix_id": 12723,
+            "name": "Fire Opal Necklace of the Gorilla",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_jewelry_necklace_09",
+            "id": 13141,
+            "random_suffix_id": 0,
+            "name": "Tooth of Gnarr",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_jewelry_necklace_16",
+            "id": 19095,
+            "random_suffix_id": 0,
+            "name": "Frostwolf Legionnaire's Pendant",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_jewelry_necklace_11",
+            "id": 19303,
+            "random_suffix_id": 0,
+            "name": "Darkmoon Necklace",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_necklace_16",
+            "id": 271806,
+            "random_suffix_id": 0,
+            "name": "Survivor's Amulet",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotNeck",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_jewelry_amulet_05",
+            "id": 271807,
+            "random_suffix_id": 0,
+            "name": "Weathered Necklace",
+            "enchant": 856,
+            "enchant_name": "Enchant Necklace - Strength"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shield_07",
+            "id": 8313,
+            "random_suffix_id": 0,
+            "name": "Hero's Buckler",
+            "enchant": 7664,
+            "enchant_name": "Enchant Shield - Critical Strike"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shield_05",
+            "id": 10158,
+            "random_suffix_id": 12727,
+            "name": "Mercurial Guard of the Tiger",
+            "enchant": 7664,
+            "enchant_name": "Enchant Shield - Critical Strike"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_ore_arcanite_02",
+            "id": 11904,
+            "random_suffix_id": 0,
+            "name": "Spirit of Aquementas",
+            "enchant": 7659,
+            "enchant_name": "Enchant Off-Hand - Superior Intellect"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_shield_17",
+            "id": 18756,
+            "random_suffix_id": 0,
+            "name": "Dreadguard's Protector",
+            "enchant": 7664,
+            "enchant_name": "Enchant Shield - Critical Strike"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_potion_19",
+            "id": 19115,
+            "random_suffix_id": 0,
+            "name": "Flask of Forest Mojo",
+            "enchant": 7659,
+            "enchant_name": "Enchant Off-Hand - Superior Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotOffHand",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_wand_07",
+            "id": 22329,
+            "random_suffix_id": 0,
+            "name": "Scepter of Interminable Focus",
+            "enchant": 7659,
+            "enchant_name": "Enchant Off-Hand - Superior Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_relics_totemofrage",
+            "id": 23199,
+            "random_suffix_id": 0,
+            "name": "Totem of the Storm",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotRanged",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "spell_shaman_stormtotem",
+            "id": 272432,
+            "random_suffix_id": 0,
+            "name": "Totem of the Maelstrom",
+            "enchant": 0
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_relics_totemofrage",
+            "id": 23199,
+            "random_suffix_id": 0,
+            "name": "Totem of the Storm",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_18",
+            "id": 7482,
+            "random_suffix_id": 12723,
+            "name": "Ranger Shoulders of the Gorilla",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_shoulder_15",
+            "id": 10263,
+            "random_suffix_id": 12724,
+            "name": "Adventurer's Shoulders of the Falcon",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_shoulder_01",
+            "id": 20055,
+            "random_suffix_id": 0,
+            "name": "Highlander's Chain Pauldrons",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotShoulder",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_shoulder_29",
+            "id": 272545,
+            "random_suffix_id": 0,
+            "name": "Premier General's Linked Spaulders",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_rune_07",
+            "id": 19120,
+            "random_suffix_id": 0,
+            "name": "Rune of the Guard Captain",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_stonetablet_10",
+            "id": 260205,
+            "random_suffix_id": 0,
+            "name": "Highborne Research Tablet",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_rune_06",
+            "id": 271903,
+            "random_suffix_id": 0,
+            "name": "Enriched Seal",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket1",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_enggizmos_16",
+            "id": 274759,
+            "random_suffix_id": 0,
+            "name": "Everlook Pathcarver",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "spell_holy_prayerofhealing02",
+            "id": 1713,
+            "random_suffix_id": 0,
+            "name": "Ankh of Life",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_misc_gem_pearl_01",
+            "id": 13213,
+            "random_suffix_id": 0,
+            "name": "Smolderweb's Eye",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_misc_bomb_04",
+            "id": 13382,
+            "random_suffix_id": 0,
+            "name": "Cannonball Runner",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_orb_02",
+            "id": 13503,
+            "random_suffix_id": 0,
+            "name": "Alchemist's Stone",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_misc_gem_sapphire_01",
+            "id": 249469,
+            "random_suffix_id": 0,
+            "name": "Frozen Heart of the Mountain",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_stonetablet_10",
+            "id": 260205,
+            "random_suffix_id": 0,
+            "name": "Highborne Research Tablet",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_misc_rune_06",
+            "id": 271903,
+            "random_suffix_id": 0,
+            "name": "Enriched Seal",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "ability_druid_eclipse",
+            "id": 278304,
+            "random_suffix_id": 0,
+            "name": "Prism of Duality",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "spell_nature_web",
+            "id": 278939,
+            "random_suffix_id": 0,
+            "name": "The Hanging Thread",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_misc_pocketwatch_02",
+            "id": 278975,
+            "random_suffix_id": 0,
+            "name": "Inverted Stopwatch",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "ability_hunter_pet_boar",
+            "id": 280060,
+            "random_suffix_id": 0,
+            "name": "Lucky Shovelnose Tuft",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_misc_bone_01",
+            "id": 280065,
+            "random_suffix_id": 0,
+            "name": "Behemoth Bones",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotTrinket2",
+          "kind": "bis",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_misc_rune_07",
+            "id": 19120,
+            "random_suffix_id": 0,
+            "name": "Rune of the Guard Captain",
+            "enchant": 0
+          },
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_misc_stonetablet_10",
+            "id": 260205,
+            "random_suffix_id": 0,
+            "name": "Highborne Research Tablet",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_belt_10",
+            "id": 15791,
+            "random_suffix_id": 0,
+            "name": "Turquoise Sash",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_belt_33",
+            "id": 272399,
+            "random_suffix_id": 0,
+            "name": "Stormseeker's Girdle",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_belt_10",
+            "id": 282074,
+            "random_suffix_id": 0,
+            "name": "Ogre Sorcerer Belt",
+            "enchant": 0
+          }
+        },
+        {
+          "slot": "ItemSlotWaist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "uncommon",
+            "icon": "inv_belt_11",
+            "id": 284158,
+            "random_suffix_id": 0,
+            "name": "Mossflayer Warlord's Girdle",
+            "enchant": 0
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "uncommon",
+            "icon": "inv_bracer_18",
+            "id": 10147,
+            "random_suffix_id": 12724,
+            "name": "Mighty Armsplints of the Falcon",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "rare",
+            "icon": "inv_bracer_02",
+            "id": 16671,
+            "random_suffix_id": 0,
+            "name": "Bindings of Elements",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_bracer_07",
+            "id": 18375,
+            "random_suffix_id": 0,
+            "name": "Bracers of the Eclipse",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_bracer_10",
+            "id": 18709,
+            "random_suffix_id": 0,
+            "name": "Arena Wristguards",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "inv_bracer_13",
+            "id": 19595,
+            "random_suffix_id": 0,
+            "name": "Dryad's Wrist Bindings",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_bracer_05",
+            "id": 20481,
+            "random_suffix_id": 0,
+            "name": "Spitfire Bracers",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": {
+            "quality": "rare",
+            "icon": "inv_bracer_05",
+            "id": 20481,
+            "random_suffix_id": 0,
+            "name": "Spitfire Bracers",
+            "enchant": 1901,
+            "enchant_name": "Enchant Bracer - Superior Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "rare",
+            "icon": "inv_bracer_02",
+            "id": 227017,
+            "random_suffix_id": 0,
+            "name": "Bands of The Five Thunders",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_bracer_16",
+            "id": 272541,
+            "random_suffix_id": 0,
+            "name": "Premier Legionnaire's Linked Bracers",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": {
+            "quality": "epic",
+            "icon": "inv_bracer_16",
+            "id": 272541,
+            "random_suffix_id": 0,
+            "name": "Premier Legionnaire's Linked Bracers",
+            "enchant": 1901,
+            "enchant_name": "Enchant Bracer - Superior Intellect"
+          }
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": {
+            "quality": "epic",
+            "icon": "inv_bracer_08",
+            "id": 278300,
+            "random_suffix_id": 0,
+            "name": "Astral Bindings",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          },
+          "after": null
+        },
+        {
+          "slot": "ItemSlotWrist",
+          "kind": "alternative",
+          "reason": "upstream_change",
+          "before": null,
+          "after": {
+            "quality": "epic",
+            "icon": "",
+            "id": 278499,
+            "random_suffix_id": 0,
+            "name": "Kindred Bands",
+            "enchant": 7665,
+            "enchant_name": "Enchant Bracer - Greater Spellpower"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -30157,7 +30157,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+        "upstream_commit": "3081201d834c24aa2f41286b41fc269ab3e1e74c",
         "profile": "raid-v4",
         "scenario": "warlock/demo-fire-brand",
         "objective": "dps",
@@ -71775,7 +71775,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+        "upstream_commit": "3081201d834c24aa2f41286b41fc269ab3e1e74c",
         "profile": "raid-v4",
         "scenario": "warlock/demo-shadow-brand",
         "objective": "dps",
@@ -115162,7 +115162,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+        "upstream_commit": "3081201d834c24aa2f41286b41fc269ab3e1e74c",
         "profile": "raid-v4",
         "scenario": "warlock/destruction",
         "objective": "dps",
@@ -161211,7 +161211,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "upstream_commit": "3081201d834c24aa2f41286b41fc269ab3e1e74c",
     "profile": "raid-v4",
     "scenario": "warlock/affliction-wrack",
     "objective": "dps",
