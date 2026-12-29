@@ -24218,7 +24218,7 @@
             }
           ],
           "restrictions": [],
-          "new_item": true,
+          "new_item": false,
           "unsimulated_effect": false
         },
         "metrics": {
@@ -29962,7 +29962,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
         "profile": "raid-v4",
         "scenario": "balance_druid/dreamstate",
         "objective": "dps",
@@ -30000,6 +30000,7 @@
             "f0e20ea51787e5346d0f0f16af3bb3adc86f7633b31f0fa7de08d651001bbd74"
           ],
           "13964/0": [
+            "9351ad057246de04a4ede94739a1180644f6ba3248a9e63e099dbf80d9b4ca89",
             "a5798dcd21224adf29bdd8d427b603da7ada3d73dbd29d8e5bfd7e7df406ae90",
             "af5c161e39b3dce7c13d627dd889d542a5dbee4e0a345c217735f0422391b50a"
           ],
@@ -30117,8 +30118,10 @@
             "1366bee739153ade38eab1743252585102945328d6019aef624bf1c2c65e683c",
             "45a2f39e3646b77293adde145d4ae47d333587bdc10f39b3822460ba3510379d",
             "58c8fa0c5bb15491856fa292c93a85b8ca11009f643977fbe0035ed9aef31258",
+            "77dc2335e2f517d3549f014b0f63fb778d7f890f3d27f1572ed6c69bf81c703f",
             "95c300f0c53ddd2185620b6dcc9b1f1d1d661474ce098b6cd36631f96b5827ab",
-            "b3978e579969639160e3874459dcb199c0745dfc3c7a492ca7f7c47075958faa"
+            "b3978e579969639160e3874459dcb199c0745dfc3c7a492ca7f7c47075958faa",
+            "fa0e4c4de06224ce10bfd0e16ec527d4677799d98c3854aaa27ffedfe98c41ee"
           ],
           "20647/0": [
             "753ae0a45070c177f048ca9c7e0ce9234930ae730ff6676716619a42c2a78913",
@@ -30133,6 +30136,7 @@
           "2243/0": [
             "3ca10dc2b57dc37075dfe646d558a75a077a11a470ef4a3e0ec1c25df8a9dfa3",
             "3edc01af57fd49b8e0a53e23af5b74c205adca32767dfe7f6e12a971f5255179",
+            "4f742d75064bb7c57c0b7d77dda2a07ce95ef9168ef21cf31817379568026f08",
             "7e26c0ef23aa2133da0498c6d5a06a488bb016d5a54e3a4ada4d92c9e57775ff",
             "b1fc770bcd010d71700a292c70babf06bf33109531db93c9ae2aa6509ba4adb7",
             "c63ecabc5d1da9fdf83c8b45d67987299ec452cd3d94033f83a6f4e26c343d69"
@@ -30185,7 +30189,9 @@
           ],
           "272083/0": [
             "300b11076efb6d97409d1aaff4777f84919107c3e59a9c389634f1bdbff916ea",
-            "68222d006193b8d723e8603c8b98ea96353aa34ed69153e6750a5231ce7f0241"
+            "60bc08e8181f0b9c1da7dfe73960d125b124ffaf158b72e0a6edc34a0c53a651",
+            "68222d006193b8d723e8603c8b98ea96353aa34ed69153e6750a5231ce7f0241",
+            "bbcebc02c28c614c8707c29772dc2b24ec8deffa87395d22fdbff59a35ffebd4"
           ],
           "272084/0": [
             "7228c8d9b1def148ca9ddf99ae617f8a1340faefb35e37adfea4008b65a23c81",
@@ -30211,9 +30217,11 @@
             "359069a6d406a4120921b79d127dce12d297b51d3ce255f9b4c4cca83849b900",
             "3ff12f62830a0c97084b24506aba62ff026a6ae7117fd74f831ad8faa8e897f6",
             "7d0ac2c92483fb985dddb732fa71a631a4ce4b0bfac95c299fa151035ce2123b",
-            "b12634ffba4cfb3bfb8a4344129be067b85a8c99df8ce3695ee1afee30f9ae7d"
+            "b12634ffba4cfb3bfb8a4344129be067b85a8c99df8ce3695ee1afee30f9ae7d",
+            "ef3d1e0d2e6092f77dcca82fc5cd4fcee4a4bccaecaee36b393d22efbf1a0563"
           ],
           "272844/0": [
+            "920947f7cff33434e141434a8e8468748841bf7650b3c9d5e5e8f50fd034c297",
             "da3333bd3aa7c77e39fd44f7a519c41a8fb0897c6682e02494ae9922955e4994"
           ],
           "272850/0": [
@@ -30231,6 +30239,7 @@
             "c0c56f341e85cc221f864ad0224838aac897b5a098c11ec93623695959d9ca21"
           ],
           "275293/0": [
+            "15f79302630aaf849dee7e98260d5f463ddcb352d2f23a26d5f90a2c7987efe4",
             "1b0a9e9780037e09c6afe22034e5c37142d274cea6540be69dddcae5a9a1d531",
             "607aea20b0540636a590b61cef22f68c6c274f6e387022eb8bdaaba06965b6f1"
           ],
@@ -30358,6 +30367,7 @@
           ],
           "281586/0": [
             "07281c41a67e4987f477a8cffaf2ae4f93976407e3e0221bc81eeced933e48ba",
+            "0d353822c43bf4d03e72a0537384074d74835cc4e9db1996c1e942c772ec9460",
             "1c7e8b501e1d1e65196376b57bf33ab50aab29a32df3138e8fbd45993270bb8f",
             "5bd82eac3cda1b072b8ed570bff0111f47ed8eb29a1dd981a3787faf47703302",
             "8b8a6732c8a1d353f656b4506e8056227ab7f58616034af631eca402814db44a",
@@ -30369,6 +30379,9 @@
             "c1d461a3befca20a5dc1908f3b64822986f08adbaa5ecb5ffef5ba0ad08b0b68",
             "c4d3eba5fa22301c8de88706a99c16c33cfd3e57eecbd6ca53608451890eef98",
             "d36aa82ee685ff99bbd9eacb67358ad70c61870830d805f542f6bcc750dce918"
+          ],
+          "7954/0": [
+            "91316fb845b639ac1e5339b0d0b834a26484d863fffc7d840c093a45d4fd8c9a"
           ],
           "873/0": [
             "7307f3cf1aad02f31bae06d7b27211d3ee406df85175d8e633ef8e1fb4896a17"
@@ -30394,7 +30407,8 @@
             "9579803edced9fe5057199f403240b2e74e6cbfde942b85be9cadacf4e1190a9"
           ],
           "13353/0": [
-            "35d784522361bb76014cbf9dcd5065cc280180b9d2bd16a2f5a9838d64516bbc"
+            "35d784522361bb76014cbf9dcd5065cc280180b9d2bd16a2f5a9838d64516bbc",
+            "9351ad057246de04a4ede94739a1180644f6ba3248a9e63e099dbf80d9b4ca89"
           ],
           "15936/12734": [
             "88e83d906ed6c878e2339e0260b4e5bd722263bdaadaee6447118f8a220b650f"
@@ -30439,7 +30453,8 @@
             "ceb4e22f6d1a96618eb6974f56705535008df5d9968182f82b1db3f6e179d3fc"
           ],
           "15941/12756": [
-            "2c403a1f9fcd7c99d7d45d237817a22f7acbc2ecdeffeb2d1ee17edadc27c4fb"
+            "2c403a1f9fcd7c99d7d45d237817a22f7acbc2ecdeffeb2d1ee17edadc27c4fb",
+            "4f742d75064bb7c57c0b7d77dda2a07ce95ef9168ef21cf31817379568026f08"
           ],
           "15942/12734": [
             "2c65756c3eadf188cf9188c79541f2a04c133acaf53fbd7e6a2d8b223e345298"
@@ -30619,6 +30634,7 @@
             "8b4af17dee0fbbf601a454bd62d5cb794e1e65cc48ff3efda12c2229b4fd638f"
           ],
           "18536/0": [
+            "0d353822c43bf4d03e72a0537384074d74835cc4e9db1996c1e942c772ec9460",
             "9644efe19002d78fc094ccb8e85103d3977d9b6e95ba5cd676d229d818d390a5"
           ],
           "19308/0": [
@@ -30628,7 +30644,9 @@
             "eb947f9816ce7123a873e5d4eb291d1b7475e4a8c57e808b5843c8756c8b9e0e"
           ],
           "19315/0": [
-            "758351b357cb39be0b83c1f33ca8271ace0672254844d3f5176f44860be5fc04"
+            "60bc08e8181f0b9c1da7dfe73960d125b124ffaf158b72e0a6edc34a0c53a651",
+            "758351b357cb39be0b83c1f33ca8271ace0672254844d3f5176f44860be5fc04",
+            "fa0e4c4de06224ce10bfd0e16ec527d4677799d98c3854aaa27ffedfe98c41ee"
           ],
           "22253/0": [
             "1ee0f00af7051cb7d210f8e0977959e7813e05b9652c44103685e0083c7a07e5"
@@ -30640,16 +30658,19 @@
             "1d9ebecc5007bcd3732fd443af77eec99b06de4f8301df9210bc13e1a80bbed7"
           ],
           "249455/0": [
-            "5c7b91a577f1bc5de3729d5c31272bf35ff8eecedfbb9f823e10f000ccd38a5f"
+            "5c7b91a577f1bc5de3729d5c31272bf35ff8eecedfbb9f823e10f000ccd38a5f",
+            "91316fb845b639ac1e5339b0d0b834a26484d863fffc7d840c093a45d4fd8c9a"
           ],
           "249456/0": [
             "b2d4aa3bd9d1387f3e7d99c470b9c35bbdc3aee8851bf04a666791056231df74"
           ],
           "270112/0": [
+            "15f79302630aaf849dee7e98260d5f463ddcb352d2f23a26d5f90a2c7987efe4",
             "2341d491cc720e302c12daa8535b77da0675a40e87d306bc1a5106e51f51e01d"
           ],
           "271932/0": [
-            "0e2bc318861b4fd03007e72045621e8e7f3564ce30ac71abd7739e0a9e78db0e"
+            "0e2bc318861b4fd03007e72045621e8e7f3564ce30ac71abd7739e0a9e78db0e",
+            "77dc2335e2f517d3549f014b0f63fb778d7f890f3d27f1572ed6c69bf81c703f"
           ],
           "271933/0": [
             "e7efb72db47a7bcfea6036fc8515ba48c6848ab8dc53ae54c10d18c3d0967761"
@@ -30657,8 +30678,12 @@
           "271934/0": [
             "105d795d1d145ae9860091ccfadf2742bf58cf36428d434be74cf8198486d32d"
           ],
+          "272087/0": [
+            "bbcebc02c28c614c8707c29772dc2b24ec8deffa87395d22fdbff59a35ffebd4"
+          ],
           "272685/0": [
-            "abe3c9fd46b02f85118477687daa9c8cf5423a7c7ee1a249317321f986c06df9"
+            "abe3c9fd46b02f85118477687daa9c8cf5423a7c7ee1a249317321f986c06df9",
+            "ef3d1e0d2e6092f77dcca82fc5cd4fcee4a4bccaecaee36b393d22efbf1a0563"
           ],
           "272686/0": [
             "49f350e221b028d3e9e41366c132e4bff6527d9a3db64d9a8605fbe7c03dc834"
@@ -30679,6 +30704,7 @@
             "1a9e8eb6fc4bca56720006068c2430c19cbdf5a2ebe80d27cd1e9a356a0264de"
           ],
           "278158/0": [
+            "920947f7cff33434e141434a8e8468748841bf7650b3c9d5e5e8f50fd034c297",
             "ad08cc62de4f34bc9fa1b4da24b5a4199c58b27b1976902b1f17030480715aad"
           ],
           "278405/0": [
@@ -30705,7 +30731,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 180,
+          "pair": 191,
           "two_hand": 46
         },
         "records": {
@@ -31144,6 +31170,68 @@
               "delta": -2.9442438182654906,
               "error95": 0.27897467415687105,
               "paired_samples": 1200
+            }
+          },
+          "0d353822c43bf4d03e72a0537384074d74835cc4e9db1996c1e942c772ec9460": {
+            "main_hand": {
+              "id": 281586,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "quest",
+                  "zone_id": 616,
+                  "zone": "Mount Hyjal",
+                  "quest_id": 92446,
+                  "quest": "Head Scratcher",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 18536,
+              "suffix": 0,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "quest",
+                  "zone_id": 493,
+                  "zone": "Moonglade",
+                  "quest_id": 5526,
+                  "quest": "Shards of the Felvine"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 917.7119474369343,
+                "Error95": 1.8224257618116684,
+                "Samples": 1300
+              },
+              "tps": {
+                "Mean": 937.7362030948598,
+                "Error95": 1.8292630011960496,
+                "Samples": 1300
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 917.7119474369338,
+              "reference_mean": 979.6252374964962,
+              "delta": -6.320099532938361,
+              "error95": 0.26031501049181266,
+              "paired_samples": 1300
             }
           },
           "0e2bc318861b4fd03007e72045621e8e7f3564ce30ac71abd7739e0a9e78db0e": {
@@ -31736,6 +31824,68 @@
               "reference_mean": 979.7795897685415,
               "delta": -5.536938646164813,
               "error95": 0.2617833865048522,
+              "paired_samples": 1400
+            }
+          },
+          "15f79302630aaf849dee7e98260d5f463ddcb352d2f23a26d5f90a2c7987efe4": {
+            "main_hand": {
+              "id": 275293,
+              "suffix": 0,
+              "enchant": 8217,
+              "sources": [
+                {
+                  "category": "quest",
+                  "zone_id": 616,
+                  "zone": "Mount Hyjal",
+                  "quest_id": 95107,
+                  "quest": "Deeproar Down"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 270112,
+              "suffix": 0,
+              "enchant": 7659,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "quest",
+                  "zone_id": 47,
+                  "zone": "The Hinterlands",
+                  "quest_id": 2994,
+                  "quest": "Saving Sharpbeak",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 904.9235510267655,
+                "Error95": 1.7546869088738075,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 925.0995771325132,
+                "Error95": 1.758583521307584,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 904.923551026765,
+              "reference_mean": 979.7795897685415,
+              "delta": -7.64008962050946,
+              "error95": 0.2501746053471788,
               "paired_samples": 1400
             }
           },
@@ -34535,6 +34685,55 @@
               "paired_samples": 1400
             }
           },
+          "4f742d75064bb7c57c0b7d77dda2a07ce95ef9168ef21cf31817379568026f08": {
+            "main_hand": {
+              "id": 2243,
+              "suffix": 0,
+              "enchant": 8217,
+              "sources": [
+                {
+                  "category": "world_drop",
+                  "drop_name": "World Drop"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 15941,
+              "suffix": 12756,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "world_drop",
+                  "drop_name": "World Drop"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 940.4374559423374,
+                "Error95": 1.8169251582775028,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 960.4988306721947,
+                "Error95": 1.8221155808038583,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 940.4374559423372,
+              "reference_mean": 979.7795897685415,
+              "delta": -4.015406550313861,
+              "error95": 0.2618628262488073,
+              "paired_samples": 1400
+            }
+          },
           "5121539337128d1655e777992dc3b75364406679725348c9a721a7b28d7a7b59": {
             "main_hand": {
               "id": 278209,
@@ -35354,6 +35553,100 @@
               "delta": -5.222327385390346,
               "error95": 0.2637645330532489,
               "paired_samples": 1400
+            }
+          },
+          "60bc08e8181f0b9c1da7dfe73960d125b124ffaf158b72e0a6edc34a0c53a651": {
+            "main_hand": {
+              "id": 272083,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 2798,
+                  "faction": "Darkspear Raiders",
+                  "standing": "Revered",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 17,
+                  "zone": "The Barrens",
+                  "npc_id": 263570,
+                  "npc": "Creeg Bothunk",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 19315,
+              "suffix": 0,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13216,
+                  "npc": "Gaelden Hammersmith",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13217,
+                  "npc": "Thanthaldis Snowgleam",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13218,
+                  "npc": "Grunnda Wolfheart",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13219,
+                  "npc": "Jekyll Flandring",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 936.7851862856578,
+                "Error95": 1.8628747503081124,
+                "Samples": 1300
+              },
+              "tps": {
+                "Mean": 956.7978300374118,
+                "Error95": 1.8698873345708826,
+                "Samples": 1300
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 936.7851862856583,
+              "reference_mean": 979.6252374964962,
+              "delta": -4.373106119674775,
+              "error95": 0.2653924115160309,
+              "paired_samples": 1300
             }
           },
           "64be0a870281e50d423f3bcb8a151ab377b1ac7bd750243c88a0a9cee58ca13f": {
@@ -36283,6 +36576,81 @@
               "reference_mean": 979.7795897685415,
               "delta": -4.254491529383008,
               "error95": 0.26283978358800975,
+              "paired_samples": 1400
+            }
+          },
+          "77dc2335e2f517d3549f014b0f63fb778d7f890f3d27f1572ed6c69bf81c703f": {
+            "main_hand": {
+              "id": 20070,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 509,
+                  "faction": "The League of Arathor",
+                  "standing": "Exalted",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 45,
+                  "zone": "Arathi Highlands",
+                  "npc_id": 15127,
+                  "npc": "Samuel Hawke",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 271932,
+              "suffix": 0,
+              "enchant": 7659,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 2799,
+                  "faction": "Theramore Expeditionary Force",
+                  "standing": "Revered",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 938.9749398527392,
+                "Error95": 1.8613257424627399,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 959.0177844393228,
+                "Error95": 1.8695818514663467,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 938.9749398527384,
+              "reference_mean": 979.7795897685415,
+              "delta": -4.164676458043248,
+              "error95": 0.26607159762293286,
               "paired_samples": 1400
             }
           },
@@ -37410,6 +37778,59 @@
               "paired_samples": 1500
             }
           },
+          "91316fb845b639ac1e5339b0d0b834a26484d863fffc7d840c093a45d4fd8c9a": {
+            "main_hand": {
+              "id": 7954,
+              "suffix": 0,
+              "enchant": 8217,
+              "sources": [
+                {
+                  "category": "crafted",
+                  "profession": "Blacksmithing",
+                  "binding": "BoE",
+                  "spell_id": 10003
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 249455,
+              "suffix": 0,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "crafted",
+                  "profession": "Enchanting",
+                  "binding": "BoP",
+                  "spell_id": 1249069
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 857.8127276485408,
+                "Error95": 1.6676499218808842,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 877.8187497585822,
+                "Error95": 1.677347585826529,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 857.8127276485415,
+              "reference_mean": 979.7795897685415,
+              "delta": -12.448397924763155,
+              "error95": 0.23790702522400872,
+              "paired_samples": 1400
+            }
+          },
           "91614f05a740d45c726bf7ea636f925a26390981700e0c3a743247950577cfda": {
             "main_hand": {
               "id": 275836,
@@ -37515,6 +37936,122 @@
               "delta": -2.8162858433627203,
               "error95": 0.26698300492959426,
               "paired_samples": 1300
+            }
+          },
+          "920947f7cff33434e141434a8e8468748841bf7650b3c9d5e5e8f50fd034c297": {
+            "main_hand": {
+              "id": 272844,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "pvp",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 278158,
+              "suffix": 0,
+              "enchant": 7659,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "pvp",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 865.9516677143653,
+                "Error95": 1.6875854054160624,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 886.0248988685449,
+                "Error95": 1.695092298780465,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 865.9516677143645,
+              "reference_mean": 979.7795897685415,
+              "delta": -11.617707007049138,
+              "error95": 0.2383514478321987,
+              "paired_samples": 1400
+            }
+          },
+          "9351ad057246de04a4ede94739a1180644f6ba3248a9e63e099dbf80d9b4ca89": {
+            "main_hand": {
+              "id": 13964,
+              "suffix": 0,
+              "enchant": 8217,
+              "sources": [
+                {
+                  "category": "dungeon",
+                  "zone_id": 2057,
+                  "zone": "Scholomance",
+                  "npc_id": 1853,
+                  "npc": "Darkmaster Gandling"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 13353,
+              "suffix": 0,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "dungeon",
+                  "zone_id": 2017,
+                  "zone": "Stratholme",
+                  "npc_id": 10812,
+                  "npc": "Balnazzar"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 934.7359961184396,
+                "Error95": 1.8569314008546682,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 939.8053893276441,
+                "Error95": 1.8618048498745619,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 934.7359961184424,
+              "reference_mean": 979.7795897685415,
+              "delta": -4.597319042004133,
+              "error95": 0.26577447680118327,
+              "paired_samples": 1400
             }
           },
           "9579803edced9fe5057199f403240b2e74e6cbfde942b85be9cadacf4e1190a9": {
@@ -39375,6 +39912,89 @@
               "delta": -6.635472066085269,
               "error95": 0.2621850012363132,
               "paired_samples": 1300
+            }
+          },
+          "bbcebc02c28c614c8707c29772dc2b24ec8deffa87395d22fdbff59a35ffebd4": {
+            "main_hand": {
+              "id": 272083,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 2798,
+                  "faction": "Darkspear Raiders",
+                  "standing": "Revered",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 17,
+                  "zone": "The Barrens",
+                  "npc_id": 263570,
+                  "npc": "Creeg Bothunk",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 272087,
+              "suffix": 0,
+              "enchant": 7659,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 2798,
+                  "faction": "Darkspear Raiders",
+                  "standing": "Revered",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 17,
+                  "zone": "The Barrens",
+                  "npc_id": 263570,
+                  "npc": "Creeg Bothunk",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 919.7876678432978,
+                "Error95": 1.8039661451891875,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 939.9267992033757,
+                "Error95": 1.8082529748733047,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 919.7876678432984,
+              "reference_mean": 979.7795897685415,
+              "delta": -6.123001800784122,
+              "error95": 0.2588036897001897,
+              "paired_samples": 1400
             }
           },
           "bc2d4eefaeb6fac9fbb9d00786fb6531706e6f9edcdc7da695525d0c88a9ee2c": {
@@ -42216,6 +42836,67 @@
               "paired_samples": 1200
             }
           },
+          "ef3d1e0d2e6092f77dcca82fc5cd4fcee4a4bccaecaee36b393d22efbf1a0563": {
+            "main_hand": {
+              "id": 272683,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "pvp",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 272685,
+              "suffix": 0,
+              "enchant": 7659,
+              "restrictions": [
+                {
+                  "kind": "faction_source",
+                  "faction": "Horde"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "pvp",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 950.2886743365891,
+                "Error95": 1.8729192376234298,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 970.5109479683529,
+                "Error95": 1.878533043522736,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 950.2886743365887,
+              "reference_mean": 979.7795897685415,
+              "delta": -3.0099540488406795,
+              "error95": 0.2624038640570613,
+              "paired_samples": 1400
+            }
+          },
           "f0e20ea51787e5346d0f0f16af3bb3adc86f7633b31f0fa7de08d651001bbd74": {
             "main_hand": {
               "id": 13937,
@@ -42573,6 +43254,100 @@
               "delta": -5.948673984779718,
               "error95": 0.25264304861434395,
               "paired_samples": 1500
+            }
+          },
+          "fa0e4c4de06224ce10bfd0e16ec527d4677799d98c3854aaa27ffedfe98c41ee": {
+            "main_hand": {
+              "id": 20070,
+              "suffix": 0,
+              "enchant": 8217,
+              "restrictions": [
+                {
+                  "kind": "faction",
+                  "faction": "Alliance"
+                }
+              ],
+              "sources": [
+                {
+                  "category": "reputation",
+                  "faction_id": 509,
+                  "faction": "The League of Arathor",
+                  "standing": "Exalted",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 45,
+                  "zone": "Arathi Highlands",
+                  "npc_id": 15127,
+                  "npc": "Samuel Hawke",
+                  "side": "Alliance"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 19315,
+              "suffix": 0,
+              "enchant": 7659,
+              "sources": [
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13216,
+                  "npc": "Gaelden Hammersmith",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13217,
+                  "npc": "Thanthaldis Snowgleam",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13218,
+                  "npc": "Grunnda Wolfheart",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13219,
+                  "npc": "Jekyll Flandring",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "14dc9dad1b4073d5919498d03afc429da8b9f2de865c977532e13626524d87ab",
+            "metrics": {
+              "dps": {
+                "Mean": 955.1309903533509,
+                "Error95": 1.8743793796585348,
+                "Samples": 1400
+              },
+              "tps": {
+                "Mean": 975.1281846273182,
+                "Error95": 1.8805705895446163,
+                "Samples": 1400
+              },
+              "mana_left": 0,
+              "mana_left_samples": 0,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 955.1309903533504,
+              "reference_mean": 979.7795897685415,
+              "delta": -2.5157290142177824,
+              "error95": 0.26675337705620317,
+              "paired_samples": 1400
             }
           },
           "fa46cc091ce800bc3304069e9c321d93c32971c3185c821405223044526bf0e8": {
@@ -66902,7 +67677,7 @@
                 }
               ],
               "restrictions": [],
-              "new_item": true,
+              "new_item": false,
               "unsimulated_effect": false
             },
             "metrics": {
@@ -71739,7 +72514,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
     "profile": "raid-v4",
     "scenario": "balance_druid/moonkin",
     "objective": "dps",
@@ -71778,6 +72553,7 @@
       ],
       "13964/0": [
         "0d137f50308f29df25df5bf8dab9d06417a00bd5242ce80359106b75677531c3",
+        "34bafd4a5031f65bc789422de6b1c793f2997543de4f9fada24812f9381eb221",
         "404692f251a2d48629f3ac1fa07bdb8c45d1b05166679c2462c26ea850c8e069"
       ],
       "15227/12917": [
@@ -71882,8 +72658,10 @@
         "1edcc8c829096010c88041757485be63796a33fe7963c7156f0ee8d54fc18008",
         "26a41386578d1df933ff08cc1120a60e9e4052d0568f97c35750d1614d0bf68b",
         "40ad395af7b8b254391e7d438ac8103cd6510f28b7bc88022825812a22dd9305",
+        "6df507af2562747c630a93687d6037b717d17803f7edca9dd22f366880efff05",
         "739e6122034f202976e558c611977b786fa9e56e3444f60c3f120a217100d593",
-        "82bb7b8e714028330d2041ad0e3d53e4410f4450843ec1de846b56f40332c6fd"
+        "82bb7b8e714028330d2041ad0e3d53e4410f4450843ec1de846b56f40332c6fd",
+        "f47503039056dd0d4259b0330c6d827eff9be2637018e611e8143ceea733c1fc"
       ],
       "20647/0": [
         "a3bd535cca27751354c04c7c2faee4434c9f99ca9e93d9a6228c556b3560f4cb",
@@ -71897,6 +72675,7 @@
       ],
       "2243/0": [
         "0b081d12751909ce521d0af8c80feda448ff8237ded5abf4b8f4aace7d8a0db3",
+        "0fe5465da8578137eb3d114a91350da0566f97d52648d5c6841133732b7615a0",
         "29a2dfc496f90d9670df5a4e512dd23a89a951438d2971ee81f6c5b6448696cd",
         "5baa54c12b12da689027e2936e6c3c8df19f237f499051935e7b875e678609b6",
         "b401651274c422d7cd93a6f48d4c318399089ab5857e850eaca2d0639ab429b5",
@@ -71950,6 +72729,7 @@
       ],
       "272083/0": [
         "0083e7b62cbca2f7d76c4f1f186207ae00ca8e986d88e0ca4690dab17513a63c",
+        "72725dfc1c35d9da562002e22c5940626f5cb2a14cb35d5db1835abd0c7ae75a",
         "9b72ce995de6a5bd2f0efb5cbdb645cf15ef754781c183af908c8c9e9df87396"
       ],
       "272084/0": [
@@ -71975,10 +72755,12 @@
         "4d26f5cfaaeac07907c5a5004d15112097f4ab555f5912704b404a1a80b6e8f9",
         "52ce507ebdc3eebe4a2740507578e79248ac35321471494260a776ed221dfb76",
         "91f7b2b7332d3ae9700962c122228633736d79c56d0e76d4b4b379ae1760dc9d",
+        "a00ae4437a48b0b580146eadba75011f9ab43c3fae0b4042b2fa9bb2f81c781f",
         "b1f347ded3848ad950ff212dba2f8143c2ec8ff3738606c335b22c8811cd52ee",
         "b630508f10bc86b47392d8aca77da2099329b9981493c29eab8e16f6a086903a"
       ],
       "272844/0": [
+        "2f3108e1a8b917c7964f9c4945606f19f6866ae31d9f11c9b77780456c36339c",
         "e248ec0548c04323c6b6a2615f815075172e35bff0fa6838fd31ec716b86708d"
       ],
       "272850/0": [
@@ -71997,6 +72779,7 @@
         "b8bb6b7b49ef1a8145ca280e184004170e9b30e4c6482bc6ab28171414c8052c"
       ],
       "275293/0": [
+        "57236e4c26e39b8a1f74dfbed3653b83639c58d8b12735c58dee2304e1b24c12",
         "89f30707ffc642be87293b37b7b9f9b3c2ac1e3ae64653bafd81f592a5a2a410",
         "d09c1a0f1cada974288cb859776c5a91089bfdd1e11f93f27245bc3482ce9e9a"
       ],
@@ -72138,6 +72921,9 @@
         "77308337f806a58e0812e0a2778b2628e69822533bd9ec189885b162ac59d678",
         "7b66175f2d9f061ba4aeaf995ee594591a49df2b917ff5d58ad8a7d355caa1e5"
       ],
+      "7954/0": [
+        "9ca3db476a9320c67b24bfc4df8b65e4abde6cd72626aad65485bc02989b3b08"
+      ],
       "873/0": [
         "964a3e4fec2e8c0ae06f5b5e4d07d4c84a485a041d712fa9e1199a071ec6f77b"
       ],
@@ -72160,9 +72946,11 @@
         "72cec5ce153cb9985c22156a66675d0fd556809705ef90840680cfa8e90836c7"
       ],
       "11904/0": [
-        "019cae45c6891131f13d04ccdea4c2c7f1044b0a37205054897b3464f133ade0"
+        "019cae45c6891131f13d04ccdea4c2c7f1044b0a37205054897b3464f133ade0",
+        "57236e4c26e39b8a1f74dfbed3653b83639c58d8b12735c58dee2304e1b24c12"
       ],
       "13353/0": [
+        "34bafd4a5031f65bc789422de6b1c793f2997543de4f9fada24812f9381eb221",
         "8e61021d39472e9360d59ba68140300b6cfd520109bf983b5c6315e47fb60df1"
       ],
       "13385/0": [
@@ -72208,6 +72996,7 @@
         "bc95f3aa98d92bd412eeeac772265df03407ea6ebf62596b23759e4057322090"
       ],
       "15941/12734": [
+        "0fe5465da8578137eb3d114a91350da0566f97d52648d5c6841133732b7615a0",
         "6f800de6e0ac9d9736de2a11c66cfa7c485ba0539f6743384615b08b17e0d620"
       ],
       "15941/12735": [
@@ -72403,7 +73192,9 @@
         "157ef43af3bdb486a14007bf4e6facac7f102922184588aa77a096bdc451a069"
       ],
       "19315/0": [
-        "b041ab28854acc771c6319e77ef41b7db2476f97f5ed283bf758f18422dd2501"
+        "72725dfc1c35d9da562002e22c5940626f5cb2a14cb35d5db1835abd0c7ae75a",
+        "b041ab28854acc771c6319e77ef41b7db2476f97f5ed283bf758f18422dd2501",
+        "f47503039056dd0d4259b0330c6d827eff9be2637018e611e8143ceea733c1fc"
       ],
       "22253/0": [
         "2a6bcb6120762220096b48664d5fc1e04eb8504e8ffc8672f41da0012892b2ef"
@@ -72415,7 +73206,8 @@
         "073e86abec8c09386ee8b9b77898c2783c0844ac2d59c98ca246e51993a0d9f6"
       ],
       "249455/0": [
-        "9af257f43970eba5c8f5c67b3489612b60f056633fe3a90f1cd6ea49e048c1b0"
+        "9af257f43970eba5c8f5c67b3489612b60f056633fe3a90f1cd6ea49e048c1b0",
+        "9ca3db476a9320c67b24bfc4df8b65e4abde6cd72626aad65485bc02989b3b08"
       ],
       "249456/0": [
         "9956950c05ce8c3a6e5c1bcc968f30840c208a40d1aac5dc3a9bc13a4aee169a"
@@ -72424,7 +73216,8 @@
         "e610ad011f6bda5469ebc0c402ea7694fbc80a645a478ee433d4b178b034938d"
       ],
       "271932/0": [
-        "38952db7e5797cc4bfb741e645038e1adfea622099ee2bdda0347f3f724a3051"
+        "38952db7e5797cc4bfb741e645038e1adfea622099ee2bdda0347f3f724a3051",
+        "6df507af2562747c630a93687d6037b717d17803f7edca9dd22f366880efff05"
       ],
       "271933/0": [
         "8bf34e234d98e5f8f59a1fda24b350729b1bd753ecf2bbb7fa0af99b35fdbbea"
@@ -72433,6 +73226,7 @@
         "0bd617d1c7638af2a8bb9e0826657d5b9e411073b3920ded06356af91d5979ea"
       ],
       "272685/0": [
+        "a00ae4437a48b0b580146eadba75011f9ab43c3fae0b4042b2fa9bb2f81c781f",
         "ed676489b9b6f4fb4752af9aa5b2c3e5b9b0a98be4b30e10d09e39ccd34c67bc"
       ],
       "272686/0": [
@@ -72451,6 +73245,7 @@
         "333724f70b9e9ba012cc01b8f09ad99a39d10e27c13fa72dcd837baf6abd1f85"
       ],
       "278158/0": [
+        "2f3108e1a8b917c7964f9c4945606f19f6866ae31d9f11c9b77780456c36339c",
         "db2b52330fecdf90ff299741e775172f32027e0eb67fa3042f0f177715ba2fc3"
       ],
       "278405/0": [
@@ -72474,7 +73269,7 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 180,
+      "pair": 189,
       "two_hand": 46
     },
     "records": {
@@ -73203,6 +73998,55 @@
           "delta": -6.3934678292118186,
           "error95": 0.25593654015052975,
           "paired_samples": 1500
+        }
+      },
+      "0fe5465da8578137eb3d114a91350da0566f97d52648d5c6841133732b7615a0": {
+        "main_hand": {
+          "id": 2243,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "world_drop",
+              "drop_name": "World Drop"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 15941,
+          "suffix": 12734,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "world_drop",
+              "drop_name": "World Drop"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 956.8200088045728,
+            "Error95": 1.8819046984405778,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 976.7932149967589,
+            "Error95": 1.8873966574333572,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 956.8200088045733,
+          "reference_mean": 995.5012618319715,
+          "delta": -3.8856056250712423,
+          "error95": 0.2590524409600463,
+          "paired_samples": 1400
         }
       },
       "10af0764741265aaa0a8b1d01fcf9ed1edd77a738f4542b190abede19ec8591a": {
@@ -74871,6 +75715,67 @@
           "paired_samples": 1500
         }
       },
+      "2f3108e1a8b917c7964f9c4945606f19f6866ae31d9f11c9b77780456c36339c": {
+        "main_hand": {
+          "id": 272844,
+          "suffix": 0,
+          "enchant": 2504,
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Alliance"
+            }
+          ],
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 278158,
+          "suffix": 0,
+          "enchant": 7659,
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Alliance"
+            }
+          ],
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 877.0060927363346,
+            "Error95": 1.710968932774798,
+            "Samples": 1600
+          },
+          "tps": {
+            "Mean": 897.0493791235452,
+            "Error95": 1.7193785372383934,
+            "Samples": 1600
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 877.0060927363345,
+          "reference_mean": 995.1299493991514,
+          "delta": -11.870194112250243,
+          "error95": 0.23056733082391961,
+          "paired_samples": 1600
+        }
+      },
       "2f426c82fe94bbf59147055874fbd5a7f1aef16731a7d31a61d0d7033a68e579": {
         "main_hand": {
           "id": 272603,
@@ -75200,6 +76105,61 @@
           "delta": -3.2610935223359894,
           "error95": 0.26786200969978696,
           "paired_samples": 1300
+        }
+      },
+      "34bafd4a5031f65bc789422de6b1c793f2997543de4f9fada24812f9381eb221": {
+        "main_hand": {
+          "id": 13964,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2057,
+              "zone": "Scholomance",
+              "npc_id": 1853,
+              "npc": "Darkmaster Gandling"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 13353,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2017,
+              "zone": "Stratholme",
+              "npc_id": 10812,
+              "npc": "Balnazzar"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 948.3783106623914,
+            "Error95": 1.8619194731395294,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 953.4784547046303,
+            "Error95": 1.8709603754196071,
+            "Samples": 1500
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 948.3783106623916,
+          "reference_mean": 995.2082561214921,
+          "delta": -4.705542299418353,
+          "error95": 0.2494562523790582,
+          "paired_samples": 1500
         }
       },
       "34d3170c6c9ff780093b15138f0a8149ffe49a110e79cfb8320c72da8f17841b": {
@@ -76965,6 +77925,61 @@
           "paired_samples": 1400
         }
       },
+      "57236e4c26e39b8a1f74dfbed3653b83639c58d8b12735c58dee2304e1b24c12": {
+        "main_hand": {
+          "id": 275293,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "quest",
+              "zone_id": 616,
+              "zone": "Mount Hyjal",
+              "quest_id": 95107,
+              "quest": "Deeproar Down"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 11904,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "quest",
+              "zone_id": 490,
+              "zone": "Un'Goro Crater",
+              "quest_id": 3962,
+              "quest": "It's Dangerous to Go Alone"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 923.3927158067102,
+            "Error95": 1.8177088924805702,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 943.423024906591,
+            "Error95": 1.823257204302155,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 923.3927158067102,
+          "reference_mean": 995.5012618319715,
+          "delta": -7.243440946781288,
+          "error95": 0.24792371764093443,
+          "paired_samples": 1400
+        }
+      },
       "5ad646a3c1aa826da67f077278ce5db828cafeafdb38639c652142b527b343bd": {
         "main_hand": {
           "id": 278209,
@@ -77587,6 +78602,81 @@
           "paired_samples": 1400
         }
       },
+      "6df507af2562747c630a93687d6037b717d17803f7edca9dd22f366880efff05": {
+        "main_hand": {
+          "id": 20070,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 509,
+              "faction": "The League of Arathor",
+              "standing": "Exalted",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 45,
+              "zone": "Arathi Highlands",
+              "npc_id": 15127,
+              "npc": "Samuel Hawke",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 271932,
+          "suffix": 0,
+          "enchant": 7659,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2799,
+              "faction": "Theramore Expeditionary Force",
+              "standing": "Revered",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 952.3571564056746,
+            "Error95": 1.8916061224227496,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 972.4210115058399,
+            "Error95": 1.8973359070332445,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 952.3571564056759,
+          "reference_mean": 995.5012618319715,
+          "delta": -4.333907658429248,
+          "error95": 0.2536260090889159,
+          "paired_samples": 1400
+        }
+      },
       "6dfe1de2d249ec08d8018f07280000fb1afbcfbdcd997031fc114eb87f99fc4c": {
         "main_hand": {
           "id": 18321,
@@ -77796,6 +78886,100 @@
           "delta": -2.5545021160279235,
           "error95": 0.27587732211680216,
           "paired_samples": 1300
+        }
+      },
+      "72725dfc1c35d9da562002e22c5940626f5cb2a14cb35d5db1835abd0c7ae75a": {
+        "main_hand": {
+          "id": 272083,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2798,
+              "faction": "Darkspear Raiders",
+              "standing": "Revered",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 17,
+              "zone": "The Barrens",
+              "npc_id": 263570,
+              "npc": "Creeg Bothunk",
+              "side": "Horde"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 19315,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13216,
+              "npc": "Gaelden Hammersmith",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13217,
+              "npc": "Thanthaldis Snowgleam",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13218,
+              "npc": "Grunnda Wolfheart",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13219,
+              "npc": "Jekyll Flandring",
+              "side": "Horde"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 948.8244383473204,
+            "Error95": 1.8743325572370257,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 968.8085956147169,
+            "Error95": 1.8810125734178456,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 948.8244383473198,
+          "reference_mean": 995.5012618319715,
+          "delta": -4.688775923674349,
+          "error95": 0.2547045640783457,
+          "paired_samples": 1400
         }
       },
       "72cec5ce153cb9985c22156a66675d0fd556809705ef90840680cfa8e90836c7": {
@@ -80247,6 +81431,59 @@
           "paired_samples": 1600
         }
       },
+      "9ca3db476a9320c67b24bfc4df8b65e4abde6cd72626aad65485bc02989b3b08": {
+        "main_hand": {
+          "id": 7954,
+          "suffix": 0,
+          "enchant": 2504,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 10003
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 249455,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Enchanting",
+              "binding": "BoP",
+              "spell_id": 1249069
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 868.5722719504779,
+            "Error95": 1.6806216965716052,
+            "Samples": 1600
+          },
+          "tps": {
+            "Mean": 888.6397564819129,
+            "Error95": 1.6886213616531778,
+            "Samples": 1600
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 868.5722719504764,
+          "reference_mean": 995.1299493991514,
+          "delta": -12.717703604950191,
+          "error95": 0.22599722786285315,
+          "paired_samples": 1600
+        }
+      },
       "9eb044d5ae6492e58d9a03826e3c706722b1c6cdde4b91b98422f70508efd0a0": {
         "main_hand": {
           "id": 278209,
@@ -80351,6 +81588,67 @@
           "delta": -6.487213362945543,
           "error95": 0.2454761067690734,
           "paired_samples": 1600
+        }
+      },
+      "a00ae4437a48b0b580146eadba75011f9ab43c3fae0b4042b2fa9bb2f81c781f": {
+        "main_hand": {
+          "id": 272683,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Horde"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 272685,
+          "suffix": 0,
+          "enchant": 7659,
+          "restrictions": [
+            {
+              "kind": "faction_source",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "pvp",
+              "side": "Horde"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 964.5589922262955,
+            "Error95": 1.8983620820383482,
+            "Samples": 1500
+          },
+          "tps": {
+            "Mean": 984.6846458886266,
+            "Error95": 1.9047507908584775,
+            "Samples": 1500
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 964.5589922262966,
+          "reference_mean": 995.2082561214921,
+          "delta": -3.079683443809178,
+          "error95": 0.26272914963361405,
+          "paired_samples": 1500
         }
       },
       "a02b6617d2a9e6c1a9085a22e8d7166b383bad54f30858792a9cd733ac8f3866": {
@@ -84374,6 +85672,100 @@
           "delta": -8.409789557854364,
           "error95": 0.23720057707242218,
           "paired_samples": 1600
+        }
+      },
+      "f47503039056dd0d4259b0330c6d827eff9be2637018e611e8143ceea733c1fc": {
+        "main_hand": {
+          "id": 20070,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Alliance"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 509,
+              "faction": "The League of Arathor",
+              "standing": "Exalted",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 45,
+              "zone": "Arathi Highlands",
+              "npc_id": 15127,
+              "npc": "Samuel Hawke",
+              "side": "Alliance"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 19315,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13216,
+              "npc": "Gaelden Hammersmith",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13217,
+              "npc": "Thanthaldis Snowgleam",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13218,
+              "npc": "Grunnda Wolfheart",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13219,
+              "npc": "Jekyll Flandring",
+              "side": "Horde"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "ac799b7d190b61b1d90e8974100234377acb242b3794cf192fa3a9c07b61ddeb",
+        "metrics": {
+          "dps": {
+            "Mean": 969.8598803755226,
+            "Error95": 1.9179895112155303,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 989.8510679169002,
+            "Error95": 1.923051303173395,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 969.8598803755232,
+          "reference_mean": 995.5012618319715,
+          "delta": -2.5757256609862833,
+          "error95": 0.25807883212794974,
+          "paired_samples": 1400
         }
       },
       "f921568ffb55d4b1f42f597b6a07ade319a71c63cce6bec1838a8b6f209065bf": {
