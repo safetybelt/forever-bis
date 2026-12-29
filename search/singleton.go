@@ -52,7 +52,9 @@ type singletonCoverage struct {
 	Reservations    map[string]*pairReservation `json:"reservations"`
 	Selections      map[string]*pairDisposition `json:"selections"`
 	Reference       string                      `json:"final_reference"`
+	ReceiptWriter   string                      `json:"receipt_writer,omitempty"`
 	ReceiptSequence int                         `json:"receipt_sequence,omitempty"`
+	pendingReceipt  bool
 	path            string
 	screens         map[adapter.ItemSlot]map[loadout]float64
 	activeScreens   map[loadout]float64
@@ -115,10 +117,7 @@ func (s *singletonCoverage) checkpoint() singletonCheckpoint {
 	return singletonCheckpoint{s, s.requests, s.samples}
 }
 func (s *singletonCoverage) save() error {
-	return s.saveTo(s.path)
-}
-
-func (s *singletonCoverage) saveTo(path string) error {
+	path := s.path
 	if path == "" {
 		return nil
 	}
@@ -145,26 +144,30 @@ func (s *singletonCoverage) receipt() error {
 	if s.replay || client == "" || s.path == "" {
 		return s.save()
 	}
-	dir, err := os.MkdirTemp(filepath.Dir(s.path), ".receipt-*")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.RemoveAll(dir) }()
-	path := filepath.Join(dir, filepath.Base(s.path))
+	// The exact local write-ahead record spends the slot. Until its immutable
+	// receipt is acknowledged, retry only these same bytes and sequence.
+	s.ReceiptWriter = os.Getenv("SINGLETON_WRITER_ID")
 	s.ReceiptSequence++
-	if err := s.saveTo(path); err != nil {
+	s.pendingReceipt = true
+	return s.acknowledge()
+}
+
+func (s *singletonCoverage) acknowledge() error {
+	if err := s.save(); err != nil {
 		return err
 	}
+	client := os.Getenv("SINGLETON_RECEIPTS")
 	node := os.Getenv("SINGLETON_RECEIPT_NODE")
 	if node == "" {
 		node = "node"
 	}
-	cmd := exec.Command(node, client, "save", path)
+	cmd := exec.Command(node, client, "save", s.path)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("persist singleton receipt %d: %w", s.ReceiptSequence, err)
 	}
-	return os.Rename(path, s.path)
+	s.pendingReceipt = false
+	return nil
 }
 
 func nonHand(g loadout) loadout {
@@ -372,6 +375,11 @@ func (e *engine) coverSingletons(w loadout, p *promotionCheck) error {
 	if e.admitted == nil {
 		e.admitted = map[adapter.ItemSlot][]*pool.Item{}
 	}
+	if state.pendingReceipt {
+		if err := state.acknowledge(); err != nil {
+			return err
+		}
+	}
 	state.hands = map[adapter.ItemSlot][]*pool.Item{}
 	mh, oh := e.singletonHands(w, adapter.MainHand), e.singletonHands(w, adapter.OffHand)
 	witnesses := e.singletonWitnesses(w)
@@ -454,6 +462,10 @@ func (e *engine) trySingleton(w, g loadout, key string, witnesses map[string]sin
 		}
 		if r != nil {
 			d.Reason = "selection reservation spent"
+			return errors.New(d.Reason)
+		}
+		if os.Getenv("SINGLETON_ALLOWANCE") == "unverified" && !state.replay {
+			d.Reason = "remaining reservation allowance unverified"
 			return errors.New(d.Reason)
 		}
 		if len(state.Reservations) >= 2*len(singletonSources) {
