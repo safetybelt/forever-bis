@@ -201,10 +201,6 @@
           "list": "dps"
         },
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "hunter",
           "list": "dps"
         },
@@ -334,6 +330,10 @@
       "random_suffix_id": 0,
       "name": "The Postmaster's Treads",
       "results": [
+        {
+          "spec": "enhancement_shaman",
+          "list": "dps"
+        },
         {
           "spec": "mage",
           "list": "dps"
@@ -971,10 +971,6 @@
       "name": "Eskhandar's Collar",
       "results": [
         {
-          "spec": "dps_warrior",
-          "list": "dps"
-        },
-        {
           "spec": "hunter",
           "list": "dps"
         },
@@ -1258,10 +1254,6 @@
           "list": "dps"
         },
         {
-          "spec": "enhancement_shaman",
-          "list": "dps"
-        },
-        {
           "spec": "mage",
           "list": "dps"
         },
@@ -1410,10 +1402,6 @@
         },
         {
           "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
@@ -1863,19 +1851,6 @@
       "id": 226870,
       "random_suffix_id": 0,
       "name": "Handguards of Heroism",
-      "results": [
-        {
-          "spec": "dps_warrior",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "epic",
-      "icon": "inv_boots_plate_03",
-      "id": 226871,
-      "random_suffix_id": 0,
-      "name": "Sabatons of Heroism",
       "results": [
         {
           "spec": "dps_warrior",
@@ -3510,10 +3485,6 @@
         },
         {
           "spec": "elemental_shaman",
-          "list": "dps"
-        },
-        {
-          "spec": "enhancement_shaman",
           "list": "dps"
         },
         {
