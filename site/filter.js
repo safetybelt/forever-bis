@@ -701,6 +701,17 @@ function setupWeaponAlternatives(panel, limits) {
   const noMatches = empty.textContent;
   const ref = panel.querySelector("[data-weapon-results]").dataset;
   const selector = panel.querySelector("#weapon-mode");
+  function scaleVisibleBars() {
+    let largest = 0;
+    for (const bar of list.querySelectorAll(".weapon-change")) {
+      if (!bar.closest("details:not([open]), [hidden]")) {
+        largest = Math.max(largest, Number(bar.style.getPropertyValue("--amount")));
+      }
+    }
+    panel.style.setProperty("--largest", String(largest || 1));
+  }
+  // Native toggle events from nested partner and identical disclosures do not bubble.
+  panel.addEventListener("toggle", scaleVisibleBars, true);
   return (side, includesSource, chipCount) => {
     const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
     const modeTarget = panel.querySelector("[data-mode-target]");
@@ -726,12 +737,9 @@ function setupWeaponAlternatives(panel, limits) {
     reference.hidden =
       !changedHands && !reference.dataset.replacementSides.split(" ").includes(side);
     panel.querySelector("[data-weapon-count]").textContent = changedHands ? 0 : groups.length;
-    panel.style.setProperty(
-      "--largest",
-      String(Math.max(0, ...groups.map((g) => Math.abs(g.rep.record.delta))) || 1),
-    );
     empty.hidden = Boolean(groups.length);
     list.hidden = !groups.length;
+    scaleVisibleBars();
     empty.textContent = chipCount ? noMatches : "Pick at least one source";
     panel.dataset.qualifying = qualifying;
   };

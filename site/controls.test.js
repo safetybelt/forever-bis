@@ -2004,6 +2004,46 @@ test("Fury displays one change per complete setup alongside ordinary Ranged alte
   assert.equal(panel.querySelector(".weapon-control").textContent, "Alternatives (0)");
 });
 
+test("Rumination's expanded Fury partners share the leaders' visible DPS bar scale", () => {
+  const { view, published } = weaponExample("dungeon-empty");
+  const { document, window, pick } = browser(view, "", published);
+  const panel = document.querySelector("#weapon-alternatives");
+  panel.setAttribute("open", "");
+  pick("weapon-mode", "oh");
+  const leaders = [...panel.querySelectorAll("tr > .weapon-dps > .weapon-change")];
+  assert.equal(leaders.length, 5);
+  const amount = (bar) => Number(bar.style.getPropertyValue("--amount"));
+  const scale = () => Number(panel.style.getPropertyValue("--largest"));
+  const leaderScale = Math.max(...leaders.map(amount));
+  assert.equal(scale(), leaderScale);
+  const row = leaders[0].closest("tr");
+  assert.match(row.querySelector("[data-hands]").textContent, /Deathbringer.*Rumination/);
+  const partners = row.querySelector("[data-partners-list]");
+  function disclose(open) {
+    partners.toggleAttribute("open", open);
+    partners.dispatchEvent(new window.Event("toggle", { bubbles: true }));
+  }
+  disclose(true);
+  const visiblePartners = [...partners.children]
+    .filter((child) => child.hasAttribute("data-setup"))
+    .map((child) => child.querySelector(".weapon-change"));
+  assert.equal(scale(), Math.max(leaderScale, ...visiblePartners.map(amount)));
+  function fraction(name, label) {
+    const bar = visiblePartners.find(
+      (el) => el.closest("[data-setup]").querySelector("[data-hands] a").textContent === name,
+    );
+    assert.equal(bar.textContent, label);
+    return amount(bar) / scale();
+  }
+  const ironfoe = fraction("Ironfoe", "−3.59% ± 0.27%");
+  const zeal = fraction("Sword of Zeal", "−4.51% ± 0.27%");
+  assert.ok(ironfoe < zeal && zeal < 1);
+  assert.ok(Math.abs(ironfoe / zeal - 3.59 / 4.51) < 0.002);
+  assert.ok(amount(leaders[0]) / scale() < ironfoe);
+  disclose(false);
+  assert.equal(scale(), leaderScale);
+});
+
 test("Collapsed Weapons has a single counted header for one or two equipped hands", () => {
   for (const example of ["dungeon-empty", "quest"]) {
     const { published, view } = weaponExample(example);
