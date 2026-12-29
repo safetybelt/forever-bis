@@ -9,7 +9,8 @@ import {
   enchant,
   statChanges,
 } from "./items.js";
-import selectWeaponSetups from "./weapon-selection.cjs";
+import weaponSelection from "./weapon-selection.cjs";
+const { selectWeaponSetups, weaponRowsHtml } = weaponSelection;
 
 const key = (hand) => `${hand.id}/${hand.suffix}`;
 const panels = [
@@ -425,7 +426,9 @@ export function measuredWeapons(
   });
   const identity = (a, b) => {
     for (let i = 0; i < a.ids.length; i++) if (a.ids[i] !== b.ids[i]) return a.ids[i] - b.ids[i];
-    return a.request.localeCompare(b.request);
+    return (
+      a.mhEnchant - b.mhEnchant || a.ohEnchant - b.ohEnchant || a.request.localeCompare(b.request)
+    );
   };
   candidates
     .sort((a, b) => a.restricted - b.restricted || a.pvp - b.pvp || identity(a, b))
@@ -466,32 +469,55 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
     )
     .join(" + ");
   const limit = sourceCategories.size === 1 ? limits.perSource : limits.top;
-  const { groups } = selectWeaponSetups(candidates, "Any", () => true, limit);
-  const initial = new Map(groups.map((g) => [g.rep.record, g]));
-  const lines = (c, selected) =>
-    rows(
-      c.names,
-      (label, i) =>
-        `<div data-hand>${c.names.length === 2 ? `<span class="hand-label">${i ? "OH" : "MH"}</span> ` : ""}${label}<small class="weapon-enchant">${c.enchants[i]}</small><small>${rows(c.routes[i], (route, j) => `<span data-route${selected?.[i] === j ? "" : " hidden"}>${route.label}</span>`)}</small></div>`,
-    );
-  const body = rows(
-    [...candidates].sort((a, b) => a.rank - b.rank),
-    (c) => {
-      const group = initial.get(c);
-      const unit = c.absolute ? " DPS" : "%";
-      const change = `${c.delta < 0 ? "−" : "+"}${Math.abs(c.delta).toFixed(2)}${unit} <em>± ${c.error.toFixed(2)}${unit}</em>`;
-      return `<tr data-combination="${c.combination}"${group ? "" : " hidden"}><td><div data-hands>${lines(c, group?.rep.routes)}</div><details class="weapon-identical" data-identical${group?.others.length ? "" : " hidden"}><summary>+${group?.others.length || 0} identical</summary><div>${rows(group?.others, (m) => lines(m.record, m.routes))}</div></details></td><td class="weapon-dps"><div class="weapon-change loss${c.delta > 0 ? " gain" : ""}" style="--amount:${Math.abs(c.delta)}">${change}</div></td><td class="weapon-chips">${c.chips}</td></tr>`;
-    },
+  const ref = Object.fromEntries(
+    [
+      ["mh", "ItemSlotMainHand"],
+      ["oh", "ItemSlotOffHand"],
+    ].map(([k, slot]) => [k, String(equipped.find((i) => i.slot === slot)?.id ?? 0)]),
   );
-  const model = candidates.map(({ combination, proof, mh, oh, preference, rank, routes }) => ({
-    combination,
-    proof,
-    mh,
-    oh,
-    preference,
-    rank,
-    routes: routes.map((h) => h.map(({ category, sides }) => ({ category, sides }))),
-  }));
+  // Intern the already escaped item, enchant, route and chip markup. The
+  // static asset pass can resolve icons inside this inert template as usual.
+  const fragments = new Map();
+  function intern(html) {
+    if (!fragments.has(html)) fragments.set(html, fragments.size);
+    return fragments.get(html);
+  }
+  const model = candidates.map(
+    ({
+      combination,
+      proof,
+      mh,
+      oh,
+      preference,
+      rank,
+      routes,
+      names,
+      enchants,
+      chips,
+      delta,
+      error,
+      absolute,
+    }) => ({
+      combination,
+      proof,
+      mh,
+      oh,
+      preference,
+      rank,
+      delta,
+      error,
+      absolute,
+      names: names.map(intern),
+      enchants: enchants.map(intern),
+      chips: intern(chips),
+      routes: routes.map((h) => h.map((r) => ({ ...r, label: intern(r.label) }))),
+    }),
+  );
+  const content = [...fragments.keys()];
+  const { groups } = selectWeaponSetups(model, "Any", () => true, limit, "all", ref);
+  const body = weaponRowsHtml(groups, (i) => content[i], "all");
   const largest = Math.max(0, ...groups.map((g) => Math.abs(g.rep.record.delta))) || 1;
-  return `<p class="weapon-reference">Unrestricted BiS<span hidden data-replacement-sides="${replacementSides.join(" ")}"> · ${reference}</span> · Measured on ${escapeHtml(words(result.race))}</p><details class="slot-panel" id="weapon-alternatives" style="--largest:${largest}"><summary><strong id="weapon-heading">Weapons</strong><span class="weapon-control">Alternatives (<span data-weapon-count>${groups.length}</span>)</span></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%", "Stat differences"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
+  const noOff = ref.oh === "0";
+  const selector = `<label class="weapon-selector">Show <select id="weapon-mode"><option value="all">All weapons</option><option value="mh" data-reference="${escapeHtml(equipped.find((i) => i.slot === "ItemSlotMainHand")?.name ?? "")}">Replace main hand</option><option value="oh" data-reference="${escapeHtml(equipped.find((i) => i.slot === "ItemSlotOffHand")?.name ?? "")}"${noOff ? " disabled" : ""}>Replace off hand</option></select></label> <small data-mode-target hidden></small>${noOff ? "<small>Unrestricted BiS has no off hand to replace</small>" : ""}`;
+  return `<p class="weapon-reference">Unrestricted BiS<span hidden data-replacement-sides="${replacementSides.join(" ")}"> · ${reference}</span> · Measured on ${escapeHtml(words(result.race))}</p><details class="slot-panel" id="weapon-alternatives" style="--largest:${largest}"><summary><strong id="weapon-heading">Weapons</strong><span class="weapon-control">Alternatives (<span data-weapon-count>${groups.length}</span>)</span></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results data-mh="${ref.mh}" data-oh="${ref.oh}">${selector}<template data-weapon-fragments>${content.map((html) => `<div>${html}</div>`).join("")}</template><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%", "Stat differences"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
 }

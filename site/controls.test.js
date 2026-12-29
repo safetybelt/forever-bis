@@ -5,6 +5,8 @@ import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import { raceComparison } from "./comparisons.js";
 import { renderList } from "./gear.js";
+import weaponSelection from "./weapon-selection.cjs";
+const { selectWeaponSetups } = weaponSelection;
 import { weaponExample } from "./weapon-fixtures.js";
 import { rankings } from "./pages.js";
 
@@ -1592,8 +1594,9 @@ test("Legacy Mage keeps both ordinary weapon panels", () => {
   assert.equal(result.weapon_partners, undefined);
   assert.equal(result.alternatives.ItemSlotMainHand.length, 19);
   assert.equal(result.alternatives.ItemSlotOffHand.length, 17);
-  const { document, panel, pick, visible } = browser(result);
+  const { document, panel, pick, visible } = browser(result, "#weapons=oh");
   assert.equal(document.querySelector("#weapon-alternatives"), null);
+  assert.equal(document.querySelector("#weapon-mode"), null);
   pick("source", "dungeon");
   for (const slot of ["MainHand", "OffHand"]) {
     assert.ok(panel(slot));
@@ -1714,7 +1717,7 @@ test("Both routes must work for one faction before choosing partners and enchant
   assert.match(visible()[0], /Enchant #8/);
   assert.deepEqual(
     weaponRows(document).map((r) => r.dataset.combination),
-    ["10/0+11/0", "10/0+12/0", "12/0+10/0"],
+    ["10/0+11/0", "12/0+10/0", "10/9+12/0"],
   );
   pick("source", "vendor");
   assert.deepEqual(visible(), []);
@@ -1757,7 +1760,7 @@ test("Weapon ranking retains its searched race and suppresses changed challenger
     assert.equal(drillDown, null);
     if (changed) assert.match(displayedText(panel), /Alternatives were measured for the Human BiS/);
     pick("race", "human");
-    assert.equal(ranking.parentElement.closest("[hidden]"), null);
+    assert.equal(panel.querySelector("[data-combination]").parentElement.closest("[hidden]"), null);
 
     assert.ok(weaponRows(document).length);
   }
@@ -1958,7 +1961,7 @@ test("Secondary estimates, error, sample count, enchants and paired evidence pre
       shown.slice(0, 2).map((row) => row.dataset.combination),
       ["710/0+810/0", "711/0+810/0"],
     );
-    assert.ok(shown.every((row) => row.querySelector("[data-identical]").hidden));
+    assert.ok(shown.every((row) => !row.querySelector("[data-identical]")));
   }
 });
 
@@ -1974,16 +1977,16 @@ test("Fury displays one change per complete setup alongside ordinary Ranged alte
   assert.equal(displayedText(panel.previousElementSibling), "Unrestricted BiS · Measured on Orc");
   const [first, second] = weaponRows(document);
   assert.deepEqual(
-    [...first.querySelectorAll("[data-hands] .item")].map((a) => a.textContent),
+    [...first.querySelectorAll(":scope > td > [data-hands] .item")].map((a) => a.textContent),
     ["Deathbringer", "Rumination"],
   );
   const value = first.querySelector(".weapon-dps");
   assert.equal(value.querySelector(".weapon-change").textContent, "−0.54% ± 0.27%");
   assert.equal(value.querySelector("em").textContent, "± 0.27%");
-  assert.equal(first.querySelectorAll(".loss").length, 1);
+  assert.equal(first.querySelectorAll(":scope > .weapon-dps .loss").length, 1);
   assert.equal(first.querySelector(".weapon-chips").textContent, "+4 Attack Power");
   assert.doesNotMatch(first.textContent, /Details|mean DPS|samples/);
-  const hands = [...first.querySelectorAll("[data-hands] [data-hand]")];
+  const hands = [...first.querySelectorAll(":scope > td > [data-hands] [data-hand]")];
   for (const [i, hand] of hands.entries()) {
     assert.equal(
       hand.querySelector(".item").nextElementSibling.querySelector("a").href,
@@ -1995,7 +1998,8 @@ test("Fury displays one change per complete setup alongside ordinary Ranged alte
       i ? /Vaelorian/ : /Onyxia/,
     );
   }
-  assert.equal(second.querySelector("[data-hands] a").textContent, "Deathbringer");
+  assert.notEqual(second.querySelector("[data-hands] a").textContent, "Deathbringer");
+  assert.ok(first.querySelector("[data-partners-list]"));
   pick("source", "dungeon");
   assert.equal(panel.querySelector(".weapon-control").textContent, "Alternatives (0)");
 });
@@ -2071,4 +2075,214 @@ test("Weapon chips require exact evidence for both hands, suffix and enchant", (
   staff.stats = {};
   delete staff.weapon;
   assert.equal(chips(), "");
+});
+
+test("Fire Mage groups saved Sageblade partners beside Ironbark and promotes the eligible Book", () => {
+  for (const example of ["fire", "sageblade"]) {
+    const { view, published } = weaponExample(example);
+    const { document, location, pick, window } = browser(
+      view,
+      "#faction=alliance&hide=raid,pvp",
+      published,
+    );
+    const panel = document.querySelector("#weapon-alternatives");
+    const model = JSON.parse(panel.querySelector("script").textContent);
+    const eligible = selectWeaponSetups(
+      model,
+      "Alliance",
+      (s) => !["raid", "pvp"].includes(s),
+      Infinity,
+      "all",
+      panel.querySelector("[data-weapon-results]").dataset,
+    );
+    const ids = eligible.groups.map((g) => g.rep.record.combination);
+    const sage = ids.indexOf("22383/0+19311/0");
+    assert.ok(sage >= 0 && sage < ids.indexOf("20069/0+0/0"));
+    if (example === "fire") {
+      assert.deepEqual(
+        weaponRows(document).map((r) => r.dataset.combination),
+        ids.slice(0, 5),
+      );
+      continue;
+    }
+    assert.equal(Object.keys(view.weapon_partners.records).length, 4);
+    assert.deepEqual(ids, ["22383/0+19311/0", "20069/0+0/0"]);
+    let first = weaponRows(document)[0];
+    assert.match(first.querySelector(".weapon-dps").textContent, /−1.20% ± 0.27%/);
+    const partners = first.querySelector("[data-partners-list]");
+    partners.open = true;
+    assert.match(displayedText(partners), /Sageblade.*Book of the Dead.*Balnazzar.*−1.45% ± 0.10%/);
+    assert.equal(panel.querySelector("[data-weapon-count]").textContent, "2");
+    assert.match(weaponRows(document)[1].textContent, /Ironbark Staff.*−1.82% ± 0.28%/);
+    document.querySelector('[data-source="vendor"]').click();
+    first = weaponRows(document)[0];
+    assert.equal(first.dataset.combination, "22383/0+13353/0");
+    assert.match(first.textContent, /−1.45% ± 0.10%/);
+    assert.equal(first.querySelector("[data-partners-list]"), null);
+    assert.match(displayedText(weaponRows(document)[1]), /Reputation/);
+    const before = location.hash;
+    pick("weapon-mode", "mh");
+    assert.match(location.hash, /weapons=mh/);
+    assert.equal(
+      document.querySelector('[data-source="vendor"]').getAttribute("aria-pressed"),
+      "false",
+    );
+    document.querySelector('[data-source="vendor"]').click();
+    assert.equal(document.querySelector("#weapon-mode").value, "mh");
+    location.hash = before;
+    window.dispatchEvent(new window.Event("hashchange"));
+    assert.equal(document.querySelector("#weapon-mode").value, "all");
+    assert.deepEqual(
+      weaponRows(document).map((r) => r.dataset.combination),
+      ["22383/0+13353/0", "20069/0+0/0"],
+    );
+    assert.equal(panel.querySelector("[data-weapon-count]").textContent, "2");
+  }
+});
+
+test("Fury replace modes exclude the reference base ID across suffixes and promote reciprocal partners", () => {
+  const { view, published } = weaponExample("dungeon-empty");
+  const c = view.weapon_partners,
+    ref = c.records[c.reference],
+    saved = Object.values(c.records);
+  const match = saved.find(
+    (r) => r.main_hand.id === ref.main_hand.id && r.comparison.delta.toFixed(2) === "-0.54",
+  );
+  const staff = saved.find(
+    (r) => r.style === "two_hand" && r.main_hand.sources.some((s) => s.category === "pvp"),
+  );
+  const routes = [{ category: "dungeon", npc: "Fixture keeper" }];
+  const other = {
+    ...structuredClone(match),
+    main_hand: { ...match.main_hand, id: 99401, sources: routes },
+    off_hand: { ...match.off_hand, sources: routes },
+  };
+  other.metrics.dps.Mean -= 1;
+  other.comparison.delta = -1.87;
+  const retainedOH = { ...other, off_hand: { ...ref.off_hand, suffix: 9, sources: routes } };
+  const changedSuffix = { ...match, main_hand: { ...match.main_hand, suffix: 7 } };
+  c.records = {
+    [c.reference]: ref,
+    strong: { ...match, off_hand: other.off_hand },
+    other,
+    retainedOH,
+    changedSuffix,
+    staff,
+  };
+  const { document, pick, location } = browser(view, "", published);
+  pick("weapon-mode", "mh");
+  const allKeys = () =>
+    [...document.querySelectorAll("[data-combination],[data-setup]")].map(
+      (r) => r.dataset.combination || r.dataset.setup,
+    );
+  assert.ok(allKeys().every((k) => !k.startsWith(ref.main_hand.id + "/")));
+  pick("weapon-mode", "oh");
+  const rows = weaponRows(document);
+  assert.ok(allKeys().every((k) => !k.includes("+" + ref.off_hand.id + "/")));
+  const rumination = rows.find((r) =>
+    r.dataset.combination.endsWith("+" + match.off_hand.id + "/0"),
+  );
+  assert.equal(rumination.dataset.combination.split("+")[0], ref.main_hand.id + "/0");
+  assert.match(rumination.querySelector("[data-partners-list]").textContent, /−1.87%/);
+  assert.match(
+    rows.find((r) => r.dataset.combination.endsWith("+0/0")).textContent,
+    /Switch to two-hander — replaces both hands.*Two-hander/,
+  );
+  pick("source", "dungeon");
+  assert.equal(weaponRows(document)[0].dataset.combination, "99401/0+" + match.off_hand.id + "/0");
+  const restored = browser(view, location.hash, published);
+  assert.equal(restored.document.querySelector("#weapon-mode").value, "oh");
+  assert.equal(
+    weaponRows(restored.document)[0].dataset.combination,
+    weaponRows(document)[0].dataset.combination,
+  );
+  const { view: moon, published: moonPub } = weaponExample("quest");
+  const staffPage = browser(moon, location.hash, moonPub).document;
+  assert.equal(staffPage.querySelector("#weapon-mode").value, "all");
+  assert.ok(staffPage.querySelector('#weapon-mode option[value="oh"]').hasAttribute("disabled"));
+  assert.match(
+    staffPage.querySelector("[data-weapon-results]").textContent,
+    /Unrestricted BiS has no off hand to replace/,
+  );
+});
+
+test("Fold inherits the first eligible leader's entire key independently of the display member", () => {
+  for (const mode of ["all", "mh", "oh"]) {
+    const { result, add, dungeon } = measuredFixture();
+    const c = result.weapon_partners;
+    const ref = c.records.bis;
+    const off = {
+      ...result.best.gear.find((i) => i.slot === "ItemSlotMainHand"),
+      slot: "ItemSlotOffHand",
+      id: 9810,
+      hand_type: "HandTypeOneHand",
+      enchant: 0,
+    };
+    result.best.gear.push(off);
+    ref.off_hand = { id: off.id, suffix: 0, enchant: 0, sources: [dungeon] };
+    ref.style = "pair";
+    c.records = { bis: ref };
+    for (const [id, mean] of [
+      [30, 123],
+      [20, 123],
+      [10, 123],
+      [50, 125],
+      [40, 126],
+      [60, 122],
+    ])
+      add("s" + id, mean, [id]);
+    c.records.s10.main_hand.restrictions = [{ kind: "faction", faction: "Horde" }];
+    c.records.s20.metrics.tps.Mean++;
+    add("variant", 122, [30], null, 18);
+    add("vendor", 90, [71, [{ category: "vendor", side: "Alliance" }]]);
+    const { document, pick } = browser(result, mode === "all" ? "" : "#weapons=" + mode);
+    const ids = () => weaponRows(document).map((r) => r.dataset.combination);
+    assert.equal(ids().length, 5);
+    c.records = Object.fromEntries(Object.entries(c.records).reverse());
+    const reordered = browser(result, mode === "all" ? "#weapons=unknown" : "#weapons=" + mode);
+    assert.deepEqual(
+      weaponRows(reordered.document).map((r) => r.textContent),
+      weaponRows(document).map((r) => r.textContent),
+    );
+    pick("source", "dungeon");
+    assert.deepEqual(ids(), ["40/0+0/0", "50/0+0/0", "30/0+0/0"]);
+    assert.match(
+      weaponRows(document)[2].querySelector("[data-identical]").textContent,
+      /\+1 identical.*Item #10/,
+    );
+    pick("faction", "Alliance");
+    assert.deepEqual(ids(), ["40/0+0/0", "50/0+0/0", "20/0+0/0"]);
+    pick("faction", "Horde");
+    pick("source", "vendor");
+    assert.equal(ids().length, 0);
+    assert.match(document.querySelector("[data-weapon-empty]").textContent, /No qualifying/);
+    document.querySelector("[data-none]").click();
+    assert.equal(
+      document.querySelector("[data-weapon-empty]").textContent,
+      "Pick at least one source",
+    );
+    assert.equal(document.querySelector("#weapon-mode").value, mode);
+  }
+});
+
+test("Identical focal leaders keep each focal weapon's own measured partners", () => {
+  const { result, add } = measuredFixture();
+  for (const id of [41, 42]) {
+    add("lead" + id, 125, [id], [91]);
+    add("child" + id, 120, [id], [91 + id]);
+  }
+  add("twin-partner", 120, [41], [199]);
+  const { document } = browser(result);
+  const row = weaponRows(document)[0];
+  const hashKeys = [
+    row.dataset.combination,
+    ...[...row.querySelectorAll("[data-setup]")].map((el) => el.dataset.setup),
+  ];
+  assert.deepEqual(
+    hashKeys.sort(),
+    ["41/0+91/0", "41/0+132/0", "41/0+199/0", "42/0+91/0", "42/0+133/0"].sort(),
+  );
+  const twin = row.querySelector('[data-setup="42/0+91/0"]');
+  assert.ok(twin.querySelector('[data-partners-list] [data-setup="42/0+133/0"]'));
+  assert.ok(row.querySelector('[data-partners-list] [data-identical] [data-setup="41/0+199/0"]'));
 });

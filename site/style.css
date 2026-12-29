@@ -1075,3 +1075,58 @@ tr[aria-current="page"] {
     margin-top: 0.4rem;
   }
 }
+
+.weapon-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.5rem;
+}
+#weapon-alternatives .weapon-expansions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+}
+#weapon-alternatives .weapon-expansions details {
+  margin: 0.35rem 0 0;
+  border: 0;
+  padding: 0;
+}
+.weapon-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(8.5rem, 0.65fr) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+.weapon-child > :first-child {
+  border-left: 2px solid var(--line);
+  padding-left: 2.25rem;
+}
+.weapon-child .weapon-chips {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.weapon-switch {
+  display: block;
+  color: var(--muted);
+}
+@media (max-width: 40rem) {
+  .weapon-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.4rem;
+  }
+  .weapon-child > :first-child {
+    padding-left: 0.55rem;
+  }
+  .weapon-child .weapon-chips {
+    grid-column: 1 / -1;
+  }
+  #weapon-alternatives .weapon-expansions {
+    grid-row: 3;
+  }
+  #weapon-alternatives .weapon-expansions summary {
+    min-height: 2.4rem;
+  }
+}

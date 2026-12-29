@@ -114,6 +114,7 @@ function setupGear() {
   const gear = document.querySelector(".gear");
   const updateWeapons = setupMeasuredWeapons();
   const weaponPanel = gear.querySelector("#weapon-alternatives");
+  const weaponMode = weaponPanel?.querySelector("#weapon-mode");
   const updateAlternatives = setupWeaponAlternatives(weaponPanel, gear.dataset);
   const panels = gear.querySelectorAll(".slot-panel[data-bounds]");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
@@ -454,6 +455,7 @@ function setupGear() {
     if (side !== "Any") parts.set("faction", side.toLowerCase());
     const hidden = chips.map((b) => b.dataset.source).filter((id) => hiddenSources.has(id));
     if (hidden.length) parts.set("hide", hidden.join(","));
+    if (weaponMode && weaponMode.value !== "all") parts.set("weapons", weaponMode.value);
     if (slot) parts.set("slot", slot);
     const hash = parts.toString().replace(/(hide=[^&]*)/, (part) => part.replaceAll("%2C", ","));
     history.pushState(null, "", location.pathname + location.search + (hash ? "#" + hash : ""));
@@ -463,6 +465,12 @@ function setupGear() {
     while (undo.length) undo.pop()();
     for (const [anchor, path] of buildLinks) anchor.setAttribute("href", path + location.hash);
     const state = params();
+    if (weaponMode) {
+      const selected = [...weaponMode.options].find(
+        (o) => o.value === state.get("weapons") && !o.hasAttribute("disabled"),
+      );
+      (selected ?? weaponMode.options[0]).selected = true;
+    }
     hiddenSources = new Set(
       (state.get("hide") ?? "")
         .split(",")
@@ -514,6 +522,9 @@ function setupGear() {
     const option = Array.from(race.options).find((o) => o.value === key);
     writeHash(key, key === searched ? "Any" : option.dataset.side, params().get("slot"));
   }
+  weaponMode?.addEventListener("change", () =>
+    writeHash(race.value ?? searched, faction.value, params().get("slot")),
+  );
   race.addEventListener("change", () => chooseRace(race.value));
   build.addEventListener("change", () => {
     location.href = location.origin + build.value + location.hash;
@@ -683,45 +694,42 @@ function setupMeasuredWeapons() {
 function setupWeaponAlternatives(panel, limits) {
   if (!panel) return () => {};
   const records = JSON.parse(panel.querySelector("script").textContent);
-  const rows = panel.querySelectorAll("[data-combination]");
+  const source = panel.querySelector("[data-weapon-fragments]").content.children;
+  const fragments = Array.from(source, (el) => el.innerHTML);
   const empty = panel.querySelector("[data-weapon-empty]");
   const list = panel.querySelector("[data-weapon-list]");
   const noMatches = empty.textContent;
-  function showRoutes({ record, routes }) {
-    const hands = rows[record.rank].querySelector("[data-hands]");
-    hands.querySelectorAll("[data-hand]").forEach((hand, i) => {
-      hand.querySelectorAll("[data-route]").forEach((route, j) => {
-        route.hidden = routes[i] !== j;
-      });
-    });
-    return hands;
-  }
+  const ref = panel.querySelector("[data-weapon-results]").dataset;
+  const selector = panel.querySelector("#weapon-mode");
   return (side, includesSource, chipCount) => {
     const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
-    const { groups, qualifying } = selectWeaponSetups(records, side, includesSource, limit);
-    for (const row of rows) row.hidden = true;
-    for (const { rep, others } of groups) {
-      const row = rows[rep.record.rank];
-      showRoutes(rep);
-      row.hidden = false;
-      const identical = row.querySelector("[data-identical]");
-      identical.hidden = !others.length;
-      identical.querySelector("summary").textContent = `+${others.length} identical`;
-      identical
-        .querySelector("div")
-        .replaceChildren(...others.map((member) => showRoutes(member).cloneNode(true)));
-    }
+    const modeTarget = panel.querySelector("[data-mode-target]");
+    const replacing = [...selector.options].find((o) => o.value === selector.value)?.dataset
+      .reference;
+    modeTarget.hidden = !replacing;
+    modeTarget.textContent = replacing ? "Replacing " + replacing : "";
+    const { groups, qualifying } = selectWeaponSetups(
+      records,
+      side,
+      includesSource,
+      limit,
+      selector.value,
+      ref,
+    );
+    list.querySelector("tbody").innerHTML = weaponRowsHtml(
+      groups,
+      (i) => fragments[i],
+      selector.value,
+    );
     const reference = panel.previousElementSibling.querySelector("[data-replacement-sides]");
     const changedHands = !panel.querySelector("[data-weapon-challenger]").hidden;
     reference.hidden =
       !changedHands && !reference.dataset.replacementSides.split(" ").includes(side);
     panel.querySelector("[data-weapon-count]").textContent = changedHands ? 0 : groups.length;
-    const amounts = groups.map(({ rep }) =>
-      Number(
-        rows[rep.record.rank].querySelector(".weapon-change").style.getPropertyValue("--amount"),
-      ),
+    panel.style.setProperty(
+      "--largest",
+      String(Math.max(0, ...groups.map((g) => Math.abs(g.rep.record.delta))) || 1),
     );
-    panel.style.setProperty("--largest", String(Math.max(0, ...amounts) || 1));
     empty.hidden = Boolean(groups.length);
     list.hidden = !groups.length;
     empty.textContent = chipCount ? noMatches : "Pick at least one source";

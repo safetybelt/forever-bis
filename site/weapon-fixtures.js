@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 // examples add a comparison. They are fixture measurements, never published data.
 export function weaponExample(example) {
   const staff = example === "dungeon-staff";
-  const spec = staff ? "mage" : example === "quest" ? "balance_druid" : "dps_warrior";
-  const run = staff ? "51734524060" : "51906698361";
+  const mage = staff || example === "sageblade" || example === "fire";
+  const spec = mage ? "mage" : example === "quest" ? "balance_druid" : "dps_warrior";
+  const run = mage ? "51734524060" : "51906698361";
   // Drop only this verified member's artwork and name in the metadata fallback fixture.
   function omitMemberMetadata(_, entry) {
     if (entry?.id === 272604) {
@@ -18,7 +19,13 @@ export function weaponExample(example) {
     readFileSync(new URL(`../results/runs/${run}/specs/${spec}/dps.json`, import.meta.url)),
     example === "missing-member" ? omitMemberMetadata : undefined,
   );
-  const build = spec === "mage" ? "arcane-fire" : spec === "dps_warrior" ? "fury" : published.build;
+  const build = staff
+    ? "arcane-fire"
+    : mage
+      ? "fire"
+      : spec === "dps_warrior"
+        ? "fury"
+        : published.build;
   const view =
     build === published.build
       ? published
@@ -30,6 +37,20 @@ export function weaponExample(example) {
           talent_comparison: published.talent_comparison,
         };
   const capture = view.weapon_partners;
+  if (example === "sageblade") {
+    // Three saved request records from the Fire publication, plus its reference.
+    capture.records = Object.fromEntries(
+      Object.entries(capture.records).filter(
+        ([request, r]) =>
+          request === capture.reference ||
+          (r.main_hand.id === 22383 &&
+            [13353, 19311].includes(r.off_hand.id) &&
+            r.main_hand.enchant === 8217 &&
+            r.off_hand.enchant === 7659) ||
+          (r.main_hand.id === 20069 && r.main_hand.enchant === 7662 && !r.off_hand.id),
+      ),
+    );
+  }
   if (example === "pvp" || example === "dungeon-pair") {
     const pvp = example === "pvp";
     const hands = Object.values(capture.records).flatMap((r) => [r.main_hand, r.off_hand]);
