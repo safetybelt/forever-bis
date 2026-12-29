@@ -5,7 +5,7 @@ import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSyn
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {findingCounts,auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
+import {carriedAudits,findingCounts,auditSummary,resultsPullRequest,saveAudits,targetChecks} from "./dps-publish.mjs";
 import {taskID} from "./dps-target.mjs";
 
 test("audit misses lead the draft results PR and replay differences include both weapon rows",()=>{
@@ -315,4 +315,26 @@ test("the rollout budget records build dispositions and the audit's executed wor
   const reports=[{spec:"dps_warrior",entries:[row,{...row,item:{id:1728},admitted:false,shared_sample:false,unresolved:true}]}];
   assert.deepEqual(findingCounts(reports,[{target_stage:"dps_warrior-audit / outstanding findings dps_warrior/fury",runner_seconds:2,sims_run:1}]),
     {"dps_warrior/fury":{admitted:1,shared:1,resolved:1,outstanding:1,audit_executions:1,audit_runner_seconds:2}});
+});
+
+test("subset publication keeps evidenced weapon groups settled across another intake",async t=>{
+  const {buildPrior}=await import("./dps-segment.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"subset-weapon-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const previous={run_id:"previous"};
+  const subset={run_id:"subset",upstream_commit:"pin",specs:{hunter:{role:"dps"}},source_runs:{hunter:"previous"}};
+  const row={build:"beast-mastery",slot:"ItemSlotOffHand",item:{id:276786},partner:{id:276786},unresolved:true,
+    intersection_cutoffs:{"intersection/vendor/Horde":{}},groups:{
+      "intersection/vendor/Horde":{status:"resolved",comparator:"cutoff"},
+      "all":{status:"represented",comparator:"published_pairing"},
+      "faction/Alliance":{status:"inapplicable",reason:"faction restriction"},
+      "faction/Horde":{status:"outstanding",reason:"missing samples",origins:["held"]}}};
+  for (const run of [previous,subset]) mkdirSync(join(dir,"runs",run.run_id),{recursive:true});
+  saveAudits(join(dir,"runs",previous.run_id),[{spec:"hunter",entries:[row]}]);
+  const carried=carriedAudits(dir,previous,subset.source_runs,subset);
+  assert.deepEqual(carried[0].entries[0].groups,{"faction/Horde":row.groups["faction/Horde"]});
+  saveAudits(join(dir,"runs",subset.run_id),carried);
+  writeFileSync(join(dir,"run.json"),JSON.stringify(subset));
+  const [prior]=buildPrior({spec:"hunter",build:"beast-mastery"},dir).findings;
+  assert.deepEqual(prior.groups,{"faction/Horde":{status:"outstanding"}});
 });

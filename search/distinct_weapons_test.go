@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -31,6 +33,71 @@ type heldWeaponBuild struct {
 	Selection config.Alternatives
 }
 
+// Exercise the subset publisher's actual carry, serialization and frozen
+// report lookup before passing that publication back to the Go audit reader.
+func skippedWeaponPublication(t *testing.T, builds []heldWeaponBuild) []auditReport {
+	t.Helper()
+	dir := t.TempDir()
+	const run = "52257067989"
+	archive := filepath.Join(dir, "runs", run)
+	if err := os.MkdirAll(archive, 0755); err != nil {
+		t.Fatal(err)
+	}
+	reports := make([]auditReport, 0, len(builds))
+	for _, held := range builds {
+		reports = append(reports, auditReport{Spec: held.Spec, Entries: held.Entries})
+	}
+	data, err := json.Marshal(reports)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(archive, "audit.json"), data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	const publish = `import {carriedAudits,saveAudits} from "./scripts/dps-publish.mjs";
+import {frozenAudit} from "./scripts/dps-segment.mjs";
+import {mkdirSync} from "node:fs";
+import {join} from "node:path";
+const [dir,previous,pin]=process.argv.slice(1);
+const source_runs={hunter:previous,dps_warrior:previous};
+const subset={run_id:"subset",upstream_commit:pin,source_runs,specs:{hunter:{role:"dps"},dps_warrior:{role:"dps"}}};
+const output=join(dir,"runs",subset.run_id);
+mkdirSync(output);
+saveAudits(output,carriedAudits(dir,{run_id:previous},source_runs,subset));
+const reports=Object.keys(source_runs).map(spec=>{
+  const frozen=frozenAudit(dir,subset,spec);
+  if(frozen.run!==subset.run_id) throw Error("subset report missing");
+  return frozen.report;
+});
+console.log(JSON.stringify(reports));`
+	cmd := exec.Command("node", "--input-type=module", "-e", publish, dir, run, builds[0].Entries[0].Pin)
+	cmd.Dir = ".."
+	data, err = cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("subset publication: %v: %s", err, data)
+	}
+	var carried []auditReport
+	if err := json.Unmarshal(data, &carried); err != nil {
+		t.Fatal(err)
+	}
+	for _, report := range carried {
+		for _, f := range report.Entries {
+			if f.Skipped != "build carried over" || !f.Unresolved {
+				t.Fatal("missing skipped finding", f.Build, f.Item.ID)
+			}
+			for group, d := range f.Groups {
+				if d.Status != "outstanding" {
+					t.Fatal(f.Item.ID, group, d)
+				}
+			}
+			if f.Item.ID == 272452 && (f.Groups["all"].Status != "outstanding" || f.Groups["faction/Horde"].Status != "outstanding") {
+				t.Fatal("subset lost Blade groups", f.Groups)
+			}
+		}
+	}
+	return carried
+}
+
 func TestHeldWeaponFindings(t *testing.T) {
 	data, err := os.ReadFile("testdata/distinct-weapons-52257067989.json.gz")
 	if err != nil {
@@ -49,6 +116,7 @@ func TestHeldWeaponFindings(t *testing.T) {
 	if err := json.NewDecoder(reader).Decode(&builds); err != nil {
 		t.Fatal(err)
 	}
+	subset := skippedWeaponPublication(t, builds)
 	var findings, groups, applicable, losses, ties int
 	for _, held := range builds {
 		snap := held.Snapshot
@@ -156,6 +224,20 @@ func TestHeldWeaponFindings(t *testing.T) {
 				}
 			}
 		}
+		write(input, "audit-runs.json", map[string]string{"current": run, "previous": "subset"})
+		write(input, "audit.json", subset)
+		for i, row := range audit() {
+			expected := replay[i]
+			if row.Unresolved || !row.Shared || auditPiece(row.Item) != auditPiece(expected.Item) || len(row.Groups) != len(expected.Groups) {
+				t.Fatalf("subset intake lost %s %d groups: %v", held.Spec, row.Item.ID, row.Groups)
+			}
+			for group, d := range expected.Groups {
+				got := row.Groups[group]
+				if got.Status != d.Status || got.Reason != d.Reason || fromProto(got.Reference) != fromProto(d.Reference) {
+					t.Fatal("subset reassessment", row.Item.ID, group, got)
+				}
+			}
+		}
 		if snap.Build == "fury" {
 			key := rows[0].CandidateRequest
 			original := snap.AuditSamples[key]
@@ -260,5 +342,56 @@ func TestPublishedPairDependsOnExactMemberAndGroup(t *testing.T) {
 	a, h := assessed[0].Groups["intersection/quest/Alliance"], assessed[0].Groups["intersection/quest/Horde"]
 	if !assessed[0].Miss || a.Status != "miss" || h.Status != "resolved" || fromProto(a.Reference)[oh].ID != neutral.Key().ID || fromProto(h.Reference)[oh].ID != horde.Key().ID || len(sim.calls) != 3 {
 		t.Fatalf("Alliance %+v Horde %+v calls %v", a, h, sim.calls)
+	}
+}
+
+func TestBladePublishedPartnerIdentity(t *testing.T) {
+	const mh, oh = adapter.MainHand, adapter.OffHand
+	const group = "intersection/pvp/Horde"
+	blade := fixtureWeapon(t, 272452, "OneHand", "Sword")
+	blade.Sources = []adapter.ItemSource{{Category: adapter.SourcePvP, Side: adapter.Horde}}
+	axe := fixtureWeapon(t, 17068, "OneHand", "Axe")
+	quel := fixtureWeapon(t, 276786, "OneHand", "Sword")
+	rum := fixtureWeapon(t, 278218, "OneHand", "Sword")
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{mh: {axe, blade}, oh: {quel, rum}}}, nil)
+	e.auditRun, e.upstreamPin, e.id = "three", "fixture-pin", "warrior/fury"
+	e.cfg.MaxIterations = 4
+	var winner loadout
+	winner[mh].ItemKey, winner[oh].ItemKey = axe.Key(), rum.Key()
+	for _, tc := range []struct {
+		name    string
+		partner *Item
+		empty   bool
+		want    string
+	}{
+		{"Quel'Shalla", &Item{ID: quel.Key().ID}, false, "resolved"},
+		{"missing", nil, false, "outstanding"},
+		{"explicit empty", nil, true, "miss"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := auditEntry{Build: "fury", Slot: mh.String(), Item: &Item{ID: blade.Key().ID}, Partner: &Item{ID: rum.Key().ID}, Origins: []string{"held"}, Groups: map[string]groupDisposition{group: {Status: "outstanding"}}}
+			row := Alternative{Item: *f.Item, PairedWith: tc.partner, EmptyPartner: tc.empty}
+			current := BuildSearch{AlternativesPolicy: 1, Alternatives: map[string][]Alternative{f.Slot: {row}}, AlternativeSlots: map[string]AlternativeSlot{f.Slot: {}}}
+			sim := &findingSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+				return map[int32]float64{rum.Key().ID: 100, quel.Key().ID: 110, 0: 90}[g[oh].ID]
+			}}, calls: map[loadout]int{}}
+			e.sims, e.auditCache = sim, map[loadout]Metrics{}
+			rows, err := e.settleFindings([]auditEntry{f}, current, winner, e.auditRun)
+			if err != nil {
+				t.Fatal(err)
+			}
+			d := rows[0].Groups[group]
+			if d.Status != tc.want {
+				t.Fatal(d)
+			}
+			if tc.want == "outstanding" {
+				pending := outstanding(rows, "fury", e.auditRun)
+				if !rows[0].Unresolved || rows[0].Miss || d.Reference != nil || d.Gain != nil || d.Threshold != nil || d.Floor || !strings.Contains(d.Reason, "opposite hand") || len(sim.calls) != 1 || len(pending) != 1 || pending[0].Groups[group].Reason != d.Reason || auditPiece(pending[0].Partner) != auditPiece(f.Partner) {
+					t.Fatal("ambiguous row settled or lost", rows, pending)
+				}
+			} else if d.Comparator != "published_pairing" || fromProto(d.Reference)[oh] != auditPiece(tc.partner) || len(sim.calls) != 2 {
+				t.Fatal(d, sim.calls)
+			}
+		})
 	}
 }

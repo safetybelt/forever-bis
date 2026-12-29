@@ -185,7 +185,10 @@ func (r *buildRun) samplesForAudit() (map[string]auditSample, error) {
 		bare[slot].enchant = 0
 		needed = append(needed, base, empty, bare)
 		for _, row := range r.report.Alternatives[slot.String()] {
-			needed = append(needed, auditAliases(r.auditRowGear(r.best, slot, row), slot, row.Item)...)
+			gear, known := r.canonicalRowGear(r.best, slot, row)
+			if known {
+				needed = append(needed, auditAliases(gear, slot, row.Item)...)
+			}
 		}
 		for _, row := range r.history[slot.String()] {
 			if row.Origin == "finding" {
@@ -331,7 +334,7 @@ func (e *engine) findingGroup(group string, size int, current BuildSearch, slot 
 		published := rows
 		for _, item := range current.Best.Gear {
 			if item.Slot == name {
-				published = append(slices.Clone(rows), Alternative{Item: item, Metrics: current.Best.Metrics})
+				published = append(slices.Clone(rows), equippedAuditRow(item, slot, current.Best))
 				break
 			}
 		}
@@ -364,9 +367,13 @@ func (e *engine) publishedWeapon(group string, rows []Alternative, slot adapter.
 	var bestMean float64
 	found := false
 	for _, row := range rows {
-		for _, member := range auditAliases(e.auditRowGear(winner, slot, row), slot, row.Item) {
+		gear, known := e.canonicalRowGear(winner, slot, row)
+		for _, member := range auditAliases(gear, slot, row.Item) {
 			if member[slot].ItemKey != g[slot].ItemKey {
 				continue
+			}
+			if !known {
+				return loadout{}, false, fmt.Errorf("published pairing for %d/%d has missing or ambiguous opposite hand", member[slot].ID, member[slot].SuffixID)
 			}
 			if why := e.unavailable(member); why != "" {
 				return loadout{}, false, fmt.Errorf("published pairing: %s", why)
@@ -426,7 +433,7 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 	}
 	var ranked []measuredCutoff
 	for index, row := range rows {
-		representative := e.auditRowGear(winner, slot, row)
+		representative, known := e.canonicalRowGear(winner, slot, row)
 		for _, alias := range auditAliases(representative, slot, row.Item) {
 			if why := e.unavailable(alias); why != "" {
 				if slot == adapter.MainHand || slot == adapter.OffHand {
@@ -436,6 +443,9 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 			}
 			if e.auditGroups(winner, alias, slot)[group] == 0 {
 				continue
+			}
+			if !known {
+				return missing, fmt.Errorf("cutoff pairing for %d/%d has missing or ambiguous opposite hand", alias[slot].ID, alias[slot].SuffixID)
 			}
 			measured, err := e.objectiveMetrics(alias)
 			if err != nil {

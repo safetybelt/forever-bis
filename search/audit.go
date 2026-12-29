@@ -178,6 +178,31 @@ func (e *engine) auditRowGear(winner loadout, slot adapter.ItemSlot, row Alterna
 	return g
 }
 
+// Canonical alternative rows describe both hands. Only legacy rows may
+// inherit an unspecified partner from the winner.
+func (e *engine) canonicalRowGear(winner loadout, slot adapter.ItemSlot, row Alternative) (loadout, bool) {
+	g := exactSetup(winner, slot, row.Item, row.PairedWith)
+	if slot != adapter.MainHand && slot != adapter.OffHand {
+		return g, true
+	}
+	item := e.all.items[slot][g[slot].ItemKey]
+	twoHand := slot == adapter.MainHand && item != nil && adapter.IsTwoHanded(item.Gear)
+	if row.PairedWith != nil {
+		return g, row.PairedWith.ID != 0 && !row.EmptyPartner && !twoHand && !row.ReplacesOffHand
+	}
+	return g, twoHand || (row.EmptyPartner && !row.ReplacesOffHand)
+}
+
+// Equipped rows take their other hand from the complete published best set.
+func equippedAuditRow(item Item, slot adapter.ItemSlot, best Set) Alternative {
+	row := Alternative{Item: item, Metrics: best.Metrics}
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		row.PairedWith = historicalPartner(slot.String(), row, best.Gear)
+		row.EmptyPartner = row.PairedWith == nil
+	}
+	return row
+}
+
 func auditAliases(g loadout, slot adapter.ItemSlot, it Item) []loadout {
 	out := []loadout{g}
 	for _, m := range it.Identical {
@@ -231,16 +256,19 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		slot := adapter.ItemSlot(i)
 		name := slot.String()
 		rows := current.Alternatives[name]
-		thresholds := e.auditThresholds(rows, slot, winner)
+		canonicalWeapon := current.AlternativesPolicy > 0 && (slot == adapter.MainHand || slot == adapter.OffHand)
+		var thresholds map[string][]cutoffMember
+		if !canonicalWeapon {
+			thresholds = e.auditThresholds(rows, slot, winner)
+		}
 		// The BiS item's identical members can also account for a previous row.
 		published := slices.Clone(rows)
 		for _, it := range current.Best.Gear {
 			if it.Slot == name {
-				published = append(published, Alternative{Item: it})
+				published = append(published, equippedAuditRow(it, slot, current.Best))
 			}
 		}
-		// Rows without an explicit partner use the winner's other hand.
-		// Compare complete measured setups, including folded item identities.
+		// Only complete current setups can suppress an exact historical probe.
 		represented := map[loadout]bool{}
 		// Published rows are ordered by mean. Keep the best measured variant
 		// for each item/suffix in the same setup, including its partner.
@@ -254,7 +282,16 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		}
 		record(winner, winner)
 		for _, r := range published {
-			gear := e.auditRowGear(winner, slot, r)
+			var gear loadout
+			if canonicalWeapon {
+				var known bool
+				gear, known = e.canonicalRowGear(winner, slot, r)
+				if !known {
+					continue
+				}
+			} else {
+				gear = e.auditRowGear(winner, slot, r)
+			}
 			for _, alias := range auditAliases(gear, slot, r.Item) {
 				record(alias, gear)
 			}
@@ -286,7 +323,7 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 					return nil, err
 				}
 			}
-			if current.AlternativesPolicy > 0 && (slot == adapter.MainHand || slot == adapter.OffHand) {
+			if canonicalWeapon {
 				for _, probe := range slices.Compact([]loadout{g, optimized}) {
 					if probe != g && represented[probe] {
 						continue

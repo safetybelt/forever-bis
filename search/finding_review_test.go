@@ -144,7 +144,7 @@ func TestFuryFoldedHordePvPCutoff(t *testing.T) {
 	winner[oh].ItemKey = partner.Key()
 	var rows []Alternative
 	for _, item := range weapons[:3] {
-		rows = append(rows, Alternative{Item: Item{ID: item.Key().ID}, Metrics: Metrics{DPS: adapter.Estimate{Mean: values[item.Key().ID], Samples: 4}}})
+		rows = append(rows, Alternative{Item: Item{ID: item.Key().ID}, PairedWith: &Item{ID: partner.Key().ID}, Metrics: Metrics{DPS: adapter.Estimate{Mean: values[item.Key().ID], Samples: 4}}})
 	}
 	rows[0].Item.Identical = []IdenticalItem{{ID: 272091}}
 	current := BuildSearch{AlternativeSlots: map[string]AlternativeSlot{slot.String(): {}}, Alternatives: map[string][]Alternative{slot.String(): rows}}

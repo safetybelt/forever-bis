@@ -36,6 +36,22 @@ export function frozenAudit(results,manifest,spec) {
   }
 }
 
+// Match the audit reader's outstanding() migration. Before #424 a weapon
+// could be marked resolved against a different weapon's cutoff.
+export function outstandingGroups(row) {
+  const groups={};
+  const weapon=["ItemSlotMainHand","ItemSlotOffHand"].includes(row.slot);
+  for (const name of Object.keys(row.intersection_cutoffs ?? {})) {
+    if (!Object.hasOwn(row.groups ?? {},name)) groups[name]={status:"outstanding"};
+  }
+  for (const [name,d] of Object.entries(row.groups ?? {})) {
+    if (["outstanding","miss"].includes(d.status)) groups[name]={...d,status:"outstanding"};
+    else if (weapon && !d.comparator && ["resolved","represented"].includes(d.status))
+      groups[name]={status:"outstanding",origins:d.origins};
+  }
+  return groups;
+}
+
 export function buildPrior(t, results = resolve(".build/main/results")) {
   const run = join(results,"run.json");
   const list = join(results,"specs",t.spec,"dps.json");
@@ -50,9 +66,7 @@ export function buildPrior(t, results = resolve(".build/main/results")) {
       const piece=({id,random_suffix_id=0,enchant=0})=>({id,random_suffix_id,enchant});
       prior.findings=findings.map(row=>({build:row.build,slot:row.slot,objective:row.objective,
         item:piece(row.item),partner:row.partner ? piece(row.partner) : null,origins:row.origins,unresolved:true,
-        groups:Object.fromEntries([...Object.keys(row.intersection_cutoffs ?? {}),
-          ...Object.keys(row.groups ?? {}).filter(g=>["miss","outstanding"].includes(row.groups[g].status))]
-          .map(g=>[g,{status:"outstanding"}]))}));
+        groups:Object.fromEntries(Object.keys(outstandingGroups(row)).map(g=>[g,{status:"outstanding"}]))}));
     }
   }
   if (!existsSync(list)) return prior;
