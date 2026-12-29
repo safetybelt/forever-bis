@@ -2035,13 +2035,80 @@ test("Rumination's expanded Fury partners share the leaders' visible DPS bar sca
     assert.equal(bar.textContent, label);
     return amount(bar) / scale();
   }
-  const ironfoe = fraction("Ironfoe", "−3.59% ± 0.27%");
-  const zeal = fraction("Sword of Zeal", "−4.51% ± 0.27%");
-  assert.ok(ironfoe < zeal && zeal < 1);
-  assert.ok(Math.abs(ironfoe / zeal - 3.59 / 4.51) < 0.002);
-  assert.ok(amount(leaders[0]) / scale() < ironfoe);
+  const rumination = fraction("Rumination", "−1.48% ± 0.28%");
+  const longsword = fraction("Teebu's Blazing Longsword", "−2.18% ± 0.28%");
+  assert.ok(rumination < longsword && longsword < 1);
+  assert.ok(Math.abs(rumination / longsword - 1.48 / 2.18) < 0.002);
+  assert.ok(amount(leaders[0]) / scale() < rumination);
   disclose(false);
   assert.equal(scale(), leaderScale);
+});
+
+test("Deathbringer shows the same five ranked Fury partners for Any and Alliance", () => {
+  const { view, published } = weaponExample("dungeon-empty");
+  const { document, pick } = browser(view, "", published);
+  document.querySelector("[data-all]").click();
+  for (const [side, count] of [
+    ["Any", 136],
+    ["Alliance", 131],
+  ]) {
+    pick("faction", side);
+    const row = weaponRows(document)[0];
+    assert.match(row.querySelector("[data-hands]").textContent, /Deathbringer.*Rumination/);
+    const partners = row.querySelector("[data-partners-list]");
+    assert.equal(
+      partners.firstElementChild.textContent,
+      `Other measured partners (top 5 of ${count})`,
+    );
+    assert.deepEqual(
+      [...partners.querySelectorAll(":scope > [data-setup]")].map((el) => el.dataset.setup),
+      [278224, 278220, 18202, 278447, 278555].map((id) => `17068/0+${id}/0`),
+    );
+  }
+});
+
+test("Each folded focal member caps its own partners and scales newly visible comparisons", () => {
+  const { result, add, dungeon } = measuredFixture();
+  for (const focal of [41, 42]) add("lead" + focal, 125, [focal], [91]);
+  for (let n = 1; n <= 6; n++) {
+    const route = n === 1 ? { category: "vendor", side: "Horde" } : dungeon;
+    add("child" + n, 125 - n, [41], [100 + n, [route]]);
+    result.weapon_partners.records["child" + n].comparison.delta = -n;
+  }
+  add("folded-child", 120, [42], [201, [{ category: "vendor", side: "Horde" }]]);
+  const { document, pick, window } = browser(result);
+  document.querySelector("[data-all]").click();
+  const panel = document.querySelector("#weapon-alternatives");
+  panel.setAttribute("open", "");
+  function inspect(filtered) {
+    const row = weaponRows(document)[0];
+    const list = row.querySelector("[data-partners-list]");
+    const folded = row.querySelector('[data-setup="42/0+91/0"] [data-partners-list]');
+    assert.equal(
+      folded?.firstElementChild.textContent,
+      filtered ? undefined : "Other measured partners (1)",
+    );
+    assert.equal(
+      list.firstElementChild.textContent,
+      filtered ? "Other measured partners (5)" : "Other measured partners (top 5 of 6)",
+    );
+    const expected = filtered ? [102, 103, 104, 105, 106] : [101, 102, 103, 104, 105];
+    assert.deepEqual(
+      [...list.querySelectorAll(":scope > [data-setup]")].map((el) => el.dataset.setup),
+      expected.map((id) => `41/0+${id}/0`),
+    );
+    for (const open of [true, false]) {
+      list.toggleAttribute("open", open);
+      list.dispatchEvent(new window.Event("toggle", { bubbles: true }));
+      assert.equal(
+        Number(panel.style.getPropertyValue("--largest")),
+        open ? Math.max(...expected) - 100 : 1.23,
+      );
+    }
+  }
+  inspect(false);
+  pick("faction", "Alliance");
+  inspect(true);
 });
 
 test("Collapsed Weapons has a single counted header for one or two equipped hands", () => {

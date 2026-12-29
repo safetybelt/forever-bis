@@ -88,8 +88,12 @@ function weaponRowsHtml(groups, fragment, mode) {
       : "";
   }
   function partners(leader) {
-    if (!leader.partners.length) return "";
-    return `<details data-partners-list><summary>Other measured partners (${leader.partners.length})</summary>${leader.partners
+    const count = leader.partners.length;
+    if (!count) return "";
+    const limit = 5;
+    const label = count > limit ? `top ${limit} of ${count}` : count;
+    return `<details data-partners-list><summary>Other measured partners (${label})</summary>${leader.partners
+      .slice(0, limit)
       .map((g) =>
         nested(
           g.rep,
