@@ -241,10 +241,10 @@ func TestPinnedCatalog(t *testing.T) {
 		}{
 			"missing scenario":        {icons(func(c *specIconConfig) { delete(c.Value, "warlock") }), "spec_icons: scenario warlock has no icon"},
 			"invalid name":            {icons(func(c *specIconConfig) { c.Value["mage"] = "Classicon Mage" }), `spec_icons: invalid icon name "Classicon Mage" for mage`},
-			"not in class file":       {icons(func(c *specIconConfig) { c.Value["dps_warrior"] = "classicon_mage" }), "spec_icons: ui/sim/player/specs/warrior.ts does not contain wowheadIconUrl('classicon_mage'"},
+			"not in class file":       {icons(func(c *specIconConfig) { c.Value["dps_warrior"] = "classicon_mage" }), "spec_icons: ui/sim/player/specs/warrior.ts does not contain icon: 'classicon_mage'"},
 			"unknown scenario":        {icons(func(c *specIconConfig) { c.Value["holy_paladin"] = "spell_holy_holybolt" }), `spec_icons: unknown scenario "holy_paladin"`},
-			"wrong path":              {icons(func(c *specIconConfig) { c.Path = "ui/sim/player/" }), "spec_icons: expected the upstream getIcon path"},
-			"short commit":            {icons(func(c *specIconConfig) { c.Commit = c.Commit[:12] }), "spec_icons: expected the upstream getIcon path and full commit"},
+			"wrong path":              {icons(func(c *specIconConfig) { c.Path = "ui/sim/player/" }), "spec_icons: expected the upstream spec icon path"},
+			"short commit":            {icons(func(c *specIconConfig) { c.Commit = c.Commit[:12] }), "spec_icons: expected the upstream spec icon path and full commit"},
 			"tree icon scenario":      {trees(func(c *treeIconConfig) { c.Value["balance_druidx"] = map[string]string{} }), `tree_icons: unknown scenario "balance_druidx"`},
 			"tree not upstream":       {trees(func(c *treeIconConfig) { c.Value["mage"]["Frostfire"] = "spell_frost_frostbolt02" }), `tree_icons: mage: "Frostfire" is not a talent tree in ui/sim/talents/trees/mage.json`},
 			"tree icon name":          {trees(func(c *treeIconConfig) { c.Value["rogue"]["Combat"] = "Ability Backstab" }), `tree_icons: rogue: invalid icon name "Ability Backstab" for Combat`},
