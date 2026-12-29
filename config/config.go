@@ -271,7 +271,7 @@ var iconName = regexp.MustCompile(`^[a-z0-9_-]+$`)
 
 func (cfg specIconConfig) validate(upstream adapter.Presets) error {
 	if cfg.Path != "ui/sim/player/specs/" || !commitID.MatchString(cfg.Commit) {
-		return fmt.Errorf("expected the upstream getIcon path and full commit")
+		return fmt.Errorf("expected the upstream spec icon path and full commit")
 	}
 	for name := range cfg.Value {
 		if !slices.ContainsFunc(specs, func(def specDefinition) bool { return def.id == name }) {
@@ -291,8 +291,8 @@ func (cfg specIconConfig) validate(upstream adapter.Presets) error {
 		if err != nil {
 			return fmt.Errorf("upstream citation: %w", err)
 		}
-		if !bytes.Contains(source, []byte("wowheadIconUrl('"+icon+"'")) {
-			return fmt.Errorf("%s does not contain wowheadIconUrl('%s'", file, icon)
+		if !bytes.Contains(source, []byte("icon: '"+icon+"'")) {
+			return fmt.Errorf("%s does not contain icon: '%s'", file, icon)
 		}
 	}
 	return nil
