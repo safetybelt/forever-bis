@@ -16,6 +16,7 @@ import (
 )
 
 type groupDisposition struct {
+	Proof       *placeProof            `json:"place_proof,omitempty"`
 	Comparator  string                 `json:"comparator,omitempty"`
 	Origins     []string               `json:"origins,omitempty"`
 	Represented *adapter.EquipmentSpec `json:"represented_by,omitempty"`
@@ -271,7 +272,7 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 	_, auditHit := e.cachedAuditMetrics(g)
 	_, f.Admitted = e.currentAuditSample(key)
 	f.Shared = f.Admitted || auditHit
-	candidate, err := e.objectiveMetrics(g)
+	candidate, err := e.slotMetrics(g, slot)
 	if err != nil {
 		return pendingFinding(f, err.Error(), run, e.upstreamPin), nil
 	}
@@ -343,7 +344,7 @@ func (e *engine) findingGroup(group string, size int, current BuildSearch, slot 
 			return groupDisposition{}, err
 		}
 		if ok {
-			return e.comparePublishedWeapon(g, member, m)
+			return e.comparePublishedWeapon(slot, g, member, m)
 		}
 	}
 	if _, ok := current.AlternativeSlots[name]; !ok {
@@ -389,9 +390,9 @@ func (e *engine) publishedWeapon(group string, rows []Alternative, slot adapter.
 	return reference, found, nil
 }
 
-func (e *engine) comparePublishedWeapon(g, reference loadout, m Metrics) (groupDisposition, error) {
+func (e *engine) comparePublishedWeapon(slot adapter.ItemSlot, g, reference loadout, m Metrics) (groupDisposition, error) {
 	d := groupDisposition{Comparator: "published_pairing", Reference: reference.equipment()}
-	ref, err := e.objectiveMetrics(reference)
+	ref, err := e.slotMetrics(reference, slot)
 	if err != nil {
 		return d, fmt.Errorf("published pairing: %w", err)
 	}
@@ -432,12 +433,18 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 		}
 	}
 	var ranked []measuredCutoff
+	weapon := slot == adapter.MainHand || slot == adapter.OffHand
+	proof := placeProof{Quota: size}
+	// A missing member blocks an exact cutoff or underfill. Other members
+	// may still prove that all places are ahead of the challenger.
+	var incomplete error
 	for index, row := range rows {
 		representative, known := e.canonicalRowGear(winner, slot, row)
-		for _, alias := range auditAliases(representative, slot, row.Item) {
+		aliases := auditAliases(representative, slot, row.Item)
+		for _, alias := range aliases {
 			if why := e.unavailable(alias); why != "" {
-				if slot == adapter.MainHand || slot == adapter.OffHand {
-					return missing, fmt.Errorf("cutoff member: %s", why)
+				if weapon {
+					incomplete = fmt.Errorf("cutoff member: %s", why)
 				}
 				continue
 			}
@@ -445,13 +452,22 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 				continue
 			}
 			if !known {
-				return missing, fmt.Errorf("cutoff pairing for %d/%d has missing or ambiguous opposite hand", alias[slot].ID, alias[slot].SuffixID)
+				incomplete = fmt.Errorf("cutoff pairing for %d/%d has missing or ambiguous opposite hand", alias[slot].ID, alias[slot].SuffixID)
+				continue
 			}
-			measured, err := e.objectiveMetrics(alias)
+			measured, err := e.slotMetrics(alias, slot)
 			if err != nil {
+				if weapon {
+					incomplete = err
+					continue
+				}
 				return missing, err
 			}
 			if len(measured.iterations) < 2 {
+				if weapon {
+					incomplete = errors.New(missing.Reason)
+					continue
+				}
 				return missing, nil
 			}
 			if alias == g && row.Metrics.DPS == measured.DPS && slices.Equal(measured.iterations, m.iterations) {
@@ -463,10 +479,28 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 					represented = representative.equipment()
 				}
 			}
-			if aboveFloor(measured, floor) {
-				ranked = append(ranked, measuredCutoff{cutoffMember{alias, index}, measured})
+			if !aboveFloor(measured, floor) {
+				continue
+			}
+			member := measuredCutoff{cutoffMember{alias, index}, measured}
+			ranked = append(ranked, member)
+			if !weapon || size <= 0 {
+				continue
+			}
+			if err := proof.consider(e, slot, aliases, member, m); err != nil {
+				return missing, err
+			}
+			if len(proof.Places) == size {
+				proof.Challenger, err = e.placeSample(g, m)
+				if err != nil {
+					return missing, err
+				}
+				return groupDisposition{Status: "resolved", Reason: "distinct published places beat challenger", Comparator: "supporting_places", Proof: &proof}, nil
 			}
 		}
+	}
+	if incomplete != nil {
+		return missing, incomplete
 	}
 	qualified := qualifyingRows(ranked, slot)
 	ref := floor
