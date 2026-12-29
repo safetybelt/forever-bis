@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -207,7 +208,13 @@ func TestFifthWeaponPlace(t *testing.T) {
 			e.selection.PerSource = 5
 			e.sims = fixedFixtureSim{load: func(_ string, s *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
 				id := fromProto(s.Player.Equipment)[slot].ID
-				var a, b float64 = 33000, 33000
+				// Give independent places distinct measurements.
+				scoreID := id
+				if mode == "folded sibling" && id == sibling {
+					scoreID = ids[0]
+				}
+				a := 33000 + float64(scoreID)/1000000
+				b := a
 				switch {
 				case id == 0:
 					a, b = 20000, 20000
@@ -287,5 +294,72 @@ func TestFifthWeaponPlace(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestNightlySplitBladeFold(t *testing.T) {
+	h := absentWeaponBuilds(t)[0]
+	loser := h.Entries[2]
+	h.Entries = h.Entries[:1]
+	finding := &h.Entries[0]
+	finding.Groups = map[string]groupDisposition{"all": {Status: "outstanding"}}
+	slot := adapter.MainHand.String()
+	rows := h.Result.Alternatives[slot]
+	blade := rows[0]
+	blade.Item.Identical = nil
+	// Restore the Blade row's full measurement from the saved Fury result.
+	// The original replay fixture projects ordinary rows down to DPS.
+	blade.Metrics.TPS = adapter.Estimate{Mean: 908.6193183808762, Error95: 1.7929931143494995, Samples: 2800}
+	blade.Metrics.ManaSamples = 1
+	blade.Metrics.MetPrecision = true
+	blade.Change.DPSPct = -1.203962966741845
+	blade.Change.ErrorPct = 0.2695483642118281
+	twin := blade
+	twin.Item.ID = 272693
+	// Use the exact Lobotomizer setup and its saved block for the losing place.
+	sample := h.Snapshot.AuditSamples[loser.CandidateRequest]
+	last := Alternative{Item: *loser.Item, PairedWith: loser.Partner, Metrics: Metrics{DPS: sample.DPS}}
+	h.Result.Alternatives[slot] = []Alternative{blade, twin, rows[1], rows[2], rows[3], last}
+	sim := fixedFixtureSim{load: func(string, *adapter.Settings, config.Ranking) (adapter.DPSMeasurement, error) {
+		return adapter.DPSMeasurement{}, errors.New("fixture sample unavailable")
+	}}
+	check := func() groupDisposition {
+		t.Helper()
+		out := auditSavedPlaces(t, h, sim)
+		if len(out) != 1 {
+			t.Fatal("expected one finding", len(out))
+		}
+		return out[0].Groups["all"]
+	}
+	h.Selection.Top = 4
+	d := check()
+	if d.Proof == nil || len(d.Proof.Places) != 4 || !slices.Contains(d.Proof.Places[0].Fold, pool.ItemKey{ID: twin.Item.ID}) || d.Proof.Places[3].Member.ID != rows[3].Item.ID {
+		t.Fatalf("four supporting places: %+v", d.Proof)
+	}
+	h.Selection.Top = 6
+	if got := check(); got.Comparator != "floor" || !got.Floor || got.Status != "miss" {
+		t.Fatal("five distinct places underfill six", got)
+	}
+	h.Selection.Top = 5
+	d = check()
+	if d.Status != "miss" || d.Comparator != "cutoff" || d.Reference == nil || fromProto(d.Reference)[adapter.MainHand] != auditPiece(loser.Item) || d.Threshold == nil || *d.Threshold != sample.DPS || d.Gain == nil || d.Gain.Mean <= d.Gain.Error95 {
+		t.Fatal("Greenhammer must beat fifth distinct place", d)
+	}
+	// A bit-distinct verified secondary metric can establish another place,
+	// even when both published DPS displays and exact DPS blocks agree.
+	twinRow := &h.Result.Alternatives[slot][1]
+	twinRow.Metrics.TPS.Mean = math.Nextafter(blade.Metrics.TPS.Mean, math.Inf(1))
+	if got := check(); got.Proof == nil || len(got.Proof.Places) != 5 {
+		t.Fatal("distinct secondary metric", got)
+	}
+	twinRow.Metrics.TPS = adapter.Estimate{}
+	if got := check(); got.Status != "outstanding" || got.Reason == "" || got.Proof != nil || got.Threshold != nil {
+		t.Fatal("missing secondary evidence", got)
+	}
+	twinRow.Metrics.TPS = blade.Metrics.TPS
+	delete(h.Snapshot.AuditSamples, loser.CandidateRequest)
+	d = check()
+	if d.Status != "outstanding" || d.Reason == "" || d.Proof != nil || d.Threshold != nil {
+		t.Fatal("unsupported fifth place", d)
 	}
 }

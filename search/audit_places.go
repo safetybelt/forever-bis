@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
-	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/pool"
@@ -60,32 +59,23 @@ func (e *engine) slotMetrics(g loadout, slot adapter.ItemSlot) (Metrics, error) 
 	return m, nil
 }
 
-func (p *placeProof) consider(e *engine, slot adapter.ItemSlot, aliases []loadout, member measuredCutoff, candidate Metrics) error {
-	if candidate.scenario == "" || candidate.scenario != member.metrics.scenario {
-		return nil
-	}
-	diff := pairedDifference(member.metrics.iterations, candidate.iterations)
-	if !(diff.gap > diff.margin) {
-		return nil
-	}
-	fold := make([]pool.ItemKey, 0, len(aliases))
-	for _, alias := range aliases {
-		key := alias[slot].ItemKey
-		for _, prior := range p.Places {
-			if slices.Contains(prior.Fold, key) {
-				return nil
-			}
-		}
-		fold = append(fold, key)
-	}
-	sample, err := e.placeSample(member.gear, member.metrics)
+func (e *engine) supportedOmission(slot adapter.ItemSlot, g loadout, candidate Metrics, folds *auditFolds, places []measuredCutoff) (groupDisposition, error) {
+	challenger, err := e.placeSample(g, candidate)
 	if err != nil {
-		return err
+		return groupDisposition{}, err
 	}
-	unit := "percent"
-	if diff.absolute {
-		unit = "dps"
+	p := placeProof{Quota: len(places), Challenger: challenger}
+	for _, member := range places {
+		diff := pairedDifference(member.metrics.iterations, candidate.iterations)
+		sample, err := e.placeSample(member.gear, member.metrics)
+		if err != nil {
+			return groupDisposition{}, err
+		}
+		unit := "percent"
+		if diff.absolute {
+			unit = "dps"
+		}
+		p.Places = append(p.Places, supportingPlace{Row: member.row, Member: member.gear[slot].ItemKey, Fold: folds.members(member.row), Sample: sample, Shared: min(len(candidate.iterations), sample.Samples), Gain: diff.gap, Margin: diff.margin, Unit: unit})
 	}
-	p.Places = append(p.Places, supportingPlace{Row: member.row, Member: member.gear[slot].ItemKey, Fold: fold, Sample: sample, Shared: min(len(candidate.iterations), sample.Samples), Gain: diff.gap, Margin: diff.margin, Unit: unit})
-	return nil
+	return groupDisposition{Status: "resolved", Reason: "distinct published places beat challenger", Comparator: "supporting_places", Proof: &p}, nil
 }

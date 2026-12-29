@@ -434,7 +434,11 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 	}
 	var ranked []measuredCutoff
 	weapon := slot == adapter.MainHand || slot == adapter.OffHand
-	proof := placeProof{Quota: size}
+	var folds *auditFolds
+	var decisive []measuredCutoff
+	if weapon {
+		folds = newAuditFolds(rows)
+	}
 	// A missing member blocks an exact cutoff or underfill. Other members
 	// may still prove that all places are ahead of the challenger.
 	var incomplete error
@@ -483,26 +487,38 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 				continue
 			}
 			member := measuredCutoff{cutoffMember{alias, index}, measured}
+			if weapon {
+				if err := folds.observe(slot, member); err != nil {
+					incomplete = err
+					continue
+				}
+			}
 			ranked = append(ranked, member)
-			if !weapon || size <= 0 {
+			if !weapon || size <= 0 || measured.scenario == "" || measured.scenario != m.scenario {
 				continue
 			}
-			if err := proof.consider(e, slot, aliases, member, m); err != nil {
-				return missing, err
+			diff := pairedDifference(measured.iterations, m.iterations)
+			if !(diff.gap > diff.margin) {
+				continue
 			}
-			if len(proof.Places) == size {
-				proof.Challenger, err = e.placeSample(g, m)
-				if err != nil {
-					return missing, err
+			decisive = append(decisive, member)
+			if len(decisive) >= size {
+				places := folds.distinct(decisive)
+				if len(places) == size {
+					return e.supportedOmission(slot, g, m, folds, places)
 				}
-				return groupDisposition{Status: "resolved", Reason: "distinct published places beat challenger", Comparator: "supporting_places", Proof: &proof}, nil
 			}
 		}
 	}
 	if incomplete != nil {
 		return missing, incomplete
 	}
-	qualified := qualifyingRows(ranked, slot)
+	var qualified []measuredCutoff
+	if weapon {
+		qualified = folds.cutoff(ranked)
+	} else {
+		qualified = qualifyingRows(ranked, slot)
+	}
 	ref := floor
 	d := groupDisposition{Status: "resolved", Reason: "omission supported by floor", Comparator: "floor", Floor: true, Reference: base.equipment()}
 	if size > 0 && len(qualified) >= size {
