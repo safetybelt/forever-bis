@@ -161,6 +161,15 @@ function setupGear() {
     const sourcesOn = chips.filter((button) => !hiddenSources.has(button.dataset.source));
     const includesSource = (category) => !hiddenSources.has(category);
     updateWeapons(side, includesSource);
+    if (weaponPanel) {
+      const group = weaponPanel.closest(".weapon-group");
+      const staff = group.dataset.staffViews.split(" ").includes(view);
+      group.querySelector('[data-slot="ItemSlotMainHand"] th').textContent = staff
+        ? "Two-hander"
+        : "MH";
+      const off = group.querySelector('[data-slot="ItemSlotOffHand"]');
+      if (off) off.hidden = staff;
+    }
     updateAlternatives(side, includesSource, sourcesOn.length);
     for (const block of document.querySelectorAll("[data-audit-block]")) {
       const lookup = block.querySelector("[data-audit-lookup]");
@@ -706,7 +715,7 @@ function setupWeaponAlternatives(panel, limits) {
     const changedHands = !panel.querySelector("[data-weapon-challenger]").hidden;
     reference.hidden =
       !changedHands && !reference.dataset.replacementSides.split(" ").includes(side);
-    panel.querySelector("summary span").textContent = changedHands ? 0 : groups.length;
+    panel.querySelector("[data-weapon-count]").textContent = changedHands ? 0 : groups.length;
     const amounts = groups.map(({ rep }) =>
       Number(
         rows[rep.record.rank].querySelector(".weapon-change").style.getPropertyValue("--amount"),

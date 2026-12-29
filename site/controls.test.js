@@ -1711,7 +1711,7 @@ test("Both routes must work for one faction before choosing partners and enchant
   assert.match(displayedText(mixed), /Dungeon keeper.*Raid keeper.*Alliance.*1.23%/);
   assert.equal(weaponRows(document).length, 5);
   pick("source", "dungeon");
-  assert.match(visible()[0], /Effect #8/);
+  assert.match(visible()[0], /Enchant #8/);
   assert.deepEqual(
     weaponRows(document).map((r) => r.dataset.combination),
     ["10/0+11/0", "10/0+12/0", "12/0+10/0"],
@@ -1827,10 +1827,10 @@ test("Horde PvP folds the four measured Fury two-handers and ranks an exact pair
   assert.equal(group.querySelectorAll("[data-hand]").length, 4);
   for (const name of ["Battle Axe", "Pig Sticker", "Greatsword", "Pulverizer"])
     assert.match(displayedText(group), new RegExp(name + ".*PvP · Horde"));
-  assert.match(
-    displayedText(group.querySelector("td:nth-child(2) details")),
-    /Crusader #1900.*mean DPS.*samples/,
-  );
+  for (const line of group.querySelectorAll("[data-hand]")) {
+    assert.match(line.querySelector(".weapon-enchant").textContent, /Crusader/);
+  }
+  assert.doesNotMatch(group.textContent, /Details|mean DPS|samples/);
   const pair = shown.find((row) => row.dataset.combination === "272592/0+272598/0");
   assert.ok(shown.indexOf(pair) > shown.indexOf(group));
   assert.match(
@@ -1916,11 +1916,13 @@ test("Exact enchant ties use MH then OH IDs, with full precision taking preceden
   const capture = result.weapon_partners;
   capture.records.z.off_hand.enchant = 2;
   capture.records.b.off_hand.enchant = 3;
-  const details = () =>
-    weaponRows(browser(result).document)[0].querySelector("td:nth-child(2) details").innerHTML;
-  assert.match(details(), /Effect #20.*Effect #2\b/);
+  const enchants = () =>
+    [
+      ...weaponRows(browser(result).document)[0].querySelectorAll("[data-hands] .weapon-enchant"),
+    ].map((e) => e.textContent);
+  assert.deepEqual(enchants(), ["Enchant #20", "Enchant #2"]);
   capture.records.a.metrics.dps.Mean += 0.00001;
-  assert.match(details(), /Effect #21/);
+  assert.deepEqual(enchants(), ["Enchant #21", "No enchant"]);
 });
 
 test("Secondary estimates, error, sample count, enchants and paired evidence prevent false folds", () => {
@@ -1968,7 +1970,7 @@ test("Fury displays one change per complete setup alongside ordinary Ranged alte
   const ranged = document.querySelector("#alt-ItemSlotRanged");
   ranged.open = true;
   assert.equal(panel.closest("tbody").nextElementSibling, ranged.closest("tbody"));
-  assert.equal(panel.querySelector("summary").textContent, "Alternatives (5)");
+  assert.equal(panel.querySelector(".weapon-control").textContent, "Alternatives (5)");
   assert.equal(displayedText(panel.previousElementSibling), "Unrestricted BiS · Measured on Orc");
   const [first, second] = weaponRows(document);
   assert.deepEqual(
@@ -1979,8 +1981,94 @@ test("Fury displays one change per complete setup alongside ordinary Ranged alte
   assert.equal(value.querySelector(".weapon-change").textContent, "−0.54% ± 0.27%");
   assert.equal(value.querySelector("em").textContent, "± 0.27%");
   assert.equal(first.querySelectorAll(".loss").length, 1);
-  assert.ok(!value.querySelector("details").open);
+  assert.equal(first.querySelector(".weapon-chips").textContent, "+4 Attack Power");
+  assert.doesNotMatch(first.textContent, /Details|mean DPS|samples/);
+  const hands = [...first.querySelectorAll("[data-hands] [data-hand]")];
+  for (const [i, hand] of hands.entries()) {
+    assert.equal(
+      hand.querySelector(".item").nextElementSibling.querySelector("a").href,
+      "https://www.wowhead.com/forever/spell=20034",
+    );
+    assert.match(hand.querySelector(".weapon-enchant").textContent, /Crusader/);
+    assert.match(
+      hand.querySelector(".weapon-enchant").nextElementSibling.textContent,
+      i ? /Vaelorian/ : /Onyxia/,
+    );
+  }
   assert.equal(second.querySelector("[data-hands] a").textContent, "Deathbringer");
   pick("source", "dungeon");
-  assert.equal(panel.querySelector("summary").textContent, "Alternatives (0)");
+  assert.equal(panel.querySelector(".weapon-control").textContent, "Alternatives (0)");
+});
+
+test("Collapsed Weapons has a single counted header for one or two equipped hands", () => {
+  for (const example of ["dungeon-empty", "quest"]) {
+    const { published, view } = weaponExample(example);
+    const { document } = browser(view, "", published);
+    const group = document.querySelector(".weapon-group");
+    const panel = group.querySelector("#weapon-alternatives");
+    assert.ok(!panel.open);
+    assert.equal(group.querySelectorAll(".weapon-control").length, 1);
+    assert.match(panel.querySelector("summary").textContent, /WeaponsAlternatives \(5\)/);
+    assert.deepEqual(
+      [...group.querySelectorAll("[data-slot]")]
+        .filter((row) => !row.hidden)
+        .map((row) => row.querySelector("th").textContent),
+      example === "quest" ? ["Two-hander"] : ["MH", "OH"],
+    );
+  }
+});
+
+test("Weapon chips require exact evidence for both hands, suffix and enchant", () => {
+  const { view, published } = weaponExample("dungeon-empty");
+  const c = view.weapon_partners,
+    ref = c.records[c.reference];
+  const [mh, oh] = ["ItemSlotMainHand", "ItemSlotOffHand"].map((slot) =>
+    view.best.gear.find((i) => i.slot === slot),
+  );
+  const staff = {
+    ...mh,
+    id: 990501,
+    random_suffix_id: 17,
+    name: "Fixture staff",
+    hand_type: "HandTypeTwoHand",
+    stats: { StatAttackPower: 26 },
+  };
+  // Only this other build supplies metadata for the candidate suffix.
+  published.best.gear.push(staff);
+  const row = structuredClone(ref);
+  row.main_hand = { ...ref.main_hand, id: staff.id, suffix: 17 };
+  row.off_hand = { id: 0, suffix: 0, enchant: 0 };
+  row.style = "two_hand";
+  row.comparison = { ...row.comparison, delta: -1.67, error95: 0.22 };
+  c.records = { [c.reference]: ref, alternative: row };
+  const shown = () => weaponRows(browser(view, "", published).document)[0];
+  const chips = () => shown().querySelector(".weapon-chips").textContent;
+
+  // Dropping the OH Crusader would need its static contribution.
+  assert.equal(chips(), "");
+  ref.off_hand.enchant = 0;
+  oh.enchant = 0;
+  assert.equal(chips(), "+6 Attack Power");
+  row.main_hand.suffix = 18;
+  assert.equal(chips(), "");
+  row.main_hand.suffix = 17;
+  row.main_hand.enchant = 99011;
+  const incomplete = shown();
+  assert.equal(incomplete.querySelector(".weapon-chips").textContent, "");
+  assert.equal(incomplete.querySelector(".weapon-enchant").textContent, "Enchant #99011");
+  assert.match(displayedText(incomplete), /Onyxia.*−1.67% ± 0.22%/);
+
+  row.main_hand.enchant = ref.main_hand.enchant;
+  row.style = "pair";
+  row.off_hand = { ...ref.off_hand, sources: [{ category: "dungeon", npc: "Fixture keeper" }] };
+  staff.stats = { ...mh.stats };
+  assert.equal(chips(), "Same stats");
+  staff.stats = { StatIntellect: 9 };
+  view.stat_weights = { dps: {} };
+  assert.equal(chips(), "No change in stats that matter");
+  delete staff.stats;
+  assert.equal(chips(), "");
+  staff.stats = {};
+  delete staff.weapon;
+  assert.equal(chips(), "");
 });

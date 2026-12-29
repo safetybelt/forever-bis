@@ -1,5 +1,14 @@
 import { escapeHtml, number, rows, table, words } from "./html.js";
-import { categories, itemName, restriction, source, usable, itemLink } from "./items.js";
+import {
+  categories,
+  itemName,
+  restriction,
+  source,
+  usable,
+  itemLink,
+  enchant,
+  statChanges,
+} from "./items.js";
 import selectWeaponSetups from "./weapon-selection.cjs";
 
 const key = (hand) => `${hand.id}/${hand.suffix}`;
@@ -80,6 +89,51 @@ function comparisonSignature(record, request) {
       return value;
     },
   );
+}
+
+// Captures identify enchants but do not publish their static vectors. Equal
+// contributions cancel; an unmatched nonzero effect cannot be priced from its name.
+function setupStatChanges(record, reference, metadata, weights) {
+  const hands = (r) => [r.main_hand, r.off_hand];
+  const effects = (r) =>
+    hands(r)
+      .map((h) => h.enchant)
+      .sort((a, b) => a - b)
+      .join("/");
+  if (effects(record) !== effects(reference)) return "";
+  function piece(hand, slot) {
+    if (!hand.id) return { identity: key(hand), stats: {} };
+    const meta = metadata.get(key(hand));
+    if (!meta) return;
+    const w = meta.weapon;
+    if (w) {
+      if (![w.speed, w.min_damage, w.max_damage].every(Number.isFinite) || w.speed <= 0) return;
+    } else if (!["WeaponTypeShield", "WeaponTypeOffHand"].includes(meta.weapon_type)) return;
+    return { ...meta, identity: key(hand), slot };
+  }
+  const pairs = [];
+  for (const [slot, hand, other] of [
+    ["ItemSlotMainHand", record.main_hand, reference.main_hand],
+    ["ItemSlotOffHand", record.off_hand, reference.off_hand],
+  ]) {
+    if (key(hand) === key(other)) continue;
+    const item = piece(hand, slot),
+      ref = piece(other, slot);
+    if (!item || !ref) return "";
+    pairs.push([item, ref]);
+  }
+  // A weapon moved to the other hand keeps its additive stats, but its
+  // speed and DPS still need comparing with the old occupant of each hand.
+  const removed = pairs.map(([, ref]) => ref);
+  const added = pairs
+    .map(([item]) => item)
+    .filter((item) => {
+      const match = removed.findIndex((ref) => ref.identity === item.identity);
+      if (match < 0) return true;
+      removed.splice(match, 1);
+      return false;
+    });
+  return statChanges(added, removed, weights, "dps", {}, pairs);
 }
 
 // Only labels come from ordinary gear. Scores, partners and effects come from one captured request.
@@ -179,12 +233,26 @@ export function measuredWeapons(
       for (const i of [item, ...(item.identical ?? [])]) {
         const id = `${i.id}/${i.random_suffix_id || 0}`;
         const meta = metadata.get(id) ?? {};
-        for (const field of ["name", "suffix_name", "quality", "icon"])
+        for (const field of [
+          "name",
+          "suffix_name",
+          "quality",
+          "icon",
+          "stats",
+          "weapon",
+          "weapon_type",
+        ])
           if (i[field]) meta[field] = i[field];
         metadata.set(id, meta);
         if (i.icon) artwork.set(i.id, i.icon);
       }
-      if (item.enchant_name) enchants.set(item.enchant, item.enchant_name);
+      if (item.enchant && item.enchant_name) {
+        const saved = enchants.get(item.enchant);
+        enchants.set(item.enchant, {
+          enchant_name: item.enchant_name,
+          enchant_spell_id: item.enchant_spell_id || saved?.enchant_spell_id,
+        });
+      }
     }
   }
   const name = (hand) => {
@@ -195,7 +263,9 @@ export function measuredWeapons(
     return base.endsWith(suffix) ? base : `${base} · ${suffix}`;
   };
   const effect = (hand) =>
-    hand.enchant ? `${enchants.get(hand.enchant) ?? "Effect"} #${hand.enchant}` : "No enchant";
+    hand.enchant
+      ? `${enchants.get(hand.enchant)?.enchant_name ?? "Effect"} #${hand.enchant}`
+      : "No enchant";
   const fixedGear = result.best.gear.filter(
     (i) => !["ItemSlotMainHand", "ItemSlotOffHand"].includes(i.slot),
   );
@@ -324,7 +394,15 @@ export function measuredWeapons(
         ids: [r.main_hand.id, r.main_hand.suffix, r.off_hand.id, r.off_hand.suffix],
         restricted: hands.filter((h) => h.restrictions?.length).length,
         pvp: hands.filter((h) => !h.sources.some((s) => s.category !== "pvp")).length,
-        enchants: hands.map((h) => escapeHtml(effect(h))),
+        enchants: hands.map(
+          (h) =>
+            enchant({
+              enchant: h.enchant,
+              enchant_name: `Enchant #${h.enchant}`,
+              ...enchants.get(h.enchant),
+            }) || "No enchant",
+        ),
+        chips: setupStatChanges(r, ref, metadata, result.stat_weights),
         mhEnchant: r.main_hand.enchant,
         ohEnchant: r.off_hand.enchant,
         combination: combination(r),
@@ -341,8 +419,6 @@ export function measuredWeapons(
         mean: r.metrics.dps.Mean,
         delta: r.comparison.delta,
         error: r.comparison.error95,
-        samples: r.metrics.dps.Samples,
-        paired: r.comparison.paired_samples,
         absolute: r.comparison.absolute,
       },
     ];
@@ -396,7 +472,7 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
     rows(
       c.names,
       (label, i) =>
-        `<div data-hand>${c.names.length === 2 ? `<span class="hand-label">${i ? "OH" : "MH"}</span> ` : ""}${label}<small>${rows(c.routes[i], (route, j) => `<span data-route${selected?.[i] === j ? "" : " hidden"}>${route.label}</span>`)}</small></div>`,
+        `<div data-hand>${c.names.length === 2 ? `<span class="hand-label">${i ? "OH" : "MH"}</span> ` : ""}${label}<small class="weapon-enchant">${c.enchants[i]}</small><small>${rows(c.routes[i], (route, j) => `<span data-route${selected?.[i] === j ? "" : " hidden"}>${route.label}</span>`)}</small></div>`,
     );
   const body = rows(
     [...candidates].sort((a, b) => a.rank - b.rank),
@@ -404,7 +480,7 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
       const group = initial.get(c);
       const unit = c.absolute ? " DPS" : "%";
       const change = `${c.delta < 0 ? "−" : "+"}${Math.abs(c.delta).toFixed(2)}${unit} <em>± ${c.error.toFixed(2)}${unit}</em>`;
-      return `<tr data-combination="${c.combination}"${group ? "" : " hidden"}><td><div data-hands>${lines(c, group?.rep.routes)}</div><details class="weapon-identical" data-identical${group?.others.length ? "" : " hidden"}><summary>+${group?.others.length || 0} identical</summary><div>${rows(group?.others, (m) => lines(m.record, m.routes))}</div></details></td><td class="weapon-dps"><div class="weapon-change loss${c.delta > 0 ? " gain" : ""}" style="--amount:${Math.abs(c.delta)}">${change}</div><details><summary>Details</summary><small>${c.enchants.map((e, i) => (i ? "OH" : "MH") + " · " + e).join("<br>")}<br>${c.mean.toFixed(2)} mean DPS · ${c.samples} samples · ${c.paired} paired</small></details></td></tr>`;
+      return `<tr data-combination="${c.combination}"${group ? "" : " hidden"}><td><div data-hands>${lines(c, group?.rep.routes)}</div><details class="weapon-identical" data-identical${group?.others.length ? "" : " hidden"}><summary>+${group?.others.length || 0} identical</summary><div>${rows(group?.others, (m) => lines(m.record, m.routes))}</div></details></td><td class="weapon-dps"><div class="weapon-change loss${c.delta > 0 ? " gain" : ""}" style="--amount:${Math.abs(c.delta)}">${change}</div></td><td class="weapon-chips">${c.chips}</td></tr>`;
     },
   );
   const model = candidates.map(({ combination, proof, mh, oh, preference, rank, routes }) => ({
@@ -417,5 +493,5 @@ function weaponPanel(result, candidates, audit, limits, sourceCategories) {
     routes: routes.map((h) => h.map(({ category, sides }) => ({ category, sides }))),
   }));
   const largest = Math.max(0, ...groups.map((g) => Math.abs(g.rep.record.delta))) || 1;
-  return `<p class="weapon-reference">Unrestricted BiS<span hidden data-replacement-sides="${replacementSides.join(" ")}"> · ${reference}</span> · Measured on ${escapeHtml(words(result.race))}</p><details class="slot-panel" id="weapon-alternatives" style="--largest:${largest}"><summary>Alternatives (<span>${groups.length}</span>)</summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
+  return `<p class="weapon-reference">Unrestricted BiS<span hidden data-replacement-sides="${replacementSides.join(" ")}"> · ${reference}</span> · Measured on ${escapeHtml(words(result.race))}</p><details class="slot-panel" id="weapon-alternatives" style="--largest:${largest}"><summary><strong id="weapon-heading">Weapons</strong><span class="weapon-control">Alternatives (<span data-weapon-count>${groups.length}</span>)</span></summary><p data-weapon-challenger hidden>Alternatives were measured for the ${escapeHtml(words(result.race))} BiS.</p><div data-weapon-results><script type="application/json">${JSON.stringify(model).replaceAll("<", "\\u003c")}</script><div data-weapon-list${groups.length ? "" : " hidden"}>${table(["Weapon and acquisition", "DPS change ± 95%", "Stat differences"], body)}</div><p data-weapon-empty${groups.length ? " hidden" : ""}>No qualifying measured weapon alternatives were published for this selection.</p>${audit}</div></details>`;
 }
