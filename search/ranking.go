@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	singletons      *singletonCoverage
 	profile         string
 	auditRun        string
 	currentEvidence bool
@@ -150,7 +151,13 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 			e.journal(map[string]any{"ranked": rows})
 		}
 		for _, row := range rows {
-			results = append(results, contender{candidates[row.Index], row.Metrics.DPS.Mean})
+			g := candidates[row.Index]
+			score := row.Metrics.DPS.Mean
+			if e.singletons != nil && e.singletons.activeScreens != nil {
+				scores := e.singletons.activeScreens
+				scores[g] = max(scores[g], score)
+			}
+			results = append(results, contender{g, score})
 		}
 	}
 	slices.SortStableFunc(results, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
@@ -197,6 +204,9 @@ func (e *engine) measure(g loadout) (measurement, error) {
 	e.measured[g] = result
 	if e.weaponFinals != nil && g[adapter.MainHand].ID != 0 {
 		e.weaponFinals[g] = weaponFinal{measurement: result}
+		if e.singletons != nil {
+			delete(e.singletons.added, g)
+		}
 	}
 	return result, nil
 }

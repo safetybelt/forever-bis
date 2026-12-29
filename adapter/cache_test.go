@@ -275,3 +275,39 @@ func TestPolicyReplayUsesOnlyExactSavedCalls(t *testing.T) {
 		t.Fatalf("replay executed %d additional calls", executed-1)
 	}
 }
+func TestReserveOnlyOnRaidCacheMiss(t *testing.T) {
+	s := &SimulationSession{Identity: &SimIdentity{Fingerprint: "coverage-fixture"}, Directory: t.TempDir(), RunID: "fixture", MaxCall: time.Hour}
+	closeSession, err := s.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeSession()
+	reservations, executions := 0, 0
+	restore := BeforeRaidMiss(func() error {
+		if reservations > 0 {
+			return errors.New("selection spent")
+		}
+		reservations++
+		return nil
+	})
+	defer restore()
+	run := func(n int32) error {
+		_, err := cachedCall("raid", &RaidSimRequest{SimOptions: seededOptions("fixture", &proto.SimOptions{Iterations: n})}, &RaidSimResult{}, int64(n), func(*RaidSimRequest) *RaidSimResult {
+			if reservations != 1 {
+				t.Fatal("dispatched before reservation")
+			}
+			executions++
+			return &RaidSimResult{IterationsDone: n}
+		}, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) })
+		return err
+	}
+	if err := run(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(2); err != nil {
+		t.Fatalf("identical cached request: %v", err)
+	}
+	if err := run(3); err == nil || reservations != 1 || executions != 1 {
+		t.Fatalf("%d reservations, %d executions, error %v", reservations, executions, err)
+	}
+}

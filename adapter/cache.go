@@ -21,6 +21,7 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
+	beforeRaidMiss          func() error
 	requireCurrentSamples   bool
 	LogicalRun, UpstreamPin string
 	replay                  bool
@@ -84,6 +85,25 @@ func SimulationStage(name string) {
 	}
 }
 
+// HasSimulationCache identifies a live session that can reserve on an exact cache miss.
+func HasSimulationCache() bool {
+	if s := currentSession.Load(); s != nil && !s.replay {
+		return true
+	}
+	return false
+}
+
+// BeforeRaidMiss runs admission after an exact cache lookup and before dispatch.
+func BeforeRaidMiss(f func() error) func() {
+	s := currentSession.Load()
+	if s == nil {
+		return func() {}
+	}
+	old := s.beforeRaidMiss
+	s.beforeRaidMiss = f
+	return func() { s.beforeRaidMiss = old }
+}
+
 // PolicyJournal is installed only for an ordinary DPS publication.
 func PolicyJournal() func(any) {
 	if s := currentSession.Load(); s != nil {
@@ -95,12 +115,17 @@ func PolicyJournal() func(any) {
 // ReplayCached runs the counterfactual search using the exact saved requests.
 // A cache miss terminates replay at the missing sample block, before simulation.
 func ReplayCached(f func() error) error {
+	return ReplayCachedWithEvidence(PolicyJournal(), f)
+}
+
+func ReplayCachedWithEvidence(record func(any), f func() error) error {
 	session := currentSession.Load()
-	if session == nil || session.PolicyEvidence == nil {
+	if session == nil || record == nil {
 		return errors.New("replay requires a simulation journal")
 	}
 	replay := *session
 	replay.replay = true
+	replay.PolicyEvidence = record
 	replay.OnStage = nil
 	replay.Observe = nil
 	currentSession.Store(&replay)
@@ -270,6 +295,11 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 	if s.replay {
 		return blank, fmt.Errorf("missing policy-off %s sample block %s (%d planned iterations)", kind, key, planned)
 	}
+	if s.beforeRaidMiss != nil && kind == "raid" {
+		if err := s.beforeRaidMiss(); err != nil {
+			return blank, err
+		}
+	}
 	if estimate > s.MaxCall {
 		return blank, fmt.Errorf("%s %s estimate %s exceeds call limit %s", kind, key, estimate, s.MaxCall)
 	}
@@ -281,12 +311,14 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 	}
 	started := time.Now()
 	log.Printf("starting %s call %s (estimated %s)", kind, key, estimate)
+	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
 	result := call(req)
 	s.lastDuration = max(time.Nanosecond, time.Since(started))
 	// All five upstream result types report failures on one of these fields.
 	m := result.ProtoReflect()
 	for _, fd := range []string{"error", "error_result"} {
 		if f := m.Descriptor().Fields().ByTextName(fd); f != nil && m.Has(f) {
+			observe(false, s.RunID, executionID, iterations(result))
 			return result, nil
 		}
 	}
@@ -303,7 +335,6 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 		return blank, err
 	}
 	sum := sha256.Sum256(buf.Bytes())
-	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
 	header := entryHeader{Key: key, Checksum: hex.EncodeToString(sum[:]), Created: s.RunID, LastUsed: s.RunID, Duration: s.lastDuration, ExecutionID: executionID}
 	header.Origin = SampleOrigin{LogicalRun: s.LogicalRun, UpstreamPin: s.UpstreamPin, WorkflowRun: s.RunID}
 	if origin != nil {

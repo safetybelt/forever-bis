@@ -402,6 +402,11 @@ func (e *engine) alternativeBase(winner loadout, slot adapter.ItemSlot, item *po
 }
 
 func (e *engine) alternatives(winner loadout, promotion *promotionCheck) ([]swapResult, error) {
+	if e.singletons != nil {
+		// A two-handed pass can skip an ordinary hand table altogether.
+		delete(e.admitted, adapter.MainHand)
+		delete(e.admitted, adapter.OffHand)
+	}
 	e.passCounts = append(e.passCounts, AlternativesPassCounts{})
 	pair, err := e.bestOneHandPair(winner, promotion)
 	if err != nil {
@@ -499,6 +504,10 @@ func (e *engine) pairedItem(winner, gear loadout, slot adapter.ItemSlot) *pool.I
 }
 
 func (e *engine) slotAlternatives(winner loadout, slot adapter.ItemSlot, promotion *promotionCheck) ([]swapResult, error) {
+	if e.singletons != nil {
+		e.singletons.activeScreens = e.singletons.screens[slot]
+		defer func() { e.singletons.activeScreens = nil }()
+	}
 	groups := make(map[string]*selectionGroup)
 	candidates := make(map[pool.ItemKey][]loadout)
 	eq := enchantEquivalence{slot, adapter.InactiveWeaponEnchants(e.upstreamPin, e.base, slot)}
@@ -762,6 +771,9 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 		if err != nil {
 			return loadout{}, nil, err
 		}
+		if err := e.coverSingletons(winner, &promotion); err != nil {
+			return loadout{}, nil, err
+		}
 		best := promotion.best
 		if journal := e.journal; journal != nil {
 			journal(map[string]any{"pass": round, "reference": winner.equipment(), "candidate": best.gear.equipment(), "candidate_mean": best.score, "comparison": promotion.change.gap, "margin": promotion.change.margin, "repeat": best.score != 0 && (e.policy == nil || round < e.policy.Search.RefineRounds)})
@@ -779,6 +791,14 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 				e.limitCheck = &check
 			}
 			return winner, swaps, nil
+		}
+		if e.singletons != nil && e.singletons.added[best.gear] {
+			// Winner confirmation must read this exact final even if a folded
+			// ordinary alternative previously occupied the measurement cache.
+			delete(e.measured, best.gear)
+			if _, err := e.measure(best.gear); err != nil {
+				return loadout{}, nil, err
+			}
 		}
 		start = best.gear
 	}
@@ -1211,6 +1231,7 @@ func (e *engine) withoutBonus(name string, winner loadout, baseline Metrics, bre
 		return WithoutBonus{}, err
 	}
 	constrained := *e
+	constrained.singletons = nil
 	// A constrained set competes only against other sets without this bonus.
 	constrained.prior, constrained.priorStats = nil, nil
 	constrained.limit = limit

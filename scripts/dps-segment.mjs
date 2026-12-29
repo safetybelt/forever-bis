@@ -122,6 +122,7 @@ export function continuation(complete, used, limit) {
 export function trim(directory, run, limits, checkpoint, keys = new Set()) {
   // The checkpoint download in the cache writer includes the producer marker.
   rmSync(join(directory,"checkpoint-producer.json"),{force:true});
+  rmSync(join(directory,"singleton-coverage.json"),{force:true});
   const historyPath = join(directory, "runs.json");
   const history = existsSync(historyPath) ? json(historyPath) : [];
   const recent = [...history.filter(id => id !== run), run].slice(-limits.keep_runs);
@@ -373,7 +374,7 @@ function simulate() {
     const tasks = stage === "builds" ? builds : plan(stage, env.SPEC);
     for (const task of tasks) {
       const prior = task.kind==="build" && env.PUBLISHED_BASELINE ? buildPrior(task) : null;
-      const id = createHash("sha256").update(JSON.stringify(prior ? ["alternatives-v2",task,prior] : task)).digest("hex");
+      const id = createHash("sha256").update(JSON.stringify(prior ? ["singleton-coverage-v1",task,prior] : task)).digest("hex");
       const marker = join(state, id + ".done");
       if (existsSync(marker)) continue;
       const active = join(state, "active.json");
@@ -389,7 +390,7 @@ function simulate() {
         copyFileSync(join(state, task.checkpoint, "snapshot.json"), join(reports, "input/snapshot.json"));
       }
       const proc = spawnSync(resolve(".build/acceptance.test"), ["-test.v", "-test.timeout=0", "-test.run=^TestDPSAcceptance$"], {
-        cwd: "search", stdio: "inherit", env: { ...env, DPS_ACCEPTANCE_TASK: JSON.stringify(task), DPS_ACCEPTANCE_DIR: reports, SIM_CACHE: cache, SEGMENT_DEADLINE: deadline }
+        cwd: "search", stdio: "inherit", env: { ...env, DPS_ACCEPTANCE_TASK: JSON.stringify(task), DPS_ACCEPTANCE_DIR: reports, SINGLETON_CHECKPOINT:join(state,id+"-singleton.json"), SIM_CACHE: cache, SEGMENT_DEADLINE: deadline }
       });
       if (proc.error || proc.status !== 0) throw proc.error || Error("Acceptance failed for " + task.name);
       if (incompleteSegment(reports)) return;
@@ -441,7 +442,8 @@ export function durationTimes(targets, profile, comparisonSeconds = 0) {
 export function journalMeasurements(path, targetID, snapshotFor) {
   const snapshots = new Map();
   const stages = new Map();
-  let policy;
+  let policy, singleton, coverage;
+  const singletonCalls=[];
   let comparing=false;
   let prefixSeconds=0, cacheReady;
   let replaying=false;
@@ -455,7 +457,14 @@ export function journalMeasurements(path, targetID, snapshotFor) {
         if (e.policy.policy_version) {
           policy={version:e.policy.policy_version, build:e.policy.build, spec:e.policy.spec, predecessor:e.policy.prior?.run,
             cache_ready_by_ms:cacheReady, prefix_seconds:prefixSeconds, started_ms:e.timestamp_ms, on_seconds:0, on_executions:0, on_hits:0, off:[], on:[]};
+          if (e.policy.mode===0 && e.policy.policy_version===2 && e.policy.build) singleton={...policy,on:[],off:[]};
           comparing=true;
+        }
+        if (e.policy.singleton_coverage) coverage=e.policy.singleton_coverage;
+        const off=e.policy.singleton_off;
+        if (singleton && off) {
+          if (off.request) singleton.off.push([off.request,off.execution_seconds,off.created_run,off.execution_id]);
+          if (Object.hasOwn(off,"complete")) Object.assign(singleton,off,{finished_ms:e.timestamp_ms});
         }
         if (policy && e.policy.branch==="off") {
           replaying=true;
@@ -468,6 +477,13 @@ export function journalMeasurements(path, targetID, snapshotFor) {
           }
         }
         continue;
+      }
+      if (e.key && e.stage?.startsWith("singleton pair ")) {
+        singletonCalls.push({request:e.stage.slice("singleton pair ".length),key:e.key,execution:e.execution_id,hit:e.hit,iterations:e.iterations,seconds:e.seconds});
+      }
+      if (singleton && !Object.hasOwn(singleton,"complete") && e.key) {
+        singleton.on.push([e.key,e.seconds,e.hit,e.created_run,e.execution_id]);
+        if (!e.hit) singleton.on_seconds+=e.seconds;
       }
       if (!policy && e.key && !e.hit) prefixSeconds+=e.seconds;
       if (policy && comparing && !replaying && e.key) {
@@ -495,7 +511,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
     const snapshot = snapshots.get(row.target);
     if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
-  return {targets, stages: [...stages.values()], ...(policy && {alternatives_evidence:policy})};
+  return {targets, stages: [...stages.values()], ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
 }
 
 function searchMeasurements(snapshot) {
@@ -512,6 +528,7 @@ export function measure() {
     }
   };
   const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  if (existsSync(join(reports,"singleton-coverage.json"))) report.singleton_coverage=json(join(reports,"singleton-coverage.json"));
   if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json"));
   const snapshot = join(reports, "output", "snapshot.json");
   if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));

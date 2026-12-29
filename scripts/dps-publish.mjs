@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import {taskID} from "./dps-target.mjs";
 import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
 import { durationTimes, frozenAudit, outstandingGroups, verifyTargetCoverage } from "./dps-segment.mjs";
 
@@ -186,6 +187,51 @@ export function publishBudget(report,calibration,saved,now=Date.now) {
     dispatch_to_publish_ready_seconds:(ready-Date.parse(report.dispatch_at))/1000};
 }
 
+// Build a second counterfactual from the same target plan. Only the
+// singleton admissions are disabled in these cached decision replays.
+export function singletonBudget(report,calibration,ready) {
+  const builds={}, executions=new Set();
+  const segments=report.segments.map(segment=>{
+    const id=segment.target_id, e=segment.singleton_evidence;
+    if (segment.singleton_coverage || segment.singleton_calls?.length) {
+      const build=builds[id] ??= {calls:[],cache_hits:0,executions:0,iterations:0};
+      if (segment.singleton_coverage && (!build.finished || build.finished<=segment.segment_finished_ms)) {
+        build.coverage=segment.singleton_coverage;
+        build.finished=segment.segment_finished_ms;
+      }
+      for (const call of segment.singleton_calls ?? []) {
+        if (call.hit) build.cache_hits++;
+        else if (!executions.has(call.execution)) {
+          executions.add(call.execution);
+          build.executions++;
+          build.iterations+=call.iterations;
+        } else continue;
+        build.calls.push(call);
+      }
+    }
+    const winner=segment.winner && {...segment.winner};
+    if (winner) {
+      delete winner.policy_off_bonus_targets;
+      if (e?.complete) winner.policy_off_bonus_targets=(e.off_bonuses ?? []).map(bonus=>taskID({kind:"bonus",input:id,bonus}));
+    }
+    return {...segment,winner,alternatives_evidence:e};
+  });
+  for (const build of Object.values(builds)) {
+    const rows=Object.values(build.coverage?.selections ?? {});
+    build.gaps_before=rows.filter(r=>r.before!=="measured pair").length;
+    build.gaps_after=rows.filter(r=>r.after!=="measured pair").length;
+    build.first_setups=rows.filter(r=>r.change==="first complete setup").length;
+    build.additional_styles=rows.filter(r=>r.change==="additional weapon style").length;
+    build.reservations=Object.keys(build.coverage?.reservations ?? {}).length;
+    build.distinct_requests=new Set([...Object.values(build.coverage?.reservations ?? {}).map(r=>r.request),...build.calls.map(c=>c.request)]).size;
+    build.reused_selections=rows.filter(r=>r.reused_request).length;
+  }
+  const input={...report,segments},jobs=input.job_intervals ?? [];
+  const replay=archivedReplay(input,jobs,ready);
+  replay.publish_ready=true;
+  return {...alternativesBudget(input,calibration,jobs,ready,replay),policy:"singleton_weapon_coverage",builds};
+}
+
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
   const report = json(join(root,"run.json"));
   if (!report.publish || report.status!=="complete") throw Error("Publish requires a completed logical run");
@@ -302,6 +348,9 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
     report.alternatives_budget=publishBudget(report,calibration,saved);
     report.alternatives_budget.policy="outstanding_alternatives_407";
+    if (report.segments.some(s=>s.singleton_evidence || s.singleton_coverage)) {
+      report.alternatives_budget.singleton=singletonBudget(report,calibration,report.alternatives_budget.publish_ready_ms);
+    }
     report.alternatives_budget.findings=findingCounts(audits,report.stages);
     save(join(output,file),report.alternatives_budget);
   }
@@ -368,6 +417,11 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
     const b=report.alternatives_budget;
     body.push("## Alternatives rollout budget","",
       `Additional runner time (3% limit): ${b.runner}. Attributable publish elapsed (15 min limit): ${b.elapsed}. [Evidence](${details}/alternatives-budget.json).`,"");
+  }
+  if (report.alternatives_budget?.singleton) {
+    const b=report.alternatives_budget.singleton;
+    body.push("## Singleton DPS weapon coverage","",
+      "Incremental DPS runner time (3% budget) "+b.runner+". Attributable critical path (15-minute budget) "+b.elapsed+". [Per-build gaps, requests and executions]("+details+"/alternatives-budget.json).","");
   }
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {
