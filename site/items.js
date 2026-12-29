@@ -16,7 +16,7 @@ export function wowhead(kind, id, label) {
   return id ? link(`https://www.wowhead.com/forever/${kind}=${id}`, label) : escapeHtml(label);
 }
 
-export function source(s, tagged = false) {
+export function source(s, tagged = false, fullRoute = false) {
   const place = (kind, id, name) =>
     (id || name) && wowhead(kind, id, name || `${words(kind)} #${id}`);
   const zone = place("zone", s.zone_id, s.zone);
@@ -30,11 +30,16 @@ export function source(s, tagged = false) {
       s.profession && text(words(s.profession)),
       s.binding?.toLowerCase() !== "unknown" && text(s.binding),
     ],
-    quest: [place("quest", s.quest_id, s.quest), text(s.side)],
+    quest: [place("quest", s.quest_id, s.quest), fullRoute && zone, text(s.side)],
     vendor: [text(s.condition), npc, zone],
-    reputation: [place("faction", s.faction_id, s.faction), text(s.standing)],
+    reputation: [
+      place("faction", s.faction_id, s.faction),
+      text(s.standing),
+      fullRoute && npc,
+      fullRoute && zone,
+    ],
     world_drop: [text(s.condition), named && npc, zone],
-    pvp: [text(s.pvp_rank)],
+    pvp: [text(s.pvp_rank), fullRoute && text(s.condition), fullRoute && npc, fullRoute && zone],
     unknown: [],
   };
   return [
@@ -192,7 +197,14 @@ const statOrder = new Map(
     "PseudoStatOffHandWeaponSkill",
   ].map((name, index) => [name, index]),
 );
-export function statChanges(items, references, weights, objective = "dps", metrics = {}) {
+export function statChanges(
+  items,
+  references,
+  weights,
+  objective = "dps",
+  metrics = {},
+  weaponPairs,
+) {
   if (![...items, ...references].every((i) => i.stats)) return "";
   const totals = new Map();
   for (const [gear, sign] of [
@@ -239,9 +251,11 @@ export function statChanges(items, references, weights, objective = "dps", metri
     add(stat, delta, chip(delta, number, label), statOrder.get(stat) ?? Infinity);
   }
   const main = (gear) => gear.find((i) => i.slot === "ItemSlotMainHand") ?? gear[0];
-  const item = main(items),
-    reference = main(references);
-  if (item?.weapon && reference?.weapon) {
+  for (const [item, reference] of weaponPairs ?? [[main(items), main(references)]]) {
+    if (!item?.weapon || !reference?.weapon) {
+      if (weaponPairs && Boolean(item?.weapon) !== Boolean(reference?.weapon)) changed = true;
+      continue;
+    }
     const dps = (w) => (w.min_damage + w.max_damage) / (2 * w.speed);
     const delta = dps(item.weapon) - dps(reference.weapon);
     const speed = item.weapon.speed - reference.weapon.speed;
@@ -252,11 +266,16 @@ export function statChanges(items, references, weights, objective = "dps", metri
           : item.slot === "ItemSlotRanged"
             ? "Ranged"
             : "MainHand";
+      const prefix = weaponPairs ? (hand === "OffHand" ? "OH " : "MH ") : "";
       add(
         `PseudoStat${hand}Dps`,
         delta,
-        chip(delta, Math.abs(delta).toFixed(1), "Weapon DPS") +
-          chip(speed, Math.abs(speed).toFixed(2), "Speed", true),
+        (!weaponPairs || delta
+          ? chip(delta, Math.abs(delta).toFixed(1), prefix + "Weapon DPS")
+          : "") +
+          (!weaponPairs || speed
+            ? chip(speed, Math.abs(speed).toFixed(2), prefix + "Speed", true)
+            : ""),
         Infinity,
       );
     } else if (

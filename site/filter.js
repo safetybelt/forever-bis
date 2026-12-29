@@ -114,8 +114,9 @@ function setupGear() {
   const gear = document.querySelector(".gear");
   const updateWeapons = setupMeasuredWeapons();
   const weaponPanel = gear.querySelector("#weapon-alternatives");
+  const weaponMode = weaponPanel?.querySelector("#weapon-mode");
   const updateAlternatives = setupWeaponAlternatives(weaponPanel, gear.dataset);
-  const panels = gear.querySelectorAll(".slot-panel");
+  const panels = gear.querySelectorAll(".slot-panel[data-bounds]");
   const bounds = new Map(Array.from(panels, (panel) => [panel, JSON.parse(panel.dataset.bounds)]));
   const groupByChip = new WeakMap();
   function identicalGroup(chip) {
@@ -161,6 +162,15 @@ function setupGear() {
     const sourcesOn = chips.filter((button) => !hiddenSources.has(button.dataset.source));
     const includesSource = (category) => !hiddenSources.has(category);
     updateWeapons(side, includesSource);
+    if (weaponPanel) {
+      const group = weaponPanel.closest(".weapon-group");
+      const staff = group.dataset.staffViews.split(" ").includes(view);
+      group.querySelector('[data-slot="ItemSlotMainHand"] th').textContent = staff
+        ? "Two-hander"
+        : "MH";
+      const off = group.querySelector('[data-slot="ItemSlotOffHand"]');
+      if (off) off.hidden = staff;
+    }
     updateAlternatives(side, includesSource, sourcesOn.length);
     for (const block of document.querySelectorAll("[data-audit-block]")) {
       const lookup = block.querySelector("[data-audit-lookup]");
@@ -445,6 +455,7 @@ function setupGear() {
     if (side !== "Any") parts.set("faction", side.toLowerCase());
     const hidden = chips.map((b) => b.dataset.source).filter((id) => hiddenSources.has(id));
     if (hidden.length) parts.set("hide", hidden.join(","));
+    if (weaponMode && weaponMode.value !== "all") parts.set("weapons", weaponMode.value);
     if (slot) parts.set("slot", slot);
     const hash = parts.toString().replace(/(hide=[^&]*)/, (part) => part.replaceAll("%2C", ","));
     history.pushState(null, "", location.pathname + location.search + (hash ? "#" + hash : ""));
@@ -454,6 +465,12 @@ function setupGear() {
     while (undo.length) undo.pop()();
     for (const [anchor, path] of buildLinks) anchor.setAttribute("href", path + location.hash);
     const state = params();
+    if (weaponMode) {
+      const selected = [...weaponMode.options].find(
+        (o) => o.value === state.get("weapons") && !o.hasAttribute("disabled"),
+      );
+      (selected ?? weaponMode.options[0]).selected = true;
+    }
     hiddenSources = new Set(
       (state.get("hide") ?? "")
         .split(",")
@@ -473,7 +490,9 @@ function setupGear() {
     filter(differences[option?.value]?.challenger);
     const slot = state.get("slot");
     if (followSlot || slot !== currentSlot) {
-      const handLink = ["alt-ItemSlotMainHand", "alt-ItemSlotOffHand"].includes(slot);
+      const handLink = ["alt-ItemSlotMainHand", "alt-ItemSlotOffHand", "measured-weapons"].includes(
+        slot,
+      );
       const target = document.getElementById(slot) ?? (handLink ? weaponPanel : null);
       if (target === weaponPanel && weaponPanel) {
         weaponPanel.open = true;
@@ -503,6 +522,9 @@ function setupGear() {
     const option = Array.from(race.options).find((o) => o.value === key);
     writeHash(key, key === searched ? "Any" : option.dataset.side, params().get("slot"));
   }
+  weaponMode?.addEventListener("change", () =>
+    writeHash(race.value ?? searched, faction.value, params().get("slot")),
+  );
   race.addEventListener("change", () => chooseRace(race.value));
   build.addEventListener("change", () => {
     location.href = location.origin + build.value + location.hash;
@@ -671,46 +693,54 @@ function setupMeasuredWeapons() {
 
 function setupWeaponAlternatives(panel, limits) {
   if (!panel) return () => {};
-  const records = Array.from(panel.querySelectorAll("[data-combination]"), (row) => ({
-    row,
-    hands: Array.from(row.querySelectorAll("[data-hand]"), (hand) =>
-      Array.from(hand.querySelectorAll("[data-route]"), (element) => ({
-        element,
-        category: element.dataset.route,
-        sides: element.dataset.sides.split(" "),
-      })),
-    ),
-  }));
+  const records = JSON.parse(panel.querySelector("script").textContent);
+  const source = panel.querySelector("[data-weapon-fragments]").content.children;
+  const fragments = Array.from(source, (el) => el.innerHTML);
   const empty = panel.querySelector("[data-weapon-empty]");
+  const list = panel.querySelector("[data-weapon-list]");
   const noMatches = empty.textContent;
-  return (side, includesSource, chipCount) => {
-    const best = new Map();
-    const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
-    for (const { row, hands } of records) {
-      row.hidden = true;
-      if (!chipCount) continue;
-      for (const faction of side === "Any" ? ["Alliance", "Horde"] : [side]) {
-        const selected = hands.map((routes) =>
-          routes.find((route) => route.sides.includes(faction) && includesSource(route.category)),
-        );
-        if (!selected.every(Boolean)) continue;
-        const mean = Number(row.dataset.mean);
-        const incumbent = best.get(row.dataset.combination);
-        if (!incumbent || mean > incumbent.mean) {
-          best.set(row.dataset.combination, { row, hands, selected, mean });
-        }
-        break;
+  const ref = panel.querySelector("[data-weapon-results]").dataset;
+  const selector = panel.querySelector("#weapon-mode");
+  function scaleVisibleBars() {
+    let largest = 0;
+    for (const bar of list.querySelectorAll(".weapon-change")) {
+      if (!bar.closest("details:not([open]), [hidden]")) {
+        largest = Math.max(largest, Number(bar.style.getPropertyValue("--amount")));
       }
     }
-    const ranked = [...best.values()].sort((a, b) => b.mean - a.mean);
-    for (const { row, hands, selected } of ranked.slice(0, limit)) {
-      row.hidden = false;
-      hands.forEach((routes, i) => {
-        for (const route of routes) route.element.hidden = route !== selected[i];
-      });
-    }
-    empty.hidden = best.size > 0;
+    panel.style.setProperty("--largest", String(largest || 1));
+  }
+  // Native toggle events from nested partner and identical disclosures do not bubble.
+  panel.addEventListener("toggle", scaleVisibleBars, true);
+  return (side, includesSource, chipCount) => {
+    const limit = Number(chipCount === 1 ? limits.perSource : limits.top);
+    const modeTarget = panel.querySelector("[data-mode-target]");
+    const replacing = [...selector.options].find((o) => o.value === selector.value)?.dataset
+      .reference;
+    modeTarget.hidden = !replacing;
+    modeTarget.textContent = replacing ? "Replacing " + replacing : "";
+    const { groups, qualifying } = selectWeaponSetups(
+      records,
+      side,
+      includesSource,
+      limit,
+      selector.value,
+      ref,
+    );
+    list.querySelector("tbody").innerHTML = weaponRowsHtml(
+      groups,
+      (i) => fragments[i],
+      selector.value,
+    );
+    const reference = panel.previousElementSibling.querySelector("[data-replacement-sides]");
+    const changedHands = !panel.querySelector("[data-weapon-challenger]").hidden;
+    reference.hidden =
+      !changedHands && !reference.dataset.replacementSides.split(" ").includes(side);
+    panel.querySelector("[data-weapon-count]").textContent = changedHands ? 0 : groups.length;
+    empty.hidden = Boolean(groups.length);
+    list.hidden = !groups.length;
+    scaleVisibleBars();
     empty.textContent = chipCount ? noMatches : "Pick at least one source";
-    panel.dataset.qualifying = best.size;
+    panel.dataset.qualifying = qualifying;
   };
 }

@@ -103,7 +103,11 @@ export async function build({
     bytes += Buffer.byteLength(html);
   }
   copy(join(site, "style.css"), "style.css");
-  copy(join(site, "filter.js"), "filter.js");
+  const controls = ["weapon-selection.cjs", "filter.js"]
+    .map((name) => readFileSync(join(site, name), "utf8"))
+    .join("\n");
+  writeFileSync(join(output, "filter.js"), controls);
+  bytes += Buffer.byteLength(controls);
   if (!run) {
     const mod = readFileSync(join(site, "../go.mod"), "utf8");
     const pin = mod.match(

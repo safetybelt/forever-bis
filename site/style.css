@@ -416,7 +416,7 @@ thead {
 .gear > table > tbody:has(.slot-panel[open]) {
   border-color: var(--muted);
 }
-.gear > table > tbody > tr:first-child {
+.gear > table > tbody > tr:is(:first-child, [data-slot]) {
   display: grid;
   grid-template-columns: minmax(4rem, 8%) minmax(0, 1.3fr) minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -425,24 +425,24 @@ thead {
   padding: 0.65rem 9rem 0.65rem 1rem;
   column-gap: 0.7rem;
 }
-.gear > table > tbody > tr:first-child > th {
+.gear > table > tbody > tr:is(:first-child, [data-slot]) > th {
   grid-area: 1 / 1 / 3 / 2;
   align-self: center;
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 500;
 }
-.gear > table > tbody > tr:first-child > td:nth-child(2) {
+.gear > table > tbody > tr:is(:first-child, [data-slot]) > td:nth-child(2) {
   grid-area: 1 / 2;
   --icon: 36px;
 }
-.gear > table > tbody > tr:first-child > td:nth-child(3) {
+.gear > table > tbody > tr:is(:first-child, [data-slot]) > td:nth-child(3) {
   grid-area: 2 / 2;
   padding-left: calc(36px + 0.55rem);
   font-size: 0.83rem;
   color: var(--muted);
 }
-.gear > table > tbody > tr:first-child > td:nth-child(4) {
+.gear > table > tbody > tr:is(:first-child, [data-slot]) > td:nth-child(4) {
   grid-area: 1 / 3 / 3 / 4;
   align-self: center;
 }
@@ -625,17 +625,17 @@ dd b {
 .slot-panel td.tied {
   color: var(--muted);
 }
-.slot-panel td.loss {
+.slot-panel .loss {
   --bar: calc(100% * var(--amount) / var(--largest));
 }
-.slot-panel td.loss:after {
+.slot-panel .loss:after {
   content: "";
   display: block;
   width: min(7rem, 100%);
   height: 4px;
   border-radius: 2px;
   margin-top: 0.3rem;
-  background: linear-gradient(90deg, var(--loss) var(--bar, 0%), var(--line) 0);
+  background: linear-gradient(90deg, var(--bar-color, var(--loss)) var(--bar, 0%), var(--line) 0);
 }
 .lost {
   color: var(--orange);
@@ -752,14 +752,14 @@ dd {
   .gear td {
     display: block;
   }
-  .gear > table > tbody > tr:first-child {
+  .gear > table > tbody > tr:is(:first-child, [data-slot]) {
     display: block;
     padding: 0.75rem 0.9rem 0.1rem;
   }
-  .gear > table > tbody > tr:first-child > td:nth-child(4) {
+  .gear > table > tbody > tr:is(:first-child, [data-slot]) > td:nth-child(4) {
     margin-top: 0.3rem;
   }
-  .gear > table > tbody > tr:first-child > th {
+  .gear > table > tbody > tr:is(:first-child, [data-slot]) > th {
     margin-bottom: 0.25rem;
   }
   .slot-panel > summary {
@@ -953,20 +953,180 @@ tr[aria-current="page"] {
   border-left: 3px solid var(--gold);
 }
 
-#weapon-alternatives {
+.weapon-reference {
+  margin: 0 1rem 0.65rem calc(8% + 1rem);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+#weapon-alternatives [data-hand] {
+  position: relative;
+  min-width: 0;
+}
+#weapon-alternatives [data-hand] + [data-hand],
+#weapon-alternatives .weapon-identical [data-hands] {
+  margin-top: 0.4rem;
+}
+#weapon-alternatives [data-hand] .item {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: center;
+}
+#weapon-alternatives [data-hand] .item > i {
+  align-self: start;
+}
+#weapon-alternatives [data-hand] small {
+  display: block;
+  margin-left: calc(28px + 0.55rem);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.hand-label {
+  white-space: nowrap;
+  position: absolute;
+  right: calc(100% + 0.55rem);
+  top: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+#weapon-alternatives .weapon-dps {
+  grid-area: 1 / 2;
+  padding: 0;
+  align-self: center;
+  font-size: inherit;
+}
+.weapon-change {
+  font-weight: 700;
+  color: var(--bar-color, var(--loss));
+}
+.weapon-change.gain {
+  --bar-color: #86d99d;
+}
+#weapon-alternatives td details {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 40rem) {
+  .weapon-reference {
+    margin: 0.35rem 0.9rem 0.65rem;
+  }
+  .hand-label {
+    left: 0;
+    top: 28px;
+    width: 28px;
+    text-align: center;
+    right: auto;
+  }
+  #weapon-alternatives .weapon-dps {
+    max-width: 8rem;
+  }
+  #weapon-alternatives td summary {
+    min-height: 1.8rem;
+  }
+}
+
+.gear > table > .weapon-group {
+  padding-top: 3rem;
+}
+#weapon-alternatives > summary {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-height: 3rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+#weapon-alternatives > summary strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+.weapon-control::before {
+  content: "▸ ";
+}
+#weapon-alternatives[open] .weapon-control::before {
+  content: "▾ ";
+}
+#weapon-alternatives .weapon-enchant {
+  color: #72ee74;
+}
+#weapon-alternatives td.weapon-chips {
+  grid-area: 1 / 3;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+@media (max-width: 40rem) {
+  #weapon-alternatives td.weapon-chips {
+    grid-area: 2 / 1 / 3 / 3;
+    max-width: none;
+  }
+  #weapon-alternatives .weapon-chips:not(:empty) {
+    margin-top: 0.4rem;
+  }
+}
+
+.weapon-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.5rem;
+}
+#weapon-alternatives .weapon-expansions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+}
+#weapon-alternatives .weapon-expansions details {
+  margin: 0.35rem 0 0;
+  border: 0;
+  padding: 0;
+}
+.weapon-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(8.5rem, 0.65fr) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  padding: 0.65rem 0;
   border-top: 1px solid var(--line);
 }
-#weapon-alternatives summary small,
-#weapon-alternatives [data-hand] small {
+.weapon-child > :first-child {
+  border-left: 2px solid var(--line);
+  padding-left: 2.25rem;
+}
+.weapon-child .weapon-chips {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.weapon-switch {
   display: block;
   color: var(--muted);
 }
-#weapon-alternatives [data-hand] + [data-hand] {
-  margin-top: 0.4rem;
-}
-#weapon-alternatives td,
-#weapon-alternatives th {
-  padding: 0.35rem;
-  text-align: left;
+@media (max-width: 40rem) {
+  .weapon-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.4rem;
+  }
+  .weapon-child > :first-child {
+    padding-left: 0.55rem;
+  }
+  .weapon-child .weapon-chips {
+    grid-column: 1 / -1;
+  }
+  #weapon-alternatives .weapon-expansions {
+    grid-row: 3;
+  }
+  #weapon-alternatives .weapon-expansions summary {
+    min-height: 2.4rem;
+  }
 }

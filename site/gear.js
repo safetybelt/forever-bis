@@ -462,9 +462,17 @@ function slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds
     return choice(row.item, "name") + identicalChip(row.item) + detail;
   });
   const gearCell = (render) => view((row) => (row?.item ? render(row.item) : ""));
-  const equippedRow = `<tr data-slot="${escapeHtml(slot)}"><th scope="row">${escapeHtml(words(slot))}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr>`;
-  if (objective === "dps" && r.weapon_partners && [mainHand, offHand].includes(slot))
-    return equippedRow;
+  const grouped = objective === "dps" && r.weapon_partners && [mainHand, offHand].includes(slot);
+  const twoHand = staff?.hand_type === "HandTypeTwoHand";
+  const slotLabel = grouped
+    ? slot === offHand
+      ? "OH"
+      : twoHand
+        ? "Two-hander"
+        : "MH"
+    : words(slot);
+  const equippedRow = `<tr data-slot="${escapeHtml(slot)}"${grouped && twoHand && slot === offHand ? " hidden" : ""}><th scope="row">${escapeHtml(slotLabel)}</th><td>${name}</td><td>${gearCell((i) => enchant(i) || "No enchant")}</td><td>${gearCell((i) => choice(i, "sources"))}</td></tr>`;
+  if (grouped) return equippedRow;
   const equippedOffHand = gear.get(offHand);
   const { entries: alternatives, bounds } = reachable(
     group,
@@ -647,7 +655,7 @@ export function renderList(
     primaryWeapons || r.audit_panels
       ? measuredWeapons(r, list, objective, present, { top, perSource, handAudits, published })
       : "";
-  const lastHand = slots.findLast((slot) => slot === mainHand || slot === offHand);
+
   const sourceIds = Object.keys(categories).filter((category) => present.has(category));
   const lastTrinket = slots.findLast((slot) => slot.startsWith("ItemSlotTrinket"));
   const notes = new Map();
@@ -668,11 +676,18 @@ export function renderList(
     const sides = ["Any", ...factions.filter((side) => usable({ item }, side))].join(" ");
     return `<tr data-view="${sides}"><td colspan="4"><small>${itemLink(item)} ${comparison} ${escapeHtml(gear.get(slot)?.name ?? "the empty trinket slot")}, but its ${cooldown(item)} means it can't be used every fight, so it isn't listed as BiS.<span data-measured-on hidden> Measured on ${escapeHtml(words(r.race))}</span></small></td></tr>`;
   });
-  const gearRows = rows(
-    slots,
-    (slot) =>
-      `<tbody>${slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds)}${primaryWeapons && slot === lastHand ? `<tr class="panel-row"><td colspan="4">${weapons}</td></tr>` : ""}${slot === lastTrinket ? noteRows : ""}</tbody>`,
-  );
+  const renderSlot = (slot) =>
+    slotRow(slot, displayedGear, factionGear, r, objective, mana, sourceIds);
+  const gearRows = rows(slots, (slot) => {
+    if (primaryWeapons && slot === offHand) return "";
+    if (primaryWeapons && slot === mainHand) {
+      const staffViews = Object.keys(displayedGear).filter(
+        (view) => displayedGear[view].get(mainHand)?.hand_type === "HandTypeTwoHand",
+      );
+      return `<tbody class="weapon-group" aria-labelledby="weapon-heading" data-staff-views="${staffViews.join(" ")}">${renderSlot(mainHand)}${slots.includes(offHand) || Object.values(displayedGear).some((set) => set.get(offHand)) ? renderSlot(offHand) : ""}<tr class="panel-row"><td colspan="4">${weapons}</td></tr></tbody>`;
+    }
+    return `<tbody>${renderSlot(slot)}${slot === lastTrinket ? noteRows : ""}</tbody>`;
+  });
   const constraints = c
     ? `<p class="note" id="tank-constraints"><b>Constraints</b> · Crit immune · ${list === "tank-threat" ? `TMI ceiling ${c.tmi_max.toFixed(1)} (${percent(c.tmi_margin_pct)} margin)` : `TPS floor ${c.tps_min.toFixed(1)} (${c.tps_rule === "melee_110" ? "110.00% melee" : "130.00% ranged"})`}</p>`
     : "";
