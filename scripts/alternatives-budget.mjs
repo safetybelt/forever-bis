@@ -538,3 +538,95 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     throw Error("Expected logical run report, calibration run, job intervals and replay evidence with publish_ready_ms");
   console.log(JSON.stringify(alternativesBudget(report,publication,jobs,replay.publish_ready_ms,replay),null,2));
 }
+// Tighten the archive's one-sided bounds only for a closed ordinary replay.
+// Compare the ordered off requests to the ordinary on requests. Downstream
+// inputs must agree and every credited miss must be exclusive to coverage.
+export function singletonTimingBounds(report, jobs, ready, baseline) {
+  const parts=report.segments;
+  const plan=targetPlan(report);
+  const total=baseline.observed_dps_runner_seconds;
+  const shared=report.previous_comparison_runner_seconds ?? 0;
+  if (!parts.length ||
+      parts.length!==plan.size || new Set(parts.map(s=>s.target_id)).size!==parts.length ||
+      parts.some(s=>!plan.has(s.target_id) || s.resumed_from || !s.task?.kind || s.status!=="complete")) return {};
+  const filters=[];
+  let floor=shared, actual=shared;
+  for (const part of parts) {
+    const evidence=part.singleton_ordinary;
+    const work=measuredRunner(part);
+    if (!evidence || typeof evidence.keys!=="string" ||
+        !Number.isFinite(evidence.seconds) || evidence.seconds<0 || (Number.isFinite(work) && evidence.seconds>work)) return {};
+    const filter=Buffer.from(evidence.keys,"base64");
+    if (filter.length!==8192) return {};
+    filters.push(filter);
+    if (isDPSSegment(part)) {floor+=evidence.seconds;actual+=work;}
+  }
+  let added=0;
+  const origins=new Set();
+  for (const part of parts) {
+    if (part.task?.kind!=="build") continue;
+    const e=part.singleton_evidence, calls=part.singleton_calls ?? [];
+    if (!e?.complete || e.dependencies_changed!==false || !e.downstream_unchanged ||
+        !Array.isArray(e.off) || !Array.isArray(e.on)) return {};
+    const candidateKeys=new Set();
+    let exclusive=part.singleton_setup_seconds ?? 0;
+    if (!Number.isFinite(exclusive) || exclusive<0) return {};
+    for (const call of calls) {
+      if (!/^[0-9a-f]{64}$/.test(call.key) || !call.execution || !Number.isFinite(call.seconds) || call.seconds<0) return {};
+      const bit=parseInt(call.key.slice(0,4),16);
+      if (filters.some(f=>f[bit>>3] & (1<<(bit&7)))) return {};
+      candidateKeys.add(call.key);
+      if (!e.on.some(([key,seconds,hit,,id])=>key===call.key && seconds===call.seconds && hit===call.hit && id===call.execution)) return {};
+      if (call.hit || origins.has(call.execution)) continue;
+      origins.add(call.execution);
+      exclusive+=call.seconds;
+    }
+    const ordinary=e.on.filter(([key])=>!candidateKeys.has(key));
+    if (ordinary.length!==e.off.length ||
+        ordinary.some(([key,,,created,execution],i)=>key!==e.off[i][0] || created!==e.off[i][2] || !execution || execution!==e.off[i][3]) ||
+        exclusive+part.singleton_ordinary.seconds>measuredRunner(part)+1e-6) return {};
+    added+=exclusive;
+  }
+  const ceiling=total-added;
+  const result=Number.isFinite(shared) && shared>=0 && sameSeconds(actual,total) && floor<=ceiling+1e-6 && ceiling>0 ? {policy_off_runner_upper_seconds:ceiling,policy_off_runner_lower_seconds:floor,
+    additional_runner_lower_seconds:added,additional_runner_upper_seconds:Math.max(added,total-floor),
+    runner:added*100>3*ceiling?"miss":floor>0 && (total-floor)*100<=3*floor?"pass":"inconclusive",
+    runner_assumption:"Matched ordinary requests and downstream inputs retain their measured durations. All remaining overhead is credited to the off-path upper bound."} : {};
+
+  // For a fully witnessed serial chain, an exclusive execution occupies the
+  // critical path. Never subtract overlapping work or infer a serial chain
+  // just from timestamps. Unobserved queue, handoff or tail time leaves this
+  // lower bound unavailable; the archive may still prove an elapsed pass.
+  const chain=parts.toSorted((a,b)=>a.segment_started_ms-b.segment_started_ms);
+  const dispatch=Date.parse(report.dispatch_at);
+  const lane=chain[0].runner;
+  // The lane is occupied continuously by the dependency chain. Removing a
+  // call releases that same capacity earlier for its successor. Other lanes
+  // or an idle handoff could hide a release-time constraint.
+  const chainJobs=chain.map(s=>jobs.find(j=>hasJobInterval([j],s)));
+  if (chainJobs.some(j=>!j)) return result;
+  const lastJob=chainJobs.at(-1);
+  let end=Date.parse(lastJob.completed);
+  const trailing=jobs.filter(j=>!chainJobs.includes(j) && !(Date.parse(j.completed)<=Date.parse(chainJobs[0].started) || Date.parse(j.started)>=ready))
+    .toSorted((a,b)=>Date.parse(a.started)-Date.parse(b.started));
+  // The workflow explicitly orders finish and publish after the final target.
+  // Accept a witnessed, queue-free handoff on the same continuously available lane.
+  if (trailing.length && trailing.map(j=>j.name).join("/")!=="finish/publish") return result;
+  for(const job of trailing){
+    if(job.runner!==lane || String(job.run)!==String(lastJob.run) || job.attempt!==lastJob.attempt ||
+        Date.parse(job.started)!==end) return result;
+    end=job.name==="publish" && !job.completed ? ready : Date.parse(job.completed);
+    if(!Number.isFinite(end) || end<Date.parse(job.started)) return result;
+  }
+  if (!lane || chainJobs.some(j=>!j || j.runner!==lane) || new Set(chainJobs).size!==chain.length ||
+      !Number.isFinite(dispatch) || dispatch>Date.parse(chainJobs[0].started) ||
+      ready<chain.at(-1).segment_finished_ms || ready>end ||
+      !chain.every((s,i)=>Number.isFinite(s.segment_started_ms) && s.segment_started_ms<=s.segment_finished_ms &&
+        (!i || (Date.parse(chainJobs[i-1].completed)===Date.parse(chainJobs[i].started) &&
+          plan.get(s.target_id).parents.has(chain[i-1].target_id))))) return result;
+  const elapsed=(ready-dispatch)/1000;
+  const necessary=chain.reduce((sum,s)=>sum+s.singleton_ordinary.seconds,0);
+  if (!Number.isFinite(elapsed) || necessary+added>elapsed+1e-6) return result;
+  return {...result,additional_elapsed_lower_seconds:added,additional_elapsed_upper_seconds:elapsed-necessary,
+    elapsed:added>900?"miss":elapsed-necessary<=900?"pass":"inconclusive"};
+}

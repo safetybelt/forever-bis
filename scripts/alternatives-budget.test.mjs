@@ -526,3 +526,35 @@ test("Dungeon and Dungeon + Crafted select the shared Fury request for either fa
     assert.equal(result.groups[0].rep.record.combination,"11684/0+10847/0");
   }
 });
+
+test("publication evaluates witnessed singleton runner and serial elapsed bounds independently",()=>{
+  for(const [seconds,runner,elapsed] of [[1200,"miss","miss"],[20,"miss","pass"],[2,"pass","pass"]]){
+    const {report,jobs,publication}=publicationFixture();
+    recordTimings(report,jobs,[[0,100+seconds,100+seconds],[100+seconds,200+seconds,100]]);
+    for(let i=0;i<jobs.length;i++) jobs[i].runner=report.segments[i].runner="same-lane";
+    report.wall_seconds=200+seconds;
+    report.job_intervals=jobs;
+    const [build,audit]=report.segments,key="abcd".repeat(16),shared="1234".repeat(16);
+    const ordinary=Buffer.alloc(8192);
+    ordinary[0x1234>>3]|=1<<(0x1234&7);
+    for(const part of [build,audit]){
+      part.status="complete";
+      part.task.spec="hunter";
+      part.singleton_ordinary={seconds:100,keys:ordinary.toString("base64")};
+    }
+    build.singleton_evidence={...build.alternatives_evidence,downstream_unchanged:true,on_seconds:100+seconds,
+      on:[[shared,100,false,"42","normal"],[key,seconds,false,"42","new"]],off:[[shared,100,"42","normal"]]};
+    build.singleton_calls=[{request:"pair",execution:"new",key,seconds,iterations:19,hit:false}];
+    const read=()=>publishBudget(report,publication,undefined,()=>report.wall_seconds*1000).singleton;
+    assert.deepEqual([read().runner,read().elapsed],[runner,elapsed]);
+    assert.equal(read().additional_elapsed_lower_seconds,seconds);
+    const totals=report.duration_runner_seconds;
+    delete report.duration_runner_seconds;
+    assert.equal(read().runner,"inconclusive");
+    assert.equal(read().elapsed,elapsed);
+    report.duration_runner_seconds=totals;
+    report.job_intervals=[];
+    assert.equal(read().runner,runner);
+    if(seconds===1200)assert.equal(read().elapsed,"inconclusive");
+  }
+});

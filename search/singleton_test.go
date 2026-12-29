@@ -2,12 +2,15 @@ package search
 
 import (
 	"cmp"
+	"encoding/json"
 	"errors"
+	"os/exec"
 
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -23,6 +26,7 @@ type singletonFixtureSim struct {
 	score     float64
 	fail      bool
 	interrupt bool
+	onStart   func()
 }
 
 func (f *singletonFixtureSim) loadout(_ string, s *adapter.Settings, _ config.Ranking) (adapter.DPSMeasurement, error) {
@@ -30,6 +34,9 @@ func (f *singletonFixtureSim) loadout(_ string, s *adapter.Settings, _ config.Ra
 		panic(segmentBoundary("fixture deadline"))
 	}
 	f.requests = append(f.requests, fromProto(s.Player.Equipment))
+	if f.onStart != nil {
+		f.onStart()
+	}
 	if f.fail {
 		return adapter.DPSMeasurement{}, errors.New("fixture failure")
 	}
@@ -410,5 +417,226 @@ func TestSingletonCapAcrossPasses(t *testing.T) {
 		if d.After != "neither" || d.Reason != "selection reservation spent" {
 			t.Fatalf("stale final %+v", d)
 		}
+	}
+}
+
+func TestInterruptedPromotionInvalidatesFuryDungeon(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("LOGICAL", "promotion")
+	t.Setenv("SINGLETON_CHECKPOINT", filepath.Join(dir, "coverage.json"))
+	e, w, sim := historicalSingleton(t, "dps_warrior-fury-build")
+	if err := e.coverSingletons(w, nil); err != nil {
+		t.Fatal(err)
+	}
+	old := e.singletons.Reference
+	if e.singletons.Selections["dungeon/Alliance"].After != "measured pair" {
+		t.Fatal("expected original pair")
+	}
+	e.all.BySlot[0] = []*pool.Item{{Gear: &adapter.GearItem{Id: 1}}}
+	e.all.indexSlot(0)
+	w[0].ID = 1
+	e.weaponFinals[w] = fixtureFinal(e.id, 2000)
+	e.sims = liveSimulations{}
+	session := adapter.SimulationSession{Identity: &adapter.SimIdentity{}, Directory: t.TempDir(), MaxCall: time.Hour,
+		Deadline: time.Unix(1, 0), OnBoundary: func(string, time.Duration) { panic(segmentBoundary("before dispatch")) }}
+	closeSession, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeSession()
+	func() {
+		defer func() {
+			if _, ok := recover().(segmentBoundary); !ok {
+				t.Fatal("missing interruption")
+			}
+		}()
+		_ = e.coverSingletons(w, nil)
+	}()
+	if err := e.startSingletons(); err != nil {
+		t.Fatal(err)
+	}
+	if e.singletons.Reference == old || len(e.singletons.Reservations) != 2 || e.singletons.Reservations["dungeon/Horde"].Status != "reserved" {
+		t.Fatalf("checkpoint reference/reservations %v", e.singletons.checkpoint())
+	}
+	for _, key := range []string{"dungeon/Alliance", "dungeon/Horde"} {
+		d := e.singletons.Selections[key]
+		if d.After == "measured pair" || d.Change != "" || d.Evidence != "" || d.Reused != "" {
+			t.Fatalf("stale %s %+v", key, d)
+		}
+	}
+	e.sims = sim
+	if err := e.coverSingletons(w, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(sim.requests) != 2 || len(e.singletons.Reservations) != 2 {
+		t.Fatal("resume replenished reservation")
+	}
+}
+
+func TestRunnerLossRestoresSpentSingleton(t *testing.T) {
+	if os.Getenv("SINGLETON_LOSS_CHILD") == "1" {
+		e, w, sim := historicalSingleton(t, "mage-fire-build")
+		for selection := range singletonSelections() {
+			if selection.key() != "dungeon/Alliance" {
+				e.singletons.Reservations[selection.key()] = &pairReservation{Request: selection.key(), Status: "failed"}
+			}
+		}
+		sim.onStart = func() { os.Exit(23) }
+		t.Fatal(e.coverSingletons(w, nil))
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "coverage.json")
+	t.Setenv("LOGICAL", "runner-loss")
+	t.Setenv("SINGLETON_CHECKPOINT", path)
+	client := filepath.Join(dir, "archive.cjs")
+	if err := os.WriteFile(client, []byte("const fs=require('node:fs');const p=process.argv[3];fs.copyFileSync(p,process.env.ARCHIVE+JSON.parse(fs.readFileSync(p)).receipt_sequence,fs.constants.COPYFILE_EXCL);"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SINGLETON_RECEIPTS", client)
+	t.Setenv("ARCHIVE", filepath.Join(dir, "receipt"))
+	child := exec.Command(os.Args[0], "-test.run=^TestRunnerLossRestoresSpentSingleton$")
+	child.Env = append(os.Environ(), "SINGLETON_LOSS_CHILD=1")
+	child.Stdout, child.Stderr = os.Stdout, os.Stderr
+	var lost *exec.ExitError
+	if err := child.Run(); !errors.As(err, &lost) || lost.ExitCode() != 23 {
+		t.Fatalf("unexpected child exit %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "receipt2"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Discard every runner-local write. Only the acknowledged artifact survives.
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	e, w, sim := historicalSingleton(t, "mage-fire-build")
+	if err := e.coverSingletons(w, nil); err != nil {
+		t.Fatal(err)
+	}
+	if r := e.singletons.Reservations["dungeon/Alliance"]; r.Status != "dispatch_unknown" || len(e.singletons.Reservations) != 14 || len(sim.requests) != 0 || len(e.singletons.samples) != 0 || e.singletons.ReceiptSequence != 2 || e.singletons.Selections["dungeon/Alliance"].Reason != "dispatch outcome unknown" {
+		t.Fatalf("unexpected retry %+v", e.singletons.checkpoint())
+	}
+}
+
+func TestOpeningScreenOrdersSingletonShortlist(t *testing.T) {
+	const slot = adapter.MainHand
+	var items []*pool.Item
+	for _, suffix := range []int32{1, 2, 3, 4} {
+		it := fixtureWeapon(t, 100001, "OneHand", "Dagger")
+		it.SuffixID = suffix
+		it.Stats.Stats = []float64{float64(suffix)}
+		it.Sources = []adapter.ItemSource{{Category: adapter.SourceDungeon}}
+		items = append(items, it)
+	}
+	score := func(g loadout) float64 {
+		s := float64(g[slot].SuffixID)
+		if g[0].ID != 0 {
+			s = -s
+		}
+		v := 100 - 10*s
+		if g[slot].enchant == 1900 {
+			v++
+		}
+		return v
+	}
+	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{slot: items, 0: {{Gear: &adapter.GearItem{Id: 1}}}}}, score)
+	e.all.enchants[slot][100001] = []*adapter.Enchant{{EffectId: 1900}, {EffectId: 2563}}
+	e.policy = &config.SearchPolicy{Search: config.Search{WeaponsPerHand: 3, WeaponEffectEnchantsPerSlot: 1, ScreenErrorPct: 1}}
+	e.weights.Stats = []float64{1}
+	e.singletons = e.newSingletons()
+	e.singletons.hands = map[adapter.ItemSlot][]*pool.Item{}
+	e.admitted = map[adapter.ItemSlot][]*pool.Item{slot: items}
+	var other loadout
+	other[0].ID = 1
+	for _, w := range []loadout{{}, other} {
+		if err := e.prepareScreens(w); err != nil {
+			t.Fatal(err)
+		}
+	}
+	other[slot] = piece{items[3].Key(), 1900}
+	if got := e.singletons.screens[slot][other]; got != 141 {
+		t.Fatalf("incompatible hand was not screened: %v", got)
+	}
+	s := singletonSelection{adapter.SourceDungeon, adapter.Alliance}
+	hands := s.shortlist(e.singletonHands(loadout{}, slot))
+	if len(hands) != 3 || hands[0].item != items[0] || hands[0].best.mean != 91 || hands[0].best.effect != 1900 || hands[2].item != items[2] {
+		t.Fatalf("unexpected shortlist %+v", hands)
+	}
+}
+
+func TestFailedCacheWriteKeepsSingletonSpent(t *testing.T) {
+	dir := t.TempDir()
+	cache := filepath.Join(dir, "cache")
+	if err := os.Mkdir(cache, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("LOGICAL", "cache-failure")
+	t.Setenv("SINGLETON_CHECKPOINT", filepath.Join(dir, "coverage.json"))
+	t.Setenv("TEST_CACHE", cache)
+	client := filepath.Join(dir, "receipt.cjs")
+	// The dispatch receipt runs after the adapter has established a cache miss.
+	if err := os.WriteFile(client, []byte("const fs=require('node:fs');if(JSON.parse(fs.readFileSync(process.argv[3])).receipt_sequence===2){fs.rmdirSync(process.env.TEST_CACHE);fs.writeFileSync(process.env.TEST_CACHE,'occupied');}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SINGLETON_RECEIPTS", client)
+	e, w, _ := historicalSingleton(t, "mage-fire-build")
+	presets, err := adapter.PinnedPresets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(os.DirFS("../config"), presets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mage := cfg.Scenarios[slices.IndexFunc(cfg.Scenarios, func(s config.Scenario) bool { return s.Spec == "mage" })]
+	e.base = mage.Builds[slices.IndexFunc(mage.Builds, func(b config.TalentBuild) bool { return b.ID == "fire" })].Settings
+	e.sims = liveSimulations{}
+	var calls []adapter.CallEvent
+	session := adapter.SimulationSession{Identity: &adapter.SimIdentity{}, Directory: cache, RunID: "fixture", MaxCall: time.Hour, Observe: func(v adapter.CallEvent) { calls = append(calls, v) }}
+	done, err := session.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer done()
+	for range 2 {
+		if err := e.coverSingletons(w, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := e.singletons.Reservations["dungeon/Alliance"]
+	if len(calls) != 1 || calls[0].Hit || calls[0].Iterations != int64(e.cfg.MaxIterations) || calls[0].ExecutionID == "" || len(e.singletons.Reservations) != 1 || r.Status != "failed" || !strings.Contains(r.Reason, cache) || e.singletons.Selections["dungeon/Horde"].Reason != r.Reason {
+		t.Fatalf("calls %+v reservation %+v", calls, r)
+	}
+	// Feed the actual adapter event and recovered ledger through the ordinary segment and publication reducers.
+	path := filepath.Join(dir, "calls.jsonl")
+	file, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoder := json.NewEncoder(file)
+	if err := encoder.Encode(calls[0]); err != nil {
+		t.Fatal(err)
+	}
+	if err := encoder.Encode(map[string]any{"policy": map[string]any{"singleton_coverage": e.singletons}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("node", "--input-type=module", "-e", `
+		import {journalMeasurements} from "./scripts/dps-segment.mjs";
+		import {singletonBudget} from "./scripts/dps-publish.mjs";
+		import assert from "node:assert/strict";
+		const id="mage-fire-build", part={target_id:id,workflow_run:"42",segment:1,attempt:1,task:{kind:"build"},...journalMeasurements(process.argv[1],id)};
+		const result=singletonBudget({segments:[part,part],targets:[{target:id}],run_id:"42"},undefined,1000).builds[id];
+		assert.deepEqual([result.executions,result.iterations,result.reservations,result.unconfirmed_dispatches],[1,2,1,0]);
+		assert.equal(result.coverage.reservations["dungeon/Alliance"].status,"failed");
+	`, path)
+	cmd.Dir = ".."
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("segment accounting: %s (%v)", output, err)
 	}
 }

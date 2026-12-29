@@ -444,6 +444,9 @@ export function journalMeasurements(path, targetID, snapshotFor) {
   const stages = new Map();
   let policy, singleton, coverage;
   const singletonCalls=[];
+  // A collision can withhold credit for an execution, never invent credit.
+  const ordinaryKeys=Buffer.alloc(8192);
+  let ordinarySeconds=0, validKeys=true, observedCalls=false;
   let comparing=false;
   let prefixSeconds=0, cacheReady;
   let replaying=false;
@@ -478,6 +481,15 @@ export function journalMeasurements(path, targetID, snapshotFor) {
         }
         continue;
       }
+      if (e.key) {
+        observedCalls=true;
+        if (!e.stage?.startsWith("singleton pair ")) {
+          if (!/^[0-9a-f]{64}$/.test(e.key)) validKeys=false;
+          const bit=parseInt(e.key.slice(0,4),16);
+          ordinaryKeys[bit>>3]|=1<<(bit&7);
+          if (!e.hit) ordinarySeconds+=e.seconds;
+        }
+      }
       if (e.key && e.stage?.startsWith("singleton pair ")) {
         singletonCalls.push({request:e.stage.slice("singleton pair ".length),key:e.key,execution:e.execution_id,hit:e.hit,iterations:e.iterations,seconds:e.seconds});
       }
@@ -511,7 +523,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
     const snapshot = snapshots.get(row.target);
     if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
-  return {targets, stages: [...stages.values()], ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
+  return {targets, stages: [...stages.values()], ...(observedCalls && validKeys && {singleton_ordinary:{seconds:ordinarySeconds,keys:ordinaryKeys.toString("base64")}}), ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
 }
 
 function searchMeasurements(snapshot) {
@@ -528,6 +540,14 @@ export function measure() {
     }
   };
   const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  if (existsSync(join(reports,"singleton-setup.json"))) {
+    const seconds=json(join(reports,"singleton-setup.json"));
+    const row={target:report.target_id,target_stage:report.target_id+" / singleton receipt setup",wall_seconds:seconds,
+      runner_seconds:seconds,sims_run:0,iterations:0,cache_hits:0,prior_run_hits:0};
+    report.stages.push(row);
+    report.targets=totals(report.stages,"target").map(t=>({...report.targets.find(r=>r.target===t.target),...t}));
+    report.singleton_setup_seconds=seconds;
+  }
   if (existsSync(join(reports,"singleton-coverage.json"))) report.singleton_coverage=json(join(reports,"singleton-coverage.json"));
   if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json"));
   const snapshot = join(reports, "output", "snapshot.json");

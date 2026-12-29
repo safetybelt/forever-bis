@@ -132,7 +132,9 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
     const folder=join(root,"measurements","measurements-"+id+"-1-"+run);
     const stages=restored?[]:[{target:id,target_stage:id+" / search",runner_seconds:1,wall_seconds:1,sims_run:1,iterations:1,cache_hits:0}];
     searches+=stages.length;
-    write(join(folder,"run.json"),{spec,target_id:id,workflow_run:String(run),segment:run,status,stages});
+    write(join(folder,"run.json"),{spec,target_id:id,workflow_run:String(run),segment:run,status,stages,
+      ...(task.kind==="build" && {singleton_coverage:{reservations:{dungeon:{request:"fixture",status:"dispatch_unknown"}},
+        selections:{dungeon:{before:"neither",after:"neither",reason:"dispatch outcome unknown"}}}})});
     if (status==="complete") write(join(folder,"winner.json"),{id,...task,completion:"winner-100-"+id});
     if (task.kind==="build") write(join(root,"measurements","finished-"+spec,"complete"),true);
   }
@@ -221,9 +223,51 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
     assert.equal(read(path).status,"complete");
     assert.equal(read(path).handoff_seconds,dps.length);
   }
+  // Give the actual assembler a closed serial trace ending at its frozen clock.
+  const serial=read(path);
+  if (!changedPin) {
+    const parts=serial.segments.toSorted((a,b)=>Number(b.winner.kind==="build")-Number(a.winner.kind==="build"));
+    const elapsed=1200+parts.length*100;
+    let ms=now-elapsed*1000;
+    serial.dispatch_at=new Date(ms).toISOString();
+    serial.wall_seconds=elapsed;
+    serial.job_intervals=[];
+    serial.duration_runner_seconds={180:elapsed};
+    for (const [i,s] of parts.entries()) {
+      const extra=i===0?1200:0, seconds=100+extra, normal="1234".repeat(16), key="abcd".repeat(16);
+      const target=serial.targets.find(row=>row.target===s.target_id);
+      target.runner_seconds=seconds;
+      target.dependencies=i?[parts[i-1].target_id]:[];
+      Object.assign(s,{runner:"fixture-lane",attempt:1,task:s.winner,segment_started_ms:ms,
+        segment_finished_ms:ms+seconds*1000,targets:[target]});
+      const ordinary=Buffer.alloc(8192);
+      ordinary[0x1234>>3]|=1<<(0x1234&7);
+      s.singleton_ordinary={seconds:100,keys:ordinary.toString("base64")};
+      if (s.task.kind==="build") {
+        const origin="shared-"+i;
+        s.singleton_evidence={started_ms:ms+1,complete:true,dependencies_changed:false,downstream_unchanged:true,
+          on_seconds:seconds,on:[[normal,100,false,"100",origin]],off:[[normal,100,"100",origin]]};
+        if(extra){
+          s.singleton_evidence.on.push([key,extra,false,"100","direct"]);
+          s.singleton_calls=[{request:"pair",key,seconds:extra,execution:"direct",iterations:2,hit:false}];
+        }
+      }
+      serial.job_intervals.push({run:s.workflow_run,attempt:1,runner:s.runner,started:new Date(ms).toISOString(),
+        completed:new Date(s.segment_finished_ms).toISOString()});
+      ms=s.segment_finished_ms;
+    }
+    serial.job_intervals.push({name:"finish",run:parts.at(-1).workflow_run,attempt:1,runner:"fixture-lane",
+      started:new Date(ms).toISOString(),completed:new Date(ms+1).toISOString()},
+      {name:"publish",run:parts.at(-1).workflow_run,attempt:1,runner:"fixture-lane",started:new Date(ms+1).toISOString()});
+    write(path,serial);
+  }
   assemble(undefined,bis,github);
+  if (!changedPin) {
+    const verdict=read(join(".build/main/results/runs",serial.run_id,"alternatives-budget.json")).singleton;
+    assert.deepEqual([verdict.runner,verdict.elapsed,verdict.additional_elapsed_lower_seconds],["miss","miss",1200]);
+  }
   const dpsOnly=read(".build/main/results/run.json");
-  assert.deepEqual(dpsOnly.duration_runner_seconds,expectedDurations);
+  assert.deepEqual(dpsOnly.duration_runner_seconds,serial.duration_runner_seconds);
   for (const tank of tanks) assert.equal(dpsOnly.specs[tank.spec].status,"pending");
   assert.equal(read(".build/main/results/tierlist.json").tank.status,"pending");
   assert.deepEqual(compared,changedPin?dps:[]);
@@ -330,6 +374,10 @@ for (const changedPin of [false,true]) test("all-spec continuation and publish r
   publish();
   const budget=read(join(main,"results","runs",report.run_id,"alternatives-budget.json"));
   assert.ok(Number.isFinite(budget.publish_ready_ms));
+  const singleton=budget.singleton;
+  assert.equal(singleton.runner,"inconclusive");
+  assert.equal(singleton.elapsed,"inconclusive");
+  assert.ok(Object.values(singleton.builds).some(b=>b.reservations===1 && b.unconfirmed_dispatches===1 && !b.executions));
   assert.ok(read(join(root,"pull-request.json")).body.includes("Attributable publish elapsed (15 min limit): "+budget.elapsed+"."));
   assert.equal(pushes,1);
   assert.equal(opens,2);

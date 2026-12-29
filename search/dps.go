@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"reflect"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -71,6 +72,12 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	run.finalPolicy = race == s.DefaultRace && mode != challengerGearSearch && (s.Policy != nil || s.OpeningPolicy != nil)
+	if run.finalPolicy && capture && mode == fullGearSearch {
+		run.profile = s.FightProfileVersion
+		if err := run.startSingletons(); err != nil {
+			return nil, err
+		}
+	}
 	var ordinaryHistory map[string][]priorAlternative
 	if input != nil {
 		ordinaryHistory = input.Alternatives
@@ -160,6 +167,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		saved.journal = func(v any) { journal(map[string]any{"branch": "off", "decision": v}) }
 		if mode == fullGearSearch && capture {
 			snapshot := run.engine
+			snapshot.singletons = nil
 			snapshot.journal = nil
 			snapshot.weaponFinals = nil
 			snapshot.measured = maps.Clone(run.measured)
@@ -174,6 +182,9 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		if singletonOff != nil {
 			saved.profile = s.FightProfileVersion
 			saved.singletons = saved.newSingletons()
+			for slot, scores := range run.singletons.screens {
+				saved.singletons.screens[slot] = maps.Clone(scores)
+			}
 			saved.singletons.replay = true
 			saved.weaponFinals = maps.Clone(run.weaponFinals)
 		}
@@ -181,12 +192,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		off = &saved
 		journal(map[string]any{"ordinary_candidates": snapshotBuild(s, run).Candidates, "weights": run.weights, "spec": s.Spec, "build": b.ID, "mode": mode, "start": finalists[0].gear.equipment(), "settings": run.base, "ranking": rc, "prior": input, "policy_version": 2, "selection": s.Alternatives, "search": s.Policy, "pin": run.upstreamPin})
 	}
-	if run.finalPolicy && capture && mode == fullGearSearch {
-		run.profile = s.FightProfileVersion
-		if err := run.startSingletons(); err != nil {
-			return nil, err
-		}
-	}
+
 	g, swaps, err := run.refineBuildTarget(mode, finalists)
 	run.refineFinalists = nil
 	if err != nil {
@@ -210,6 +216,7 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 		record := func(v any) { journal(map[string]any{"singleton_off": v}) }
 		var old loadout
 		var oldBonuses []string
+		downstreamSame := false
 		replayErr := adapter.ReplayCachedWithEvidence(record, func() error {
 			var rows []swapResult
 			var err error
@@ -219,9 +226,10 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 			}
 			baseline, err := singletonOff.report(b.ID, old, finalists, rows, true)
 			oldBonuses = baseline.Best.Bonuses
+			downstreamSame = old == g && singletonOff.bestPair == run.bestPair && maps.Equal(singletonOff.bestBreakingSwaps(old, rows), run.breaking) && reflect.DeepEqual(baseline, run.report)
 			return err
 		})
-		outcome := map[string]any{"complete": replayErr == nil, "dependencies_changed": old != g, "off_bonuses": oldBonuses, "off_winner": old.equipment(), "on_winner": g.equipment()}
+		outcome := map[string]any{"complete": replayErr == nil, "dependencies_changed": old != g, "downstream_unchanged": downstreamSame, "off_bonuses": oldBonuses, "off_winner": old.equipment(), "on_winner": g.equipment()}
 		if replayErr != nil {
 			outcome["missing"] = replayErr.Error()
 		}

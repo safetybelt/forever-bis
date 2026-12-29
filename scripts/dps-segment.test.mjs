@@ -670,3 +670,29 @@ test("cache job downloads the checkpoint artifact named by identify",()=>{
   const download=cache.split(/^      - /m).find(step=>step.includes("uses: actions/download-artifact@"));
   assert.match(download,/name: \$\{\{ fromJSON\(needs\.target\.outputs\.checkpoint\) \}\}/);
 });
+
+test("recovery overlays the acknowledged dispatch on a missing or older ordinary checkpoint",async t=>{
+  const {receiptName,restoreReceipts}=await import("../.github/actions/dps-target/receipts.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"singleton-recovery-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,"singleton-coverage.json"), task={spec:"mage",build:"fire"};
+  const env={TASK:JSON.stringify(task),LOGICAL:"42",GITHUB_REF_NAME:"main",GITHUB_REPOSITORY_ID:"7",GITHUB_RETENTION_DAYS:"90"};
+  const saved={logical_run:"42",build:"mage/fire",receipt_sequence:2,reservations:{dungeon:{request:"exact",status:"dispatch_unknown"}}};
+  const github=(...args)=>{
+    if(args[0]==="run"){
+      assert.equal(args[4],receiptName("42",task,2));
+      writeFileSync(join(args.at(-1),"singleton-coverage.json"),JSON.stringify(saved));
+      return "";
+    }
+    if(args.includes("--paginate")){
+      const name=args.find(x=>x.startsWith("name=")).slice(5);
+      return JSON.stringify([{artifacts:[1,2].map(n=>({name:receiptName("42",task,n),workflow_run:{id:"42",head_branch:"main",head_repository_id:7}})).filter(a=>a.name===name)}]);
+    }
+    return JSON.stringify({created_at:new Date(Date.now()-10000).toISOString(),event:"workflow_dispatch",path:".github/workflows/dps-acceptance.yml"});
+  };
+  for(const local of [undefined,{...saved,receipt_sequence:1,reservations:{}},{...saved,reservations:{dungeon:{request:"exact",status:"reserved"}}}]){
+    if(local)writeFileSync(file,JSON.stringify(local));
+    await restoreReceipts(env,file,github);
+    assert.deepEqual(JSON.parse(readFileSync(file)),saved);
+  }
+});

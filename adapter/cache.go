@@ -21,6 +21,7 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
+	beforeRaidDispatch      func() error
 	beforeRaidMiss          func() error
 	requireCurrentSamples   bool
 	LogicalRun, UpstreamPin string
@@ -102,6 +103,17 @@ func BeforeRaidMiss(f func() error) func() {
 	old := s.beforeRaidMiss
 	s.beforeRaidMiss = f
 	return func() { s.beforeRaidMiss = old }
+}
+
+// BeforeRaidDispatch records admission after deadline checks and immediately before the simulator call.
+func BeforeRaidDispatch(f func() error) func() {
+	s := currentSession.Load()
+	if s == nil {
+		return func() {}
+	}
+	old := s.beforeRaidDispatch
+	s.beforeRaidDispatch = f
+	return func() { s.beforeRaidDispatch = old }
 }
 
 // PolicyJournal is installed only for an ordinary DPS publication.
@@ -309,16 +321,21 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 		}
 		return blank, fmt.Errorf("%w before %s (estimated %s)", errSegmentDeadline, kind, estimate)
 	}
+	if kind == "raid" && s.beforeRaidDispatch != nil {
+		if err := s.beforeRaidDispatch(); err != nil {
+			return blank, err
+		}
+	}
 	started := time.Now()
 	log.Printf("starting %s call %s (estimated %s)", kind, key, estimate)
 	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
 	result := call(req)
+	defer func() { observe(false, s.RunID, executionID, iterations(result)) }()
 	s.lastDuration = max(time.Nanosecond, time.Since(started))
 	// All five upstream result types report failures on one of these fields.
 	m := result.ProtoReflect()
 	for _, fd := range []string{"error", "error_result"} {
 		if f := m.Descriptor().Fields().ByTextName(fd); f != nil && m.Has(f) {
-			observe(false, s.RunID, executionID, iterations(result))
 			return result, nil
 		}
 	}
@@ -341,9 +358,6 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 		*origin = header.Origin
 	}
 	err = storeEntry(path, header, buf.Bytes())
-	if err == nil {
-		observe(false, s.RunID, executionID, iterations(result))
-	}
 	return result, err
 }
 

@@ -8,6 +8,7 @@ import (
 	"iter"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 
@@ -45,20 +46,21 @@ func (s singletonSelection) accepts(it *pool.Item) bool {
 
 type singletonCoverage struct {
 	// Reservations belong to a logical target and survive segment replay.
-	Logical       string                      `json:"logical_run"`
-	Build         string                      `json:"build"`
-	Pin           string                      `json:"pin"`
-	Reservations  map[string]*pairReservation `json:"reservations"`
-	Selections    map[string]*pairDisposition `json:"selections"`
-	Reference     string                      `json:"final_reference"`
-	path          string
-	screens       map[adapter.ItemSlot]map[loadout]float64
-	activeScreens map[loadout]float64
-	hands         map[adapter.ItemSlot][]*pool.Item
-	samples       map[string]adapter.DPSMeasurement
-	requests      map[string][]byte
-	added         map[loadout]bool
-	replay        bool
+	Logical         string                      `json:"logical_run"`
+	Build           string                      `json:"build"`
+	Pin             string                      `json:"pin"`
+	Reservations    map[string]*pairReservation `json:"reservations"`
+	Selections      map[string]*pairDisposition `json:"selections"`
+	Reference       string                      `json:"final_reference"`
+	ReceiptSequence int                         `json:"receipt_sequence,omitempty"`
+	path            string
+	screens         map[adapter.ItemSlot]map[loadout]float64
+	activeScreens   map[loadout]float64
+	hands           map[adapter.ItemSlot][]*pool.Item
+	samples         map[string]adapter.DPSMeasurement
+	requests        map[string][]byte
+	added           map[loadout]bool
+	replay          bool
 }
 type pairReservation struct {
 	Request   string                 `json:"request"`
@@ -113,14 +115,18 @@ func (s *singletonCoverage) checkpoint() singletonCheckpoint {
 	return singletonCheckpoint{s, s.requests, s.samples}
 }
 func (s *singletonCoverage) save() error {
-	if s.path == "" {
+	return s.saveTo(s.path)
+}
+
+func (s *singletonCoverage) saveTo(path string) error {
+	if path == "" {
 		return nil
 	}
 	data, err := json.Marshal(s.checkpoint())
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(filepath.Dir(s.path), ".singleton-*")
+	f, err := os.CreateTemp(filepath.Dir(path), ".singleton-*")
 	if err != nil {
 		return err
 	}
@@ -129,8 +135,38 @@ func (s *singletonCoverage) save() error {
 	if err = errors.Join(err, f.Close()); err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), s.path)
+	return os.Rename(f.Name(), path)
 }
+
+// A receipt is acknowledged outside the runner before the corresponding state
+// transition permits a dispatch. Recovery overlays it on older checkpoints.
+func (s *singletonCoverage) receipt() error {
+	client := os.Getenv("SINGLETON_RECEIPTS")
+	if s.replay || client == "" || s.path == "" {
+		return s.save()
+	}
+	dir, err := os.MkdirTemp(filepath.Dir(s.path), ".receipt-*")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	path := filepath.Join(dir, filepath.Base(s.path))
+	s.ReceiptSequence++
+	if err := s.saveTo(path); err != nil {
+		return err
+	}
+	node := os.Getenv("SINGLETON_RECEIPT_NODE")
+	if node == "" {
+		node = "node"
+	}
+	cmd := exec.Command(node, client, "save", path)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("persist singleton receipt %d: %w", s.ReceiptSequence, err)
+	}
+	return os.Rename(path, s.path)
+}
+
 func nonHand(g loadout) loadout {
 	g[adapter.MainHand], g[adapter.OffHand] = piece{}, piece{}
 	return g
@@ -360,12 +396,17 @@ func (e *engine) coverSingletons(w loadout, p *promotionCheck) error {
 			}
 			state.Selections[key] = d
 		}
-		state.Selections[key].Reason = ""
+		state.Selections[key].Reason = "awaiting final comparison"
 		state.Selections[key].Reused = ""
+	}
+	// Publish the new reference and all of its revalidated dispositions together.
+	if err := e.recordSingletonCoverage(witnesses); err != nil {
+		return err
 	}
 	for s := range singletonSelections() {
 		key := s.key()
 		d := state.Selections[key]
+		d.Reason = ""
 		if witnesses[key].style == "measured pair" {
 			continue
 		}
@@ -429,10 +470,26 @@ func (e *engine) trySingleton(w, g loadout, key string, witnesses map[string]sin
 		state.requests[request] = data
 		r = &pairReservation{Request: request, Reference: state.Reference, Gear: g.equipment(), Status: "reserved"}
 		state.Reservations[key] = r
-		saveErr = state.save()
+		saveErr = state.receipt()
 		return saveErr
 	}
-	m, err := e.measureSingleton(g, request, reserve)
+	dispatch := func() error {
+		if r.Status == "measured" {
+			d.Reason = "measured request sample unavailable"
+			return errors.New(d.Reason)
+		}
+		if r.Status == "dispatch_unknown" {
+			d.Reason = "dispatch outcome unknown"
+			return errors.New(d.Reason)
+		}
+		if os.Getenv("SINGLETON_RECEIPTS") == "" || state.path == "" || state.replay {
+			return nil
+		}
+		r.Status = "dispatch_unknown"
+		saveErr = state.receipt()
+		return saveErr
+	}
+	m, err := e.measureSingleton(g, request, reserve, dispatch)
 	if saveErr != nil {
 		return saveErr
 	}
@@ -513,13 +570,16 @@ func (e *engine) recordSingletonCoverage(witnesses map[string]singletonWitness) 
 
 // Ordinary final requests carry the ordered hands, applied imbues, professions,
 // settings, seed and precision. Their sampled prefix is the target cache block.
-func (e *engine) measureSingleton(g loadout, request string, reserve func() error) (Metrics, error) {
+func (e *engine) measureSingleton(g loadout, request string, reserve, dispatch func() error) (Metrics, error) {
 	pair, _ := e.pair(g)
 	row, restored := e.singletons.samples[request]
 	if !restored {
 		if _, live := e.sims.(liveSimulations); live && adapter.HasSimulationCache() {
 			defer adapter.BeforeRaidMiss(reserve)()
+			defer adapter.BeforeRaidDispatch(dispatch)()
 		} else if err := reserve(); err != nil {
+			return Metrics{}, err
+		} else if err := dispatch(); err != nil {
 			return Metrics{}, err
 		}
 		defer adapter.StageScope("singleton pair " + request)()

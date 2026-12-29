@@ -87,7 +87,7 @@ function completed(t) {
   return readFileSync(marker,"utf8")===completionIdentity(t,env.PUBLISHED_BASELINE,prior);
 }
 
-export function run(simulate = spawnSync) {
+export function run(simulate = spawnSync, restoreSingleton) {
   const t = task();
   const id = taskID(t);
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
@@ -149,6 +149,11 @@ export function run(simulate = spawnSync) {
       "-targets",join(handoffDir,"builds"),"-output",join(reports,"output"),
       t.kind==="tank-survival-races"?"-dps-run":"-survival-run",join(handoffDir,"parent")] : publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
+    if (restoreSingleton && t.kind==="build") {
+      const started=performance.now();
+      try { restoreSingleton(join(cache,"singleton-coverage.json")); }
+      finally { writeFileSync(join(reports,"singleton-setup.json"),JSON.stringify((performance.now()-started)/1000)); }
+    }
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
         SINGLETON_CHECKPOINT:join(cache,"singleton-coverage.json"),SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
