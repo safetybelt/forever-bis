@@ -57,6 +57,16 @@ jobs:
         run: node scripts/dps-target.mjs dependency
       - id: state
         run: node scripts/dps-target.mjs restore
+      # Checkpoint transport belongs to the workflow. The search scripts may
+      # come from an older frozen revision that expects loose cache entries.
+      - &unpack-checkpoint
+        name: Unpack checkpoint answers
+        working-directory: .build/simulations
+        run: |
+          if [ -f checkpoint.tar.gz ]; then
+            tar -xzf checkpoint.tar.gz
+            rm checkpoint.tar.gz
+          fi
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
@@ -101,13 +111,26 @@ jobs:
         env:
           CHILD_TARGETS: ${{ steps.sim.outputs.children }}
         run: node scripts/dps-target.mjs collect
-      - uses: actions/upload-artifact@v4
+      - id: pack
+        name: Pack checkpoint answers
         if: always() && steps.collect.outputs.entries != '0' && steps.collect.outcome == 'success'
+        working-directory: .build/acceptance
+        run: |
+          mkdir -p upload
+          tar -czf upload/checkpoint.tar.gz --exclude=./checkpoint-producer.json -C saved .
+          # restore reads the producer before the workflow unpacks the answers.
+          if [ -f saved/checkpoint-producer.json ]; then
+            cp saved/checkpoint-producer.json upload/
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pack.outcome == 'success'
         with:
           name: ${{ fromJSON(steps.name.outputs.checkpoint) }}
-          path: .build/acceptance/saved
+          path: .build/acceptance/upload
           overwrite: true
           include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: steps.sim.outputs.done == 'true'
         with:
@@ -152,6 +175,7 @@ jobs:
         with:
           name: ${{ fromJSON(needs.target.outputs.checkpoint) }}
           path: .build/simulations
+      - *unpack-checkpoint
       - run: node scripts/dps-segment.mjs trim
       - uses: actions/cache/save@v4
         with: {path: .build/simulations, key: "${{ env.KEY }}"}

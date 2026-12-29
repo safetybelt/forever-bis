@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {execFileSync} from "node:child_process";
-import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -192,7 +192,7 @@ test("completed build manifest derives policy-off children from its saved winner
   assert.deepEqual(collect().policy_off_bonus_targets,[]);
 });
 
-test("a downloaded incomplete checkpoint names its producer in the next segment report",t=>{
+test("a continuation restores tank answers and lineage from packed and legacy checkpoints",t=>{
   const dir=mkdtempSync(join(tmpdir(),"checkpoint-lineage-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   for (const sub of ["config",".build/simulations",".build/acceptance/saved",".build/acceptance/reports"])
@@ -203,28 +203,71 @@ test("a downloaded incomplete checkpoint names its producer in the next segment 
   writeFileSync(join(reports,"calls.jsonl"),JSON.stringify({stage:"search",key:"answer",hit:false}));
   writeFileSync(join(dir,".build/simulations/answer.sim"),"cached");
   const env={...process.env,PUBLISH:"true",LOGICAL:"42",GITHUB_RUN_ID:"42",GITHUB_RUN_ATTEMPT:"2",SEGMENT:"7",
-    TASK:JSON.stringify({spec:"hunter",build:"one",kind:"build"}),TARGET_ID:"hunter-one-build",
+    TASK:JSON.stringify({spec:"protection_warrior",build:"offensive",kind:"tank-survival",dependency:"dps-42"}),TARGET_ID:"protection_warrior-offensive-tank-survival",
     GITHUB_REF_NAME:"main",GITHUB_REPOSITORY_ID:"1",GITHUB_OUTPUT:join(dir,"outputs"),GITHUB_STEP_SUMMARY:join(dir,"summary")};
   const module=new URL("./dps-target.mjs",import.meta.url);
   const invoke=(...args)=>execFileSync(process.execPath,args,{cwd:dir,env});
   invoke(fileURLToPath(module),"collect");
   const marker=JSON.parse(readFileSync(join(saved,"checkpoint-producer.json")));
   assert.equal(marker.attempt,2);
-  env.GITHUB_RUN_ID="43";
+  assert.equal(marker.target_id,env.TARGET_ID);
+  assert.equal(marker.workflow_run,"42");
+  env.GITHUB_RUN_ID="44";
   env.SEGMENT="8";
   const fixture=`
     import {restore} from ${JSON.stringify(module.href)};
-    import {cpSync} from "node:fs";
+    import {cpSync,readdirSync} from "node:fs";
+    import {join} from "node:path";
+    import assert from "node:assert/strict";
     restore((cmd,...args)=>{
-      if(cmd==="run"){cpSync(".build/acceptance/saved",args.at(-1),{recursive:true});return;}
+      if(cmd==="run"){
+        assert.equal(args[1],"42");
+        assert.equal(args[3],process.env.CHECKPOINT_NAME);
+        cpSync(join(process.env.DURABLE,args[1],args[3]),args.at(-1),{recursive:true});
+        return;
+      }
       if(!args.includes("--slurp")) return JSON.stringify({event:"workflow_dispatch",path:".github/workflows/dps-acceptance.yml"});
-      const hasCheckpoint=args.some(x=>x.startsWith("name=checkpoint-"));
-      return JSON.stringify([{artifacts:hasCheckpoint?[{id:1,workflow_run:{id:42,head_branch:"main",head_repository_id:1}}]:[]}]);
+      const name=args.find(x=>x.startsWith("name=")).slice(5);
+      const artifacts=readdirSync(process.env.DURABLE)
+        .filter(run=>readdirSync(join(process.env.DURABLE,run)).includes(name))
+        .map(run=>({id:Number(run),workflow_run:{id:run,head_branch:"main",head_repository_id:1}}));
+      return JSON.stringify([{artifacts}]);
     });
   `;
-  invoke("--input-type=module","-e",fixture);
-  invoke(fileURLToPath(module),"measure");
-  assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,marker);
+  env.CHECKPOINT_NAME=marker.checkpoint;
+  const cache=join(dir,".build/simulations"), acceptance=join(dir,".build/acceptance");
+  const workflow=readFileSync(new URL("../.github/workflows/dps-target.yml",import.meta.url),"utf8").replaceAll("\r\n","\n");
+  function workflowStep(name,cwd) {
+    const step=workflow.split(/^      - /m).find(text=>text.includes("name: "+name+"\n"));
+    const script=step.split("        run: |\n")[1].match(/^(?:          [^\n]*\n)+/)[0];
+    execFileSync("sh",["-ec",script.replace(/^          /gm,"")],{cwd});
+  }
+  workflowStep("Pack checkpoint answers",acceptance);
+  const upload=join(acceptance,"upload");
+  assert.deepEqual(readdirSync(upload).sort(),["checkpoint-producer.json","checkpoint.tar.gz"]);
+  for (const format of ["packed","legacy","legacy-without-marker"]) {
+    env.DURABLE=join(dir,format);
+    const previous=join(env.DURABLE,"42",marker.checkpoint);
+    mkdirSync(previous,{recursive:true});
+    if (format==="packed") cpSync(upload,previous,{recursive:true});
+    else {
+      cpSync(saved,previous,{recursive:true});
+      if (format==="legacy-without-marker") rmSync(join(previous,"checkpoint-producer.json"));
+    }
+    // The next run fails before its upload finalizes; discovery lists only
+    // durable artifacts, as it did after the six failed production uploads.
+    const next=join(env.DURABLE,"43");
+    mkdirSync(next);
+    assert.throws(()=>copyFileSync(join(next,"missing-upload"),join(next,marker.checkpoint)),{code:"ENOENT"});
+    rmSync(cache,{recursive:true,force:true});
+    invoke("--input-type=module","-e",fixture);
+    workflowStep("Unpack checkpoint answers",cache);
+    assert.equal(existsSync(join(cache,"checkpoint-producer.json")),false);
+    assert.equal(readFileSync(join(cache,"answer.sim"),"utf8"),"cached");
+    assert.equal(existsSync(join(cache,"checkpoint.tar.gz")),false);
+    invoke(fileURLToPath(module),"measure");
+    assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,format==="legacy-without-marker" ? undefined : marker);
+  }
 });
 
 test("resuming a build reuses only the same frozen run and exact per-build gear", t=>{
