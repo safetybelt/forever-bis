@@ -94,7 +94,7 @@ func TestWarmFindingSampleProvenance(t *testing.T) {
 	}
 	events = nil
 	m := evidence(false)
-	if len(events) != 2 || events[0].Hit || !m.Matches("current", "current-pin") {
+	if len(events) != 1 || events[0].Hit || !m.Matches("current", "current-pin") {
 		t.Fatal("old block settled current comparison", events, m)
 	}
 	closeSession()
@@ -102,7 +102,7 @@ func TestWarmFindingSampleProvenance(t *testing.T) {
 	defer closeSession()
 	events = nil
 	resumed := evidence(false)
-	if len(events) != 2 || !events[0].Hit || !events[1].Hit || events[0].Created != "audit" || resumed != m {
+	if len(events) != 1 || !events[0].Hit || events[0].Created != "audit" || resumed != m {
 		t.Fatal("lost current logical-run execution", events, resumed)
 	}
 	// A transferred current block needs no cache lookup on another worker.
@@ -135,6 +135,7 @@ func TestFuryFoldedHordePvPCutoff(t *testing.T) {
 	values := map[int32]float64{0: 90, 1728: 110, 19550: 112, 22384: 111, 272091: 88, 272452: 104}
 	sim := &findingSim{weaponRanking: weaponRanking{score: func(g loadout) float64 { return values[g[slot].ID] }}, calls: map[loadout]int{}}
 	e.sims = sim
+	e.cfg.MaxIterations = 4
 	e.selection.PerSource = 3
 	e.auditRun, e.upstreamPin = "three", "fixture-pin"
 	e.auditCache = map[loadout]Metrics{}
@@ -187,6 +188,7 @@ func TestBeastMasteryFindingsTimer(t *testing.T) {
 	}
 	it := fixtureWeapon(t, 22384, "OneHand", "Mace")
 	e := fixtureEngine(t, pool.Pool{BySlot: map[adapter.ItemSlot][]*pool.Item{adapter.MainHand: {it}}}, nil)
+	e.cfg.MaxIterations = 4
 	var g loadout
 	g[adapter.MainHand].ItemKey = it.Key()
 	slot := adapter.MainHand.String()
@@ -254,7 +256,7 @@ console.log(JSON.stringify(counts["hunter/beast-mastery"]));`
 		if err := json.Unmarshal(data, &got); err != nil {
 			t.Fatal(err)
 		}
-		if got["audit_executions"] != 2 || got["audit_runner_seconds"] != 2 {
+		if got["audit_executions"] != 1 || got["audit_runner_seconds"] != 1 {
 			t.Fatalf("replay %d ms: %v", delay, got)
 		}
 	}

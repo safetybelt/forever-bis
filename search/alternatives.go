@@ -788,7 +788,7 @@ func (e *engine) refineWithAlternatives(start loadout) (loadout, []swapResult, e
 // Empty weapon slots can legitimately deal zero DPS.
 func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 	if e.auditCache != nil {
-		if m, ok := e.auditCache[g]; ok && m.sampleOrigin.Matches(e.auditRun, e.upstreamPin) {
+		if m, ok := e.cachedAuditMetrics(g); ok {
 			return m, nil
 		}
 		key, err := e.auditRequest(g)
@@ -825,6 +825,9 @@ func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 	result := Metrics{sampleOrigin: m.Origin, scenario: e.id, iterations: m.Iterations, DPS: m.DPS}
 	if e.currentEvidence && !m.Origin.Matches(e.auditRun, e.upstreamPin) {
 		return Metrics{}, fmt.Errorf("no current-run samples for %s", e.id)
+	}
+	if e.currentEvidence && !result.auditSample().valid(e.cfg) {
+		return Metrics{}, fmt.Errorf("incomplete current-run sample block for %s", e.id)
 	}
 	if e.auditCache != nil && m.Origin.Matches(e.auditRun, e.upstreamPin) {
 		e.auditCache[g] = result

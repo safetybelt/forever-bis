@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -15,6 +16,7 @@ import (
 )
 
 type groupDisposition struct {
+	Comparator  string                 `json:"comparator,omitempty"`
 	Origins     []string               `json:"origins,omitempty"`
 	Represented *adapter.EquipmentSpec `json:"represented_by,omitempty"`
 	Status      string                 `json:"status"`
@@ -60,6 +62,7 @@ func outstanding(entries []auditEntry, build, run string) []auditEntry {
 			out = append(out, auditEntry{Build: build, Objective: "dps", Slot: entry.Slot, Item: entry.Item, Partner: entry.Partner, Groups: map[string]groupDisposition{}, Unresolved: true})
 		}
 		f := &out[index]
+		f.legacyGroups = f.legacyGroups || len(entry.Groups) == 0
 		origins := entry.Origins
 		if len(origins) == 0 {
 			origins = []string{run}
@@ -69,32 +72,35 @@ func outstanding(entries []auditEntry, build, run string) []auditEntry {
 				f.Origins = append(f.Origins, origin)
 			}
 		}
+		groups := maps.Clone(entry.Groups)
+		if groups == nil {
+			groups = map[string]groupDisposition{}
+		}
 		for group := range entry.Cutoffs {
-			if _, ok := f.Groups[group]; !ok {
-				f.Groups[group] = groupDisposition{Status: "outstanding"}
+			if _, exists := groups[group]; !exists {
+				groups[group] = groupDisposition{Status: "outstanding"}
 			}
 		}
-		for group, d := range entry.Groups {
-			if d.Status == "outstanding" || d.Status == "miss" {
-				previous := f.Groups[group]
-				d.Origins = append(slices.Clone(d.Origins), previous.Origins...)
-				if d.Reason == "" {
-					d.Reason = previous.Reason
-				}
-				f.Groups[group] = d
+		for group, d := range groups {
+			// Before #424 a group could be settled against another weapon's
+			// cutoff. Recheck those comparisons when the finding returns.
+			if (entry.Slot == adapter.MainHand.String() || entry.Slot == adapter.OffHand.String()) && d.Comparator == "" && (d.Status == "resolved" || d.Status == "represented") {
+				d = groupDisposition{Status: "outstanding", Origins: d.Origins}
 			}
-		}
-		for group, d := range f.Groups {
-			_, legacy := entry.Cutoffs[group]
-			current := entry.Groups[group]
-			if legacy || current.Status == "outstanding" || current.Status == "miss" {
-				if len(current.Origins) == 0 {
-					d.Origins = append(d.Origins, origins...)
-				}
-				slices.Sort(d.Origins)
-				d.Origins = slices.Compact(d.Origins)
-				f.Groups[group] = d
+			if d.Status != "outstanding" && d.Status != "miss" {
+				continue
 			}
+			previous := f.Groups[group]
+			if len(d.Origins) == 0 {
+				d.Origins = origins
+			}
+			d.Origins = slices.Concat(previous.Origins, d.Origins)
+			slices.Sort(d.Origins)
+			d.Origins = slices.Compact(d.Origins)
+			if d.Reason == "" {
+				d.Reason = previous.Reason
+			}
+			f.Groups[group] = d
 		}
 		if entry.Skipped != "" {
 			f.Skipped = entry.Skipped
@@ -115,6 +121,9 @@ func exactSetup(winner loadout, slot adapter.ItemSlot, item Item, partner *Item)
 func pendingFinding(f auditEntry, reason, run, pin string) auditEntry {
 	f.Run, f.Pin, f.Unresolved, f.Skipped = run, pin, true, reason
 	for group, d := range f.Groups {
+		if d.Status == "inapplicable" {
+			continue
+		}
 		if d.Reason == "" {
 			d.Reason = reason
 		}
@@ -128,6 +137,15 @@ type auditSample struct {
 	Origin adapter.SampleOrigin `json:"origin"`
 	DPS    adapter.Estimate     `json:"dps"`
 	Values []float64            `json:"values"`
+}
+
+func (m Metrics) auditSample() auditSample {
+	return auditSample{m.sampleOrigin, m.DPS, m.iterations}
+}
+
+func (e *engine) cachedAuditMetrics(g loadout) (Metrics, bool) {
+	m, ok := e.auditCache[g]
+	return m, ok && m.sampleOrigin.Matches(e.auditRun, e.upstreamPin) && m.auditSample().valid(e.cfg)
 }
 
 func (s auditSample) valid(cfg config.Ranking) bool {
@@ -176,7 +194,7 @@ func (r *buildRun) samplesForAudit() (map[string]auditSample, error) {
 		}
 		for _, g := range needed {
 			m := r.sampled[g]
-			sample := auditSample{m.sampleOrigin, m.DPS, m.iterations}
+			sample := m.auditSample()
 			if !sample.valid(r.cfg) {
 				continue
 			}
@@ -206,6 +224,16 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 		return pendingFinding(f, reason, run, e.upstreamPin), nil
 	}
 	groups := e.auditGroups(winner, g, slot)
+	weapon := slot == adapter.MainHand || slot == adapter.OffHand
+	// Legacy audits recorded only intersection cutoffs. Modern findings
+	// carry individual groups, including unresolved groups from earlier runs.
+	if weapon && !f.legacyGroups && len(f.Groups) > 0 {
+		for group := range groups {
+			if _, recorded := f.Groups[group]; !recorded {
+				delete(groups, group)
+			}
+		}
+	}
 	for group := range groups {
 		if _, ok := f.Groups[group]; !ok {
 			f.Groups[group] = groupDisposition{Status: "outstanding"}
@@ -213,17 +241,31 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 	}
 	for group := range f.Groups {
 		if _, ok := groups[group]; !ok {
-			d := f.Groups[group]
-			d.Status, d.Reason = "outstanding", "group unavailable on current setup"
+			d := groupDisposition{Origins: f.Groups[group].Origins, Status: "outstanding", Reason: "group unavailable on current setup"}
+			if len(d.Origins) == 0 {
+				d.Origins = f.Origins
+			}
+			if weapon {
+				if reason := e.inapplicableReason(group, g, slot); reason != "" {
+					d.Status, d.Reason = "inapplicable", reason
+				}
+			}
 			f.Groups[group] = d
 		}
+	}
+	if len(groups) == 0 {
+		f.Unresolved = false
+		for _, d := range f.Groups {
+			f.Unresolved = f.Unresolved || d.Status == "outstanding"
+		}
+		return f, nil
 	}
 	key, err := e.auditRequest(g)
 	if err != nil {
 		return f, err
 	}
 	f.CandidateRequest = key
-	_, auditHit := e.auditCache[g]
+	_, auditHit := e.cachedAuditMetrics(g)
 	_, f.Admitted = e.currentAuditSample(key)
 	f.Shared = f.Admitted || auditHit
 	candidate, err := e.objectiveMetrics(g)
@@ -234,22 +276,10 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 	f.CandidateOrigin = &candidate.sampleOrigin
 	f.Unresolved = false
 	f.Skipped = ""
-	rows := current.Alternatives[f.Slot]
-	floors := winner
-	if slot == adapter.OffHand && e.bestPair[slot].ID != 0 {
-		floors = e.bestPair
-	}
-	if _, ok := current.AlternativeSlots[f.Slot]; !ok {
-		return pendingFinding(f, "missing slot cutoff", run, e.upstreamPin), nil
-	}
-	floor, err := e.slotFloor(floors, slot)
-	if err != nil {
-		return pendingFinding(f, err.Error(), run, e.upstreamPin), nil
-	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
-		d, err := e.compareGroup(group, groups[group], rows, current.Best.Gear, slot, winner, g, floors, candidate, floor)
+		d, err := e.findingGroup(group, groups[group], current, slot, winner, g, candidate)
 		if err != nil {
-			d = groupDisposition{Status: "outstanding", Reason: err.Error()}
+			d.Status, d.Reason = "outstanding", err.Error()
 		}
 		d.Origins = f.Groups[group].Origins
 		if len(d.Origins) == 0 {
@@ -262,6 +292,119 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 		f.Unresolved = f.Unresolved || d.Status == "outstanding" || d.Status == "miss"
 	}
 	return f, nil
+}
+
+// A missing group is conclusive only if its eligibility rule is known.
+func (e *engine) inapplicableReason(group string, g loadout, slot adapter.ItemSlot) string {
+	parts := strings.Split(group, "/")
+	it := e.all.items[slot][g[slot].ItemKey]
+	if len(parts) == 2 && parts[0] == "without" && parts[1] != "" {
+		return "profession exclusion does not apply to the current setup: " + parts[1]
+	}
+	if len(parts) == 2 && parts[0] == "source" && len(it.Sources) > 0 {
+		return "focal member has no acquisition route for " + parts[1]
+	}
+	side := ""
+	switch {
+	case len(parts) == 2 && parts[0] == "faction":
+		side = parts[1]
+	case len(parts) == 3 && parts[0] == "intersection" && len(it.Sources) > 0:
+		side = parts[2]
+	default:
+		return ""
+	}
+	if side != "Alliance" && side != "Horde" {
+		return ""
+	}
+	if parts[0] == "intersection" && !slices.ContainsFunc(it.Sources, func(s adapter.ItemSource) bool {
+		return string(s.Category) == parts[1] && (s.Side == "" || string(s.Side) == side)
+	}) {
+		return fmt.Sprintf("focal member %d/%d has no %s %s acquisition route", it.Key().ID, it.Key().SuffixID, side, parts[1])
+	}
+	return "ordered pair restrictions exclude " + side
+}
+
+func (e *engine) findingGroup(group string, size int, current BuildSearch, slot adapter.ItemSlot, winner, g loadout, m Metrics) (groupDisposition, error) {
+	name := slot.String()
+	rows := current.Alternatives[name]
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		published := rows
+		for _, item := range current.Best.Gear {
+			if item.Slot == name {
+				published = append(slices.Clone(rows), Alternative{Item: item, Metrics: current.Best.Metrics})
+				break
+			}
+		}
+		member, ok, err := e.publishedWeapon(group, published, slot, winner, g)
+		if err != nil {
+			return groupDisposition{}, err
+		}
+		if ok {
+			return e.comparePublishedWeapon(g, member, m)
+		}
+	}
+	if _, ok := current.AlternativeSlots[name]; !ok {
+		return groupDisposition{}, errors.New("missing slot cutoff")
+	}
+	base := winner
+	if slot == adapter.OffHand && e.bestPair[slot].ID != 0 {
+		base = e.bestPair
+	}
+	floor, err := e.slotFloor(base, slot)
+	if err != nil {
+		return groupDisposition{}, err
+	}
+	return e.compareGroup(group, size, rows, current.Best.Gear, slot, winner, g, base, m, floor)
+}
+
+// Multiple groups may publish different partners. Filter their union for
+// this exact member and group before taking the best published row.
+func (e *engine) publishedWeapon(group string, rows []Alternative, slot adapter.ItemSlot, winner, g loadout) (loadout, bool, error) {
+	var reference loadout
+	var bestMean float64
+	found := false
+	for _, row := range rows {
+		for _, member := range auditAliases(e.auditRowGear(winner, slot, row), slot, row.Item) {
+			if member[slot].ItemKey != g[slot].ItemKey {
+				continue
+			}
+			if why := e.unavailable(member); why != "" {
+				return loadout{}, false, fmt.Errorf("published pairing: %s", why)
+			}
+			if _, eligible := e.auditGroups(winner, member, slot)[group]; !eligible {
+				continue
+			}
+			if !found || row.Metrics.DPS.Mean > bestMean {
+				reference, bestMean, found = member, row.Metrics.DPS.Mean, true
+			}
+		}
+	}
+	return reference, found, nil
+}
+
+func (e *engine) comparePublishedWeapon(g, reference loadout, m Metrics) (groupDisposition, error) {
+	d := groupDisposition{Comparator: "published_pairing", Reference: reference.equipment()}
+	ref, err := e.objectiveMetrics(reference)
+	if err != nil {
+		return d, fmt.Errorf("published pairing: %w", err)
+	}
+	if len(ref.iterations) < 2 || len(m.iterations) < 2 || m.scenario == "" || m.scenario != ref.scenario {
+		return d, errors.New("insufficient compatible samples for published pairing")
+	}
+	diff := pairedDifference(m.iterations, ref.iterations)
+	change := formatChange(m, ref, diff)
+	gain := pairedGain(m.iterations, ref.iterations)
+	d.Status, d.Reason = "resolved", "challenger loses to published pairing"
+	d.Threshold, d.Comparison, d.Gain = &ref.DPS, &change, &gain
+	switch {
+	case g == reference:
+		d.Status, d.Reason, d.Represented = "represented", "exact published pairing", d.Reference
+	case diff.gap > diff.margin:
+		d.Status, d.Reason = "miss", "challenger beats published pairing"
+	case change.Tie:
+		d.Reason = "within paired margin of published pairing"
+	}
+	return d, nil
 }
 
 func (e *engine) compareGroup(group string, size int, rows []Alternative, best []Item, slot adapter.ItemSlot, winner, g, base loadout, m, floor Metrics) (groupDisposition, error) {
@@ -285,7 +428,13 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 	for index, row := range rows {
 		representative := e.auditRowGear(winner, slot, row)
 		for _, alias := range auditAliases(representative, slot, row.Item) {
-			if e.unavailable(alias) != "" || e.auditGroups(winner, alias, slot)[group] == 0 {
+			if why := e.unavailable(alias); why != "" {
+				if slot == adapter.MainHand || slot == adapter.OffHand {
+					return missing, fmt.Errorf("cutoff member: %s", why)
+				}
+				continue
+			}
+			if e.auditGroups(winner, alias, slot)[group] == 0 {
 				continue
 			}
 			measured, err := e.objectiveMetrics(alias)
@@ -311,10 +460,11 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 	}
 	qualified := qualifyingRows(ranked, slot)
 	ref := floor
-	d := groupDisposition{Status: "resolved", Floor: true, Reference: base.equipment()}
+	d := groupDisposition{Status: "resolved", Reason: "omission supported by floor", Comparator: "floor", Floor: true, Reference: base.equipment()}
 	if size > 0 && len(qualified) >= size {
 		cutoff := qualified[size-1]
 		ref = cutoff.metrics
+		d.Comparator, d.Reason = "cutoff", "omission supported by cutoff"
 		d.Floor = false
 		d.Reference = cutoff.gear.equipment()
 	}
@@ -326,10 +476,11 @@ func (e *engine) compareGroup(group string, size int, rows []Alternative, best [
 	}
 	if represented != nil {
 		d.Status = "represented"
+		d.Reason = "exact published setup"
 		d.Represented = represented
 	} else if (d.Floor && aboveFloor(m, ref)) || (!d.Floor && promotes(m, ref)) {
 		d.Status = "miss"
-		d.Reason = "omitted setup beats cutoff"
+		d.Reason = "omitted setup beats " + d.Comparator
 	}
 	return d, nil
 }

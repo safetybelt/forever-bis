@@ -80,6 +80,34 @@ func TestAuditDroppedRowsAndPreviousBiS(t *testing.T) {
 	if len(entries) != 4 || !entries[0].Miss || !entries[1].Miss || !entries[1].LeftPool || !entries[2].Miss || entries[2].Original.DPS.Mean != 97 || entries[2].Optimized.DPS.Mean != 90 || !slices.Contains(sim.calls, enchanted) || entries[3].Miss || entries[3].LeftPool {
 		t.Fatalf("wrong audits or extra measurements: %+v", entries)
 	}
+	// A prior publication or provisional row can also name a carried pair.
+	// An underfilled group must reach the same verdict through either intake.
+	cur.AlternativesPolicy = 1
+	e.auditRun, e.upstreamPin, e.id = "three", "fixture-pin", "warrior/arms"
+	e.cfg.MaxIterations = 4
+	prev.Alternatives[mh.String()] = []Alternative{row(oldPair)}
+	for _, mean := range []float64{85, 97} {
+		sim := &findingSim{weaponRanking: weaponRanking{score: func(g loadout) float64 {
+			if g == oldPair {
+				return mean
+			}
+			return score(g)
+		}}, calls: map[loadout]int{}}
+		e.sims = sim
+		rows, err := e.auditBuild("arms", prev, cur, winner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(rows) != 2 {
+			t.Fatal(rows)
+		}
+		f := rows[1]
+		d := f.Groups["all"]
+		if f.Miss != (mean > 90) || d.Comparator != "published_pairing" || fromProto(d.Reference) != pair || d.Gain == nil || d.Gain.Mean != mean-90 || sim.calls[oldPair] != 1 {
+			t.Fatal(mean, f, d)
+		}
+	}
+
 }
 
 func TestAuditPublishedEnchantAndPairedCutoff(t *testing.T) {
@@ -195,5 +223,17 @@ func TestIndependentIntersectionCutoffMutation(t *testing.T) {
 		if !got[1].Miss || cutoff != want {
 			t.Fatalf("omitted 104: miss=%v cutoff=%+v want=%+v", got[1].Miss, cutoff, want)
 		}
+	}
+}
+
+func TestDistinctCutoffCountsFoldOnceAcrossPartners(t *testing.T) {
+	member := func(row int, id, partner int32, mean float64) measuredCutoff {
+		var g loadout
+		g[adapter.MainHand].ID, g[adapter.OffHand].ID = id, partner
+		return measuredCutoff{cutoffMember{g, row}, Metrics{DPS: adapter.Estimate{Mean: mean}}}
+	}
+	ranked := qualifyingRows([]measuredCutoff{member(0, 11, 20, 105), member(0, 12, 20, 105), member(1, 12, 21, 103), member(2, 13, 21, 100)}, adapter.MainHand)
+	if len(ranked) != 2 || ranked[1].metrics.DPS.Mean != 100 {
+		t.Fatal(ranked)
 	}
 }
