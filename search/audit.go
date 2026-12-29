@@ -23,6 +23,7 @@ type auditCutoff struct {
 }
 type auditEntry struct {
 	Admitted         bool `json:"admitted,omitempty"`
+	legacyGroups     bool
 	focal            adapter.ItemSlot
 	missed           []loadout
 	Origins          []string                    `json:"origins,omitempty"`
@@ -85,7 +86,8 @@ func (e *engine) auditGroups(winner, g loadout, slot adapter.ItemSlot) map[strin
 	it := e.all.items[slot][g[slot].ItemKey]
 	groups := map[string]int{"all": e.selection.Top}
 	rs := it.Restrictions
-	if slot == adapter.MainHand || slot == adapter.OffHand {
+	weapon := slot == adapter.MainHand || slot == adapter.OffHand
+	if weapon {
 		if other := e.all.items[otherHand(slot)][g[otherHand(slot)].ItemKey]; other != nil {
 			rs = slices.Concat(rs, other.Restrictions)
 		}
@@ -99,7 +101,9 @@ func (e *engine) auditGroups(winner, g loadout, slot adapter.ItemSlot) map[strin
 		}
 		groups["faction/"+string(side)] = e.selection.Top
 		for _, source := range it.Sources {
-			groups["intersection/"+string(source.Category)+"/"+string(side)] = e.selection.PerSource
+			if !weapon || source.Side == "" || source.Side == side {
+				groups["intersection/"+string(source.Category)+"/"+string(side)] = e.selection.PerSource
+			}
 		}
 	}
 	if equipped := e.all.items[slot][winner[slot].ItemKey]; equipped != nil {
@@ -127,13 +131,20 @@ func qualifyingRows(members []measuredCutoff, slot adapter.ItemSlot) []measuredC
 	slices.SortStableFunc(members, func(a, b measuredCutoff) int { return cmp.Compare(b.metrics.DPS.Mean, a.metrics.DPS.Mean) })
 	seen := map[pool.ItemKey]bool{}
 	counted := map[int]bool{}
+	aliases := map[int][]pool.ItemKey{}
+	for _, member := range members {
+		aliases[member.row] = append(aliases[member.row], member.gear[slot].ItemKey)
+	}
 	qualified := members[:0]
 	for _, member := range members {
 		id := member.gear[slot].ItemKey
 		if seen[id] || counted[member.row] {
 			continue
 		}
-		seen[id], counted[member.row] = true, true
+		counted[member.row] = true
+		for _, id := range aliases[member.row] {
+			seen[id] = true
+		}
 		qualified = append(qualified, member)
 	}
 	return qualified
@@ -167,6 +178,31 @@ func (e *engine) auditRowGear(winner loadout, slot adapter.ItemSlot, row Alterna
 	return g
 }
 
+// Canonical alternative rows describe both hands. Only legacy rows may
+// inherit an unspecified partner from the winner.
+func (e *engine) canonicalRowGear(winner loadout, slot adapter.ItemSlot, row Alternative) (loadout, bool) {
+	g := exactSetup(winner, slot, row.Item, row.PairedWith)
+	if slot != adapter.MainHand && slot != adapter.OffHand {
+		return g, true
+	}
+	item := e.all.items[slot][g[slot].ItemKey]
+	twoHand := slot == adapter.MainHand && item != nil && adapter.IsTwoHanded(item.Gear)
+	if row.PairedWith != nil {
+		return g, row.PairedWith.ID != 0 && !row.EmptyPartner && !twoHand && !row.ReplacesOffHand
+	}
+	return g, twoHand || (row.EmptyPartner && !row.ReplacesOffHand)
+}
+
+// Equipped rows take their other hand from the complete published best set.
+func equippedAuditRow(item Item, slot adapter.ItemSlot, best Set) Alternative {
+	row := Alternative{Item: item, Metrics: best.Metrics}
+	if slot == adapter.MainHand || slot == adapter.OffHand {
+		row.PairedWith = historicalPartner(slot.String(), row, best.Gear)
+		row.EmptyPartner = row.PairedWith == nil
+	}
+	return row
+}
+
 func auditAliases(g loadout, slot adapter.ItemSlot, it Item) []loadout {
 	out := []loadout{g}
 	for _, m := range it.Identical {
@@ -193,6 +229,14 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		bis.Miss = promotes(m, e.measured[winner].metrics)
 	}
 	entries := []auditEntry{bis}
+	// The ordinary previous-row audit can encounter the same exact weapons as
+	// carry-forward. Use the same disposition and current evidence for both.
+	weaponAudit := *e
+	weaponAudit.currentEvidence, weaponAudit.floors = true, nil
+	if weaponAudit.auditCache == nil {
+		weaponAudit.auditCache = map[loadout]Metrics{}
+	}
+
 	comparisons := map[loadout]Metrics{}
 	measurementFor := func(g loadout) (Metrics, error) {
 		if m, ok := comparisons[g]; ok {
@@ -212,16 +256,19 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		slot := adapter.ItemSlot(i)
 		name := slot.String()
 		rows := current.Alternatives[name]
-		thresholds := e.auditThresholds(rows, slot, winner)
+		canonicalWeapon := current.AlternativesPolicy > 0 && (slot == adapter.MainHand || slot == adapter.OffHand)
+		var thresholds map[string][]cutoffMember
+		if !canonicalWeapon {
+			thresholds = e.auditThresholds(rows, slot, winner)
+		}
 		// The BiS item's identical members can also account for a previous row.
 		published := slices.Clone(rows)
 		for _, it := range current.Best.Gear {
 			if it.Slot == name {
-				published = append(published, Alternative{Item: it})
+				published = append(published, equippedAuditRow(it, slot, current.Best))
 			}
 		}
-		// Rows without an explicit partner use the winner's other hand.
-		// Compare complete measured setups, including folded item identities.
+		// Only complete current setups can suppress an exact historical probe.
 		represented := map[loadout]bool{}
 		// Published rows are ordered by mean. Keep the best measured variant
 		// for each item/suffix in the same setup, including its partner.
@@ -235,7 +282,16 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 		}
 		record(winner, winner)
 		for _, r := range published {
-			gear := e.auditRowGear(winner, slot, r)
+			var gear loadout
+			if canonicalWeapon {
+				var known bool
+				gear, known = e.canonicalRowGear(winner, slot, r)
+				if !known {
+					continue
+				}
+			} else {
+				gear = e.auditRowGear(winner, slot, r)
+			}
 			for _, alias := range auditAliases(gear, slot, r.Item) {
 				record(alias, gear)
 			}
@@ -266,6 +322,37 @@ func (e *engine) auditBuild(build string, old, current BuildSearch, winner loado
 				if err != nil {
 					return nil, err
 				}
+			}
+			if canonicalWeapon {
+				for _, probe := range slices.Compact([]loadout{g, optimized}) {
+					if probe != g && represented[probe] {
+						continue
+					}
+					finding := entry
+					if why := e.unavailable(probe); why != "" {
+						finding.Skipped = why
+						entries = append(entries, finding)
+						continue
+					}
+					item := e.all.entry(slot, probe[slot])
+					finding.Item, finding.Partner = &item, nil
+					other := otherHand(slot)
+					if probe[other].ID != 0 {
+						partner := e.all.entry(other, probe[other])
+						finding.Partner = &partner
+					}
+					finding.Groups = map[string]groupDisposition{}
+					finding.Objective = "dps"
+					assessed, err := weaponAudit.currentWeaponFinding(finding, current, winner)
+					if err != nil {
+						return nil, err
+					}
+					if assessed.Unresolved {
+						assessed.Origins = []string{e.auditRun}
+					}
+					entries = append(entries, assessed)
+				}
+				continue
 			}
 			for variant, gear := range []loadout{g, optimized} {
 				if why := e.unavailable(gear); why != "" {
@@ -450,7 +537,7 @@ func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir 
 		e.bestPair = fromProto(snap.BestPair)
 		snap.Metrics.scenario, snap.Metrics.iterations = e.id, snap.Iterations
 		e.measured[winner] = measurement{metrics: snap.Metrics}
-		if len(findings) > 0 {
+		if len(findings) > 0 || current.AlternativesPolicy > 0 {
 			published, parseErr := publishedGear(current.Best.Gear)
 			if parseErr != nil || published != winner {
 				return fmt.Errorf("audit winner differs from published gear for %s", b.ID)
@@ -458,11 +545,12 @@ func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir 
 			if snap.Build != b.ID || snap.Spec != s.Spec || snap.Gear == nil {
 				return fmt.Errorf("unexpected audit snapshot for %s", b.ID)
 			}
-			e.auditRun = runs.Current
-			if snap.AuditRun == runs.Current {
-				e.auditSamples = snap.AuditSamples
-			}
-			e.profile = s.FightProfileVersion
+		}
+		e.auditRun, e.profile = runs.Current, s.FightProfileVersion
+		if snap.AuditRun == runs.Current {
+			e.auditSamples = snap.AuditSamples
+		}
+		if len(findings) > 0 {
 			e.auditCache = map[loadout]Metrics{}
 		}
 		old := previous.BuildSearch
@@ -555,6 +643,11 @@ func (e *engine) exactMisses(row auditEntry, winner loadout, run string) []audit
 		entries = append(entries, exact)
 	}
 	return entries
+}
+
+func (e *engine) currentWeaponFinding(f auditEntry, current BuildSearch, winner loadout) (auditEntry, error) {
+	defer adapter.RequireCurrentSamples()()
+	return e.disposition(f, current, winner, e.auditRun)
 }
 
 func (e *engine) settleFindings(findings []auditEntry, current BuildSearch, winner loadout, run string) ([]auditEntry, error) {

@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSyn
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
-import { durationTimes, frozenAudit, verifyTargetCoverage } from "./dps-segment.mjs";
+import { durationTimes, frozenAudit, outstandingGroups, verifyTargetCoverage } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
 
@@ -131,6 +131,23 @@ export function findingCounts(audits,stages) {
     }
   }
   return builds;
+}
+
+export function carriedAudits(directory,published,sourceRuns,run) {
+  const audits=[];
+  for (const spec of Object.keys(sourceRuns).filter(spec=>run.specs[spec].role==="dps")) {
+    const previous=frozenAudit(directory,published,spec);
+    if (!previous) continue;
+    const entries=previous.report.entries.filter(r=>r.item && (r.miss || r.unresolved)).map(r=>{
+      const reason=r.skipped || "build carried over";
+      const groups=outstandingGroups(r);
+      for (const d of Object.values(groups)) d.reason ||= reason;
+      return {build:r.build,slot:r.slot,item:r.item,partner:r.partner,origins:r.origins ?? [previous.run],objective:"dps",
+        run:run.run_id,pin:run.upstream_commit,groups,miss:false,unresolved:true,skipped:"build carried over"};
+    });
+    audits.push({spec,entries,finding_policy:1});
+  }
+  return audits;
 }
 
 export function saveAudits(directory,audits) {
@@ -262,18 +279,7 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
       if (floor.tps_min!==limits.tps_min || floor.tps_rule!==limits.tps_rule) throw Error("Carried tank "+spec+" requires a new DPS floor. Include it in the run.");
     }
   }
-  for (const spec of Object.keys(sourceRuns).filter(spec=>run.specs[spec].role==="dps")) {
-    const previous=frozenAudit(output,published,spec);
-    if (!previous) continue;
-    const entries=previous.report.entries.filter(r=>r.item && (r.miss || r.unresolved)).map(r=>{
-      const reason=r.skipped || "build carried over";
-      const groups=Object.fromEntries(Object.keys(r.intersection_cutoffs ?? {}).map(g=>[g,{status:"outstanding",reason}]));
-      for (const [g,d] of Object.entries(r.groups ?? {})) if (["outstanding","miss"].includes(d.status)) groups[g]={...d,status:"outstanding",reason:d.reason || reason};
-      return {build:r.build,slot:r.slot,item:r.item,partner:r.partner,origins:r.origins ?? [previous.run],objective:"dps",
-        run:run.run_id,pin:run.upstream_commit,groups,miss:false,unresolved:true,skipped:"build carried over"};
-    });
-    audits.push({spec,entries,finding_policy:1});
-  }
+  audits.push(...carriedAudits(output,published,sourceRuns,run));
   saveAudits(join(output,"runs",run.run_id),audits);
   const failed = checks.filter(c=>!c.passed);
   if (failed.length) {
