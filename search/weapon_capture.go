@@ -183,6 +183,11 @@ func (e *engine) captureWeapons(winner loadout, pin, profile string) *WeaponPart
 				kept[slot][it.Key()] = true
 			}
 		}
+		if e.singletons != nil {
+			for _, it := range e.singletons.hands[slot] {
+				kept[slot][it.Key()] = true
+			}
+		}
 		for _, item := range e.selected.BySlot[slot] {
 			kept[slot][item.Key()] = true
 		}

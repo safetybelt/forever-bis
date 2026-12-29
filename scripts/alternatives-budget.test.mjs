@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {publishBudget,resultsPullRequest} from "./dps-publish.mjs";
+import {publishBudget,resultsPullRequest,singletonBudget} from "./dps-publish.mjs";
+import weaponSelector from "../site/weapon-selection.cjs";
 import {taskID} from "./dps-target.mjs";
 import {alternativesBudget,archivedReplay,replayBudget} from "./alternatives-budget.mjs";
 
@@ -483,4 +484,77 @@ test("an ordinary publish with a missing old block records the target and keeps 
   assert.equal(out.classes.warlock.measured_on_execution_seconds,13);
   assert.equal(out.targets["warlock-demo-build"].shared_calls,1);
   assert.ok(out.missing.some(m=>m.includes("block abc")));
+});
+
+test("singleton evidence accounts shared executions and scores each nightly budget independently",()=>{
+  const {report,jobs,publication}=publicationFixture();
+  recordTimings(report,jobs,[[0,101,100],[101,104.2,3.2]]);
+  report.previous_comparison_runner_seconds=30;
+  report.duration_runner_seconds={300:133.2};
+  report.job_intervals=jobs;
+  const segment=report.segments[0];
+  const e=segment.singleton_evidence=structuredClone(segment.alternatives_evidence);
+  e.on_seconds=e.on[0][1]=e.off[0][1]=100;
+  segment.singleton_coverage={reservations:{Alliance:{request:"pair"}},selections:{
+    Alliance:{before:"neither",after:"measured pair",change:"first complete setup"},
+    Horde:{before:"two-hander only",after:"measured pair",change:"additional weapon style",reused_request:"pair"},
+    unavailable:{before:"neither",after:"neither",reason:"empty hand shortlist"}}};
+  const call={execution:"block",request:"pair",iterations:50,seconds:1};
+  segment.singleton_calls=[call,{...call,hit:true,iterations:0}];
+  const budget=singletonBudget(report,publication,1500000);
+  assert.equal(budget.runner,"pass");
+  assert.equal(budget.elapsed,"inconclusive");
+  const build=budget.builds[segment.target_id];
+  assert.deepEqual([build.gaps_before,build.gaps_after,build.first_setups,build.additional_styles,
+    build.reservations,build.reused_selections,build.cache_hits,build.executions,build.iterations],[3,1,1,1,1,1,1,1,50]);
+  e.complete=false;
+  e.missing="missing exact decision sample";
+  const unknown=singletonBudget(report,publication,1500000);
+  assert.equal(unknown.runner,"inconclusive");
+  assert.ok(unknown.missing.some(reason=>reason.includes(e.missing)));
+});
+
+test("Dungeon and Dungeon + Crafted select the shared Fury request for either faction",()=>{
+  const fixture=JSON.parse(readFileSync(new URL("../search/testdata/singleton-51906698361.json",import.meta.url)))["dps_warrior-fury-build"];
+  const hands=[["main_hand",11684],["off_hand",10847]].map(([hand,id])=>fixture.rows.find(r=>r[hand].id===id)[hand]);
+  const [mh,oh]=hands.map(h=>h.id+"/"+h.suffix);
+  const record={mh,oh,combination:mh+"+"+oh,rank:0,preference:0,proof:"fixture",routes:hands.map(h=>h.sources.map(s=>({
+    category:s.category,sides:["Alliance","Horde"].filter(side=>!s.side || side===s.side)})))};
+  for (const side of ["Alliance","Horde"]) for (const sources of [["dungeon"],["dungeon","crafted"]]) {
+    const result=weaponSelector.selectWeaponSetups([record],side,s=>sources.includes(s),5,"all",{});
+    assert.equal(result.qualifying,1);
+    assert.equal(result.groups[0].rep.record.combination,"11684/0+10847/0");
+  }
+});
+
+test("publication evaluates witnessed singleton runner and serial elapsed bounds independently",()=>{
+  for(const [seconds,runner,elapsed] of [[1200,"miss","miss"],[20,"miss","pass"],[2,"pass","pass"]]){
+    const {report,jobs,publication}=publicationFixture();
+    recordTimings(report,jobs,[[0,100+seconds,100+seconds],[100+seconds,200+seconds,100]]);
+    for(let i=0;i<jobs.length;i++) jobs[i].runner=report.segments[i].runner="same-lane";
+    report.wall_seconds=200+seconds;
+    report.job_intervals=jobs;
+    const [build,audit]=report.segments,key="abcd".repeat(16),shared="1234".repeat(16);
+    const ordinary=Buffer.alloc(8192);
+    ordinary[0x1234>>3]|=1<<(0x1234&7);
+    for(const part of [build,audit]){
+      part.status="complete";
+      part.task.spec="hunter";
+      part.singleton_ordinary={seconds:100,keys:ordinary.toString("base64")};
+    }
+    build.singleton_evidence={...build.alternatives_evidence,downstream_unchanged:true,on_seconds:100+seconds,
+      on:[[shared,100,false,"42","normal"],[key,seconds,false,"42","new"]],off:[[shared,100,"42","normal"]]};
+    build.singleton_calls=[{request:"pair",execution:"new",key,seconds,iterations:19,hit:false}];
+    const read=()=>publishBudget(report,publication,undefined,()=>report.wall_seconds*1000).singleton;
+    assert.deepEqual([read().runner,read().elapsed],[runner,elapsed]);
+    assert.equal(read().additional_elapsed_lower_seconds,seconds);
+    const totals=report.duration_runner_seconds;
+    delete report.duration_runner_seconds;
+    assert.equal(read().runner,"inconclusive");
+    assert.equal(read().elapsed,elapsed);
+    report.duration_runner_seconds=totals;
+    report.job_intervals=[];
+    assert.equal(read().runner,runner);
+    if(seconds===1200)assert.equal(read().elapsed,"inconclusive");
+  }
 });

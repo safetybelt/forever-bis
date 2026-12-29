@@ -1,0 +1,12 @@
+name: Run a DPS target
+description: Run the target with the Actions artifact client available for durable singleton receipts
+runs:
+  using: node24
+  main: run.cjs
+outputs:
+  done:
+    description: Target completed
+  bonuses:
+    description: Conditional bonus targets
+  children:
+    description: Child targets

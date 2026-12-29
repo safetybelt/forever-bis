@@ -95,7 +95,7 @@ jobs:
           name: comparison-input
           path: .build/comparison
       - id: sim
-        run: node scripts/dps-target.mjs run
+        uses: ./.github/actions/dps-target
       - id: collect
         if: always() && steps.state.outcome == 'success'
         env:

@@ -1,0 +1,511 @@
+{
+  "mage-fire-build": {
+    "reference": "3e529e2923ff357c1f3a41369e9c246217d6e397fc09cb33a8c3caeac6054171",
+    "pin": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "admitted": {
+      "main_hand": [
+        11784,
+        13964,
+        17780
+      ],
+      "off_hand": [
+        13353,
+        18316,
+        22253
+      ]
+    },
+    "rows": [
+      {
+        "request": "05beb31f6673239348301fe8be83071b885cf14ee9b77b08ba4b972582b39815",
+        "main_hand": {
+          "id": 13937,
+          "suffix": 0,
+          "enchant": 7662,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2057,
+              "zone": "Scholomance",
+              "npc_id": 1853,
+              "npc": "Darkmaster Gandling"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 0,
+          "suffix": 0,
+          "enchant": 0
+        },
+        "style": "two_hand",
+        "mean": 1025.0739118662402
+      },
+      {
+        "request": "0f48e7aa06a14771f57935ac31517ca4eb3b7ae58bb3748b5be352af6cea26a8",
+        "main_hand": {
+          "id": 22383,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 27832
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 22253,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1583,
+              "zone": "Blackrock Spire",
+              "npc_id": 10363,
+              "npc": "General Drakkisath"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1038.7613077446556
+      },
+      {
+        "request": "3e529e2923ff357c1f3a41369e9c246217d6e397fc09cb33a8c3caeac6054171",
+        "main_hand": {
+          "id": 22383,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 27832
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1059.4892203398392
+      },
+      {
+        "request": "615b7bdab5dbeecf96e9f34db673b5d08a8f8d45b91d6fc392e7eda0361499f8",
+        "main_hand": {
+          "id": 22383,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 27832
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 13353,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2017,
+              "zone": "Stratholme",
+              "npc_id": 10812,
+              "npc": "Balnazzar"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1044.0986775578756
+      },
+      {
+        "request": "c02d96e47fc73861b69498897f47824528087caaaee1deee25dddf76b6fe62c3",
+        "main_hand": {
+          "id": 11784,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1584,
+              "zone": "Blackrock Depths",
+              "npc_id": 9041,
+              "npc": "Warder Stilgiss"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1034.5880940023158
+      },
+      {
+        "request": "c8e9d3989127624e7d4f43323687568d4da4d52045313e2367323abe917d1264",
+        "main_hand": {
+          "id": 17780,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2100,
+              "zone": "Maraudon",
+              "npc_id": 12201,
+              "npc": "Princess Theradras"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1035.9015986513464
+      },
+      {
+        "request": "d7600841aa52a99660f09af563dee57f7f0019150c92292819ff96d2376037f5",
+        "main_hand": {
+          "id": 22383,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "crafted",
+              "profession": "Blacksmithing",
+              "binding": "BoE",
+              "spell_id": 27832
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 18316,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2557,
+              "zone": "Dire Maul",
+              "npc_id": 14354,
+              "npc": "Pusillin"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1040.715604860666
+      },
+      {
+        "request": "dc435e50db20eaf5b2222cee0d2a42b544df46237be86ffb1718bc725f164ea2",
+        "main_hand": {
+          "id": 13964,
+          "suffix": 0,
+          "enchant": 8217,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 2057,
+              "zone": "Scholomance",
+              "npc_id": 1853,
+              "npc": "Darkmaster Gandling"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 17067,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1038.231282476606
+      }
+    ]
+  },
+  "dps_warrior-fury-build": {
+    "reference": "bbfbcc2fdc933f58060c29763a228323a5f9627f5cc5b2a19f51b82b73827bf1",
+    "pin": "f93a49063371fca6ffd103c916e86085a5de4e9d",
+    "admitted": {
+      "main_hand": [
+        10847,
+        11684,
+        12940
+      ],
+      "off_hand": [
+        10847,
+        12590,
+        280029
+      ]
+    },
+    "rows": [
+      {
+        "request": "1232a9a7ea98b7b749a187661a11fbe409ea7f183bc14d54b90f411eee33b03a",
+        "main_hand": {
+          "id": 12940,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1583,
+              "zone": "Blackrock Spire",
+              "npc_id": 10429,
+              "npc": "Warchief Rend Blackhand"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 276786,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1013.1361754683178
+      },
+      {
+        "request": "4ba13cd542692f5bdc5f9947c795273f5f029432ba6e67102b5d4fc896a0b9db",
+        "main_hand": {
+          "id": 10847,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1477,
+              "zone": "The Temple of Atal'Hakkar",
+              "npc_id": 5709,
+              "npc": "Shade of Eranikus"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 276786,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1003.1780808147885
+      },
+      {
+        "request": "61e6bdf83d78364e108d6d793e3eed097aef50edd4d2494770eacde5a1cc67f9",
+        "main_hand": {
+          "id": 11684,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1584,
+              "zone": "Blackrock Depths",
+              "npc_id": 9019,
+              "npc": "Emperor Dagran Thaurissan"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 276786,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1028.838023551659
+      },
+      {
+        "request": "81445406de7a8078e62bdba10df5f129812fc1bf33512a1a5f6880f0cb533b30",
+        "main_hand": {
+          "id": 17068,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 10847,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1477,
+              "zone": "The Temple of Atal'Hakkar",
+              "npc_id": 5709,
+              "npc": "Shade of Eranikus"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1034.5457683654479
+      },
+      {
+        "request": "819c2a26208522b69939022dc95624d77ce7b15891996c674eaff2ae07e74db9",
+        "main_hand": {
+          "id": 17068,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 12590,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 1583,
+              "zone": "Blackrock Spire",
+              "npc_id": 10429,
+              "npc": "Warchief Rend Blackhand"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1032.7513581621274
+      },
+      {
+        "request": "82f1475a8fe1fae4ecf6969c1930884830225d55797aa08bdabe1e9fe8a4973b",
+        "main_hand": {
+          "id": 17068,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 280029,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "dungeon",
+              "zone_id": 16667,
+              "zone": "The Shaper's Terrace",
+              "npc_id": 261974,
+              "npc": "Cinder"
+            },
+            {
+              "category": "dungeon",
+              "zone_id": 16667,
+              "zone": "The Shaper's Terrace",
+              "npc_id": 272561,
+              "npc": "Vitrix"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1031.6608614271834
+      },
+      {
+        "request": "bbfbcc2fdc933f58060c29763a228323a5f9627f5cc5b2a19f51b82b73827bf1",
+        "main_hand": {
+          "id": 17068,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "raid",
+              "zone_id": 2159,
+              "zone": "Onyxia's Lair",
+              "npc_id": 10184,
+              "npc": "Onyxia"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 276786,
+          "suffix": 0,
+          "enchant": 1900,
+          "sources": [
+            {
+              "category": "unknown"
+            }
+          ]
+        },
+        "style": "pair",
+        "mean": 1057.8753249248464
+      }
+    ]
+  }
+}

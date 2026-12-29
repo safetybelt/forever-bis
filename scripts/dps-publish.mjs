@@ -2,8 +2,9 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import {alternativesBudget,archivedReplay} from "./alternatives-budget.mjs";
-import { durationTimes, frozenAudit, outstandingGroups, verifyTargetCoverage } from "./dps-segment.mjs";
+import {taskID} from "./dps-target.mjs";
+import {alternativesBudget,archivedReplay,singletonTimingBounds} from "./alternatives-budget.mjs";
+import { durationTimes, frozenAudit, outstandingGroups, verifyTargetCoverage, workflowIntervals } from "./dps-segment.mjs";
 
 import { dependencyDigest, handoffDir, nextTankPhase, restoreDependency, scenarios } from "./tank-publish.mjs";
 
@@ -172,7 +173,7 @@ function preChangeCalibration(report, currentRun) {
   });
 }
 
-export function publishBudget(report,calibration,saved,now=Date.now) {
+export function publishBudget(report,calibration,saved,now=Date.now,singletonJobs=report.job_intervals) {
   if (saved && (saved.logical_run!==report.run_id || saved.revision!==report.revision ||
       saved.pin!==report.pin || saved.dispatch_at!==report.dispatch_at || !Number.isFinite(saved.publish_ready_ms)))
     throw Error("Conflicting frozen publish-ready evidence for "+report.run_id);
@@ -181,9 +182,77 @@ export function publishBudget(report,calibration,saved,now=Date.now) {
   const replay=archivedReplay(report,jobs,ready);
   replay.publish_ready=true;
   const budget=alternativesBudget(report,calibration,jobs,ready,replay);
+  if (report.segments.some(s=>s.singleton_evidence || s.singleton_coverage)) budget.singleton=singletonBudget({...report,job_intervals:saved?.singleton?.jobs ?? singletonJobs},calibration,ready);
   return {...budget,prerequisites_ready_ms:Date.parse(report.dispatch_at)+1000*report.wall_seconds,
     dispatch_to_prerequisites_ready_seconds:report.wall_seconds,publish_ready_ms:ready,
     dispatch_to_publish_ready_seconds:(ready-Date.parse(report.dispatch_at))/1000};
+}
+
+// Build a second counterfactual from the same target plan. Only the
+// singleton admissions are disabled in these cached decision replays.
+export function singletonBudget(report,calibration,ready) {
+  const builds={}, executions=new Set();
+  const unique=new Map(report.segments.map(s=>[[s.workflow_run,s.attempt,s.segment,s.target_id].join("/"),s]));
+  const segments=[...unique.values()].map(segment=>{
+    const id=segment.target_id, e=segment.singleton_evidence;
+    if (segment.singleton_coverage || segment.singleton_calls?.length) {
+      const build=builds[id] ??= {calls:[],cache_hits:0,executions:0,iterations:0};
+      if (segment.singleton_coverage && (!build.finished || build.finished<=segment.segment_finished_ms)) {
+        build.coverage=segment.singleton_coverage;
+        build.finished=segment.segment_finished_ms;
+      }
+      for (const call of segment.singleton_calls ?? []) {
+        if (call.hit) build.cache_hits++;
+        else if (!executions.has(call.execution)) {
+          executions.add(call.execution);
+          build.executions++;
+          build.iterations+=call.iterations;
+        } else continue;
+        build.calls.push(call);
+      }
+    }
+    const winner=segment.winner && {...segment.winner};
+    if (winner) {
+      delete winner.policy_off_bonus_targets;
+      if (e?.complete) winner.policy_off_bonus_targets=(e.off_bonuses ?? []).map(bonus=>taskID({kind:"bonus",input:id,bonus}));
+    }
+    return {...segment,winner,alternatives_evidence:e};
+  });
+  for (const build of Object.values(builds)) {
+    const rows=Object.values(build.coverage?.selections ?? {});
+    build.gaps_before=rows.filter(r=>r.before!=="measured pair").length;
+    build.gaps_after=rows.filter(r=>r.after!=="measured pair").length;
+    build.first_setups=rows.filter(r=>r.change==="first complete setup").length;
+    build.additional_styles=rows.filter(r=>r.change==="additional weapon style").length;
+    build.unconfirmed_dispatches=Object.values(build.coverage?.reservations ?? {}).filter(r=>r.status==="dispatch_unknown" && !build.calls.some(c=>!c.hit && c.request===r.request)).length;
+    build.reservations=Object.keys(build.coverage?.reservations ?? {}).length;
+    build.distinct_requests=new Set([...Object.values(build.coverage?.reservations ?? {}).map(r=>r.request),...build.calls.map(c=>c.request)]).size;
+    build.reused_selections=rows.filter(r=>r.reused_request).length;
+  }
+  const input={...report,segments},jobs=input.job_intervals ?? [];
+  const replay=archivedReplay(input,jobs,ready);
+  replay.publish_ready=true;
+  const baseline=alternativesBudget(input,calibration,jobs,ready,replay);
+  // Receipt installation and discovery precede the first Go decision. They
+  // cannot contribute to the elapsed prefix shared with singleton coverage off.
+  const setup=segments.reduce((sum,s)=>sum+(s.singleton_setup_seconds ?? 0),0);
+  if (setup>0 && Number.isFinite(baseline.additional_elapsed_upper_seconds)) {
+    baseline.additional_elapsed_upper_seconds+=setup;
+    if (baseline.additional_elapsed_upper_seconds>900) baseline.elapsed="inconclusive";
+  }
+  const bounds=singletonTimingBounds(input,jobs,ready,baseline);
+  const result={...baseline,...bounds,policy:"singleton_weapon_coverage",builds};
+  if (bounds.runner==="inconclusive" && baseline.runner==="pass") {
+    result.runner="pass";
+    result.policy_off_runner_lower_seconds=baseline.policy_off_runner_lower_seconds;
+    result.additional_runner_upper_seconds=baseline.additional_runner_upper_seconds;
+  }
+  if (bounds.elapsed==="inconclusive" && baseline.elapsed==="pass") {
+    result.elapsed="pass";
+    result.additional_elapsed_upper_seconds=baseline.additional_elapsed_upper_seconds;
+  }
+  if (result.runner!=="inconclusive" && result.elapsed!=="inconclusive") result.missing=[];
+  return result;
 }
 
 export function assemble(phaseOutput, bis=bisCommand, github=gh) {
@@ -300,7 +369,15 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
         saved=json(join(output,file));
       }
     }
-    report.alternatives_budget=publishBudget(report,calibration,saved);
+    let jobs=report.job_intervals ?? [];
+    if (!saved && process.env.GITHUB_RUN_ID && report.segments.some(s=>s.singleton_evidence)) {
+      try {
+        const latest=workflowIntervals(process.env.GITHUB_RUN_ID,github);
+        const ids=new Set(latest.map(j=>j.id));
+        jobs=[...jobs.filter(j=>!ids.has(j.id)),...latest];
+      } catch(err) { console.warn("Publish job intervals unavailable: "+err.message); }
+    }
+    report.alternatives_budget=publishBudget(report,calibration,saved,Date.now,jobs);
     report.alternatives_budget.policy="outstanding_alternatives_407";
     report.alternatives_budget.findings=findingCounts(audits,report.stages);
     save(join(output,file),report.alternatives_budget);
@@ -368,6 +445,11 @@ export function resultsPullRequest(run,report,lists,tiers,checks,sourceRuns,repo
     const b=report.alternatives_budget;
     body.push("## Alternatives rollout budget","",
       `Additional runner time (3% limit): ${b.runner}. Attributable publish elapsed (15 min limit): ${b.elapsed}. [Evidence](${details}/alternatives-budget.json).`,"");
+  }
+  if (report.alternatives_budget?.singleton) {
+    const b=report.alternatives_budget.singleton;
+    body.push("## Singleton DPS weapon coverage","",
+      "Incremental DPS runner time (3% budget) "+b.runner+". Attributable critical path (15-minute budget) "+b.elapsed+". [Per-build gaps, requests and executions]("+details+"/alternatives-budget.json).","");
   }
   const runURL = "https://github.com/"+repository+"/actions/runs/";
   if (failed.length) {

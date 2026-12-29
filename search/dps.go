@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"reflect"
 	"slices"
 
 	"github.com/safetybelt/forever-bis/adapter"
@@ -71,6 +72,12 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	b.Settings.Player.Race = race
 	run := &buildRun{engine: engine{upstreamPin: s.FightProfileProvenance.UpstreamCommit, directory: s.UpstreamDirectory, selection: s.Alternatives, policy: s.Policy, id: s.Spec + "/" + b.ID, base: b.Settings, all: full, cfg: rc, sims: sims, measured: map[loadout]measurement{}}}
 	run.finalPolicy = race == s.DefaultRace && mode != challengerGearSearch && (s.Policy != nil || s.OpeningPolicy != nil)
+	if run.finalPolicy && capture && mode == fullGearSearch {
+		run.profile = s.FightProfileVersion
+		if err := run.startSingletons(); err != nil {
+			return nil, err
+		}
+	}
 	var ordinaryHistory map[string][]priorAlternative
 	if input != nil {
 		ordinaryHistory = input.Alternatives
@@ -152,20 +159,40 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	}
 	// Preserve the ordinary search state before the first final pass. The
 	// replay owns its measurement and floor caches, including on a promotion.
-	var off *engine
+	var off, singletonOff *engine
 	journal := adapter.PolicyJournal()
 	if run.finalPolicy && journal != nil {
 		run.journal = journal
 		saved := run.engine
 		saved.journal = func(v any) { journal(map[string]any{"branch": "off", "decision": v}) }
+		if mode == fullGearSearch && capture {
+			snapshot := run.engine
+			snapshot.singletons = nil
+			snapshot.journal = nil
+			snapshot.weaponFinals = nil
+			snapshot.measured = maps.Clone(run.measured)
+			snapshot.sampled = maps.Clone(run.sampled)
+			snapshot.floors = maps.Clone(run.floors)
+			singletonOff = &snapshot
+		}
 		saved.history = ordinaryHistory
 		saved.sampled = nil
 		saved.measured = maps.Clone(run.measured)
 		saved.weaponFinals = nil
+		if singletonOff != nil {
+			saved.profile = s.FightProfileVersion
+			saved.singletons = saved.newSingletons()
+			for slot, scores := range run.singletons.screens {
+				saved.singletons.screens[slot] = maps.Clone(scores)
+			}
+			saved.singletons.replay = true
+			saved.weaponFinals = maps.Clone(run.weaponFinals)
+		}
 		saved.floors = maps.Clone(run.floors)
 		off = &saved
 		journal(map[string]any{"ordinary_candidates": snapshotBuild(s, run).Candidates, "weights": run.weights, "spec": s.Spec, "build": b.ID, "mode": mode, "start": finalists[0].gear.equipment(), "settings": run.base, "ranking": rc, "prior": input, "policy_version": 2, "selection": s.Alternatives, "search": s.Policy, "pin": run.upstreamPin})
 	}
+
 	g, swaps, err := run.refineBuildTarget(mode, finalists)
 	run.refineFinalists = nil
 	if err != nil {
@@ -179,6 +206,34 @@ func searchBuildWithPrior(s config.Scenario, b config.TalentBuild, race adapter.
 	run.report, err = run.engine.report(b.ID, g, finalists, swaps, race == s.DefaultRace)
 	if err != nil {
 		return nil, err
+	}
+	if run.singletons != nil {
+		if err := run.recordSingletonCoverage(run.singletonWitnesses(g)); err != nil {
+			return nil, err
+		}
+	}
+	if singletonOff != nil {
+		record := func(v any) { journal(map[string]any{"singleton_off": v}) }
+		var old loadout
+		var oldBonuses []string
+		downstreamSame := false
+		replayErr := adapter.ReplayCachedWithEvidence(record, func() error {
+			var rows []swapResult
+			var err error
+			old, rows, err = singletonOff.refine(finalists)
+			if err != nil {
+				return err
+			}
+			baseline, err := singletonOff.report(b.ID, old, finalists, rows, true)
+			oldBonuses = baseline.Best.Bonuses
+			downstreamSame = old == g && singletonOff.bestPair == run.bestPair && maps.Equal(singletonOff.bestBreakingSwaps(old, rows), run.breaking) && reflect.DeepEqual(baseline, run.report)
+			return err
+		})
+		outcome := map[string]any{"complete": replayErr == nil, "dependencies_changed": old != g, "downstream_unchanged": downstreamSame, "off_bonuses": oldBonuses, "off_winner": old.equipment(), "on_winner": g.equipment()}
+		if replayErr != nil {
+			outcome["missing"] = replayErr.Error()
+		}
+		record(outcome)
 	}
 	if off != nil {
 		var old loadout

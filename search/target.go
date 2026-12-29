@@ -223,7 +223,7 @@ func executeTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, t
 	if err != nil {
 		return err
 	}
-	fingerprint = fmt.Sprintf("alternatives-v2/%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
+	fingerprint = fmt.Sprintf("singleton-coverage-v1/%s/%s/%g/%g", fingerprint, s.FightProfileVersion, b.Settings.GetEncounter().GetDuration(), b.Settings.GetEncounter().GetDurationVariation())
 	if task.Kind == "build" {
 		var prior *priorInput
 		if s.Policy != nil || s.OpeningPolicy != nil {

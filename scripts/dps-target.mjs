@@ -40,7 +40,7 @@ function priorInput(t) {
 
 export function completionIdentity(t, baseline, prior) {
   if (t.dependency) return taskID(t)+"-"+digest(JSON.stringify([baseline,t.dependency]));
-  const inputs=t.kind==="build" ? ["alternatives-v2",baseline,prior] : [baseline,prior];
+  const inputs=t.kind==="build" ? ["singleton-coverage-v1",baseline,prior] : [baseline,prior];
   return baseline || prior ? taskID(t)+"-"+digest(JSON.stringify(inputs)) : taskID(t);
 }
 
@@ -55,6 +55,7 @@ export function restore(github=gh) {
   const marker=join(cache,"checkpoint-producer.json");
   rmSync(handoff,{force:true});
   rmSync(marker,{force:true});
+  rmSync(join(cache,"singleton-coverage.json"),{force:true});
   const id = taskID(task());
   for (const [name,dest] of [[outputName(id),join(reports,"output")],[checkpoint(),cache]]) {
     for (const run of dispatchArtifactRuns(name,github)) {
@@ -86,7 +87,7 @@ function completed(t) {
   return readFileSync(marker,"utf8")===completionIdentity(t,env.PUBLISHED_BASELINE,prior);
 }
 
-export function run(simulate = spawnSync) {
+export function run(simulate = spawnSync, restoreSingleton) {
   const t = task();
   const id = taskID(t);
   const audit=existsSync(join(comparison,"audit.json")) ? json(join(comparison,"audit.json")) : null;
@@ -148,11 +149,25 @@ export function run(simulate = spawnSync) {
       "-targets",join(handoffDir,"builds"),"-output",join(reports,"output"),
       t.kind==="tank-survival-races"?"-dps-run":"-survival-run",join(handoffDir,"parent")] : publish ? ["-target",JSON.stringify(job),"-dir",reports,"-as-of",env.AS_OF] :
       ["-test.v","-test.timeout=0","-test.run=^TestDPSAcceptance$"];
+    let closeWriter;
+    if (restoreSingleton && t.kind==="build") {
+      const started=performance.now();
+      try { closeWriter=restoreSingleton(join(cache,"singleton-coverage.json")); }
+      finally { writeFileSync(join(reports,"singleton-setup.json"),JSON.stringify((performance.now()-started)/1000)); }
+    }
     const result = simulate(binary,args,{
       cwd:publish ? "." : "search",stdio:"inherit",env:{...env,DPS_ACCEPTANCE_TASK:JSON.stringify(job),DPS_ACCEPTANCE_DIR:reports,
-        SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
+        SINGLETON_CHECKPOINT:join(cache,"singleton-coverage.json"),SIM_CACHE:cache,GAP_REFERENCE:reference,SEGMENT_DEADLINE:segmentDeadline(Number(env.SEGMENT_STARTED_MS),minutes)}
     });
     if (result.error || result.status !== 0) throw result.error || Error("Failed target "+id);
+    if (closeWriter) {
+      const started=performance.now();
+      try { closeWriter(); }
+      finally {
+        const timing=join(reports,"singleton-setup.json");
+        writeFileSync(timing,JSON.stringify(json(timing)+(performance.now()-started)/1000));
+      }
+    }
     if (incompleteSegment(reports,t.kind)) return;
     writeFileSync(join(reports,"output","done"),completionIdentity(t,env.PUBLISHED_BASELINE,prior));
   }
@@ -203,6 +218,12 @@ function collect() {
       race:t.referenceRace,bonus:t.bonus,id:taskID(t),input:t.input,mode:t.kind==="build"?(json(join(reports,"output/snapshot.json")).screened?"screened":"full"):t.kind==="screen"?"screen":"local"});
     writeFileSync(join(reports,"winner.json"),manifest);
     writeFileSync(join(reports,"output/winner.json"),manifest);
+  }
+  const coverage=join(cache,"singleton-coverage.json");
+  if (existsSync(coverage) && task().kind==="build") {
+    copyFileSync(coverage,join(saved,"singleton-coverage.json"));
+    const {exact_requests,sample_blocks,...summary}=json(coverage);
+    writeFileSync(join(reports,"singleton-coverage.json"),JSON.stringify(summary));
   }
   const entries=readdirSync(saved).length;
   if (entries && env.PUBLISH==="true" && existsSync(join(reports,"incomplete"))) {
