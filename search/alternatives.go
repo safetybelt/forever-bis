@@ -883,18 +883,18 @@ func (e *engine) measureSlotFloor(winner loadout, slot adapter.ItemSlot) (Metric
 	empty, bare := winner, winner
 	empty[slot] = piece{}
 	bare[slot].enchant = 0
-	emptySlot, err := e.objectiveMetrics(empty)
+	emptySlot, err := e.slotMetrics(empty, slot)
 	if err != nil {
 		return Metrics{}, err
 	}
-	withoutEnchant, err := e.objectiveMetrics(bare)
+	withoutEnchant, err := e.slotMetrics(bare, slot)
 	if err != nil {
 		return Metrics{}, err
 	}
 	if bare == winner {
 		return emptySlot, nil
 	}
-	best, err := e.objectiveMetrics(winner)
+	best, err := e.slotMetrics(winner, slot)
 	if err != nil {
 		return Metrics{}, err
 	}
