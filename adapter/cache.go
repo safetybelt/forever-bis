@@ -169,7 +169,8 @@ func RequireCurrentSamples() func() {
 }
 
 type entryHeader struct {
-	Origin                           SampleOrigin `json:",omitzero"`
+	SurvivalRange                    *survivalRangeID `json:",omitempty"`
+	Origin                           SampleOrigin     `json:",omitzero"`
 	Key, Checksum, Created, LastUsed string
 	Duration                         time.Duration
 	ExecutionID                      string `json:",omitempty"`
@@ -230,12 +231,16 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 }
 
 func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64, origin *SampleOrigin) (R, error) {
+	return cachedCallInNamespace(kind, kind, req, blank, planned, call, iterations, origin, nil)
+}
+
+func cachedCallInNamespace[Q, R pb.Message](kind, namespace string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64, origin *SampleOrigin, sampleRange *survivalRangeID) (R, error) {
 	s := currentSession.Load()
 	if s == nil {
 		return call(req), nil
 	}
 	start := time.Now()
-	key, err := s.Identity.key(kind, req)
+	key, err := s.Identity.key(namespace, req)
 	if err != nil {
 		return blank, err
 	}
@@ -272,6 +277,9 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 	}
 	if err == nil {
 		h, compressed, decodeErr := decodeEntry(data, key, blank)
+		if decodeErr == nil && h.SurvivalRange != nil && (sampleRange == nil || *h.SurvivalRange != *sampleRange) {
+			decodeErr = errors.New("survival range identity mismatch")
+		}
 		if decodeErr == nil && (!requireCurrent || h.Origin.Matches(s.LogicalRun, s.UpstreamPin)) {
 			if origin != nil {
 				*origin = h.Origin
@@ -352,7 +360,7 @@ func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned 
 		return blank, err
 	}
 	sum := sha256.Sum256(buf.Bytes())
-	header := entryHeader{Key: key, Checksum: hex.EncodeToString(sum[:]), Created: s.RunID, LastUsed: s.RunID, Duration: s.lastDuration, ExecutionID: executionID}
+	header := entryHeader{SurvivalRange: sampleRange, Key: key, Checksum: hex.EncodeToString(sum[:]), Created: s.RunID, LastUsed: s.RunID, Duration: s.lastDuration, ExecutionID: executionID}
 	header.Origin = SampleOrigin{LogicalRun: s.LogicalRun, UpstreamPin: s.UpstreamPin, WorkflowRun: s.RunID}
 	if origin != nil {
 		*origin = header.Origin

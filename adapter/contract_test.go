@@ -321,6 +321,27 @@ func TestTankAdapterContract(t *testing.T) {
 				}
 			})
 
+			t.Run("survival range vectors", func(t *testing.T) {
+				settings := &Settings{Player: player, Encounter: base.Encounter, Tanks: base.Raid.Tanks}
+				rounds := SurvivalRounds{Initial: 8}
+				for _, n := range []int32{8, 16, 32} {
+					if _, err := rounds.Measure(tc.scenario, settings, gear, n); err != nil {
+						t.Fatal(err)
+					}
+					req := finalLoadoutRequest(settings, gear, RankTMI, n, 0, true)
+					result := RaidSim(tc.scenario, req)
+					if result.Error != nil {
+						t.Fatal(result.Error)
+					}
+					unit := survivalPlayer(result)
+					for _, prefix := range rounds.prefixes {
+						if !slices.Equal(prefix.tmi, unit.GetTmi().GetAllValues()) || !slices.Equal(prefix.threat, unit.GetThreat().GetAllValues()) {
+							t.Fatalf("%d samples differ from uninterrupted run", n)
+						}
+					}
+				}
+			})
+
 			if tc.scenario == "protectionWarrior" {
 				t.Run("TMI precision", func(t *testing.T) {
 					// At this target the seeded fixture reaches TMI precision before DPS precision.

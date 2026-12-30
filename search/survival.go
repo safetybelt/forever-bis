@@ -18,13 +18,14 @@ import (
 )
 
 type tankOps struct {
-	immune  func(*adapter.Settings) (bool, error)
-	measure func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)
-	refine  func(*engine, loadout, []adapter.ItemSlot) (loadout, error)
+	reuseSurvivalRounds bool
+	immune              func(*adapter.Settings) (bool, error)
+	measure             func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)
+	refine              func(*engine, loadout, []adapter.ItemSlot) (loadout, error)
 }
 
 func (liveSimulations) tankOps() tankOps {
-	return tankOps{adapter.RaidBossCritImmune, adapter.SimulateLoadout, (*engine).optimizedGear}
+	return tankOps{immune: adapter.RaidBossCritImmune, measure: adapter.SimulateLoadout, refine: (*engine).optimizedGear, reuseSurvivalRounds: true}
 }
 
 type tankSearch struct {
@@ -90,6 +91,16 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 						}
 					}
 					return m, err
+				}
+			}
+			if s.reuseSurvivalRounds && s.metric() == rank.TMI {
+				ordinary := simulate
+				rounds := adapter.SurvivalRounds{Initial: cfg.InitialIterations}
+				simulate = func(id string, settings *adapter.Settings, equipment *adapter.EquipmentSpec, metric adapter.RankMetric, iterations int32, precision float64) (adapter.RankMetrics, error) {
+					if precision == 0 {
+						return rounds.Measure(id, settings, equipment, iterations)
+					}
+					return ordinary(id, settings, equipment, metric, iterations, precision)
 				}
 			}
 			rows, err := r.RankWith(gear, s.metric(), constraints, simulate)

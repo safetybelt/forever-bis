@@ -52,7 +52,60 @@ function* candidates(base, github, env) {
   }
 }
 
-function validateAnswer(dir, file) {
+// Read the few protobuf fields emitted by adapter.survivalBlock. Keep packed
+// doubles as byte slices so comparisons preserve iteration order and float bits.
+// Unmarked v1 entries are identifiable by their exact sample-only message shape.
+function sampleFields(data, tags, allowMetadata) {
+  if (!data) return [];
+  let offset=0;
+  function uint() {
+    let value=0;
+    for (let shift=0;shift<70 && offset<data.length;shift+=7) {
+      const byte=data[offset++];
+      value+=(byte&127)*2**shift;
+      if (byte<128) return value;
+    }
+    return -1;
+  }
+  const fields=[];
+  while (offset<data.length) {
+    const tag=uint(), index=tags.indexOf(tag);
+    if (tag<8 || (index<0 && !allowMetadata) || (index>=0 && fields[index]!==undefined)) return [];
+    let value;
+    if (tag%8===0) {
+      value=uint();
+      if (value<0) return [];
+    } else {
+      let size;
+      switch (tag%8) {
+        case 1: size=8; break;
+        case 2: size=uint(); break;
+        case 5: size=4; break;
+        default: return [];
+      }
+      if (size<0 || size>data.length-offset) return [];
+      value=data.subarray(offset,offset+size);
+      offset+=size;
+    }
+    if (index>=0) fields[index]=value;
+  }
+  return fields;
+}
+
+function survivalVectors(bytes, marked) {
+  // RaidSimResult.raid_metrics and iterations_done. An error result cannot
+  // certify a range even if some metrics are present.
+  const [raid,count,error]=sampleFields(bytes,[10,56,42],marked);
+  if (error || !(count>0 && count<=0x7fffffff)) return;
+  const [party]=sampleFields(raid,[18],marked);
+  const [player]=sampleFields(party,[18],marked);
+  const [threatMetric,tmiMetric]=sampleFields(player,[66,130],marked);
+  const [threat]=sampleFields(threatMetric,[66],marked);
+  const [tmi]=sampleFields(tmiMetric,[66],marked);
+  if (threat?.length===count*8 && tmi?.length===count*8) return {threat,tmi,count};
+}
+
+function validateAnswer(dir, file, inspectRanges) {
   const bytes = readFileSync(join(dir,file));
   const end = bytes.indexOf(10);
   if (end < 0) throw Error("Missing cache header in "+file);
@@ -61,10 +114,38 @@ function validateAnswer(dir, file) {
   if (header.Key+".sim" !== file || !header.Created || !header.LastUsed || !(header.Duration > 0) ||
       createHash("sha256").update(compressed).digest("hex") !== header.Checksum)
     throw Error("Invalid cached answer "+file);
-  gunzipSync(compressed);
+  const raw=gunzipSync(compressed);
+  if (!inspectRanges && header.SurvivalRange===undefined) return;
+  const samples=survivalVectors(raw,header.SurvivalRange!==undefined);
+  const id=header.SurvivalRange;
+  if (id!==undefined && (!samples || !id || typeof id.Context!=="string" || !/^[0-9a-f]{64}$/.test(id.Context) ||
+      !Number.isInteger(id.Start) || id.Start<0 || id.Count!==samples.count || id.Start+id.Count>0x7fffffff))
+    throw Error("Invalid survival range in "+file);
+  if (samples) return {...samples,id};
 }
 
-function unpack(dir, candidate, target, task, logical) {
+// A valid disagreement is an integrity failure. Stop both consumers before
+// any rename or lineage write, including when an older artifact is available.
+class RangeConflict extends Error {}
+
+function checkCollision(cache,file,incoming) {
+  if (!existsSync(join(cache,file))) return;
+  let shared;
+  try { shared=validateAnswer(cache,file,true); }
+  catch (err) {
+    if (err.syscall) throw err;
+    return; // A valid checkpoint repairs an unreadable shared answer (#440).
+  }
+  if (!shared) return;
+  // Both headers and the filename have already matched the complete request
+  // key. New writers also expose the base context and interval explicitly.
+  if (!incoming || (shared.id && incoming.id &&
+      (shared.id.Context!==incoming.id.Context || shared.id.Start!==incoming.id.Start || shared.id.Count!==incoming.id.Count)) ||
+      !shared.threat.equals(incoming.threat) || !shared.tmi.equals(incoming.tmi))
+    throw new RangeConflict("Conflicting survival range "+file);
+}
+
+function unpack(dir, candidate, target, task, logical, cache) {
   const archive = join(dir,"checkpoint.tar.gz");
   const marker = join(dir,"checkpoint-producer.json");
   let producer;
@@ -86,8 +167,11 @@ function unpack(dir, candidate, target, task, logical) {
   if (!files.length) throw Error("Empty checkpoint payload");
   for (const file of files) {
     if (!file.isFile()) throw Error("Unexpected checkpoint member "+file.name);
-    if (/^[0-9a-f]{64}\.sim$/.test(file.name)) validateAnswer(payload,file.name);
-    else if (file.name === "singleton-coverage.json" && task.kind === "build") {
+    if (/^[0-9a-f]{64}\.sim$/.test(file.name)) {
+      const survival=task.kind==="tank-survival" || task.kind==="tank-survival-races";
+      const incoming=validateAnswer(payload,file.name,survival);
+      if (incoming || survival) checkCollision(cache,file.name,incoming);
+    } else if (file.name === "singleton-coverage.json" && task.kind === "build") {
       const coverage = json(join(payload,file.name));
       if (coverage.logical_run !== logical || coverage.build !== task.spec+"/"+task.build || !coverage.reservations)
         throw Error("Singleton checkpoint identity mismatch");
@@ -98,7 +182,7 @@ function unpack(dir, candidate, target, task, logical) {
 
 // Download and validate privately. A failed candidate cannot add answers to
 // the shared cache or establish provenance for the continuation.
-export function restoreCheckpoint(base, target, task, cache, reports, github, env) {
+export function restoreCheckpoint(base, target, task, cache, reports, github, env, beforeInstall) {
   mkdirSync(cache,{recursive:true});
   mkdirSync(reports,{recursive:true});
   const handoff = join(reports,"resumed-from.json");
@@ -109,11 +193,13 @@ export function restoreCheckpoint(base, target, task, cache, reports, github, en
       let payload;
       try {
         github("run","download",candidate.run,"--name",candidate.name,"--dir",staging);
-        payload = unpack(staging,candidate,target,task,env.LOGICAL);
+        payload = unpack(staging,candidate,target,task,env.LOGICAL,cache);
       } catch (err) {
+        if (err instanceof RangeConflict) throw err;
         console.warn("Skipping checkpoint "+candidate.name+" from run "+candidate.run+": "+err.message);
         continue;
       }
+      beforeInstall?.();
       for (const file of payload.files) renameSync(join(payload.dir,file.name),join(cache,file.name));
       if (payload.producer) writeFileSync(handoff,JSON.stringify(payload.producer));
       return true;
