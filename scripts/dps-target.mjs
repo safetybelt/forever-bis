@@ -73,8 +73,8 @@ function clearCheckpointMetadata() {
 }
 
 export function restoreAnswers(github=gh) {
-  clearCheckpointMetadata();
-  restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env);
+  if (!restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env,clearCheckpointMetadata))
+    clearCheckpointMetadata();
 }
 
 export function restore(github=gh) {

@@ -18,6 +18,13 @@ type SurvivalRounds struct {
 	prefixes map[string]*survivalPrefix
 }
 
+// Context identifies the complete unshifted request, including pin and base
+// seed. The .sim key also binds the shifted request and iteration count.
+type survivalRangeID struct {
+	Context      string
+	Start, Count int32
+}
+
 type survivalPrefix struct{ tmi, threat []float64 }
 
 func (p *survivalPrefix) deliver(start int, tmi, threat []float64) error {
@@ -95,7 +102,7 @@ func (r *SurvivalRounds) Measure(id string, settings *Settings, gear *EquipmentS
 		count := min(max(start, r.Initial), budget-start)
 		setSampleRange(req, baseSeed, int64(start), count)
 		// Bind the shifted request to the complete unshifted context as well.
-		result, err := cachedCallInNamespace("raid", key, req, &RaidSimResult{}, int64(count), survivalBlock, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) }, nil)
+		result, err := cachedCallInNamespace("raid", key, req, &RaidSimResult{}, int64(count), survivalBlock, func(r *RaidSimResult) int64 { return int64(r.IterationsDone) }, nil, &survivalRangeID{key, start, count})
 		if err != nil {
 			return RankMetrics{}, err
 		}
@@ -131,8 +138,12 @@ func survivalBlock(req *RaidSimRequest) *RaidSimResult {
 	if result.IterationsDone != req.SimOptions.Iterations || len(tmi) != int(result.IterationsDone) || len(threat) != len(tmi) {
 		return &RaidSimResult{Error: &proto.ErrorOutcome{Message: "missing survival iteration samples"}}
 	}
+	return compactSurvivalBlock(tmi, threat)
+}
+
+func compactSurvivalBlock(tmi, threat []float64) *RaidSimResult {
 	// Retain only the two packed double arrays in the ordinary compressed,
 	// checksummed checkpoint envelope. Each suffix is stored once.
 	player := &proto.UnitMetrics{Tmi: &proto.DistributionMetrics{AllValues: tmi}, Threat: &proto.DistributionMetrics{AllValues: threat}}
-	return &RaidSimResult{IterationsDone: result.IterationsDone, RaidMetrics: &proto.RaidMetrics{Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{player}}}}}
+	return &RaidSimResult{IterationsDone: int32(len(tmi)), RaidMetrics: &proto.RaidMetrics{Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{player}}}}}
 }
