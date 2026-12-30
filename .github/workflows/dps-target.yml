@@ -67,10 +67,10 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
       - id: state
-        env:
+        env: &checkpoint-identity
           CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
           TARGET_ID: ${{ fromJSON(steps.name.outputs.id) }}
-        run: node "$RECOVERY_SCRIPT" restore
+        run: node "$RECOVERY_SCRIPT" restoreWinner
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
@@ -93,6 +93,11 @@ jobs:
           path: .build/simulations
           key: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-restore-${{ github.run_id }}
           restore-keys: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-
+      - id: checkpoint
+        name: Restore checkpoint over the shared cache
+        if: steps.state.outputs.restored != 'true'
+        env: *checkpoint-identity
+        run: node "$RECOVERY_SCRIPT" restoreAnswers
       - uses: actions/download-artifact@v4
         if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).input
         with:
@@ -111,7 +116,7 @@ jobs:
       - id: sim
         uses: ./.github/actions/dps-target
       - id: collect
-        if: always() && steps.state.outcome == 'success'
+        if: always() && steps.state.outcome == 'success' && (steps.state.outputs.restored == 'true' || steps.checkpoint.outcome == 'success')
         env:
           CHILD_TARGETS: ${{ steps.sim.outputs.children }}
         run: node scripts/dps-target.mjs collect

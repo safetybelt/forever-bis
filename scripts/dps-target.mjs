@@ -50,13 +50,11 @@ function checkpoint() {
   return "checkpoint-"+env.LOGICAL+"-"+completionIdentity(t,env.PUBLISHED_BASELINE,priorInput(t));
 }
 
-export function restore(github=gh) {
+export function restoreWinner(github=gh) {
   for (const dir of [state,reports,saved,cache]) mkdirSync(dir,{recursive:true});
   const id = env.TARGET_ID || taskID(task());
   const family = env.CHECKPOINT_FAMILY || checkpoint();
   rmSync(join(reports,"resumed-from.json"),{force:true});
-  rmSync(join(cache,"checkpoint-producer.json"),{force:true});
-  rmSync(join(cache,"singleton-coverage.json"),{force:true});
   const dest=join(reports,"output");
   for (const run of dispatchArtifactRuns(outputName(id),github)) {
     github("run","download",run,"--name",outputName(id),"--dir",dest);
@@ -64,8 +62,23 @@ export function restore(github=gh) {
     rmSync(dest,{recursive:true,force:true});
   }
   const done=completed(task(),family);
-  if (!done) restoreCheckpoint(family,id,task(),cache,reports,github,env);
+  if (done) clearCheckpointMetadata();
   out("restored",done);
+  return done;
+}
+
+function clearCheckpointMetadata() {
+  rmSync(join(cache,"checkpoint-producer.json"),{force:true});
+  rmSync(join(cache,"singleton-coverage.json"),{force:true});
+}
+
+export function restoreAnswers(github=gh) {
+  clearCheckpointMetadata();
+  restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env);
+}
+
+export function restore(github=gh) {
+  if (!restoreWinner(github)) restoreAnswers(github);
 }
 
 export function restoreSharedCache(github=gh) {
@@ -279,6 +292,6 @@ function select() {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const commands = {dependency:()=>restoreDependency(task().dependency,JSON.parse(env.RUN_CONTEXT)),plan,restore,restoreSharedCache,run,collect,pack:()=>out("artifact",packCheckpoint(root,env.CHECKPOINT_FAMILY,env)),select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
+  const commands = {dependency:()=>restoreDependency(task().dependency,JSON.parse(env.RUN_CONTEXT)),plan,restore,restoreWinner,restoreAnswers,restoreSharedCache,run,collect,pack:()=>out("artifact",packCheckpoint(root,env.CHECKPOINT_FAMILY,env)),select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
   commands[process.argv[2]]();
 }

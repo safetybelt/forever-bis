@@ -15,9 +15,9 @@ const task = {spec:"protection_warrior",build:"offensive",kind:"tank-survival",d
 const id = "protection_warrior-offensive-tank-survival";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
-function answer(label) {
+function answer(label, value=label.length) {
   const key = hash(label);
-  const compressed = gzipSync(Buffer.from([8,label.length]));
+  const compressed = gzipSync(Buffer.from([8,value]));
   const header = {Key:key,Checksum:hash(compressed),Created:"42",LastUsed:"42",Duration:1};
   return {key,file:key+".sim",bytes:Buffer.concat([Buffer.from(JSON.stringify(header)+"\n"),compressed])};
 }
@@ -28,7 +28,7 @@ test("the checkpoint upload is immutable per attempt and both consumers select b
   assert.ok(upload.includes("name: ${{ fromJSON(steps.pack.outputs.artifact) }}"));
   assert.doesNotMatch(upload,/overwrite: true/);
   assert.match(producer,/CHECKPOINT_FAMILY: .*steps\.name\.outputs\.checkpoint/);
-  assert.match(producer,/run: node "\$RECOVERY_SCRIPT" restore\n/);
+  assert.match(producer,/run: node "\$RECOVERY_SCRIPT" restoreWinner\n/);
   assert.match(cache,/CHECKPOINT_FAMILY: .*needs\.target\.outputs\.checkpoint/);
   assert.match(cache,/run: node "\$RECOVERY_SCRIPT" restoreSharedCache\s+- run: node scripts\/dps-segment\.mjs trim/);
 });
@@ -71,8 +71,7 @@ test("both recovery entry points select usable checkpoints before committing ans
   assert.equal(newName,family+"-attempt-10");
   cpSync(upload,replacement,{recursive:true});
   const durable=join(dir,"artifacts");
-  const fixture = `
-    import {restore,restoreSharedCache} from ${JSON.stringify(target.href)};
+  const githubFixture = `
     import {appendFileSync,cpSync,readdirSync} from "node:fs";
     import {join} from "node:path";
     const durable=${JSON.stringify(durable)};
@@ -93,6 +92,9 @@ test("both recovery entry points select usable checkpoints before committing ans
       const names=readdirSync(join(durable,route.split("/").at(-2)));
       return names.map((name,i)=>JSON.stringify({id:i+1,name})).join("\\n");
     }
+  `;
+  const fixture = githubFixture+`
+    import {restore,restoreSharedCache} from ${JSON.stringify(target.href)};
     (process.env.CONSUMER==="cache" ? restoreSharedCache : restore)(github);
   `;
   for (const scenario of ["truncated","marker only","failed upload","successful replacement","wrong marker","wrong answer key","packed legacy","flat legacy","markerless legacy","markerless packed"]) {
@@ -167,4 +169,63 @@ test("both recovery entry points select usable checkpoints before committing ans
       }
     });
   }
+  for (const corrupt of [false,true]) {
+    await t.test("target startup overlays a "+(corrupt ? "corrupt" : "valid")+" shared collision",()=>{
+      env.GITHUB_RUN_ID="43";
+      env.SEGMENT_STARTED_MS=String(Date.now());
+      rmSync(durable,{recursive:true,force:true});
+      cpSync(earlier,join(durable,"42",oldName),{recursive:true});
+      rmSync(cache,{recursive:true,force:true});
+      const shared=join(dir,"shared");
+      mkdirSync(shared,{recursive:true});
+      const collision=corrupt ? Buffer.from("corrupt shared entry") : answer("prior",99).bytes;
+      assert.notDeepEqual(collision,prior.bytes);
+      writeFileSync(join(shared,prior.file),collision);
+      writeFileSync(join(shared,unrelated.file),unrelated.bytes);
+      mkdirSync(join(dir,"config/scenarios"),{recursive:true});
+      cpSync("config/scenarios/protection_warrior.json",join(dir,"config/scenarios/protection_warrior.json"));
+
+      // Replay the workflow order. Substitute only the shared-cache download
+      // and simulator process; read SIM_CACHE at the production launch boundary.
+      const targetSteps=workflow.split(/^  cache:$/m)[0].split(/^      - /m);
+      let prepared=false;
+      for (const step of targetSteps) {
+        if (step.startsWith("id: prepare")) {
+          assert.match(step,/-sim-fingerprint/);
+          prepared=true;
+        } else if (step.startsWith("uses: actions/cache/restore@")) {
+          assert.ok(prepared,"cache restore requires the prepared fingerprint");
+          assert.match(step,/key: .*steps\.prepare\.outputs\.fingerprint/);
+          cpSync(shared,cache,{recursive:true});
+        } else if (step.includes('run: node "$RECOVERY_SCRIPT" restore')) {
+          const command=step.match(/run: node "\$RECOVERY_SCRIPT" (\w+)/)[1];
+          invoke("--input-type=module","-e",githubFixture+`
+            import {${command}} from ${JSON.stringify(target.href)};
+            ${command}(github);
+          `);
+        } else if (step.includes("uses: ./.github/actions/dps-target")) {
+          invoke("--input-type=module","-e",`
+            import {run} from ${JSON.stringify(target.href)};
+            import {cpSync} from "node:fs";
+            import {join} from "node:path";
+            run((_binary,_args,{env})=>{
+              cpSync(env.SIM_CACHE,"at-startup",{recursive:true});
+              cpSync(join(env.DPS_ACCEPTANCE_DIR,"resumed-from.json"),"startup-producer.json");
+              return {status:0};
+            });
+          `);
+          break;
+        }
+      }
+      const startup=join(dir,"at-startup");
+      assert.deepEqual(readdirSync(startup).sort(),[prior.file,unrelated.file].sort());
+      assert.deepEqual(readFileSync(join(startup,prior.file)),prior.bytes,"checkpoint must win the shared collision");
+      assert.deepEqual(readFileSync(join(startup,unrelated.file)),unrelated.bytes);
+      assert.deepEqual(JSON.parse(readFileSync(join(dir,"startup-producer.json"))),marker);
+      invoke(cli,"measure");
+      assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,marker);
+      rmSync(startup,{recursive:true});
+    });
+  }
+
 });
