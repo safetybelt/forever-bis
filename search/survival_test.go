@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -50,10 +51,10 @@ func tankFixture(t *testing.T) (*config.Catalog, config.Scenario, catalog, Survi
 func SurvivalFixture(t *testing.T, floor float64, refinedTPS float64) (BuildSearch, error) {
 	t.Helper()
 	cfg, s, all, simulator := tankFixture(t)
-	return survivalFixtureBuild(t, cfg, s, s.Builds[0], all, simulator, floor, refinedTPS)
+	return survivalFixtureBuild(t, cfg, s, s.Builds[0], all, simulator, floor, refinedTPS, true)
 }
 
-func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, b config.TalentBuild, all catalog, simulator SurvivalSimulator, floor, refinedTPS float64) (BuildSearch, error) {
+func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, b config.TalentBuild, all catalog, simulator SurvivalSimulator, floor, refinedTPS float64, report bool) (BuildSearch, error) {
 	t.Helper()
 	refinedChecked := false
 	sim := tankFixtureSim{}
@@ -104,9 +105,11 @@ func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, 
 	task := Target{simulator: simulator, Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
 	dir := t.TempDir()
 	var err error
-	task.progress, err = restoreSurvivalProgress(dir, s.Spec+"/"+b.ID)
-	if err != nil {
-		t.Fatal(err)
+	if report {
+		task.progress, err = restoreSurvivalProgress(dir, s.Spec+"/"+b.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	err = executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
 	if err != nil {
@@ -115,7 +118,7 @@ func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, 
 		}
 		return BuildSearch{}, err
 	}
-	if task.progress.Winner == "" {
+	if report && task.progress.Winner == "" {
 		t.Fatal("missing first survival winner time")
 	}
 	if !refinedChecked {
@@ -144,6 +147,11 @@ func TestTankSurvivalRefinementAndFailure(t *testing.T) {
 	}
 	if result.Best.Gear[0].Enchant != 1503 || result.Best.Metrics.TMI.Mean != 18 || result.Best.Metrics.TPS.Mean != 155 || len(result.Ties) > 0 {
 		t.Fatalf("refined winner %+v", result)
+	}
+	cfg, scenario, all, simulator := tankFixture(t)
+	ordinary, err := survivalFixtureBuild(t, cfg, scenario, scenario.Builds[0], all, simulator, 150, 155, false)
+	if err != nil || !reflect.DeepEqual(result.Best, ordinary.Best) {
+		t.Fatalf("reporting changed the selected winner: ordinary=%+v, err=%v", ordinary.Best, err)
 	}
 	_, err = SurvivalFixture(t, 200, 155)
 	if !errors.Is(err, rank.ErrNoFeasibleCandidates) {

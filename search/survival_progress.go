@@ -7,9 +7,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"iter"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"time"
 )
 
@@ -27,6 +29,7 @@ type survivalPosition struct {
 	Professions []string         `json:"professions,omitempty"`
 	Ranking     string           `json:"ranking,omitempty"`
 	Cohort      string           `json:"cohort_digest,omitempty"`
+	Active      string           `json:"active_digest,omitempty"`
 	Sequence    int              `json:"sequence"`
 	Budget      int32            `json:"iteration_budget,omitempty"`
 	Completed   int              `json:"completed"`
@@ -36,11 +39,12 @@ type survivalPosition struct {
 // Only two snapshots cross a segment boundary. During replay the saved
 // frontier belongs to the exact cohort and traversal occurrence that wrote it.
 type survivalProgress struct {
-	Build     string           `json:"build"`
-	Current   survivalPosition `json:"current"`
-	Furthest  survivalPosition `json:"furthest"`
-	Winner    string           `json:"first_winner_at,omitempty"`
-	replaying bool
+	Build               string           `json:"build"`
+	Current             survivalPosition `json:"current"`
+	Furthest            survivalPosition `json:"furthest"`
+	Winner              string           `json:"first_winner_at,omitempty"`
+	AwaitingFirstWinner bool             `json:"awaiting_first_winner,omitempty"`
+	replaying           bool
 }
 
 func restoreSurvivalProgress(dir, build string) (*survivalProgress, error) {
@@ -58,8 +62,12 @@ func restoreSurvivalProgress(dir, build string) (*survivalProgress, error) {
 				return nil, fmt.Errorf("survival progress belongs to %q", prior.Build)
 			}
 			p.Furthest, p.Winner, p.replaying = prior.Furthest, prior.Winner, true
+			p.AwaitingFirstWinner = prior.AwaitingFirstWinner
 		}
-	} else if !errors.Is(err, os.ErrNotExist) {
+	} else if errors.Is(err, os.ErrNotExist) {
+		// Only a fresh build can establish that selection has never happened.
+		p.AwaitingFirstWinner = true
+	} else {
 		return nil, err
 	}
 	p.phase("pruning", 1)
@@ -86,9 +94,9 @@ func (p *survivalProgress) confirm() {
 	p.Furthest = p.Current
 }
 
-func gearDigest(gear []loadout) string {
+func gearDigest(gear iter.Seq[loadout]) string {
 	h := sha256.New()
-	for _, g := range gear {
+	for g := range gear {
 		var buf [len(g) * 12]byte
 		for i, p := range g {
 			binary.LittleEndian.PutUint32(buf[i*12:], uint32(p.ID))
@@ -103,7 +111,7 @@ func gearDigest(gear []loadout) string {
 func (p *survivalProgress) branch(slot string, beam []contender, first int, partition string) {
 	parents := make([]survivalParent, len(beam))
 	for i, row := range beam {
-		parents[i] = survivalParent{first + i, gearDigest([]loadout{row.gear})}
+		parents[i] = survivalParent{first + i, gearDigest(slices.Values([]loadout{row.gear}))}
 	}
 	p.Current = survivalPosition{Phase: "beam", Pass: p.Current.Pass, Sequence: p.Current.Sequence + 1}
 	p.Current.Slot, p.Current.Parents, p.Current.Partition = slot, parents, partition
@@ -113,7 +121,8 @@ func (p *survivalProgress) branch(slot string, beam []contender, first int, part
 func (p *survivalProgress) group(gear []loadout, pair professions, qualifying bool) {
 	p.Current.Sequence++
 	p.Current.Professions = []string{pair[0].String(), pair[1].String()}
-	p.Current.Cohort = gearDigest(gear)
+	p.Current.Cohort = gearDigest(slices.Values(gear))
+	p.Current.Active = ""
 	p.Current.Ranking = "provisional"
 	if qualifying {
 		p.Current.Ranking = "qualifying"
@@ -122,17 +131,21 @@ func (p *survivalProgress) group(gear []loadout, pair professions, qualifying bo
 	p.confirm()
 }
 
-func (p *survivalProgress) round(budget int32, completed, planned int) {
-	if completed == 0 {
-		p.Current.Sequence++
-	}
-	p.Current.Budget, p.Current.Completed, p.Current.Planned = budget, completed, planned
+func (p *survivalProgress) round(budget int32, planned int, active iter.Seq[loadout]) func(int) {
+	p.Current.Sequence++
+	p.Current.Active = gearDigest(active)
+	p.Current.Budget, p.Current.Completed, p.Current.Planned = budget, 0, planned
 	p.confirm()
+	return func(completed int) {
+		p.Current.Completed = completed
+		p.confirm()
+	}
 }
 
-func (p *survivalProgress) winner() {
-	if p.Winner == "" {
-		p.Winner = time.Now().UTC().Format(time.RFC3339Nano)
+func (p *survivalProgress) winner(now time.Time) {
+	if p.AwaitingFirstWinner {
+		p.Winner = now.UTC().Format(time.RFC3339Nano)
+		p.AwaitingFirstWinner = false
 	}
 	p.phase("first_winner_selected", p.Current.Pass)
 }

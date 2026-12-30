@@ -201,7 +201,9 @@ export function restoreCheckpoint(base, target, task, cache, reports, github, en
       }
       beforeInstall?.();
       for (const file of payload.files) renameSync(join(payload.dir,file.name),join(cache,file.name));
-      if (payload.producer) writeFileSync(handoff,JSON.stringify(payload.producer));
+      // A null producer distinguishes restored markerless survival answers
+      // from a fresh build, without attributing them to a known producer.
+      if (payload.producer || task.kind==="tank-survival") writeFileSync(handoff,JSON.stringify(payload.producer ?? null));
       return true;
     } finally {
       rmSync(staging,{recursive:true,force:true});

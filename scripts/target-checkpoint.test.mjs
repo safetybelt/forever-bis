@@ -169,6 +169,7 @@ test("both recovery entry points select usable checkpoints before committing ans
         const entries=consumer==="cache" ? [unrelated,expected] : [expected];
         assert.deepEqual(readdirSync(cache).sort(),entries.map(e=>e.file).sort());
         for (const entry of entries) assert.deepEqual(readFileSync(join(cache,entry.file)),entry.bytes);
+        assert.deepEqual(JSON.parse(readFileSync(join(reports,"resumed-from.json"))),producer ?? null);
         invoke(cli,"measure");
         assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).resumed_from,producer);
         assert.ok(!readdirSync(reports).some(name=>name.startsWith("checkpoint-")));

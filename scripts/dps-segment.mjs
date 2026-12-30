@@ -550,7 +550,7 @@ export function measure() {
     report.singleton_setup_seconds=seconds;
   }
   if (existsSync(join(reports,"singleton-coverage.json"))) report.singleton_coverage=json(join(reports,"singleton-coverage.json"));
-  if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json"));
+  if (existsSync(join(reports,"resumed-from.json"))) report.resumed_from=json(join(reports,"resumed-from.json")) ?? undefined;
   const snapshot = join(reports, "output", "snapshot.json");
   if (env.TARGET_ID && status === "complete" && existsSync(snapshot)) Object.assign(report, searchMeasurements(json(snapshot)));
   save(join(reports, "run.json"), report);

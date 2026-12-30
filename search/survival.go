@@ -8,6 +8,7 @@ import (
 	"iter"
 	"math"
 	"slices"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -70,7 +71,15 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 			constraints := rank.Constraints{}
 			if e.progress != nil {
 				e.progress.group(candidates, pair, qualifying)
-				constraints.ObserveRound = e.progress.round
+				constraints.ObserveRound = func(budget int32, active []rank.Result) func(int) {
+					return e.progress.round(budget, len(active), func(yield func(loadout) bool) {
+						for _, row := range active {
+							if !yield(candidates[row.Index]) {
+								return
+							}
+						}
+					})
+				}
 			}
 			if qualifying {
 				constraints.ScreenOnly = e.refineFinalists != nil
@@ -421,7 +430,7 @@ func (s tankSearch) finish(e *engine, build string, beam []contender, mode build
 		slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	}
 	if e.progress != nil {
-		e.progress.winner()
+		e.progress.winner(time.Now())
 		e.progress = nil
 	}
 	bestMetrics := e.measured[winner].metrics
