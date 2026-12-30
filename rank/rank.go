@@ -28,6 +28,10 @@ type Ranker interface {
 }
 
 type Constraints struct {
+	// ObserveRound sees the ordered active rows once, before measurement. The
+	// rows are read-only and valid only during the call. The returned function
+	// receives the completed count after each successful measurement.
+	ObserveRound func(budget int32, active []Result) func(completed int)
 	// Eligible checks hard requirements such as crit immunity before any sims.
 	Eligible func(*adapter.EquipmentSpec) (bool, error)
 	MinTPS   *float64

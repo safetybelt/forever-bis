@@ -28,6 +28,7 @@ type ThreatFloor struct {
 
 // Target describes a build, race, set bonus, or screen job.
 type Target struct {
+	progress             *survivalProgress
 	disableWeaponCapture bool
 	simulator            SurvivalSimulator
 	// SurvivalRun is the composition output containing specs/<spec>/tank-threat-input.json.

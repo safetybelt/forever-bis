@@ -98,6 +98,13 @@ func withSegment(c *config.Catalog, tree adapter.Presets, scenario config.Scenar
 	}
 	session.OnStage(session.Stage)
 	defer func() { session.OnStage(""); err = errors.Join(err, journalErr) }()
+	if task.Kind == TankSurvivalTarget {
+		task.progress, err = restoreSurvivalProgress(dir, task.Spec+"/"+task.Build)
+		if err != nil {
+			return err
+		}
+		defer func() { record(map[string]any{"survival_progress": task.progress, "target": task}) }()
+	}
 	closeSession, err := session.Install()
 	if err != nil {
 		return err

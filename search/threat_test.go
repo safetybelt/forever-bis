@@ -27,7 +27,7 @@ func ThreatFixture(t *testing.T, variant string) (BuildSearch, error) {
 	artifacts := t.TempDir()
 	floor := ThreatFloor{TPSMin: 150, TPSRule: "melee_110"}
 	for _, b := range s.Builds {
-		result, err := survivalFixtureBuild(t, cfg, s, b, all, simulator, 150, 149)
+		result, err := survivalFixtureBuild(t, cfg, s, b, all, simulator, 150, 149, true)
 		if err != nil {
 			t.Fatal(err)
 		}

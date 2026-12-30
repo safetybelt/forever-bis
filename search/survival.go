@@ -8,6 +8,7 @@ import (
 	"iter"
 	"math"
 	"slices"
+	"time"
 
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/config"
@@ -68,6 +69,18 @@ func (s tankSearch) screen(e *engine, groups map[professions][]loadout, order []
 				continue
 			}
 			constraints := rank.Constraints{}
+			if e.progress != nil {
+				e.progress.group(candidates, pair, qualifying)
+				constraints.ObserveRound = func(budget int32, active []rank.Result) func(int) {
+					return e.progress.round(budget, len(active), func(yield func(loadout) bool) {
+						for _, row := range active {
+							if !yield(candidates[row.Index]) {
+								return
+							}
+						}
+					})
+				}
+			}
 			if qualifying {
 				constraints.ScreenOnly = e.refineFinalists != nil
 				constraints.MinTPS, constraints.MaxTMI = s.evidence.TPSMin, s.evidence.TMIMax
@@ -155,7 +168,7 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 		}
 		search.evidence.TPSMin, search.evidence.TPSRule = &floor.TPSMin, string(floor.TPSRule)
 	}
-	e := engine{id: s.Spec + "/" + b.ID, base: b.Settings, all: all, directory: s.UpstreamDirectory, cfg: c.Ranking, sims: sims, tank: &search, measured: map[loadout]measurement{}}
+	e := engine{progress: task.progress, id: s.Spec + "/" + b.ID, base: b.Settings, all: all, directory: s.UpstreamDirectory, cfg: c.Ranking, sims: sims, tank: &search, measured: map[loadout]measurement{}}
 	if task.Kind == TankThreatTarget {
 		e.policy = s.Policy
 	}
@@ -178,6 +191,9 @@ func tankTarget(c *config.Catalog, s config.Scenario, b config.TalentBuild, task
 		beam, err := e.searchBeam(seed, nil)
 		if err != nil {
 			return nil, err
+		}
+		if e.progress != nil {
+			e.progress.phase("refining_finalists", 1)
 		}
 		beam = append(beam, contender{gear: seed})
 		result, best, err = search.finish(&e, b.ID, beam, fullGearSearch)
@@ -412,6 +428,10 @@ func (s tankSearch) finish(e *engine, build string, beam []contender, mode build
 		}
 		winner = refined
 		slices.SortStableFunc(finalists, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
+	}
+	if e.progress != nil {
+		e.progress.winner(time.Now())
+		e.progress = nil
 	}
 	bestMetrics := e.measured[winner].metrics
 	best := s.score(bestMetrics.TPS, *bestMetrics.TMI)
