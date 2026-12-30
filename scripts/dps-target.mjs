@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { frozenAudit, buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
 import { packCheckpoint, restoreCheckpoint } from "./target-checkpoint.mjs";
+import { openingDonor, restoreDonor } from "./baseline-donor.mjs";
 import { handoffDir, restoreDependency } from "./tank-publish.mjs";
 
 const env = process.env;
@@ -18,7 +19,7 @@ const saved = join(root, "saved");
 const comparison = resolve(".build/comparison");
 const publishedResults = resolve(".build/main/results");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
-const gh = (...args) => execFileSync("gh", args, {encoding:"utf8"}).trim();
+const gh = (...args) => execFileSync("gh", args, {encoding:"utf8",maxBuffer:64*1024*1024,stdio:["ignore","pipe","pipe"]}).trim();
 const out = (key,value) => appendFileSync(env.GITHUB_OUTPUT,key+"="+JSON.stringify(value)+"\n");
 const outputName = id => "winner-"+env.LOGICAL+"-"+id;
 const digest = s => createHash("sha256").update(s).digest("hex").slice(0,16);
@@ -73,7 +74,17 @@ function clearCheckpointMetadata() {
 }
 
 export function restoreAnswers(github=gh) {
-  if (!restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env,clearCheckpointMetadata))
+  if (openingDonor(env,task())) restoreDonor({checkout:resolve(".build/main"),cache,reports,gh:github});
+  const overlay=files=>{
+    clearCheckpointMetadata();
+    const index=join(reports,"donor-executions.json");
+    if (existsSync(index)) {
+      const executions=json(index);
+      for (const file of files) if (file.name.endsWith(".sim")) delete executions[file.name.slice(0,-4)];
+      writeFileSync(index,JSON.stringify(executions));
+    }
+  };
+  if (!restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env,overlay))
     clearCheckpointMetadata();
 }
 

@@ -379,6 +379,9 @@ export function assemble(phaseOutput, bis=bisCommand, github=gh) {
     }
     report.alternatives_budget=publishBudget(report,calibration,saved,Date.now,jobs);
     report.alternatives_budget.policy="outstanding_alternatives_407";
+    report.alternatives_budget.checkpoint_donors=Object.fromEntries(report.segments.filter(s=>s.checkpoint_donor)
+      .sort((a,b)=>a.segment_finished_ms-b.segment_finished_ms).map(s=>[s.target_id,s.checkpoint_donor]));
+    report.alternatives_budget.baseline_donors=report.segments.filter(s=>s.baseline_donor).map(s=>s.baseline_donor);
     report.alternatives_budget.findings=findingCounts(audits,report.stages);
     save(join(output,file),report.alternatives_budget);
   }
