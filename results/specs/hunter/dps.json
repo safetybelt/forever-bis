@@ -34196,7 +34196,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
         "profile": "raid-v4",
         "scenario": "hunter/marksman",
         "objective": "dps",
@@ -228246,7 +228246,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
         "profile": "raid-v4",
         "scenario": "hunter/beast-mastery",
         "objective": "dps",
@@ -229881,11 +229881,9 @@
             "aa18643e00b9a75a0c84a9b605f3730e3ab112acf8920bf98de350fa3bfa38f8",
             "b63ab54e336faa0a8319c3f544e183ab91bc2842c1a746a29efa869ffacf77ef",
             "ca71ffa86c3cb9c185cfc27612c7c3e3310268dd913ee3672493459b5f14e5d4",
-            "d7155a243e9051e11fc85406f8a89f44bc0ac7dfd73031bc6db6fb543c5969e1",
             "e7553a84d64cc482e1d359e55fb7a2f65c897d1727e3a7958300551577f7e225",
             "ee042e1147440ac31952e0a146f67520d55d05dd8f6b17bd0bad69d524163da2",
-            "ff3f7046babea06f67a534058b9ccadc0817642cb2d353b05f5187aa03d13c70",
-            "ffc7e623124eb44f15e09dcc2338df923d6fbf04df604e635a06e093714884d9"
+            "ff3f7046babea06f67a534058b9ccadc0817642cb2d353b05f5187aa03d13c70"
           ],
           "277244/0": [
             "006060fe2233475975a475565acba52cafad54f9aeee1dfcc7ab0cb8fa46a331",
@@ -231716,8 +231714,7 @@
             "e46406cb73fb9f700a63a554885b3157e7ee4f909325626f40ac6ca4a49b61df",
             "e6634616fa91a933469334ecbe4bb6d1fc2f622b892a6fc3cc88bc4dcc9b69a7",
             "f003b64ecbe3247391a42870627ab7db41236d6909308ed48ac1d2b3c8f643e5",
-            "f39aaa8253bb5004bd69bfadfe3bb0e18c0e152d0dcb2d9e6064fc4d7b3ef147",
-            "ffc7e623124eb44f15e09dcc2338df923d6fbf04df604e635a06e093714884d9"
+            "f39aaa8253bb5004bd69bfadfe3bb0e18c0e152d0dcb2d9e6064fc4d7b3ef147"
           ],
           "12798/0": [
             "0f0a8fc375130c16619ad8cab9c504535729711d48e7c5b07cc41abdc34dcc8d",
@@ -232779,7 +232776,6 @@
             "c3666cfc2eb1aeec322eb60309dd27dfdcaaeb9a88035729805319dcc806d4d2",
             "cc8d393d589441a171a4ada11d692d985a93f8131e4e2ee323e7b1dc579ee0ee",
             "d090dcc94f94c52878d7dc8273520dbe2c41bb52d00d13bc10029fb1f525ae98",
-            "d7155a243e9051e11fc85406f8a89f44bc0ac7dfd73031bc6db6fb543c5969e1",
             "fc7708f1f62afb3a20152869f959db3ebc785f16f77bda5fa256396d447d4f38"
           ],
           "275007/0": [
@@ -234455,7 +234451,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 2530,
+          "pair": 2528,
           "two_hand": 332
         },
         "records": {
@@ -358158,63 +358154,6 @@
               "paired_samples": 1000
             }
           },
-          "d7155a243e9051e11fc85406f8a89f44bc0ac7dfd73031bc6db6fb543c5969e1": {
-            "main_hand": {
-              "id": 276786,
-              "suffix": 0,
-              "enchant": 2564,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 274753,
-              "suffix": 0,
-              "enchant": 2564,
-              "sources": [
-                {
-                  "category": "reputation",
-                  "faction_id": 369,
-                  "faction": "Gadgetzan",
-                  "standing": "Honored"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 440,
-                  "zone": "Tanaris",
-                  "npc_id": 265576,
-                  "npc": "Rettrick"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "b51243fcd277342edf529702967afccd885c779534fd095a7b04f0d5fd1b2268",
-            "metrics": {
-              "dps": {
-                "Mean": 1025.6981707315479,
-                "Error95": 1.731021173829828,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 697.6908298209772,
-                "Error95": 1.438273700578562,
-                "Samples": 1000
-              },
-              "mana_left": 3462.62,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1025.6981707315479,
-              "reference_mean": 1039.600322124858,
-              "delta": -1.3372592425611507,
-              "error95": 0.0324131050493399,
-              "paired_samples": 1000
-            }
-          },
           "d72f6d489fc3cd0c520e94b705419fdba404a96b215808f06980fde308f42844": {
             "main_hand": {
               "id": 250616,
@@ -383130,56 +383069,6 @@
               "reference_mean": 1039.600322124858,
               "delta": -2.7487097706774266,
               "error95": 0.05558044631411091,
-              "paired_samples": 1000
-            }
-          },
-          "ffc7e623124eb44f15e09dcc2338df923d6fbf04df604e635a06e093714884d9": {
-            "main_hand": {
-              "id": 276786,
-              "suffix": 0,
-              "enchant": 2564,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 12783,
-              "suffix": 0,
-              "enchant": 2564,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Blacksmithing",
-                  "binding": "BoE",
-                  "spell_id": 16995
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "b51243fcd277342edf529702967afccd885c779534fd095a7b04f0d5fd1b2268",
-            "metrics": {
-              "dps": {
-                "Mean": 1031.5445724600468,
-                "Error95": 1.7430647772449936,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 701.3681407192938,
-                "Error95": 1.4420751896516588,
-                "Samples": 1000
-              },
-              "mana_left": 3477.62,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1031.544572460046,
-              "reference_mean": 1039.600322124858,
-              "delta": -0.7748891081859721,
-              "error95": 0.053314986661444755,
               "paired_samples": 1000
             }
           },
@@ -417246,7 +417135,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+    "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
     "profile": "raid-v4",
     "scenario": "hunter/survival-weave",
     "objective": "dps",

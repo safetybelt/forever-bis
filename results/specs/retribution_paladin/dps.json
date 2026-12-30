@@ -30665,7 +30665,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
         "profile": "raid-v4",
         "scenario": "retribution_paladin/holy-shock",
         "objective": "dps",
@@ -93681,7 +93681,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+    "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
     "profile": "raid-v4",
     "scenario": "retribution_paladin/unsealed-wrath",
     "objective": "dps",
