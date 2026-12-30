@@ -21,6 +21,11 @@ import (
 // Each acceptance process serves one target. Calls within that target are sequential.
 // Ordinary library callers never install a session.
 type SimulationSession struct {
+	// RunRaid optionally supplies the uncached raid result. Cache lookup, storage,
+	// provenance and observation still run through the ordinary session.
+	RunRaid                 func(*RaidSimRequest) *RaidSimResult
+	reservedRaidExecution   string
+	cachedRaidExecution     func(CallEvent) error
 	beforeRaidDispatch      func() error
 	beforeRaidMiss          func() error
 	requireCurrentSamples   bool
@@ -92,6 +97,19 @@ func HasSimulationCache() bool {
 		return true
 	}
 	return false
+}
+
+// TrackRaidExecution binds a cache miss to the ID persisted by its caller.
+// On a hit, return the work that originally produced the exact cached result,
+// independently of the current invocation's zero-cost read event.
+func TrackRaidExecution(id string, cached func(CallEvent) error) func() {
+	s := currentSession.Load()
+	if s == nil {
+		return func() {}
+	}
+	priorID, priorCached := s.reservedRaidExecution, s.cachedRaidExecution
+	s.reservedRaidExecution, s.cachedRaidExecution = id, cached
+	return func() { s.reservedRaidExecution, s.cachedRaidExecution = priorID, priorCached }
 }
 
 // BeforeRaidMiss runs admission after an exact cache lookup and before dispatch.
@@ -296,6 +314,13 @@ func cachedCallInNamespace[Q, R pb.Message](kind, namespace string, req Q, blank
 				}
 			}
 			s.lastDuration = h.Duration
+			if s.cachedRaidExecution != nil && kind == "raid" {
+				producer := CallEvent{Kind: kind, Stage: s.Stage, Key: key, Created: h.Created, ExecutionID: h.ExecutionID,
+					Iterations: iterations(blank), Seconds: h.Duration.Seconds()}
+				if err := s.cachedRaidExecution(producer); err != nil {
+					return blank, err
+				}
+			}
 			observe(true, h.Created, h.ExecutionID, 0)
 			return blank, nil
 		}
@@ -337,6 +362,9 @@ func cachedCallInNamespace[Q, R pb.Message](kind, namespace string, req Q, blank
 	started := time.Now()
 	log.Printf("starting %s call %s (estimated %s)", kind, key, estimate)
 	executionID := fmt.Sprintf("%s/%s/%s/%d", s.RunID, os.Getenv("GITHUB_RUN_ATTEMPT"), os.Getenv("RUNNER_NAME"), started.UnixNano())
+	if kind == "raid" && s.reservedRaidExecution != "" {
+		executionID = s.reservedRaidExecution
+	}
 	result := call(req)
 	defer func() { observe(false, s.RunID, executionID, iterations(result)) }()
 	s.lastDuration = max(time.Nanosecond, time.Since(started))

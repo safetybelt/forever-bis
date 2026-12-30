@@ -158,13 +158,18 @@ func (e *engine) currentAuditSample(key string) (auditSample, bool) {
 }
 
 func (e *engine) auditRequest(g loadout) (string, error) {
+	key, _, err := e.exactAuditRequest(g, e.cfg.TargetErrorPct)
+	return key, err
+}
+
+func (e *engine) exactAuditRequest(g loadout, target float64) (string, []byte, error) {
 	pair, ok := e.pair(g)
 	if !ok {
-		return "", fmt.Errorf("invalid audit professions")
+		return "", nil, fmt.Errorf("invalid audit professions")
 	}
-	req := adapter.FinalRequest(e.id, withGear(e.base, g, pair), adapter.RankDPS, e.cfg.MaxIterations, e.cfg.TargetErrorPct, true)
+	req := adapter.FinalRequest(e.id, withGear(e.base, g, pair), adapter.RankDPS, e.cfg.MaxIterations, target, true)
 	data, err := (pb.MarshalOptions{Deterministic: true}).Marshal(req)
-	return fmt.Sprintf("%s/%s/%x", e.upstreamPin, e.profile, sha256.Sum256(data)), err
+	return fmt.Sprintf("%s/%s/%x", e.upstreamPin, e.profile, sha256.Sum256(data)), data, err
 }
 
 // Only transport exact executions relevant to the final reference and affected
@@ -199,7 +204,7 @@ func (r *buildRun) samplesForAudit() (map[string]auditSample, error) {
 		for _, g := range needed {
 			m := r.sampled[g]
 			sample := m.auditSample()
-			if !sample.valid(r.cfg) {
+			if !sample.valid(r.cfg) && !sample.followUpEligible(r.cfg) {
 				continue
 			}
 			key, err := r.auditRequest(g)
@@ -272,7 +277,24 @@ func (e *engine) disposition(f auditEntry, current BuildSearch, winner loadout, 
 	_, auditHit := e.cachedAuditMetrics(g)
 	_, f.Admitted = e.currentAuditSample(key)
 	f.Shared = f.Admitted || auditHit
-	candidate, err := e.slotMetrics(g, slot)
+	var candidate Metrics
+	if weapon && e.precisionDir != "" {
+		affected := slices.Sorted(maps.Keys(groups))
+		candidate, f.Precision, err = e.challengerMetrics(g, slot, key, affected)
+		if f.Precision != nil {
+			f.Shared = true
+			if err != nil {
+				for group := range groups {
+					d := f.Groups[group]
+					d.Reason = err.Error()
+					f.Groups[group] = d
+				}
+			}
+			e.journalPrecision(f.Precision, affected)
+		}
+	} else {
+		candidate, err = e.slotMetrics(g, slot)
+	}
 	if err != nil {
 		return pendingFinding(f, err.Error(), run, e.upstreamPin), nil
 	}

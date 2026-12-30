@@ -6,6 +6,9 @@ const {pathToFileURL} = require("node:url");
 
 async function main() {
   const {run} = await import(pathToFileURL(resolve("scripts/dps-target.mjs")).href);
+  if (JSON.parse(process.env.TASK).kind === "audit" && process.env.PUBLISH === "true") {
+    process.env.PRECISION_RECEIPTS = resolve(__dirname, "receipts.mjs");
+  }
   run(undefined, checkpoint => {
     execFileSync("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], {cwd:__dirname, stdio:"inherit"});
     const client = resolve(__dirname, "receipts.mjs");

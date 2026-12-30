@@ -49,7 +49,11 @@ func absentWeaponBuilds(t *testing.T) []heldWeaponBuild {
 
 func auditSavedPlaces(t *testing.T, h heldWeaponBuild, sim fixedFixtureSim) []auditEntry {
 	t.Helper()
-	dir := t.TempDir()
+	return auditSavedPlacesAt(t, h, sim, t.TempDir())
+}
+
+func auditSavedPlacesAt(t *testing.T, h heldWeaponBuild, sim simulations, dir string) []auditEntry {
+	t.Helper()
 	snap := h.Snapshot
 	input := filepath.Join(dir, "input")
 	build := filepath.Join(input, h.Spec+"-"+snap.Build+"-build")

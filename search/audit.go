@@ -22,7 +22,8 @@ type auditCutoff struct {
 	Floor     bool    `json:"floor,omitempty"`
 }
 type auditEntry struct {
-	Admitted         bool `json:"admitted,omitempty"`
+	Precision        *precisionAttempt `json:"precision_follow_up,omitempty"`
+	Admitted         bool              `json:"admitted,omitempty"`
 	legacyGroups     bool
 	focal            adapter.ItemSlot
 	missed           []loadout
@@ -580,6 +581,7 @@ func searchAuditBranch(s config.Scenario, all *catalog, cfg config.Ranking, dir 
 			report.Entries = append(report.Entries, e.exactMisses(row, winner, runs.Current)...)
 		}
 		if len(findings) > 0 {
+			e.precisionDir = filepath.Join(dir, "challenger-precision")
 			settled, err := e.settleFindings(findings, current, winner, runs.Current)
 			if err != nil {
 				return err

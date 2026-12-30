@@ -22,6 +22,7 @@ type engine struct {
 	profile         string
 	auditRun        string
 	currentEvidence bool
+	precisionDir    string
 	auditSamples    map[string]auditSample
 	auditCache      map[loadout]Metrics
 	sampled         map[loadout]Metrics

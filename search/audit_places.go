@@ -39,13 +39,20 @@ type placeProof struct {
 
 func (e *engine) placeSample(g loadout, m Metrics) (placeSample, error) {
 	request, err := e.auditRequest(g)
+	if m.auditRequestID != "" {
+		request = m.auditRequestID
+	}
+	return sampleReference(request, g, m), err
+}
+
+func sampleReference(request string, g loadout, m Metrics) placeSample {
 	// Hash the ordered float64 prefix in little-endian form so the record
 	// independently identifies the actual observations used for the verdict.
 	block := make([]byte, 0, len(m.iterations)*8)
 	for _, v := range m.iterations {
 		block = binary.LittleEndian.AppendUint64(block, math.Float64bits(v))
 	}
-	return placeSample{Request: request, Origin: m.sampleOrigin, Samples: len(m.iterations), Block: fmt.Sprintf("%x", sha256.Sum256(block)), Gear: g.equipment()}, err
+	return placeSample{Request: request, Origin: m.sampleOrigin, Samples: len(m.iterations), Block: fmt.Sprintf("%x", sha256.Sum256(block)), Gear: g.equipment()}
 }
 
 func (e *engine) slotMetrics(g loadout, slot adapter.ItemSlot) (Metrics, error) {
@@ -54,7 +61,7 @@ func (e *engine) slotMetrics(g loadout, slot adapter.ItemSlot) (Metrics, error) 
 		return m, err
 	}
 	if e.cfg.TargetErrorPct > 0 && !(m.DPS.Error95 <= m.DPS.Mean*e.cfg.TargetErrorPct/100) {
-		return Metrics{}, fmt.Errorf("weapon sample block exceeds %.4g%% precision target (%d samples)", e.cfg.TargetErrorPct, m.DPS.Samples)
+		return m, fmt.Errorf("weapon sample block exceeds %.4g%% precision target (%d samples)", e.cfg.TargetErrorPct, m.DPS.Samples)
 	}
 	return m, nil
 }

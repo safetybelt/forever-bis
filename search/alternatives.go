@@ -847,7 +847,7 @@ func (e *engine) objectiveMetrics(g loadout) (Metrics, error) {
 		return Metrics{}, fmt.Errorf("no current-run samples for %s", e.id)
 	}
 	if e.currentEvidence && !result.auditSample().valid(e.cfg) {
-		return Metrics{}, fmt.Errorf("incomplete current-run sample block for %s", e.id)
+		return result, fmt.Errorf("incomplete current-run sample block for %s", e.id)
 	}
 	if e.auditCache != nil && m.Origin.Matches(e.auditRun, e.upstreamPin) {
 		e.auditCache[g] = result
