@@ -714,3 +714,28 @@ test("precision receipts survive runner loss before and after the terminal outco
     await assert.rejects(precisionReceipt(mode,env,file,github,put),/already exists/);
   }
 });
+test("unused precision allowance on a continuation requires a complete history of skipped audits",async t=>{
+  const {precisionReceipt}=await import("../.github/actions/dps-target/receipts.mjs");
+  const dir=mkdtempSync(join(tmpdir(),"precision-history-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const env={LOGICAL:"101",GITHUB_RUN_ID:"105",GITHUB_RUN_ATTEMPT:"1",GITHUB_REF_NAME:"main",
+    GITHUB_RETENTION_DAYS:"90",TASK:JSON.stringify({spec:"dps_warrior",kind:"audit"})};
+  const runs=[101,103,105].map((id,i)=>({id,run_number:i+10,run_attempt:1,event:"workflow_dispatch",head_branch:"main",created_at:new Date().toISOString()}));
+  const skipped={name:"fast-specs (dps_warrior) / search-audit / target",conclusion:"skipped"};
+  let jobs=[skipped], history=runs;
+  const github=(...args)=>{
+    if(args.some(arg=>arg.startsWith("name="))) return JSON.stringify([{artifacts:[]}]);
+    if(args.some(arg=>arg.endsWith("/jobs"))) return JSON.stringify([{jobs}]);
+    if(args.includes("--paginate")) return JSON.stringify([{workflow_runs:history}]);
+    return JSON.stringify(runs.find(r=>args.at(-1).endsWith("/"+r.id)));
+  };
+  const restore=()=>precisionReceipt("restore",env,join(dir,"missing.json"),github);
+  await restore();
+  for(const prior of [[],[{...skipped,conclusion:"failure"}],[{...skipped,conclusion:"success"}]]) {
+    jobs=prior;
+    await assert.rejects(restore(),/history unknown/);
+  }
+  jobs=[skipped];
+  history=[runs[0],runs[2]];
+  await assert.rejects(restore(),/history unknown/);
+});

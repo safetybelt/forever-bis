@@ -1,6 +1,7 @@
 package search
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -23,22 +24,24 @@ type precisionBlock struct {
 	Auditor   float64 `json:"audit_error_pct"`
 }
 type precisionAttempt struct {
-	Restored   bool              `json:"restored,omitempty"`
-	Run        string            `json:"logical_run"`
-	Original   precisionBlock    `json:"original"`
-	Target     float64           `json:"ordinary_target_pct"`
-	Tighter    float64           `json:"follow_up_target_pct"`
-	Request    string            `json:"follow_up_request"`
-	Returned   *precisionBlock   `json:"returned,omitempty"`
-	Work       adapter.CallEvent `json:"work"`
-	Additional int               `json:"additional_observations"`
-	Status     string            `json:"status"`
-	Reason     string            `json:"reason,omitempty"`
+	Restored   bool               `json:"restored,omitempty"`
+	Run        string             `json:"logical_run"`
+	Original   precisionBlock     `json:"original"`
+	Target     float64            `json:"ordinary_target_pct"`
+	Tighter    float64            `json:"follow_up_target_pct"`
+	Request    string             `json:"follow_up_request"`
+	Returned   *precisionBlock    `json:"returned,omitempty"`
+	Work       *adapter.CallEvent `json:"work"`
+	Additional int                `json:"additional_observations"`
+	Status     string             `json:"status"`
+	Reason     string             `json:"reason,omitempty"`
 }
 type precisionCheckpoint struct {
 	precisionAttempt
-	ExactRequest []byte    `json:"exact_request"`
-	Values       []float64 `json:"accepted_values,omitempty"`
+	CachedExecution   string    `json:"cached_execution,omitempty"`
+	ReservedExecution string    `json:"reserved_execution,omitempty"`
+	ExactRequest      []byte    `json:"exact_request"`
+	Values            []float64 `json:"accepted_values,omitempty"`
 }
 
 func finiteNumber(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
@@ -158,6 +161,11 @@ func (e *engine) extendChallenger(key string, g loadout, original Metrics, group
 			saved.Request != request || !slices.Equal(saved.ExactRequest, raw) {
 			return Metrics{}, &state.precisionAttempt, errors.New("conflicting precision checkpoint")
 		}
+		// Older pending checkpoints did not bind the producer to an attempt.
+		// A terminal cache recovery written by those versions also lacks attribution.
+		if saved.Status == "pending" || (saved.Restored && saved.ReservedExecution == "" && saved.Work != nil && saved.Work.Hit) {
+			saved.Work = nil
+		}
 		saved.Restored = true
 		if _, live := e.sims.(liveSimulations); saved.Status != "pending" || !live || !adapter.HasSimulationCache() {
 			return saved.result(e, g, original)
@@ -169,6 +177,7 @@ func (e *engine) extendChallenger(key string, g loadout, original Metrics, group
 	case !errors.Is(err, os.ErrNotExist):
 		return Metrics{}, &state.precisionAttempt, err
 	default:
+		state.ReservedExecution = "precision/" + rand.Text()
 		if err := state.write(path, true); err != nil {
 			return Metrics{}, &state.precisionAttempt, err
 		}
@@ -177,14 +186,25 @@ func (e *engine) extendChallenger(key string, g loadout, original Metrics, group
 			return Metrics{}, &state.precisionAttempt, err
 		}
 	}
+	var producer adapter.CallEvent
+	defer adapter.TrackRaidExecution(state.ReservedExecution, func(event adapter.CallEvent) error {
+		producer = event
+		if state.Restored || event.ExecutionID == "" {
+			return nil
+		}
+		// Remember which pre-existing execution this runner actually read. Merely
+		// finding a different producer on another runner cannot establish zero cost.
+		state.CachedExecution = event.ExecutionID
+		if err := state.write(path, false); err != nil {
+			return err
+		}
+		return precisionReceipt("cache-hit", path)
+	})()
 	measured, measureErr := e.sims.loadout(e.id, settings, cfg)
 	if state.Restored && measureErr != nil {
 		return state.result(e, g, original)
 	}
-	state.Work = measured.Work
-	if state.Work.Hit {
-		state.Work.Seconds = 0
-	}
+	state.Work = state.attributedWork(measured.Work, producer)
 	state.Status = "outstanding"
 	if measureErr != nil {
 		state.Reason = measureErr.Error()
@@ -198,6 +218,34 @@ func (e *engine) extendChallenger(key string, g loadout, original Metrics, group
 		return Metrics{}, &state.precisionAttempt, err
 	}
 	return state.result(e, g, original)
+}
+
+// The invocation journal always charges a cache read zero. The audit records
+// the entire logical attempt, including the execution preceding a runner loss.
+func (s *precisionCheckpoint) attributedWork(read, producer adapter.CallEvent) *adapter.CallEvent {
+	if !read.Hit {
+		if read.ExecutionID == "" {
+			return nil
+		}
+		return &read
+	}
+	read.Seconds = 0
+	if !s.Restored {
+		return &read
+	}
+	if s.ReservedExecution == "" || producer.ExecutionID == "" || producer.Key != read.Key || producer.ExecutionID != read.ExecutionID {
+		return nil
+	}
+	if producer.ExecutionID == s.CachedExecution {
+		return &read
+	}
+	if producer.ExecutionID != s.ReservedExecution {
+		return nil
+	}
+	if producer.Iterations <= 0 || producer.Seconds <= 0 {
+		return nil
+	}
+	return &producer
 }
 
 func (s *precisionCheckpoint) assess(e *engine, g loadout, original Metrics, m adapter.DPSMeasurement) {

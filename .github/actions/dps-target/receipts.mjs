@@ -164,6 +164,39 @@ function readCheckpoint(path) {
   try {return JSON.parse(readFileSync(path,"utf8"));} catch(e) {if(e.code!=="ENOENT")throw e;}
 }
 
+// Artifact deletion cannot erase a workflow job's execution history. A later
+// segment may be the first to reach this spec's audit. Require positive evidence
+// that its audit was skipped in every earlier eligible workflow attempt.
+function unusedPrecisionAllowance(env,first,github) {
+  const run=env.GITHUB_RUN_ID;
+  if(run===env.LOGICAL && env.GITHUB_RUN_ATTEMPT==="1") return true;
+  const api="repos/{owner}/{repo}/actions";
+  const attemptNumber=Number(env.GITHUB_RUN_ATTEMPT);
+  if(!Number.isSafeInteger(attemptNumber) || attemptNumber<1) return false;
+  const current=JSON.parse(github("api",api+"/runs/"+run));
+  const pages=(path,...filters)=>JSON.parse(github("api","--paginate","--slurp","--method","GET",
+    path,"-f","per_page=100",...filters));
+  const runs=pages(api+"/workflows/dps-acceptance.yml/runs","-f","created="+first.created_at+".."+current.created_at)
+    .flatMap(p=>p.workflow_runs).filter(r=>r.run_number>=first.run_number && r.run_number<=current.run_number)
+    .sort((a,b)=>a.run_number-b.run_number);
+  if(String(runs[0]?.id)!==env.LOGICAL || String(runs.at(-1)?.id)!==run ||
+      runs.length!==current.run_number-first.run_number+1) return false;
+  const spec=JSON.parse(env.TASK).spec;
+  const audit="fast-specs ("+spec+") / search-audit";
+  for(const [index,r] of runs.entries()) {
+    if(r.run_number!==first.run_number+index || !r.event || !r.head_branch) return false;
+    if(r.event!=="workflow_dispatch" || r.head_branch!==env.GITHUB_REF_NAME) continue;
+    if(!Number.isSafeInteger(r.run_attempt) || r.run_attempt<1) return false;
+    const prior=String(r.id)===run ? attemptNumber-1 : r.run_attempt;
+    for(let attempt=1;attempt<=prior;attempt++) {
+      const jobs=pages(api+"/runs/"+r.id+"/attempts/"+attempt+"/jobs").flatMap(p=>p.jobs);
+      const matches=jobs.filter(job=>job.name===audit || job.name===audit+" / target");
+      if(matches.length!==1 || matches[0].conclusion!=="skipped") return false;
+    }
+  }
+  return true;
+}
+
 // An audit can lose its runner after simulator dispatch but before the target
 // checkpoint upload. Reserve the original request durably before allowing work.
 export async function precisionReceipt(mode,env,path,github=gh,put=upload) {
@@ -172,20 +205,24 @@ export async function precisionReceipt(mode,env,path,github=gh,put=upload) {
     const original=JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+env.LOGICAL));
     const age=Date.now()-Date.parse(original.created_at);
     if (!(age>=0 && age<Number(env.GITHUB_RETENTION_DAYS)*86400000)) throw Error("Precision receipts outside guaranteed retention");
-    for(const suffix of ["finish","reserve"]) {
+    for(const suffix of ["finish","cache-hit","reserve"]) {
       const artifact=findArtifact(env,base+"-"+suffix,github);
       if(!artifact) continue;
       const tmp=mkdtempSync(join(dirname(path),".restore-"));
       try {
         download(artifact,tmp,github);
         // A terminal local write may have survived a lost upload acknowledgment.
-        if(suffix==="finish" || !readCheckpoint(path)) copyFileSync(join(tmp,basename(path)),path);
+        const local=readCheckpoint(path);
+        if(suffix==="finish" || !local || (suffix==="cache-hit" && local.status==="pending"))
+          copyFileSync(join(tmp,basename(path)),path);
       } finally {rmSync(tmp,{recursive:true,force:true});}
       return;
     }
+    if (!readCheckpoint(path) && !unusedPrecisionAllowance(env,original,github))
+      throw Error("Precision attempt history unknown; follow-up allowance unverified");
     return;
   }
-  if(mode!=="reserve" && mode!=="finish") throw Error("Unknown precision receipt operation");
+  if(mode!=="reserve" && mode!=="finish" && mode!=="cache-hit") throw Error("Unknown precision receipt operation");
   const name=base+"-"+mode;
   if(findArtifact(env,name,github)) throw Error("Precision receipt already exists");
   if(put===upload) {

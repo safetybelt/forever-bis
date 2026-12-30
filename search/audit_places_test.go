@@ -52,7 +52,7 @@ func auditSavedPlaces(t *testing.T, h heldWeaponBuild, sim fixedFixtureSim) []au
 	return auditSavedPlacesAt(t, h, sim, t.TempDir())
 }
 
-func auditSavedPlacesAt(t *testing.T, h heldWeaponBuild, sim fixedFixtureSim, dir string) []auditEntry {
+func auditSavedPlacesAt(t *testing.T, h heldWeaponBuild, sim simulations, dir string) []auditEntry {
 	t.Helper()
 	snap := h.Snapshot
 	input := filepath.Join(dir, "input")

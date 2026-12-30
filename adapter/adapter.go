@@ -57,6 +57,9 @@ func raidSim(scenario string, request *RaidSimRequest, origin *SampleOrigin) *Ra
 	req := pb.CloneOf(request)
 	req.SimOptions = seededOptions(scenario, req.SimOptions)
 	answer, err := cachedCallWithOrigin("raid", req, &RaidSimResult{}, int64(req.SimOptions.Iterations), func(req *RaidSimRequest) *RaidSimResult {
+		if s := currentSession.Load(); s != nil && s.RunRaid != nil {
+			return s.RunRaid(req)
+		}
 		if req.SimOptions.GetPrecision() != nil {
 			return core.RunRaidSimConcurrent(req)
 		}

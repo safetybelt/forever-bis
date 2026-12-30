@@ -118,7 +118,13 @@ func TestArmsPrecisionContinuation(t *testing.T) {
 				case "replay":
 					wantWork = 3000
 				}
-				if a.Additional != wantAdded || a.Work.Iterations != wantWork || mode == "cache" && a.Work.Seconds != 0 {
+				if mode == "interrupted" {
+					if a.Work != nil || a.Additional != 0 {
+						t.Fatal("uncertain execution", a)
+					}
+					continue
+				}
+				if a.Additional != wantAdded || a.Work == nil || a.Work.Iterations != wantWork || mode == "cache" && a.Work.Seconds != 0 {
 					t.Fatal("accounting", a)
 				}
 				audit := 0.0
