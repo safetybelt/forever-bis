@@ -23,6 +23,7 @@ env:
   PUBLISH: ${{ fromJSON(inputs.context).publish }}
   AS_OF: ${{ fromJSON(inputs.context).as_of }}
   SEARCH_MODE: ${{ fromJSON(inputs.context).mode }}
+  RECOVERY_SCRIPT: ${{ fromJSON(inputs.context).revision == github.sha && 'scripts/dps-target.mjs' || '.build/transport/scripts/dps-target.mjs' }}
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -55,8 +56,21 @@ jobs:
         if: fromJSON(inputs.task).dependency
         env: {RUN_CONTEXT: "${{ inputs.context }}"}
         run: node scripts/dps-target.mjs dependency
+      # The frozen collector defines the checkpoint family. Both consumers use
+      # the workflow revision's transport, including for older frozen searches.
+      - &checkout-transport
+        uses: actions/checkout@v4
+        if: env.REVISION != github.sha
+        with:
+          ref: ${{ github.sha }}
+          path: .build/transport
+          sparse-checkout: scripts
+          persist-credentials: false
       - id: state
-        run: node scripts/dps-target.mjs restore
+        env: &checkpoint-identity
+          CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
+          TARGET_ID: ${{ fromJSON(steps.name.outputs.id) }}
+        run: node "$RECOVERY_SCRIPT" restoreWinner
       - uses: actions/setup-go@v5
         if: steps.state.outputs.restored != 'true'
         with: {go-version-file: go.mod}
@@ -79,6 +93,11 @@ jobs:
           path: .build/simulations
           key: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-restore-${{ github.run_id }}
           restore-keys: ${{ env.CACHE_NAMESPACE }}-${{ env.SPEC }}-${{ steps.prepare.outputs.fingerprint }}-
+      - id: checkpoint
+        name: Restore checkpoint over the shared cache
+        if: steps.state.outputs.restored != 'true'
+        env: *checkpoint-identity
+        run: node "$RECOVERY_SCRIPT" restoreAnswers
       - uses: actions/download-artifact@v4
         if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).input
         with:
@@ -97,17 +116,24 @@ jobs:
       - id: sim
         uses: ./.github/actions/dps-target
       - id: collect
-        if: always() && steps.state.outcome == 'success'
+        if: always() && steps.state.outcome == 'success' && (steps.state.outputs.restored == 'true' || steps.checkpoint.outcome == 'success')
         env:
           CHILD_TARGETS: ${{ steps.sim.outputs.children }}
         run: node scripts/dps-target.mjs collect
-      - uses: actions/upload-artifact@v4
+      - id: pack
+        name: Pack checkpoint answers
         if: always() && steps.collect.outputs.entries != '0' && steps.collect.outcome == 'success'
+        env:
+          CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
+        run: node "$RECOVERY_SCRIPT" pack
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pack.outcome == 'success'
         with:
-          name: ${{ fromJSON(steps.name.outputs.checkpoint) }}
-          path: .build/acceptance/saved
-          overwrite: true
+          name: ${{ fromJSON(steps.pack.outputs.artifact) }}
+          path: .build/acceptance/upload
           include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: steps.sim.outputs.done == 'true'
         with:
@@ -148,10 +174,12 @@ jobs:
         with: {ref: "${{ env.REVISION }}", persist-credentials: false}
       - uses: actions/cache/restore@v4
         with: {path: .build/simulations, key: "${{ env.KEY }}", restore-keys: "${{ env.PREFIX }}"}
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ fromJSON(needs.target.outputs.checkpoint) }}
-          path: .build/simulations
+      - *checkout-transport
+      - name: Restore checkpoint for cache merge
+        env:
+          CHECKPOINT_FAMILY: ${{ fromJSON(needs.target.outputs.checkpoint) }}
+          TARGET_ID: ${{ fromJSON(needs.target.outputs.id) }}
+        run: node "$RECOVERY_SCRIPT" restoreSharedCache
       - run: node scripts/dps-segment.mjs trim
       - uses: actions/cache/save@v4
         with: {path: .build/simulations, key: "${{ env.KEY }}"}

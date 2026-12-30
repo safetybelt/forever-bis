@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { frozenAudit, buildPrior, dispatchArtifactRuns, incompleteSegment, measure, segmentDeadline } from "./dps-segment.mjs";
 
+import { packCheckpoint, restoreCheckpoint } from "./target-checkpoint.mjs";
 import { handoffDir, restoreDependency } from "./tank-publish.mjs";
 
 const env = process.env;
@@ -49,42 +50,48 @@ function checkpoint() {
   return "checkpoint-"+env.LOGICAL+"-"+completionIdentity(t,env.PUBLISHED_BASELINE,priorInput(t));
 }
 
-export function restore(github=gh) {
+export function restoreWinner(github=gh) {
   for (const dir of [state,reports,saved,cache]) mkdirSync(dir,{recursive:true});
-  const handoff=join(reports,"resumed-from.json");
-  const marker=join(cache,"checkpoint-producer.json");
-  rmSync(handoff,{force:true});
-  rmSync(marker,{force:true});
-  rmSync(join(cache,"singleton-coverage.json"),{force:true});
-  const id = taskID(task());
-  for (const [name,dest] of [[outputName(id),join(reports,"output")],[checkpoint(),cache]]) {
-    for (const run of dispatchArtifactRuns(name,github)) {
-      github("run","download",run,"--name",name,"--dir",dest);
-      if (dest===cache) {
-        if (existsSync(marker)) {
-          const producer=json(marker);
-          if (producer.workflow_run===run && producer.target_id===id && producer.checkpoint===name)
-            writeFileSync(handoff,JSON.stringify(producer));
-          rmSync(marker);
-        }
-      }
-      if (dest===join(reports,"output") && !completed(task())) {
-        rmSync(dest,{recursive:true,force:true});
-        continue;
-      }
-      break;
-    }
-    if (completed(task())) break;
+  const id = env.TARGET_ID || taskID(task());
+  const family = env.CHECKPOINT_FAMILY || checkpoint();
+  rmSync(join(reports,"resumed-from.json"),{force:true});
+  const dest=join(reports,"output");
+  for (const run of dispatchArtifactRuns(outputName(id),github)) {
+    github("run","download",run,"--name",outputName(id),"--dir",dest);
+    if (completed(task(),family)) break;
+    rmSync(dest,{recursive:true,force:true});
   }
-  out("restored",completed(task()));
+  const done=completed(task(),family);
+  if (done) clearCheckpointMetadata();
+  out("restored",done);
+  return done;
 }
 
-function completed(t) {
+function clearCheckpointMetadata() {
+  rmSync(join(cache,"checkpoint-producer.json"),{force:true});
+  rmSync(join(cache,"singleton-coverage.json"),{force:true});
+}
+
+export function restoreAnswers(github=gh) {
+  clearCheckpointMetadata();
+  restoreCheckpoint(env.CHECKPOINT_FAMILY || checkpoint(),env.TARGET_ID || taskID(task()),task(),cache,reports,github,env);
+}
+
+export function restore(github=gh) {
+  if (!restoreWinner(github)) restoreAnswers(github);
+}
+
+export function restoreSharedCache(github=gh) {
+  if (!restoreCheckpoint(env.CHECKPOINT_FAMILY,env.TARGET_ID,task(),cache,reports,github,env))
+    throw Error("No usable checkpoint for "+env.CHECKPOINT_FAMILY);
+}
+
+function completed(t, family) {
   const marker=join(reports,"output","done");
   if (!existsSync(marker)) return false;
-  const prior = priorInput(t);
-  if (!prior && !env.PUBLISHED_BASELINE && !t.dependency) return true;
-  return readFileSync(marker,"utf8")===completionIdentity(t,env.PUBLISHED_BASELINE,prior);
+  const expected=family ? family.slice(("checkpoint-"+env.LOGICAL+"-").length) : completionIdentity(t,env.PUBLISHED_BASELINE,priorInput(t));
+  if (expected===taskID(t) && !env.PUBLISHED_BASELINE && !t.dependency) return true;
+  return readFileSync(marker,"utf8")===expected;
 }
 
 export function run(simulate = spawnSync, restoreSingleton) {
@@ -285,6 +292,6 @@ function select() {
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const commands = {dependency:()=>restoreDependency(task().dependency,JSON.parse(env.RUN_CONTEXT)),plan,restore,run,collect,select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
+  const commands = {dependency:()=>restoreDependency(task().dependency,JSON.parse(env.RUN_CONTEXT)),plan,restore,restoreWinner,restoreAnswers,restoreSharedCache,run,collect,pack:()=>out("artifact",packCheckpoint(root,env.CHECKPOINT_FAMILY,env)),select,measure,identify:()=>{out("id",taskID(task())); out("checkpoint",checkpoint());}};
   commands[process.argv[2]]();
 }
