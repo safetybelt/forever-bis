@@ -39291,7 +39291,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury",
         "objective": "dps",
@@ -39311,7 +39311,6 @@
             "6d4bc8943bf78497abe647310d7bb02c712b2359f916a861c3dd966eb4002166",
             "77afc852d79edd138a9f73d32bc6313fdce2c8fa454ac02bc8f7d904a9fe488f",
             "866ff3ead48d7dd05801a710bbe2c1d5702e616c7d4a3486f9e4c9a83e77c1ea",
-            "a464eb932ba6e1bacdcc24b1227581d476eb6d83737ecd11be6511c4608e50a4",
             "b70b412fbadd93a80343b436b2d1f548d1821ef562f6a75ab24c9f290d90b8be",
             "dd4876534bb657131e2ce17d3c69b9161520805ee264bf15d99c737f49e10cd6",
             "ddeba163dc9c66148bc94d007fb2fb5ac9e4402afb4a6bf65cea1556765f4857",
@@ -39329,8 +39328,7 @@
           "12940/0": [
             "4021e575ddc81ab2aa680ab527ab2bec685d8c2d894cb9ec179be562c5432366",
             "449a1cb0fb562d678ed8e2c16806e4c27c22421e10bdf7e7271aadbe43bc5578",
-            "b2ba047cade9047770b86e5d5aaed88195cbe64f9d0dc7beb2080c30fd8410f7",
-            "fa83b1626fdce2cdbaa7f7e7632218225bd6acfc4a05acef9e18189054ed820e"
+            "b2ba047cade9047770b86e5d5aaed88195cbe64f9d0dc7beb2080c30fd8410f7"
           ],
           "13006/0": [
             "93bc6e7da5dc385642be8ba956993d2b38a85cb7e531f984b85eb3041c3bdeb7"
@@ -39858,7 +39856,6 @@
             "740207491856b75fbffcd98a0c7268c5ca6221ad3f17be64cf88e82da9d22262"
           ],
           "1728/0": [
-            "017e4f774d6c7152d18bce577c3df0923f8194fece67bbce75ca46b6d0f5e3a8",
             "046ebda78d7561d500ef63c70c7cbc83b81575a3de4c5ce82ebc52a1171ec49c",
             "1d6dd7ae8d4c16544dbd0760511813ba2a0fa5047d1fe264461c6dd83f7bfcd9",
             "37187dd36b28c12d54fbbbb0ea3ab104483ff1c20a6567858c6e067a3c2c404d",
@@ -39880,7 +39877,6 @@
             "b383301fa36539fc8561925e43b790d08fd7be9e520f8c4c3d924fee9d880d1a",
             "c71190f30368e5e0d4cb03bb4e99e1b312fcd9cc430085f53eae2bc8f164b15f",
             "d259a6a0113a6812979d2e09f7fa9c2fe3ede4721b28aeace18211fc82f563f2",
-            "fb9a4ae1327577c4a891f52fb71fdd01c4664308b351820bf1442b3f2b45f9a9",
             "fe94f9fc151d6cc29308b1458907cdc95cdba65b262fcba84d3848914a3631e8"
           ],
           "18348/0": [
@@ -39919,6 +39915,7 @@
             "cd76362adb1759901641abf066f74ed1cb1be41f44c4722a854906a303de6e24"
           ],
           "19324/0": [
+            "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8",
             "5794f08c70ce6f07c53ecddfa8010c08322365c83df7ca32a4842a8e27f18324",
             "c71e8897eee3aa35dc9ff183809525af8cc55c885cb0987df718df10d766c781"
           ],
@@ -39936,7 +39933,6 @@
             "5c8dcb0aabb9a5f6b1a93bb5fd257ba3d176b0275a2d62ccd1c315d699efbfef",
             "6af46a5ecf8f6284fc5dc7688bd9646a9c4c000f4885de7c2f7847c0f96ef39a",
             "75eb3690f46219c4d1a92f9c8b98a6852535bbca1a60444f645f53d995cbfca6",
-            "b6b952792ab8a3e11346f5ad97cfdf073c1149822dbfe062b98e9c26c2ecfdf3",
             "bf043000b0862aa852ad9ccbea22b51a90c116e50102895ba53ccd0f0eef2b04",
             "f9938070d177b1690fa60381fa7242716cf05e1cd58eefc7ab922105ee39e98b"
           ],
@@ -39971,7 +39967,6 @@
             "423a638084f95b5f0365169567a9768c7c888d3e3845a831cf0048dcea271304",
             "4c998797047c76620b19796cab636fcd666fa13634268fe02a9e93fe523a1418",
             "80998973309d12b1b3389a7329eea5c143b1df74a593d1c6ede345752204ef25",
-            "8f06675a1aa49935d8121b1e39753e74c244532f4f1b1c0083ad35a117d7ade7",
             "9132fc08a98f5aa1edd37fb23d9237c61982166790a36e197a8211e31017c134",
             "bf87a95723816f0cd990c7525edf4746b9a919d4812a13eda37b5097d6249fa5",
             "c877bfd641f1f5e226982dc0f227554b950dbe6764cd65abcda0b2ccc1d66933",
@@ -40010,7 +40005,6 @@
             "084785822c0fb65c263a15fa69cef1c2e493257115d9f15bfc5b0a245d707e11",
             "0e62d650b0b4504df04fa3af53dd90124a5976303f753eaba07b2bf3e66039f4",
             "5e5d83849161a685715555afac5c2a917c22ab7d73876c247ba94e510c374cc1",
-            "68641efd3d9022d7e2b26bd6905863f7240342b21974f8e2f95d04288e46557f",
             "74e81684158778cf6934f76e2fd93b9206288f4bf623cdaaee1e4f94b6226246",
             "7ca598e1a80ebe664c95079744052e38b70c60f1ce9226b611ec67e5d958d110",
             "96d7f5879cdbc7b2159b9e4ac102b4b9b8a37da1e4eb70f9102d4d5a2dd45ad5",
@@ -40021,7 +40015,6 @@
           ],
           "272091/0": [
             "11dcab22d910f2e92f558e468030f9e3b4285053d32fa5b4eb7f43c017e098c5",
-            "6305325243a3e38505a61f99d98ea2f8cc7c6f97e250db97a29128feb32e27db",
             "700f8f2bcbe5a5d9c1e6ea305550a5eb74bb2b9054e0108da6b433a3e84fc886",
             "894792fbf36707e371b9d389845f67decfa14720c4c7884e43043316f78e1b36",
             "91496b6c9a328d4b841a7d28c8b6029a627ac1c3db4683e85f9fce3e74303863",
@@ -40033,7 +40026,6 @@
             "f948971d34d8f930a1b47e158cd4fdfbf9a81540d2bd663d97148394670ea4aa"
           ],
           "272452/0": [
-            "43217e954e032a32bb32a380b489df9fda6835af14e3e69744891bbbf0398ccd",
             "46a36893f7c141a5ddc6892feb1a4e2627e99891990e184e160fb46525943960",
             "5d4d9ba46ac8a97c5afb6f14e4a9c68145e7fb2b3ae0834fee2953b0a8df9fad",
             "6353972cbb5ea8fece5fde7bd45e89de441ef2b7325693f560a8370fe24771e5",
@@ -40161,12 +40153,10 @@
             "49f11a30743fc98de0c69549d4dbf4d008c82005694890217c6c24f1640905fe",
             "6e20840963035be3e32e3b8e192e550ea890a5ecdba9a72ac0f499a4153b6c2a",
             "a8304c4058763c4b05556ca3d48c08473766f0fc64412fd75e581c650c30db2e",
-            "c9f81ba6f664eca4aef54c5457d1926cc98e880fa95abf9cf9390666ac4f2ae8",
-            "e2da8671f30571ccd1e78feb12e49450705c6efc3e62181d2183e45d307b93de"
+            "c9f81ba6f664eca4aef54c5457d1926cc98e880fa95abf9cf9390666ac4f2ae8"
           ],
           "277244/0": [
             "4573e001e218d879c4845848b9d4a0d852144b91238bdffb9f2d1539b46dc474",
-            "4a4fc3686389fecfec0642ad732e00bcee92dcedae5816881a806b74f471b062",
             "4c3fd03b2244d0e68d1fcfe79b6a5bad429523cde60ee8f4e86f717176586f18",
             "6f7088176a6c8fcbf615131ead803bd2a97f46c55908c71308fbc784e69308ef",
             "93589c4537c2f565f3e1a0cc6f1bf47827a8cb5bec22d55fc9e90b33dc1b4901",
@@ -40208,7 +40198,8 @@
             "868e277305127ca0e26622e1df65126426eed809313cc7f1bf26f64e4bef48e6"
           ],
           "279261/0": [
-            "07122942c23f064e2c7fed97673114d17cc3fec2d3c309c79941de5ca98735e1"
+            "07122942c23f064e2c7fed97673114d17cc3fec2d3c309c79941de5ca98735e1",
+            "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a"
           ],
           "279908/0": [
             "2af7922c8b691fee09094c0972796bb88de08c8cb9158e6da381eabda3d36bfe"
@@ -40870,6 +40861,7 @@
             "132b3612d405aee590232154841678e54aa30ba8c3e9f8a3aba5d9e30a370212",
             "141dce0379ad3c2e7f3f89afeeb09ca0bd9f6fb74bac23b6aa133e22ff2fb917",
             "14f79bd545c8f7953af0aec31dab76f92eee935da6a3b755fb93000934edd7b4",
+            "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8",
             "185971510795806fac3a52536837e81216cc53a92cb41ad73190100dd5f01110",
             "1b7672eea5169786164585a685266fbf5cb3397a8977ef241dd7bc2361ed9646",
             "1d446d2b7b1df9b92d1313df5f0ac64187683c4f75ccb1ac2f7beea2c3db2096",
@@ -41051,6 +41043,7 @@
             "df4b49edcbab6a5673d1983a764303e4fcb4ecbf37d63fac8b2560d0733e3223",
             "e0078208295b25b29f6ad3be9eb83534bbcedefe7ea786367773932ef9d141d5",
             "e04d87a548972918c14525dea8bb28a5b7d20f4bda90d497db1166cdfcc8b6e3",
+            "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a",
             "e4b335fd030aff88fef3d9ed66cf64dda27e3ec24081a2ef731dce4093afc611",
             "e6a60efba8fe4f2a1233d510ca9fbac84ae5acd2871cfaefd8b68241c1cf0c89",
             "e705afcab6c4b66372ef57898bcfdf3fd1404c6437dca1b4d347da4e35216211",
@@ -41103,24 +41096,13 @@
             "ea66df90652feb756f51ad88840af17085083718e246c76af461b304bc22174f"
           ],
           "278218/0": [
-            "017e4f774d6c7152d18bce577c3df0923f8194fece67bbce75ca46b6d0f5e3a8",
             "1d7c346327da916b587dccd42627ee76a0ccac65957b96530db7cff0c9ec4865",
-            "43217e954e032a32bb32a380b489df9fda6835af14e3e69744891bbbf0398ccd",
             "492ea20c1553a7f651a954616d3eecd47fce05a2df2604019e18db571d19c9a0",
-            "4a4fc3686389fecfec0642ad732e00bcee92dcedae5816881a806b74f471b062",
             "5b2be2faefcc79691b8d37232b66e4aa9b6436881de017c814d67909454b7192",
             "6094c1e06fe32ee157a7752a2395c3c40680c54dc99ff3e57ee3e70d474a27c3",
-            "6305325243a3e38505a61f99d98ea2f8cc7c6f97e250db97a29128feb32e27db",
-            "68641efd3d9022d7e2b26bd6905863f7240342b21974f8e2f95d04288e46557f",
             "69ff17c528353ed5f119cb37e122cf7def8b85f16e2dd5863292b7454b72868d",
             "71bfeb31712f361428ecdfa916385f07bc309300e9ed372692e86d7f24ad50b9",
-            "8f06675a1aa49935d8121b1e39753e74c244532f4f1b1c0083ad35a117d7ade7",
-            "a464eb932ba6e1bacdcc24b1227581d476eb6d83737ecd11be6511c4608e50a4",
             "b2cebe6381b2193f9b13a13d6a89d8a57a371d36fe427bff4a536b9184b17859",
-            "b6b952792ab8a3e11346f5ad97cfdf073c1149822dbfe062b98e9c26c2ecfdf3",
-            "e2da8671f30571ccd1e78feb12e49450705c6efc3e62181d2183e45d307b93de",
-            "fa83b1626fdce2cdbaa7f7e7632218225bd6acfc4a05acef9e18189054ed820e",
-            "fb9a4ae1327577c4a891f52fb71fdd01c4664308b351820bf1442b3f2b45f9a9",
             "ff1ac2f7dd8b1c770ee87fece201067272600139f62c8f8887e865281ed0ae23"
           ],
           "278220/0": [
@@ -41281,7 +41263,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 742,
+          "pair": 733,
           "two_hand": 29
         },
         "records": {
@@ -41513,58 +41495,6 @@
               "reference_mean": 1075.0718852132798,
               "delta": -3.0023176587743783,
               "error95": 0.26820363500118627,
-              "paired_samples": 2800
-            }
-          },
-          "017e4f774d6c7152d18bce577c3df0923f8194fece67bbce75ca46b6d0f5e3a8": {
-            "main_hand": {
-              "id": 1728,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "world_drop",
-                  "drop_name": "World Drop"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1048.9244086636686,
-                "Error95": 2.0846215209326595,
-                "Samples": 2800
-              },
-              "tps": {
-                "Mean": 897.5452954357701,
-                "Error95": 1.77581651285095,
-                "Samples": 2800
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1048.9244086636677,
-              "reference_mean": 1075.0718852132798,
-              "delta": -2.4321607614568586,
-              "error95": 0.2621216679258189,
               "paired_samples": 2800
             }
           },
@@ -45559,6 +45489,82 @@
               "delta": -4.650632519943976,
               "error95": 0.2576243891500616,
               "paired_samples": 2800
+            }
+          },
+          "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8": {
+            "main_hand": {
+              "id": 19324,
+              "suffix": 0,
+              "enchant": 2563,
+              "sources": [
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13216,
+                  "npc": "Gaelden Hammersmith",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13217,
+                  "npc": "Thanthaldis Snowgleam",
+                  "side": "Alliance"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 2597,
+                  "zone": "Alterac Valley",
+                  "npc_id": 13218,
+                  "npc": "Grunnda Wolfheart",
+                  "side": "Horde"
+                },
+                {
+                  "category": "vendor",
+                  "zone_id": 36,
+                  "zone": "Alterac Mountains",
+                  "npc_id": 13219,
+                  "npc": "Jekyll Flandring",
+                  "side": "Horde"
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 276786,
+              "suffix": 0,
+              "enchant": 1900,
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
+            "metrics": {
+              "dps": {
+                "Mean": 928.0190039300567,
+                "Error95": 1.8208538424744687,
+                "Samples": 2200
+              },
+              "tps": {
+                "Mean": 806.9675652208017,
+                "Error95": 1.5835868041172592,
+                "Samples": 2200
+              },
+              "mana_left": 0,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 928.0190039300578,
+              "reference_mean": 1075.633395383921,
+              "delta": -13.723485351733233,
+              "error95": 0.256007376801425,
+              "paired_samples": 2200
             }
           },
           "185971510795806fac3a52536837e81216cc53a92cb41ad73190100dd5f01110": {
@@ -52078,64 +52084,6 @@
               "paired_samples": 2800
             }
           },
-          "43217e954e032a32bb32a380b489df9fda6835af14e3e69744891bbbf0398ccd": {
-            "main_hand": {
-              "id": 272452,
-              "suffix": 0,
-              "enchant": 1900,
-              "restrictions": [
-                {
-                  "kind": "faction_source",
-                  "faction": "Horde"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "pvp",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1054.435258233998,
-                "Error95": 2.080000698094552,
-                "Samples": 2700
-              },
-              "tps": {
-                "Mean": 901.9761482055528,
-                "Error95": 1.7752969281912336,
-                "Samples": 2700
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1054.435258234001,
-              "reference_mean": 1074.9788466648906,
-              "delta": -1.9110690870453917,
-              "error95": 0.2681686843074292,
-              "paired_samples": 2700
-            }
-          },
           "432e940aeaa98cd85e27a592a94ec5090ab403bbb2ce600ce5c4af9a8c1bd385": {
             "main_hand": {
               "id": 17068,
@@ -53847,57 +53795,6 @@
               "delta": -4.756089016329357,
               "error95": 0.27576191582079335,
               "paired_samples": 2300
-            }
-          },
-          "4a4fc3686389fecfec0642ad732e00bcee92dcedae5816881a806b74f471b062": {
-            "main_hand": {
-              "id": 277244,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 952.6949253948762,
-                "Error95": 1.8695623174239413,
-                "Samples": 2500
-              },
-              "tps": {
-                "Mean": 822.5318492341228,
-                "Error95": 1.608359769496713,
-                "Samples": 2500
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 952.6949253948761,
-              "reference_mean": 1075.1452216557655,
-              "delta": -11.38918666934231,
-              "error95": 0.24972112145061282,
-              "paired_samples": 2500
             }
           },
           "4afdb143432702f628e43dd1487d494646f7d4576cf40be0899a31ac6480a684": {
@@ -57519,75 +57416,6 @@
               "paired_samples": 2600
             }
           },
-          "6305325243a3e38505a61f99d98ea2f8cc7c6f97e250db97a29128feb32e27db": {
-            "main_hand": {
-              "id": 272091,
-              "suffix": 0,
-              "enchant": 1900,
-              "restrictions": [
-                {
-                  "kind": "faction",
-                  "faction": "Horde"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "reputation",
-                  "faction_id": 2798,
-                  "faction": "Darkspear Raiders",
-                  "standing": "Revered",
-                  "side": "Horde"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 17,
-                  "zone": "The Barrens",
-                  "npc_id": 263570,
-                  "npc": "Creeg Bothunk",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1008.9201662314572,
-                "Error95": 1.9891690118365812,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 865.6687353604667,
-                "Error95": 1.7010566853558615,
-                "Samples": 2600
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1008.9201662314588,
-              "reference_mean": 1075.1693081231197,
-              "delta": -6.161740424613626,
-              "error95": 0.26335866594329443,
-              "paired_samples": 2600
-            }
-          },
           "6353972cbb5ea8fece5fde7bd45e89de441ef2b7325693f560a8370fe24771e5": {
             "main_hand": {
               "id": 272452,
@@ -58163,67 +57991,6 @@
               "delta": -3.1219734286523693,
               "error95": 0.2645308632370311,
               "paired_samples": 2800
-            }
-          },
-          "68641efd3d9022d7e2b26bd6905863f7240342b21974f8e2f95d04288e46557f": {
-            "main_hand": {
-              "id": 271936,
-              "suffix": 0,
-              "enchant": 1900,
-              "restrictions": [
-                {
-                  "kind": "faction",
-                  "faction": "Alliance"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "reputation",
-                  "faction_id": 2799,
-                  "faction": "Theramore Expeditionary Force",
-                  "standing": "Revered",
-                  "side": "Alliance"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1008.5785740886229,
-                "Error95": 1.9886213259293792,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 865.3979665964275,
-                "Error95": 1.7006216285040479,
-                "Samples": 2600
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1008.5785740886222,
-              "reference_mean": 1075.1693081231197,
-              "delta": -6.193511434096111,
-              "error95": 0.2632770202426552,
-              "paired_samples": 2600
             }
           },
           "69145796e1decae0971fca92fb67ddb488fcb66cb656428095a6003a182299df": {
@@ -64663,60 +64430,6 @@
               "paired_samples": 2700
             }
           },
-          "8f06675a1aa49935d8121b1e39753e74c244532f4f1b1c0083ad35a117d7ade7": {
-            "main_hand": {
-              "id": 22384,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Blacksmithing",
-                  "binding": "BoE",
-                  "spell_id": 27830
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1038.2922631937622,
-                "Error95": 2.0631010444398403,
-                "Samples": 2500
-              },
-              "tps": {
-                "Mean": 890.085570206969,
-                "Error95": 1.7633378708180807,
-                "Samples": 2500
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1038.292263193762,
-              "reference_mean": 1075.1452216557655,
-              "delta": -3.427719132234852,
-              "error95": 0.27990927041709496,
-              "paired_samples": 2500
-            }
-          },
           "901645701bbdfd169158f7781601232025fb6995f1193df4283259483e7b0547": {
             "main_hand": {
               "id": 272452,
@@ -68232,61 +67945,6 @@
               "paired_samples": 2800
             }
           },
-          "a464eb932ba6e1bacdcc24b1227581d476eb6d83737ecd11be6511c4608e50a4": {
-            "main_hand": {
-              "id": 11684,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 1584,
-                  "zone": "Blackrock Depths",
-                  "npc_id": 9019,
-                  "npc": "Emperor Dagran Thaurissan"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1032.6990222002987,
-                "Error95": 2.059184383859983,
-                "Samples": 2800
-              },
-              "tps": {
-                "Mean": 888.5184726010032,
-                "Error95": 1.7638136445412016,
-                "Samples": 2800
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1032.6990222002992,
-              "reference_mean": 1075.0718852132798,
-              "delta": -3.941398114468808,
-              "error95": 0.27058730271078785,
-              "paired_samples": 2800
-            }
-          },
           "a486f73d06af0e89baa4fd5a3852dbc7783f44741f2a486860450d2e038ab60f": {
             "main_hand": {
               "id": 250618,
@@ -71372,65 +71030,6 @@
               "delta": -3.6063955147756843,
               "error95": 0.26989269550814193,
               "paired_samples": 2600
-            }
-          },
-          "b6b952792ab8a3e11346f5ad97cfdf073c1149822dbfe062b98e9c26c2ecfdf3": {
-            "main_hand": {
-              "id": 19550,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "vendor",
-                  "zone_id": 17,
-                  "zone": "The Barrens",
-                  "npc_id": 14754,
-                  "npc": "Kelm Hargunth",
-                  "side": "Horde"
-                },
-                {
-                  "category": "pvp"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1009.8688695296378,
-                "Error95": 1.9978887629217241,
-                "Samples": 2700
-              },
-              "tps": {
-                "Mean": 866.59210298075,
-                "Error95": 1.70623961938129,
-                "Samples": 2700
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1009.8688695296391,
-              "reference_mean": 1074.9788466648906,
-              "delta": -6.056861243107658,
-              "error95": 0.2622533457821485,
-              "paired_samples": 2700
             }
           },
           "b70b412fbadd93a80343b436b2d1f548d1821ef562f6a75ab24c9f290d90b8be": {
@@ -80008,57 +79607,6 @@
               "paired_samples": 2700
             }
           },
-          "e2da8671f30571ccd1e78feb12e49450705c6efc3e62181d2183e45d307b93de": {
-            "main_hand": {
-              "id": 276786,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1056.7598484589882,
-                "Error95": 2.0918064733455926,
-                "Samples": 2400
-              },
-              "tps": {
-                "Mean": 905.2437660850279,
-                "Error95": 1.7916997111246915,
-                "Samples": 2400
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1056.7598484589907,
-              "reference_mean": 1075.0470499963274,
-              "delta": -1.7010605756649477,
-              "error95": 0.2797519164526508,
-              "paired_samples": 2400
-            }
-          },
           "e305c0cfff087d62cc672097b71728c802cb33156e5010f75c6c606520bbefee": {
             "main_hand": {
               "id": 271924,
@@ -80261,6 +79809,56 @@
               "delta": -3.356068336327289,
               "error95": 0.264727445495854,
               "paired_samples": 2600
+            }
+          },
+          "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a": {
+            "main_hand": {
+              "id": 279261,
+              "suffix": 0,
+              "enchant": 2563,
+              "sources": [
+                {
+                  "category": "crafted",
+                  "profession": "Blacksmithing",
+                  "binding": "BoE",
+                  "spell_id": 1306535
+                }
+              ]
+            },
+            "off_hand": {
+              "id": 276786,
+              "suffix": 0,
+              "enchant": 1900,
+              "sources": [
+                {
+                  "category": "unknown"
+                }
+              ]
+            },
+            "style": "pair",
+            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
+            "metrics": {
+              "dps": {
+                "Mean": 994.6280566124215,
+                "Error95": 1.967216998916006,
+                "Samples": 2300
+              },
+              "tps": {
+                "Mean": 857.6062415291981,
+                "Error95": 1.6987926203889994,
+                "Samples": 2300
+              },
+              "mana_left": 0,
+              "mana_left_samples": 1,
+              "seconds_oom": 0,
+              "met_precision": true
+            },
+            "comparison": {
+              "candidate_mean": 994.6280566124219,
+              "reference_mean": 1075.3361793591846,
+              "delta": -7.505385227051342,
+              "error95": 0.2664673086524804,
+              "paired_samples": 2300
             }
           },
           "e410745514bebd6d0726e86b6b4578e0aba533a59fbc918f739a6a89ba93a500": {
@@ -83770,61 +83368,6 @@
               "paired_samples": 2400
             }
           },
-          "fa83b1626fdce2cdbaa7f7e7632218225bd6acfc4a05acef9e18189054ed820e": {
-            "main_hand": {
-              "id": 12940,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "dungeon",
-                  "zone_id": 1583,
-                  "zone": "Blackrock Spire",
-                  "npc_id": 10429,
-                  "npc": "Warchief Rend Blackhand"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1020.3263930725406,
-                "Error95": 2.023726896112108,
-                "Samples": 2600
-              },
-              "tps": {
-                "Mean": 875.3552877340916,
-                "Error95": 1.7310190609721003,
-                "Samples": 2600
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1020.3263930725398,
-              "reference_mean": 1075.1693081231197,
-              "delta": -5.100863151154956,
-              "error95": 0.2656603848875583,
-              "paired_samples": 2600
-            }
-          },
           "fa8edb1c51e9981dfe9f10b58ddb8eabe5326257ffa4ff75eb90d2d16b6f8c9a": {
             "main_hand": {
               "id": 17068,
@@ -83891,70 +83434,6 @@
               "reference_mean": 1075.0718852132798,
               "delta": -3.9852906540360333,
               "error95": 0.2629533573383191,
-              "paired_samples": 2800
-            }
-          },
-          "fb9a4ae1327577c4a891f52fb71fdd01c4664308b351820bf1442b3f2b45f9a9": {
-            "main_hand": {
-              "id": 17705,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 2100,
-                  "zone": "Maraudon",
-                  "quest_id": 7064,
-                  "quest": "Corruption of Earth and Seed",
-                  "side": "Horde"
-                },
-                {
-                  "category": "quest",
-                  "zone_id": 2100,
-                  "zone": "Maraudon",
-                  "quest_id": 7065,
-                  "quest": "Corruption of Earth and Seed",
-                  "side": "Alliance"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 278218,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 250081,
-                  "npc": "Vaelorian"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 1013.8106506996717,
-                "Error95": 2.007280650278546,
-                "Samples": 2800
-              },
-              "tps": {
-                "Mean": 872.4849756035446,
-                "Error95": 1.7210276584384698,
-                "Samples": 2800
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1013.8106506996736,
-              "reference_mean": 1075.0718852132798,
-              "delta": -5.698338441940798,
-              "error95": 0.25173315345203046,
               "paired_samples": 2800
             }
           },
@@ -121205,7 +120684,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury-two-handed",
         "objective": "dps",
@@ -202316,7 +201795,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "af82f5636f70f6e505d255b19d88f8f8a6f3e776",
+    "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
     "profile": "raid-v4",
     "scenario": "dps_warrior/arms",
     "objective": "dps",
@@ -203238,9 +202717,6 @@
         "d751ba7fb9e40eea2b6ba04690bc19e180e8e8822298f7d17361919e88137976",
         "d86313c39347aac8f26c26704839aa83002e3bfc31231b9fdcf38c053ff576c8",
         "e9ec666e5c3e49caf20483e578c5b7da6342766a81ad89c27b8098d833034d3b"
-      ],
-      "272850/0": [
-        "4f08051880bfc47579f147efdcb4d74df05711d0ad2b8127e4554c146e0c5b9c"
       ],
       "272851/0": [
         "1bd2e7bf7b9e74cde90c780ac4af78c34a10cbf3d51ae56550565a5fd65cca31",
@@ -204263,7 +203739,7 @@
     "final_counts": {
       "main_hand_only": 1,
       "pair": 680,
-      "two_hand": 193
+      "two_hand": 192
     },
     "records": {
       "001c93e92d6d61dfb431c90905e413ee1a99923deab86ae23fa64127496eeef7": {
@@ -219978,55 +219454,6 @@
           "delta": -18.29992704511467,
           "error95": 0.22611886326792288,
           "paired_samples": 3200
-        }
-      },
-      "4f08051880bfc47579f147efdcb4d74df05711d0ad2b8127e4554c146e0c5b9c": {
-        "main_hand": {
-          "id": 272850,
-          "suffix": 0,
-          "enchant": 1900,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Alliance"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Alliance"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 0,
-          "suffix": 0,
-          "enchant": 0
-        },
-        "style": "two_hand",
-        "context": "6c0653dbcab7348042c716a596afdbc66737a321b03017342f3729f4814b02c9",
-        "metrics": {
-          "dps": {
-            "Mean": 872.9345938016457,
-            "Error95": 1.7372551474053313,
-            "Samples": 2800
-          },
-          "tps": {
-            "Mean": 724.2537762597781,
-            "Error95": 1.42963611832156,
-            "Samples": 2800
-          },
-          "mana_left": 0,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 872.9345938016461,
-          "reference_mean": 1099.5681755809628,
-          "delta": -20.61114415753017,
-          "error95": 0.22404120440804046,
-          "paired_samples": 2800
         }
       },
       "4f72712432391c59bc57f372dabc8763aa292f8c094993cbf4c81993c9c8c618": {
