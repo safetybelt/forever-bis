@@ -230,12 +230,16 @@ func cachedCall[Q, R pb.Message](kind string, req Q, blank R, planned int64, cal
 }
 
 func cachedCallWithOrigin[Q, R pb.Message](kind string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64, origin *SampleOrigin) (R, error) {
+	return cachedCallInNamespace(kind, kind, req, blank, planned, call, iterations, origin)
+}
+
+func cachedCallInNamespace[Q, R pb.Message](kind, namespace string, req Q, blank R, planned int64, call func(Q) R, iterations func(R) int64, origin *SampleOrigin) (R, error) {
 	s := currentSession.Load()
 	if s == nil {
 		return call(req), nil
 	}
 	start := time.Now()
-	key, err := s.Identity.key(kind, req)
+	key, err := s.Identity.key(namespace, req)
 	if err != nil {
 		return blank, err
 	}

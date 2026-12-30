@@ -31,6 +31,16 @@ func newRankingSamples(score blockScorer) *rankingSamples {
 }
 func (c *rankingSamples) release() { c.blocks = nil }
 
+// setSampleRange selects a contiguous sequence of iterations from a seeded
+// single-raid request. Only the caller knows the base seed and range offset.
+func setSampleRange(req *RaidSimRequest, baseSeed, start int64, count int32) {
+	opt := req.SimOptions
+	opt.Iterations = count
+	opt.RandomSeed = baseSeed + start
+	opt.Precision = nil
+	opt.SaveAllValues = true
+}
+
 func simulateRankingBlock(base *RaidSimRequest, gear *EquipmentSpec, round int32) ([]float64, *proto.ErrorOutcome) {
 	req := pb.CloneOf(base)
 	player := req.Raid.Parties[0].Players[0]
@@ -39,11 +49,8 @@ func simulateRankingBlock(base *RaidSimRequest, gear *EquipmentSpec, round int32
 		con.MhImbueId = fitStone(gear, MainHand, con.MhImbueId)
 		con.OhImbueId = fitStone(gear, OffHand, con.OhImbueId)
 	}
-	opt := req.SimOptions
-	opt.Iterations = bulk.BulkRankingBlockIterations
-	opt.RandomSeed += int64(round) * bulk.BulkRankingBlockIterations
-	opt.Precision = nil
-	opt.Debug, opt.DebugFirstIteration, opt.SaveAllValues = false, false, true
+	setSampleRange(req, req.SimOptions.RandomSeed, int64(round)*bulk.BulkRankingBlockIterations, bulk.BulkRankingBlockIterations)
+	req.SimOptions.Debug, req.SimOptions.DebugFirstIteration = false, false
 	result := core.RunRaidSim(req)
 	return result.GetRaidMetrics().GetDps().GetAllValues(), result.GetError()
 }
