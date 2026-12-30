@@ -197,9 +197,11 @@ export function run(simulate = spawnSync, restoreSingleton) {
 function collect() {
   const events = join(reports,"calls.jsonl");
   const keys = new Set();
+  let progress;
   if (existsSync(events)) for (const line of readFileSync(events,"utf8").trim().split("\n").filter(Boolean)) {
     const e = JSON.parse(line);
     if (e.key) keys.add(e.key);
+    if (e.survival_progress) progress=e.survival_progress;
   }
   for (const key of keys) {
     const file = key+".sim";
@@ -235,7 +237,8 @@ function collect() {
   const entries=readdirSync(saved).length;
   if (entries && env.PUBLISH==="true" && existsSync(join(reports,"incomplete"))) {
     writeFileSync(join(saved,"checkpoint-producer.json"),JSON.stringify({workflow_run:env.GITHUB_RUN_ID,
-      attempt:Number(env.GITHUB_RUN_ATTEMPT),segment:Number(env.SEGMENT),target_id:taskID(task()),checkpoint:checkpoint()}));
+      attempt:Number(env.GITHUB_RUN_ATTEMPT),segment:Number(env.SEGMENT),target_id:taskID(task()),checkpoint:checkpoint(),
+      ...(progress && {survival_progress:progress})}));
   }
   out("entries",entries);
   out("incomplete",existsSync(join(reports,"incomplete")));

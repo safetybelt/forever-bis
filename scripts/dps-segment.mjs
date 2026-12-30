@@ -442,7 +442,7 @@ export function durationTimes(targets, profile, comparisonSeconds = 0) {
 export function journalMeasurements(path, targetID, snapshotFor) {
   const snapshots = new Map();
   const stages = new Map();
-  let policy, singleton, coverage;
+  let policy, singleton, coverage, survivalProgress;
   const singletonCalls=[];
   // A collision can withhold credit for an execution, never invent credit.
   const ordinaryKeys=Buffer.alloc(8192);
@@ -454,6 +454,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
   if (existsSync(path)) {
     for (const line of readFileSync(path, "utf8").trim().split("\n").filter(Boolean)) {
       const e = JSON.parse(line);
+      if (e.survival_progress) {survivalProgress=e.survival_progress; continue;}
       // Calibration begins in the simulator process after cache and checkpoint restoration.
       if (e.stage==="calibration" && Number.isFinite(e.at)) cacheReady=e.at;
       if (e.policy) {
@@ -523,7 +524,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
     const snapshot = snapshots.get(row.target);
     if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
-  return {targets, stages: [...stages.values()], ...(observedCalls && validKeys && {singleton_ordinary:{seconds:ordinarySeconds,keys:ordinaryKeys.toString("base64")}}), ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
+  return {targets, stages: [...stages.values()], ...(survivalProgress && {survival_progress:survivalProgress}), ...(observedCalls && validKeys && {singleton_ordinary:{seconds:ordinarySeconds,keys:ordinaryKeys.toString("base64")}}), ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
 }
 
 function searchMeasurements(snapshot) {

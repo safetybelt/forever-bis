@@ -103,12 +103,20 @@ func survivalFixtureBuild(t *testing.T, cfg *config.Catalog, s config.Scenario, 
 	}
 	task := Target{simulator: simulator, Kind: TankSurvivalTarget, Spec: s.Spec, Build: b.ID, SurvivalFloor: &ThreatFloor{TPSRule: "melee_110", TPSMin: floor}}
 	dir := t.TempDir()
-	err := executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
+	var err error
+	task.progress, err = restoreSurvivalProgress(dir, s.Spec+"/"+b.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = executeTarget(cfg, s, b, task, dir, &all, &sim, s.Policy, nil)
 	if err != nil {
 		if _, statErr := os.Stat(filepath.Join(dir, "output", "result.json")); !os.IsNotExist(statErr) {
 			t.Fatal("failure published result")
 		}
 		return BuildSearch{}, err
+	}
+	if task.progress.Winner == "" {
+		t.Fatal("missing first survival winner time")
 	}
 	if !refinedChecked {
 		t.Fatal("changed gear never checked")

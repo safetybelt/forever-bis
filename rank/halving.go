@@ -108,7 +108,10 @@ func halve(candidates []*adapter.EquipmentSpec, metric Metric, constraints Const
 func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metric, constraints Constraints, simulate measure, iterations int32, targetErrorPct float64) ([]Result, error) {
 	final := targetErrorPct > 0
 	kept := active[:0]
-	for _, candidate := range active {
+	if constraints.ObserveRound != nil {
+		constraints.ObserveRound(iterations, 0, len(active))
+	}
+	for i, candidate := range active {
 		metrics, err := simulate(candidates[candidate.Index], iterations, targetErrorPct)
 		if err != nil {
 			return nil, fmt.Errorf("candidate %d: %w", candidate.Index, err)
@@ -116,6 +119,9 @@ func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metr
 		estimate := objective(metrics, metric)
 		if estimate.Samples == 0 || constraints.MinTPS != nil && metrics.TPS.Samples == 0 || constraints.MaxTMI != nil && metrics.TMI.Samples == 0 {
 			return nil, fmt.Errorf("candidate %d: missing metric for objective or constraints", candidate.Index)
+		}
+		if constraints.ObserveRound != nil {
+			constraints.ObserveRound(iterations, i+1, len(active))
 		}
 		if constraints.passes(metrics, final) {
 			kept = append(kept, Result{

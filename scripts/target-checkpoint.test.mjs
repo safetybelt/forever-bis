@@ -49,12 +49,15 @@ test("both recovery entry points select usable checkpoints before committing ans
   invoke(cli,"identify");
   const family = JSON.parse(readFileSync(env.GITHUB_OUTPUT,"utf8").match(/^checkpoint=(.*)$/m)[1]);
   env.CHECKPOINT_FAMILY=family;
+  const position={phase:"beam",pruning_pass:1,sequence:8,iteration_budget:1600,completed:117,round_local_planned:557};
+  const progress={build:task.spec+"/"+task.build,current:position,furthest:position};
   function collect(entry,attempt) {
     env.GITHUB_RUN_ATTEMPT=String(attempt);
     rmSync(saved,{recursive:true,force:true});
     mkdirSync(saved);
     writeFileSync(join(reports,"incomplete"),"boundary");
-    writeFileSync(join(reports,"calls.jsonl"),JSON.stringify({stage:"search",key:entry.key,hit:false}));
+    writeFileSync(join(reports,"calls.jsonl"),[JSON.stringify({stage:"search",key:entry.key,hit:false,iterations:1}),
+      ...(attempt===10 ? [JSON.stringify({survival_progress:progress})] : [])].join("\n"));
     writeFileSync(join(cache,entry.file),entry.bytes);
     invoke(cli,"collect");
     invoke(cli,"pack");
@@ -69,6 +72,9 @@ test("both recovery entry points select usable checkpoints before committing ans
   cpSync(saved,legacy,{recursive:true});
   const {marker:newMarker,name:newName} = collect(newer,10);
   assert.equal(newName,family+"-attempt-10");
+  assert.deepEqual(newMarker.survival_progress,progress);
+  invoke(cli,"measure");
+  assert.deepEqual(JSON.parse(readFileSync(join(reports,"run.json"))).survival_progress,progress);
   cpSync(upload,replacement,{recursive:true});
   const durable=join(dir,"artifacts");
   const githubFixture = `

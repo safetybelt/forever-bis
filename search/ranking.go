@@ -17,6 +17,7 @@ type contender struct {
 }
 
 type engine struct {
+	progress        *survivalProgress
 	singletons      *singletonCoverage
 	profile         string
 	auditRun        string
@@ -254,9 +255,15 @@ func (e *engine) appendSlotChoices(choices []loadout, parent loadout, slot adapt
 func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool.Item) ([]contender, error) {
 	partition := len(beam) > 1 && (slot == adapter.MainHand || slot == adapter.OffHand)
 	var choices, survivors []loadout
-	for _, current := range beam {
+	if e.progress != nil {
+		e.progress.branch(slot.String(), beam, 1, "slot")
+	}
+	for i, current := range beam {
 		choices = e.appendSlotChoices(choices, current.gear, slot, items)
 		if partition {
+			if e.progress != nil {
+				e.progress.branch(slot.String(), beam[i:i+1], i+1, "parent")
+			}
 			rows, err := e.rank(choices)
 			if err != nil {
 				return nil, err
@@ -268,6 +275,9 @@ func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool
 		}
 	}
 	if partition {
+		if e.progress != nil {
+			e.progress.branch(slot.String(), beam, 1, "parent_shortlist")
+		}
 		return e.rank(survivors)
 	}
 	return e.rank(choices)
@@ -277,7 +287,10 @@ func (e *engine) rankSlot(beam []contender, slot adapter.ItemSlot, items []*pool
 // hand so a bulk request need only hold one set of off-hand variants.
 func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
 	var finalists []loadout
-	for _, parent := range beam {
+	for i, parent := range beam {
+		if e.progress != nil {
+			e.progress.branch(adapter.MainHand.String(), beam[i:i+1], i+1, "weapon_pairs")
+		}
 		rows, err := e.rankWeaponPairs(parent.gear)
 		if err != nil || len(beam) == 1 {
 			return rows, err
@@ -285,6 +298,9 @@ func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
 		for _, row := range rows {
 			finalists = append(finalists, row.gear)
 		}
+	}
+	if e.progress != nil {
+		e.progress.branch(adapter.MainHand.String(), beam, 1, "weapon_parent_shortlist")
 	}
 	return e.rank(finalists)
 }
@@ -307,6 +323,9 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 			shortlist = append(shortlist, g)
 			continue
 		}
+		if e.progress != nil {
+			e.progress.Current.Partition = fmt.Sprintf("main_hand/%d/%d/%d", main.ID, main.SuffixID, main.enchant)
+		}
 		choices := []loadout{g}
 		g[adapter.OffHand] = piece{}
 		choices = append(choices, g)
@@ -320,6 +339,9 @@ func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {
 		for _, row := range rows {
 			shortlist = append(shortlist, row.gear)
 		}
+	}
+	if e.progress != nil {
+		e.progress.Current.Partition = "weapon_shortlist"
 	}
 	return e.rank(shortlist)
 }

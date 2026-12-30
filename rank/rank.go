@@ -28,6 +28,8 @@ type Ranker interface {
 }
 
 type Constraints struct {
+	// ObserveRound reports a round start and each successfully measured candidate.
+	ObserveRound func(budget int32, completed, planned int)
 	// Eligible checks hard requirements such as crit immunity before any sims.
 	Eligible func(*adapter.EquipmentSpec) (bool, error)
 	MinTPS   *float64
