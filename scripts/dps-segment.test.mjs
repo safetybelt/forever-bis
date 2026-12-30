@@ -686,3 +686,31 @@ test("recovery overlays the acknowledged dispatch on a missing or older ordinary
     assert.deepEqual(JSON.parse(readFileSync(file)),saved);
   }
 });
+test("precision receipts survive runner loss before and after the terminal outcome", async t => {
+  const {precisionReceipt} = await import("../.github/actions/dps-target/receipts.mjs");
+  const dir = mkdtempSync(join(tmpdir(),"audit-precision-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,"request.json");
+  const receipts = new Map();
+  const env = {LOGICAL:"42",GITHUB_REF_NAME:"main",GITHUB_REPOSITORY_ID:"7",GITHUB_RETENTION_DAYS:"90"};
+  const github = (...args) => {
+    if (args[0] === "run") {
+      writeFileSync(join(args.at(-1),"request.json"),receipts.get(args[4]));
+      return "";
+    }
+    if (args.includes("--paginate")) {
+      const name = args.find(arg => arg.startsWith("name=")).slice(5);
+      return JSON.stringify([{artifacts:receipts.has(name) ? [{name,workflow_run:{id:"42",head_branch:"main",head_repository_id:7}}] : []}]);
+    }
+    return JSON.stringify({created_at:new Date().toISOString(),event:"workflow_dispatch",path:".github/workflows/dps-acceptance.yml"});
+  };
+  const put = async (name,path) => receipts.set(name,readFileSync(path));
+  for (const [mode,status] of [["reserve","pending"],["finish","accepted"]]) {
+    writeFileSync(file,JSON.stringify({status}));
+    await precisionReceipt(mode,env,file,github,put);
+    rmSync(file);
+    await precisionReceipt("restore",env,file,github,put);
+    assert.deepEqual(JSON.parse(readFileSync(file)),{status});
+    await assert.rejects(precisionReceipt(mode,env,file,github,put),/already exists/);
+  }
+});

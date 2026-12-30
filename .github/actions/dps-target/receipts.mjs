@@ -164,9 +164,42 @@ function readCheckpoint(path) {
   try {return JSON.parse(readFileSync(path,"utf8"));} catch(e) {if(e.code!=="ENOENT")throw e;}
 }
 
+// An audit can lose its runner after simulator dispatch but before the target
+// checkpoint upload. Reserve the original request durably before allowing work.
+export async function precisionReceipt(mode,env,path,github=gh,put=upload) {
+  const base="challenger-precision-"+env.LOGICAL+"-"+basename(path,".json");
+  if(mode==="restore") {
+    const original=JSON.parse(github("api","repos/{owner}/{repo}/actions/runs/"+env.LOGICAL));
+    const age=Date.now()-Date.parse(original.created_at);
+    if (!(age>=0 && age<Number(env.GITHUB_RETENTION_DAYS)*86400000)) throw Error("Precision receipts outside guaranteed retention");
+    for(const suffix of ["finish","reserve"]) {
+      const artifact=findArtifact(env,base+"-"+suffix,github);
+      if(!artifact) continue;
+      const tmp=mkdtempSync(join(dirname(path),".restore-"));
+      try {
+        download(artifact,tmp,github);
+        // A terminal local write may have survived a lost upload acknowledgment.
+        if(suffix==="finish" || !readCheckpoint(path)) copyFileSync(join(tmp,basename(path)),path);
+      } finally {rmSync(tmp,{recursive:true,force:true});}
+      return;
+    }
+    return;
+  }
+  if(mode!=="reserve" && mode!=="finish") throw Error("Unknown precision receipt operation");
+  const name=base+"-"+mode;
+  if(findArtifact(env,name,github)) throw Error("Precision receipt already exists");
+  if(put===upload) {
+    // Install the artifact client only on audits which actually need an upload.
+    try {await import("@actions/artifact");}
+    catch {execFileSync("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],{cwd:import.meta.dirname});}
+  }
+  await put(name,path);
+}
+
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [mode,path]=process.argv.slice(2);
-  if(mode==="restore") writeFileSync(process.argv[4],JSON.stringify(await beginWriter(process.env,path)));
+  if(mode.startsWith("precision-")) await precisionReceipt(mode.slice(10),process.env,path);
+  else if(mode==="restore") writeFileSync(process.argv[4],JSON.stringify(await beginWriter(process.env,path)));
   else if(mode==="close") await closeWriter(path,JSON.parse(process.env.SINGLETON_WRITER));
   else if(mode==="save") await saveReceipt(process.env,path);
   else throw Error("Unknown singleton receipt operation");

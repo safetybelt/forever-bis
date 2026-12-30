@@ -11,17 +11,18 @@ import (
 )
 
 type Metrics struct {
-	sampleOrigin  adapter.SampleOrigin
-	scenario      string
-	iterations    []float64
-	DPS           adapter.Estimate  `json:"dps"`
-	TPS           adapter.Estimate  `json:"tps"`
-	TMI           *adapter.Estimate `json:"tmi,omitempty"`
-	ChanceOfDeath *float64          `json:"chance_of_death,omitempty"`
-	ManaLeft      float64           `json:"mana_left"`
-	ManaSamples   int               `json:"mana_left_samples"`
-	SecondsOOM    float64           `json:"seconds_oom"`
-	MetPrecision  bool              `json:"met_precision"`
+	auditRequestID string
+	sampleOrigin   adapter.SampleOrigin
+	scenario       string
+	iterations     []float64
+	DPS            adapter.Estimate  `json:"dps"`
+	TPS            adapter.Estimate  `json:"tps"`
+	TMI            *adapter.Estimate `json:"tmi,omitempty"`
+	ChanceOfDeath  *float64          `json:"chance_of_death,omitempty"`
+	ManaLeft       float64           `json:"mana_left"`
+	ManaSamples    int               `json:"mana_left_samples"`
+	SecondsOOM     float64           `json:"seconds_oom"`
+	MetPrecision   bool              `json:"met_precision"`
 }
 
 // DPS comparisons use percentage points when the baseline is positive and
