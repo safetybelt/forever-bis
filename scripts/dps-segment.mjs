@@ -439,7 +439,9 @@ export function durationTimes(targets, profile, comparisonSeconds = 0) {
   return totals;
 }
 
-export function journalMeasurements(path, targetID, snapshotFor) {
+export function journalMeasurements(path, targetID, snapshotFor, donor) {
+  const reusedDonorKeys=new Set();
+  let donorHits=0;
   const snapshots = new Map();
   const stages = new Map();
   let policy, singleton, coverage, survivalProgress;
@@ -483,6 +485,10 @@ export function journalMeasurements(path, targetID, snapshotFor) {
         continue;
       }
       if (e.key) {
+        if (donor && e.hit && e.execution_id && donor.executions[e.key]===e.execution_id) {
+          donorHits++;
+          reusedDonorKeys.add(e.key);
+        }
         observedCalls=true;
         if (!e.stage?.startsWith("singleton pair ")) {
           if (!/^[0-9a-f]{64}$/.test(e.key)) validKeys=false;
@@ -524,7 +530,7 @@ export function journalMeasurements(path, targetID, snapshotFor) {
     const snapshot = snapshots.get(row.target);
     if (snapshot && existsSync(snapshot)) Object.assign(row, searchMeasurements(json(snapshot)));
   }
-  return {targets, stages: [...stages.values()], ...(survivalProgress && {survival_progress:survivalProgress}), ...(observedCalls && validKeys && {singleton_ordinary:{seconds:ordinarySeconds,keys:ordinaryKeys.toString("base64")}}), ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
+  return {targets, stages: [...stages.values()], ...(donor && {baseline_donor:{...donor.record,hits:donorHits,distinct_keys:reusedDonorKeys.size}}), ...(survivalProgress && {survival_progress:survivalProgress}), ...(observedCalls && validKeys && {singleton_ordinary:{seconds:ordinarySeconds,keys:ordinaryKeys.toString("base64")}}), ...(policy && {alternatives_evidence:policy}), ...(singleton && {singleton_evidence:singleton}), ...(coverage && {singleton_coverage:coverage}), ...(singletonCalls.length && {singleton_calls:singletonCalls})};
 }
 
 function searchMeasurements(snapshot) {
@@ -540,7 +546,13 @@ export function measure() {
       return join(state, ["dps", task.Kind, task.Spec, task.Build].join("-"), "snapshot.json");
     }
   };
-  const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor) };
+  const donorRecord=join(reports,"donor-restore.json"), donorIndex=join(reports,"donor-executions.json");
+  const donor=existsSync(donorRecord) && {record:json(donorRecord),executions:existsSync(donorIndex)?json(donorIndex):{}};
+  const report = { ...(env.PUBLISH==="true" && {job_id:env.GITHUB_JOB,runner:env.RUNNER_NAME,attempt:Number(env.GITHUB_RUN_ATTEMPT),phase:env.PHASE,task:env.TASK && JSON.parse(env.TASK),segment_started_ms:Number(env.SEGMENT_STARTED_MS)||undefined,segment_finished_ms:Date.now()}), target_id:env.TARGET_ID, run_id: env.LOGICAL, workflow_run: env.GITHUB_RUN_ID, revision: env.REVISION, pin: readPin(), spec: env.SPEC, segment: Number(env.SEGMENT), status, ...journalMeasurements(journal, env.TARGET_ID, env.TARGET_ID ? undefined : snapshotFor, donor) };
+  if (report.task?.kind==="build" && status==="complete" && env.ANSWER_ARTIFACT_ID && env.ANSWER_ARTIFACT_NAME) {
+    report.checkpoint_donor={run:report.workflow_run,attempt:report.attempt,name:env.ANSWER_ARTIFACT_NAME,
+      id:env.ANSWER_ARTIFACT_ID,fingerprint:env.SIM_FINGERPRINT};
+  }
   if (existsSync(join(reports,"singleton-setup.json"))) {
     const seconds=json(join(reports,"singleton-setup.json"));
     const row={target:report.target_id,target_stage:report.target_id+" / singleton receipt setup",wall_seconds:seconds,

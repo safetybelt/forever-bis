@@ -67,7 +67,7 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
       - id: state
-        env: &checkpoint-identity
+        env:
           CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
           TARGET_ID: ${{ fromJSON(steps.name.outputs.id) }}
         run: node "$RECOVERY_SCRIPT" restoreWinner
@@ -87,7 +87,8 @@ jobs:
           fingerprint=$(go run -tags=with_db ./cmd/bis -sim-fingerprint "$SPEC")
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
           echo "SIM_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
-      - uses: actions/cache/restore@v4
+      - id: shared
+        uses: actions/cache/restore@v4
         if: steps.prepare.outcome == 'success'
         with:
           path: .build/simulations
@@ -96,7 +97,11 @@ jobs:
       - id: checkpoint
         name: Restore checkpoint over the shared cache
         if: steps.state.outputs.restored != 'true'
-        env: *checkpoint-identity
+        env:
+          CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
+          TARGET_ID: ${{ fromJSON(steps.name.outputs.id) }}
+          PUBLISH_CONTINUATION: ${{ fromJSON(inputs.context).continuation }}
+          SHARED_CACHE_MISS: ${{ steps.shared.outcome == 'success' && steps.shared.outputs.cache-hit == '' }}
         run: node "$RECOVERY_SCRIPT" restoreAnswers
       - uses: actions/download-artifact@v4
         if: steps.state.outputs.restored != 'true' && fromJSON(inputs.task).input
@@ -126,7 +131,8 @@ jobs:
         env:
           CHECKPOINT_FAMILY: ${{ fromJSON(steps.name.outputs.checkpoint) }}
         run: node "$RECOVERY_SCRIPT" pack
-      - uses: actions/upload-artifact@v4
+      - id: answers
+        uses: actions/upload-artifact@v4
         if: always() && steps.pack.outcome == 'success'
         with:
           name: ${{ fromJSON(steps.pack.outputs.artifact) }}
@@ -145,6 +151,8 @@ jobs:
       - if: always()
         env:
           JOB_STATUS: ${{ job.status }}
+          ANSWER_ARTIFACT_ID: ${{ steps.answers.outputs.artifact-id }}
+          ANSWER_ARTIFACT_NAME: ${{ steps.pack.outputs.artifact && fromJSON(steps.pack.outputs.artifact) }}
           TARGET_ID: ${{ steps.name.outputs.id && fromJSON(steps.name.outputs.id) }}
         run: node scripts/dps-target.mjs measure
       - uses: actions/upload-artifact@v4

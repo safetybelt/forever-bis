@@ -200,7 +200,7 @@ test("both recovery entry points select usable checkpoints before committing ans
         if (step.startsWith("id: prepare")) {
           assert.match(step,/-sim-fingerprint/);
           prepared=true;
-        } else if (step.startsWith("uses: actions/cache/restore@")) {
+        } else if (step.includes("uses: actions/cache/restore@")) {
           assert.ok(prepared,"cache restore requires the prepared fingerprint");
           assert.match(step,/key: .*steps\.prepare\.outputs\.fingerprint/);
           cpSync(shared,cache,{recursive:true});

@@ -105,7 +105,7 @@ function survivalVectors(bytes, marked) {
   if (threat?.length===count*8 && tmi?.length===count*8) return {threat,tmi,count};
 }
 
-function validateAnswer(dir, file, inspectRanges) {
+function validateAnswer(dir, file, inspectRanges, onHeader) {
   const bytes = readFileSync(join(dir,file));
   const end = bytes.indexOf(10);
   if (end < 0) throw Error("Missing cache header in "+file);
@@ -115,6 +115,7 @@ function validateAnswer(dir, file, inspectRanges) {
       createHash("sha256").update(compressed).digest("hex") !== header.Checksum)
     throw Error("Invalid cached answer "+file);
   const raw=gunzipSync(compressed);
+  onHeader?.(header);
   if (!inspectRanges && header.SurvivalRange===undefined) return;
   const samples=survivalVectors(raw,header.SurvivalRange!==undefined);
   const id=header.SurvivalRange;
@@ -145,7 +146,7 @@ function checkCollision(cache,file,incoming) {
     throw new RangeConflict("Conflicting survival range "+file);
 }
 
-function unpack(dir, candidate, target, task, logical, cache) {
+export function unpack(dir, candidate, target, task, logical, cache, onHeader) {
   const archive = join(dir,"checkpoint.tar.gz");
   const marker = join(dir,"checkpoint-producer.json");
   let producer;
@@ -159,6 +160,14 @@ function unpack(dir, candidate, target, task, logical, cache) {
   let payload = dir;
   if (existsSync(archive)) {
     if (readdirSync(dir).length !== 1) throw Error("Unexpected files alongside checkpoint archive");
+    if (onHeader) {
+      // Donors may supply only flat answers and build metadata. Check names
+      // before extraction so a malformed member cannot escape private staging.
+      const names=execFileSync("tar",["-tzf",archive],{encoding:"utf8",maxBuffer:16*1024*1024})
+        .trimEnd().split(/\r?\n/).filter(n=>n!=="./" && n!==".").map(n=>n.replace(/^\.\//,""));
+      if (new Set(names).size!==names.length || names.some(n=>!/^([a-f0-9]{64}\.sim|singleton-coverage\.json)$/.test(n)))
+        throw Error("Unexpected donor archive member");
+    }
     payload = join(dir,"answers");
     mkdirSync(payload);
     execFileSync("tar",["-xzf",archive,"-C",payload]);
@@ -169,7 +178,7 @@ function unpack(dir, candidate, target, task, logical, cache) {
     if (!file.isFile()) throw Error("Unexpected checkpoint member "+file.name);
     if (/^[0-9a-f]{64}\.sim$/.test(file.name)) {
       const survival=task.kind==="tank-survival" || task.kind==="tank-survival-races";
-      const incoming=validateAnswer(payload,file.name,survival);
+      const incoming=validateAnswer(payload,file.name,survival,onHeader);
       if (incoming || survival) checkCollision(cache,file.name,incoming);
     } else if (file.name === "singleton-coverage.json" && task.kind === "build") {
       const coverage = json(join(payload,file.name));
@@ -199,7 +208,7 @@ export function restoreCheckpoint(base, target, task, cache, reports, github, en
         console.warn("Skipping checkpoint "+candidate.name+" from run "+candidate.run+": "+err.message);
         continue;
       }
-      beforeInstall?.();
+      beforeInstall?.(payload.files);
       for (const file of payload.files) renameSync(join(payload.dir,file.name),join(cache,file.name));
       // A null producer distinguishes restored markerless survival answers
       // from a fresh build, without attributing them to a known producer.
