@@ -1,6 +1,6 @@
 import {execFileSync} from "node:child_process";
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync} from "node:fs";
-import {join} from "node:path";
+import {closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync} from "node:fs";
+import {join, resolve} from "node:path";
 import {unpack} from "./target-checkpoint.mjs";
 
 const actions="repos/{owner}/{repo}/actions";
@@ -74,9 +74,10 @@ function publishedCheckpoint(checkout, task, target, record, env, gh) {
       source.specs[task.spec].status!=="complete" || !source.targets?.[target] || budget.logical_run!==logical || budget.revision!==source.commit ||
       budget.pin!==source.upstream_commit) throw Error("Published build context mismatch");
   const donor=budget.checkpoint_donors?.[target] ?? legacyReceipt(budget,target,task,gh);
-  const recorded=budget.intervals.some(i=>i.run===donor.run && i.attempt===donor.attempt &&
+  const recorded=budget.intervals.filter(i=>i.run===donor.run && i.attempt===donor.attempt &&
     i.target===target && i.task?.kind==="build" && i.task.spec===task.spec && i.task.build===task.build);
-  if (!recorded) throw Error("Donor is outside the published build context");
+  if (recorded.length!==1 || !Number.isSafeInteger(recorded[0].segment) || recorded[0].segment<0)
+    throw Error("Missing or ambiguous donor segment");
   const prefix="checkpoint-"+logical+"-"+target+"-";
   const family=donor.name.split("-attempt-")[0];
   if (!decimal(donor.run) || !decimal(donor.id) || !decimal(donor.attempt) || !donor.name.startsWith(prefix) ||
@@ -85,7 +86,7 @@ function publishedCheckpoint(checkout, task, target, record, env, gh) {
       !hash(donor.fingerprint) || donor.fingerprint!==env.SIM_FINGERPRINT)
     throw Error("Incompatible published checkpoint");
   Object.assign(record,{workflow_run:donor.run,artifact_id:donor.id,artifact:donor.name});
-  return donor;
+  return {...donor,segment:recorded[0].segment};
 }
 
 function verifyArtifact(donor, env, gh) {
@@ -117,6 +118,16 @@ export function restoreDonor({checkout,cache,reports,env=process.env,gh}) {
     const keys=Object.keys(executions);
     for (const key of keys) renameSync(join(payload.dir,key+".sim"),join(answers,key+".sim"));
     if (!keys.length) throw Error("No simulation answers");
+    const measurements=join(staging,"measurements");
+    gh("run","download",donor.run,"--name",`measurements-${target}-${donor.attempt}-${donor.segment}`,"--dir",measurements);
+    const journal=openSync(join(measurements,"calls.jsonl"),"r");
+    try {
+      execFileSync(resolve(".build/bis"),["-validate-dps-donor",answers],{stdio:[journal,"ignore","pipe"]});
+    } catch (err) {
+      throw Error(err.stderr?.toString().trim() || err.message,{cause:err});
+    } finally {
+      closeSync(journal);
+    }
     if (existsSync(cache) && readdirSync(cache).length) throw Error("Opening cache is populated");
     writeFileSync(join(reports,"donor-executions.json"),JSON.stringify(executions));
     if (existsSync(cache)) rmdirSync(cache);

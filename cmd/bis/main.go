@@ -24,6 +24,7 @@ func main() {
 	dps := flag.String("dps", "", "search one configured DPS spec")
 	asOf := flag.String("as-of", "", "RFC3339 run time for reproducible new-item flags (required for targets and tank composition)")
 	fingerprint := flag.String("sim-fingerprint", "", "print the simulation cache fingerprint for a spec")
+	donor := flag.String("validate-dps-donor", "", "validate staged answers using a producer call journal on stdin")
 	assemble := flag.String("assemble", "", "assemble results using the given run metadata JSON and positional per-spec result directories")
 	previous := flag.String("previous", "", "previous published run directory for -assemble or -compose")
 	floor := flag.String("tank-survival-floor", "", "read the assembled DPS run directory and print the tank target threat floor as JSON")
@@ -36,7 +37,7 @@ func main() {
 	flag.Parse()
 	log.SetFlags(0)
 	modes := 0
-	for _, mode := range []string{*target, *compose, *dps, *assemble, *fingerprint, *floor} {
+	for _, mode := range []string{*target, *compose, *dps, *assemble, *fingerprint, *floor, *donor} {
 		if mode != "" {
 			modes++
 		}
@@ -48,6 +49,12 @@ func main() {
 	if (*assemble == "" && (flag.NArg() != 0 || (*compose == "" && *previous != ""))) || (*assemble != "" && (*dps != "" || *fingerprint != "" || *asOf != "" || *outputDir == "")) {
 		flag.Usage()
 		os.Exit(2)
+	}
+	if *donor != "" {
+		if err := adapter.ValidateDPSDonor(*donor, os.Stdin); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 	upstream, err := adapter.PinnedPresets()
 	if err != nil {
