@@ -1,6 +1,6 @@
 # Protection Paladin pilot handoff for December 30, 2026
 
-**Dispatch decision: hold.** The owner conditioned this extra run on the nightly slot being free by midnight Pacific. GitHub Actions can queue the pilot, delay runner cleanup or take longer than 30 minutes to store and read back its checkpoint. No dispatch time guarantees release of the workflow-level `nightly` group by 08:00 UTC. Leave the ordinary DPS nightly first in line.
+The owner authorized one dispatch from the verified pilot branch while the nightly group is clear and admission is open. Use `paladin_pilot=true` and `publish=false`. Simulation stops by 10:30 p.m. PST (06:30 UTC). The 90 minutes until midnight Pacific (08:00 UTC) are available for artifact transfer and workflow cleanup. The owner accepts best-effort slot release. If admission closes, leave DPS first in line.
 
 ## Reviewed inputs and timing
 
@@ -8,7 +8,7 @@ The one-time workflow input is `paladin_pilot=true` on `dps-acceptance.yml`. All
 
 The source baseline is main at `282cec15090cef7c1c118b4514816059728493b5`, release `52706868382`. Its 180-second leader is Undead Subtlety Death Mark. The stored mean threat of 870.776479695427 over 1,100 samples divided by the melee divisor 1.10 gives a floor of 791.6149815412972 TPS. The pilot checks the frozen results and config, simulator pin, release coverage, linked winning set and the production floor reader before candidate simulation.
 
-Each new segment uses the earlier of its configured duration and 07:30 UTC as its hard stop. The cooperative search deadline reserves the configured 30-minute maximum call estimate inside that stop. A separate GNU timeout supervises each simulator and rounds its limit down. **A simulator must be ready before 07:00 UTC (11:00 p.m. PST)**. Checkout, build, validation and queue time precede that test. A queued first attempt or a later phase can decline even when the original dispatch was early. A watchdog kill fails the job and leaves available files for salvage. Only a cooperative return can certify a recoverable pause.
+Each new segment uses the earlier of its configured duration and 06:30 UTC as its hard stop. The cooperative search deadline reserves the configured 30-minute maximum call estimate inside that stop. A separate GNU timeout supervises each simulator and rounds its limit down. **A simulator must be ready before 06:00 UTC (10:00 p.m. PST)**. Checkout, build, validation and queue time precede that test. A queued first attempt or a later phase can decline even when the original dispatch was early. A watchdog kill fails the job and leaves available files for salvage. Only a cooperative return can certify a recoverable pause.
 
 ## Durability and release evidence
 

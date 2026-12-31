@@ -10,6 +10,7 @@ import { checkpoint, cutoff, pilot, windowAt } from "./paladin-pilot.mjs";
 import { resumeContext } from "./dps-segment.mjs";
 
 const settings = { segment_minutes: 320, max_call_minutes: 30 };
+const admission = Date.parse("2026-12-31T06:00:00Z");
 const context = { as_of: "2026-12-31T01:00:00Z", logical: "42" };
 const json = path => JSON.parse(readFileSync(path));
 function temp(t) {
@@ -20,17 +21,40 @@ function temp(t) {
 
 test("a delayed pilot declines both builds, and ordinary DPS starts independently", async t => {
   const dir = temp(t);
-  assert.equal(windowAt(cutoff - 30 * 60000, settings), null);
+  assert.equal(cutoff, Date.parse("2026-12-31T06:30:00Z"));
+  assert.equal(windowAt(admission, settings), null);
   assert.equal(windowAt(cutoff - 30 * 60000 - 1, settings).hard, cutoff);
-  assert.equal(await pilot(context, dir, settings, () => assert.fail("started late"), () => cutoff + 1), "paused");
+  assert.equal(await pilot(context, dir, settings, () => assert.fail("started late"), () => admission + 1), "paused");
   assert.deepEqual(Object.values(json(join(dir, "progress.json"))), ["declined", "declined"]);
   const workflow = readFileSync(".github/workflows/dps-acceptance.yml", "utf8").replaceAll("\r\n", "\n");
   const job = workflow.split("  paladin-pilot:\n")[1].split("  labeled:\n")[0];
   assert.match(workflow, /&& !inputs\.paladin_pilot/);
+  assert.ok(job.includes("2026-12-31 06:00:00Z"));
   assert.match(job, /actions: read/);
   assert.doesNotMatch(job, /run-measurements|gh workflow|actions: write/);
   const dps = { logical: "43", specs: ["rogue"], publish: true };
   assert.deepEqual(resumeContext(dps, undefined), dps);
+});
+
+test("survival winners at admission close cannot start race composition or threat", async t => {
+  const dir = temp(t);
+  const tasks = [];
+  const run = async (args, soft, hard) => {
+    assert.equal(soft, admission);
+    assert.equal(hard, cutoff);
+    assert.equal(args[0], "-target");
+    const task = JSON.parse(args[1]);
+    assert.equal(task.kind, "tank-survival");
+    tasks.push(task.build);
+    const output = join(args[args.indexOf("-dir") + 1], "output");
+    mkdirSync(output);
+    writeFileSync(join(output, "result.json"), JSON.stringify({ build: task.build }));
+    writeFileSync(join(output, "checks.json"), '[{"name":"local optimum","passed":true}]');
+    return true;
+  };
+  assert.equal(await pilot(context, dir, settings, run, () => tasks.length < 2 ? admission - 1 : admission), "paused");
+  assert.deepEqual(tasks, ["shieldsworn", "toughness"]);
+  assert.equal(json(join(dir, "progress.json"))["tank-survival-races"], "declined");
 });
 
 test("a cutoff during survival preserves one winner and a restorable frontier", async t => {

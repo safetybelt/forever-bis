@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       paladin_pilot:
-        description: One-time Protection Paladin pilot ending at 0730 UTC on Dec 31
+        description: One-time Protection Paladin pilot ending at 0630 UTC on Dec 31
         type: boolean
         default: false
       publish:
@@ -91,7 +91,7 @@ jobs:
     steps:
       - id: admission
         run: |
-          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && $(date -u +%s) -lt $(date -ud '2026-12-31 07:00:00Z' +%s) ]]; then
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && $(date -u +%s) -lt $(date -ud '2026-12-31 06:00:00Z' +%s) ]]; then
             echo "start=true" >> "$GITHUB_OUTPUT"
           else
             echo 'Declined pilot before setup.' >> "$GITHUB_STEP_SUMMARY"

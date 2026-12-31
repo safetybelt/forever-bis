@@ -9,7 +9,7 @@ import { validateAnswer } from "./target-checkpoint.mjs";
 const baseline = "282cec15090cef7c1c118b4514816059728493b5";
 const spec = "protection_paladin";
 const builds = ["shieldsworn", "toughness"];
-export const cutoff = Date.parse("2026-12-31T07:30:00Z");
+export const cutoff = Date.parse("2026-12-31T06:30:00Z");
 const root = resolve(".build/paladin");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const save = (path, data) => writeFileSync(path, JSON.stringify(data) + "\n");
