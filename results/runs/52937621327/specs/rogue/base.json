@@ -1,0 +1,69 @@
+{
+  "schema_version": 8,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/rogue/dps/gear_sets/sinister/sinister_ar.gear.json",
+    "ui/specs/rogue/dps/apls/default.apl.json"
+  ],
+  "bridge": {
+    "aplBooleans": {
+      "value": {
+        "Use Slice and Dice": true
+      },
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "distanceFromTarget": {
+      "value": 5,
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/features/settings/model/apply_defaults.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "profession2": {
+      "value": "ProfessionUnknown",
+      "path": "ui/features/settings/model/apply_defaults.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "race": {
+      "value": "RaceHuman",
+      "path": "ui/sim/player/classes/capabilities_auto_gen.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/sim/player/player.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/sim/player/player.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "specOptions": {
+      "value": {
+        "classOptions": {}
+      },
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    },
+    "talentsString": {
+      "value": "00530320201-3200132202012321551",
+      "path": "ui/specs/rogue/dps/presets.ts",
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
+    }
+  },
+  "build_upstream_files": {
+    "assassination-mutilate": [
+      "ui/specs/rogue/dps/gear_sets/muti/muti.gear.json"
+    ],
+    "combat-sinister": [],
+    "combat-venom": [],
+    "subtlety-death-mark": [
+      "ui/specs/rogue/dps/gear_sets/hemo/hemo.gear.json"
+    ]
+  }
+}
