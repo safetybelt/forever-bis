@@ -12,7 +12,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-const enchantFixturePin = "2b7362d203de7b4e86e521596e064b01e4a78240"
+const enchantFixturePin = "b13a5478e90c198e34aeef3825163dc8da5a7397"
 
 // Feed the same ordered variants to the publication window and its final
 // measured-row selection. An unaudited pin keeps every variant for the control.

@@ -40,7 +40,7 @@ func TestChunkSamplesMerge(t *testing.T) {
 	}
 	req := &BulkSimRequest{BaseRequest: &RaidSimRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{{Class: proto.Class_ClassHunter, Equipment: gear(0)}}}}}, SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 42, IsTest: true}}, TopResults: 320}
 	var scored atomic.Int64
-	score := func(r *RaidSimRequest, g *EquipmentSpec, round int32) ([]float64, *proto.ErrorOutcome) {
+	score := func(r *RaidSimRequest, g *EquipmentSpec, round int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 		scored.Add(size)
 		v := make([]float64, size)
 		for i := range v {
@@ -48,7 +48,7 @@ func TestChunkSamplesMerge(t *testing.T) {
 			// Groups of equal gear scores deliberately exercise deterministic ties.
 			v[i] = float64(g.Items[MainHand].Id/3+g.Items[OffHand].Id+g.Items[OffHand].Enchant) + float64(seed%31)
 		}
-		return v, nil
+		return testRankingBlock(v), nil
 	}
 	cache := newRankingSamples(score)
 	var independentExecuted, reuseExecuted int64
@@ -163,10 +163,14 @@ func TestChunkSamplesMerge(t *testing.T) {
 	}
 }
 
+func testRankingBlock(values []float64) *proto.BulkRankingBlock {
+	return &proto.BulkRankingBlock{Values: values, OtherValues: make([]byte, 4*8*len(values))}
+}
+
 func fillUnrelatedBlocks(c *rankingSamples) {
-	values := make([]float64, bulk.BulkRankingBlockIterations)
+	block := testRankingBlock(make([]float64, bulk.BulkRankingBlockIterations))
 	for i := int32(0); len(c.blocks) < maxSampleBlocks; i++ {
-		c.blocks[sampleKey{"unrelated", i}] = values
+		c.blocks[sampleKey{"unrelated", i}] = block
 	}
 }
 
@@ -190,7 +194,7 @@ func TestSlowMissUsesIdleWorkers(t *testing.T) {
 	}
 	started := make(chan int32, 3)
 	release := make(chan struct{})
-	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 		if !pb.Equal(g, other) {
 			t.Error("executed cached reference")
 		}
@@ -198,14 +202,14 @@ func TestSlowMissUsesIdleWorkers(t *testing.T) {
 			started <- r
 			<-release
 		}
-		return values, nil
+		return testRankingBlock(values), nil
 	})
 	baseKey, err := deterministic.Marshal(base)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for r := int32(0); r < 20; r++ {
-		cache.blocks[sampleKey{string(baseKey), r}] = values
+		cache.blocks[sampleKey{string(baseKey), r}] = testRankingBlock(values)
 	}
 	fillUnrelatedBlocks(cache)
 	done := make(chan struct{})
@@ -236,11 +240,11 @@ wait:
 	t.Run("discarded lane", func(t *testing.T) {
 		trial := pb.CloneOf(req)
 		trial.Candidates = append(trial.Candidates, &proto.BulkGearCandidate{Gear: base, Index: 1})
-		cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+		cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 			if r == 2 {
 				return nil, &proto.ErrorOutcome{Message: "unused future block"}
 			}
-			return make([]float64, bulk.BulkRankingBlockIterations), nil
+			return testRankingBlock(make([]float64, bulk.BulkRankingBlockIterations)), nil
 		}
 		got, cost := cache.run(trial)
 		if got.Error != nil || len(got.TopResults) != 1 || got.TopResults[0].CandidateIndex != 1 || cost != 200 {
@@ -256,17 +260,19 @@ wait:
 		t.Fatal(err)
 	}
 	defer stop()
-	cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+	cache.score = func(_ *RaidSimRequest, _ *EquipmentSpec, r int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 		if r == 1 {
 			return nil, &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted, Message: "fixture abort"}
 		}
-		return values, nil
+		return testRankingBlock(values), nil
 	}
 	aborted := cachedBulkSim("slow", req, cache.run)
 	if aborted.GetError().GetType() != proto.ErrorOutcomeType_ErrorOutcomeAborted {
 		t.Fatalf("abort: %v", aborted.GetError())
 	}
-	cache.score = func(*RaidSimRequest, *EquipmentSpec, int32) ([]float64, *proto.ErrorOutcome) { return values, nil }
+	cache.score = func(*RaidSimRequest, *EquipmentSpec, int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
+		return testRankingBlock(values), nil
+	}
 	retry := cachedBulkSim("slow", req, cache.run)
 	if retry.Error != nil {
 		t.Fatal(retry.Error)
@@ -295,7 +301,7 @@ func TestColdMissRefillsBeforeRoundDecision(t *testing.T) {
 	referenceStarted := make(chan int32, 2)
 	finishReferences := make(chan struct{})
 	candidateNext := make(chan struct{})
-	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) ([]float64, *proto.ErrorOutcome) {
+	cache := newRankingSamples(func(_ *RaidSimRequest, g *EquipmentSpec, r int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 		if pb.Equal(g, base) && r < 2 {
 			<-candidateHeld
 			referenceStarted <- r
@@ -310,7 +316,7 @@ func TestColdMissRefillsBeforeRoundDecision(t *testing.T) {
 				close(candidateNext)
 			}
 		}
-		return make([]float64, bulk.BulkRankingBlockIterations), nil
+		return testRankingBlock(make([]float64, bulk.BulkRankingBlockIterations)), nil
 	})
 	done := make(chan struct{})
 	var result *BulkSimResult
