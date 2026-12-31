@@ -1,7 +1,9 @@
 package adapter
 
 import (
+	"encoding/binary"
 	"fmt"
+	"math"
 	"slices"
 	"sync"
 
@@ -18,16 +20,16 @@ type sampleKey struct {
 	round int32
 }
 
-const maxSampleBlocks = (64 << 20) / (8 * bulk.BulkRankingBlockIterations)
+const maxSampleBlocks = (64 << 20) / (5 * 8 * bulk.BulkRankingBlockIterations)
 
-type blockScorer func(*RaidSimRequest, *EquipmentSpec, int32) ([]float64, *proto.ErrorOutcome)
+type blockScorer func(*RaidSimRequest, *EquipmentSpec, int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome)
 type rankingSamples struct {
-	blocks map[sampleKey][]float64
+	blocks map[sampleKey]*proto.BulkRankingBlock
 	score  blockScorer
 }
 
 func newRankingSamples(score blockScorer) *rankingSamples {
-	return &rankingSamples{blocks: make(map[sampleKey][]float64), score: score}
+	return &rankingSamples{blocks: make(map[sampleKey]*proto.BulkRankingBlock), score: score}
 }
 func (c *rankingSamples) release() { c.blocks = nil }
 
@@ -41,7 +43,7 @@ func setSampleRange(req *RaidSimRequest, baseSeed, start int64, count int32) {
 	opt.SaveAllValues = true
 }
 
-func simulateRankingBlock(base *RaidSimRequest, gear *EquipmentSpec, round int32) ([]float64, *proto.ErrorOutcome) {
+func simulateRankingBlock(base *RaidSimRequest, gear *EquipmentSpec, round int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 	req := pb.CloneOf(base)
 	player := req.Raid.Parties[0].Players[0]
 	player.Equipment = pb.CloneOf(gear)
@@ -52,7 +54,20 @@ func simulateRankingBlock(base *RaidSimRequest, gear *EquipmentSpec, round int32
 	setSampleRange(req, req.SimOptions.RandomSeed, int64(round)*bulk.BulkRankingBlockIterations, bulk.BulkRankingBlockIterations)
 	req.SimOptions.Debug, req.SimOptions.DebugFirstIteration = false, false
 	result := core.RunRaidSim(req)
-	return result.GetRaidMetrics().GetDps().GetAllValues(), result.GetError()
+	if err := result.GetError(); err != nil {
+		return nil, err
+	}
+	raid := result.GetRaidMetrics()
+	unit := raid.Parties[0].Players[0]
+	block := &proto.BulkRankingBlock{Values: raid.GetDps().GetAllValues()}
+	// BulkRankingBlock.other_values uses PrecisionMetric order, excluding ranked DPS.
+	block.OtherValues = make([]byte, 0, len(block.Values)*4*8)
+	for _, metric := range []*proto.DistributionMetrics{unit.GetHps(), unit.GetThreat(), unit.GetDtps(), unit.GetTmi()} {
+		for _, value := range metric.GetAllValues() {
+			block.OtherValues = binary.LittleEndian.AppendUint64(block.OtherValues, math.Float64bits(value))
+		}
+	}
+	return block, nil
 }
 
 func (c *rankingSamples) run(req *BulkSimRequest) (*BulkSimResult, int64) {
@@ -99,8 +114,8 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 	for range workers {
 		pool.Go(func() {
 			for pos := range work {
-				values, err := c.score(req.BaseRequest, gear[pos.lane], pos.round)
-				done <- scoredBlock{pos, &proto.BulkRankingBlock{Lane: pos.lane, Values: values, Error: err}}
+				block, err := c.score(req.BaseRequest, gear[pos.lane], pos.round)
+				done <- scoredBlock{pos, &proto.BulkRankingBlock{Lane: pos.lane, Values: block.GetValues(), OtherValues: block.GetOtherValues(), Error: err}}
 			}
 		})
 	}
@@ -128,8 +143,8 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 			if block, issued := ahead[pos]; issued {
 				delete(ahead, pos)
 				blocks[i] = block
-			} else if values := c.blocks[sampleKey{keys[lane], round}]; values != nil {
-				blocks[i] = &proto.BulkRankingBlock{Lane: lane, Values: values}
+			} else if cached := c.blocks[sampleKey{keys[lane], round}]; cached != nil {
+				blocks[i] = &proto.BulkRankingBlock{Lane: lane, Values: cached.Values, OtherValues: cached.OtherValues}
 			} else {
 				demand = append(demand, lane)
 			}
@@ -171,7 +186,13 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 				ahead[finished.laneRound] = finished.block
 			}
 		}
-		decision := decide(&proto.BulkRankingDecideRequest{Session: id, Round: round, Blocks: blocks})
+		// Decide consumes OtherValues. Give it separate message headers so admitted
+		// blocks retain the measured bytes for replay under a new lane number.
+		submitted := make([]*proto.BulkRankingBlock, len(blocks))
+		for i, block := range blocks {
+			submitted[i] = &proto.BulkRankingBlock{Lane: block.Lane, Values: block.Values, OtherValues: block.OtherValues, Error: block.Error}
+		}
+		decision := decide(&proto.BulkRankingDecideRequest{Session: id, Round: round, Blocks: submitted})
 		if decision.Error != nil {
 			return &BulkSimResult{Error: decision.Error}, iterations
 		}
@@ -181,9 +202,7 @@ func (c *rankingSamples) runWithDecider(req *BulkSimRequest, decide func(*proto.
 			}
 			k := sampleKey{keys[block.Lane], round}
 			if _, ok := c.blocks[k]; !ok {
-				values := make([]float64, len(block.Values))
-				copy(values, block.Values)
-				c.blocks[k] = values
+				c.blocks[k] = block
 			}
 		}
 		if decision.End {

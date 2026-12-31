@@ -143,7 +143,7 @@ func TestAdapterContract(t *testing.T) {
 						trial := pb.CloneOf(seeded)
 						trial.BaseRequest.SimOptions.IsTest = true
 						trial.BaseRequest.SimOptions.Iterations = 2000
-						cache := newRankingSamples(func(*RaidSimRequest, *EquipmentSpec, int32) ([]float64, *proto.ErrorOutcome) {
+						cache := newRankingSamples(func(*RaidSimRequest, *EquipmentSpec, int32) (*proto.BulkRankingBlock, *proto.ErrorOutcome) {
 							t.Error("full unrelated cache entered the local scheduler")
 							return nil, &proto.ErrorOutcome{Message: "unexpected local block"}
 						})
@@ -479,7 +479,7 @@ func TestTankAdapterContract(t *testing.T) {
 					names[i] = string(fields.Get(i).Name())
 				}
 				slices.Sort(names)
-				want := []string{"candidate_index", "dps_metrics", "gear", "paired_diff_to_baseline", "paired_error_to_baseline", "tie_group"}
+				want := []string{"candidate_index", "dps_metrics", "gear", "other_metrics", "paired_diff_to_baseline", "paired_error_to_baseline", "tie_group"}
 				if diff := cmp.Diff(want, names); diff != "" {
 					t.Fatalf("upstream BulkGearResult fields changed (-want +got); revisit #21 and #11:\n%s", diff)
 				}

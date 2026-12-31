@@ -28,7 +28,7 @@ func TestPresetMeasurementsRepeat(t *testing.T) {
 		"dps_warrior/fury-two-handed":        "warrior/dps/gear_sets/bis_fury_2h.gear.json",
 		"mage/fire":                          "mage/dps/gear_sets/preraidFire.gear.json",
 		"mage/frost":                         "mage/dps/gear_sets/preraidFrost.gear.json",
-		"feral_cat_druid/hybrid":             "druid/feralcat/gear_sets/hybrid.gear.siml",
+		"feral_cat_druid/hybrid":             "druid/feralcat/gear_sets/phase_1.gear.siml",
 		"hunter/marksman":                    "hunter/dps/gear_sets/prebis_turret.gear.siml",
 		"warlock/destruction":                "warlock/dps/gear_sets/destro.gear.json",
 		"retribution_paladin/unsealed-wrath": "paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml",

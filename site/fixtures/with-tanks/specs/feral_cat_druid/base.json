@@ -2,19 +2,19 @@
   "schema_version": 8,
   "source": "presets",
   "upstream_files": [
-    "ui/specs/druid/feralcat/gear_sets/cat.gear.siml",
+    "ui/specs/druid/feralcat/gear_sets/phase_1.gear.siml",
     "ui/specs/druid/feralcat/apls/adaptive.apl.siml"
   ],
   "bridge": {
     "distanceFromTarget": {
       "value": 25,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "enableItemSwap": {
       "value": true,
       "path": "ui/specs/druid/feralcat/spec.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "itemSwap": {
       "value": {
@@ -42,50 +42,48 @@
         ]
       },
       "path": "ui/specs/druid/feralcat/spec.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "profession2": {
       "value": "Enchanting",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "race": {
-      "value": "RaceTauren",
+      "value": "RaceNightElf",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "specOptions": {
       "value": {
         "assumeBleedActive": true
       },
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "talentsString": {
       "value": "050021-53200032123012125001-055",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     }
   },
   "build_upstream_files": {
     "cat": [],
-    "hybrid": [
-      "ui/specs/druid/feralcat/gear_sets/hybrid.gear.siml"
-    ]
+    "hybrid": []
   }
 }
