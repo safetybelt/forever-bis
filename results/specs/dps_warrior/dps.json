@@ -24819,8 +24819,7 @@
                   "npc": "Umbrinoth"
                 }
               ],
-              "restrictions": [],
-              "unsimulated_effect": true
+              "restrictions": []
             }
           ],
           "stats": {
@@ -39291,7 +39290,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
+        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury",
         "objective": "dps",
@@ -39915,7 +39914,6 @@
             "cd76362adb1759901641abf066f74ed1cb1be41f44c4722a854906a303de6e24"
           ],
           "19324/0": [
-            "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8",
             "5794f08c70ce6f07c53ecddfa8010c08322365c83df7ca32a4842a8e27f18324",
             "c71e8897eee3aa35dc9ff183809525af8cc55c885cb0987df718df10d766c781"
           ],
@@ -40198,8 +40196,7 @@
             "868e277305127ca0e26622e1df65126426eed809313cc7f1bf26f64e4bef48e6"
           ],
           "279261/0": [
-            "07122942c23f064e2c7fed97673114d17cc3fec2d3c309c79941de5ca98735e1",
-            "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a"
+            "07122942c23f064e2c7fed97673114d17cc3fec2d3c309c79941de5ca98735e1"
           ],
           "279908/0": [
             "2af7922c8b691fee09094c0972796bb88de08c8cb9158e6da381eabda3d36bfe"
@@ -40861,7 +40858,6 @@
             "132b3612d405aee590232154841678e54aa30ba8c3e9f8a3aba5d9e30a370212",
             "141dce0379ad3c2e7f3f89afeeb09ca0bd9f6fb74bac23b6aa133e22ff2fb917",
             "14f79bd545c8f7953af0aec31dab76f92eee935da6a3b755fb93000934edd7b4",
-            "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8",
             "185971510795806fac3a52536837e81216cc53a92cb41ad73190100dd5f01110",
             "1b7672eea5169786164585a685266fbf5cb3397a8977ef241dd7bc2361ed9646",
             "1d446d2b7b1df9b92d1313df5f0ac64187683c4f75ccb1ac2f7beea2c3db2096",
@@ -41043,7 +41039,6 @@
             "df4b49edcbab6a5673d1983a764303e4fcb4ecbf37d63fac8b2560d0733e3223",
             "e0078208295b25b29f6ad3be9eb83534bbcedefe7ea786367773932ef9d141d5",
             "e04d87a548972918c14525dea8bb28a5b7d20f4bda90d497db1166cdfcc8b6e3",
-            "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a",
             "e4b335fd030aff88fef3d9ed66cf64dda27e3ec24081a2ef731dce4093afc611",
             "e6a60efba8fe4f2a1233d510ca9fbac84ae5acd2871cfaefd8b68241c1cf0c89",
             "e705afcab6c4b66372ef57898bcfdf3fd1404c6437dca1b4d347da4e35216211",
@@ -41263,7 +41258,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 733,
+          "pair": 731,
           "two_hand": 29
         },
         "records": {
@@ -45489,82 +45484,6 @@
               "delta": -4.650632519943976,
               "error95": 0.2576243891500616,
               "paired_samples": 2800
-            }
-          },
-          "17810d350209388fb8d116a0dd6fc56cbd3a2e59882be63999b2c2acfb9d24e8": {
-            "main_hand": {
-              "id": 19324,
-              "suffix": 0,
-              "enchant": 2563,
-              "sources": [
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13216,
-                  "npc": "Gaelden Hammersmith",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13217,
-                  "npc": "Thanthaldis Snowgleam",
-                  "side": "Alliance"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 2597,
-                  "zone": "Alterac Valley",
-                  "npc_id": 13218,
-                  "npc": "Grunnda Wolfheart",
-                  "side": "Horde"
-                },
-                {
-                  "category": "vendor",
-                  "zone_id": 36,
-                  "zone": "Alterac Mountains",
-                  "npc_id": 13219,
-                  "npc": "Jekyll Flandring",
-                  "side": "Horde"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 276786,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 928.0190039300567,
-                "Error95": 1.8208538424744687,
-                "Samples": 2200
-              },
-              "tps": {
-                "Mean": 806.9675652208017,
-                "Error95": 1.5835868041172592,
-                "Samples": 2200
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 928.0190039300578,
-              "reference_mean": 1075.633395383921,
-              "delta": -13.723485351733233,
-              "error95": 0.256007376801425,
-              "paired_samples": 2200
             }
           },
           "185971510795806fac3a52536837e81216cc53a92cb41ad73190100dd5f01110": {
@@ -79811,56 +79730,6 @@
               "paired_samples": 2600
             }
           },
-          "e40def653cb75daacb923c8660b4ecba9c9b86a72e85df44d7f01acc0444d67a": {
-            "main_hand": {
-              "id": 279261,
-              "suffix": 0,
-              "enchant": 2563,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Blacksmithing",
-                  "binding": "BoE",
-                  "spell_id": 1306535
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 276786,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "unknown"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "4deaea32b5315f1372acb4b1f66877277b0eaa9a45c57b7a1b5d0d5a043cc83a",
-            "metrics": {
-              "dps": {
-                "Mean": 994.6280566124215,
-                "Error95": 1.967216998916006,
-                "Samples": 2300
-              },
-              "tps": {
-                "Mean": 857.6062415291981,
-                "Error95": 1.6987926203889994,
-                "Samples": 2300
-              },
-              "mana_left": 0,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 994.6280566124219,
-              "reference_mean": 1075.3361793591846,
-              "delta": -7.505385227051342,
-              "error95": 0.2664673086524804,
-              "paired_samples": 2300
-            }
-          },
           "e410745514bebd6d0726e86b6b4578e0aba533a59fbc918f739a6a89ba93a500": {
             "main_hand": {
               "id": 17068,
@@ -108548,7 +108417,7 @@
               ],
               "restrictions": [],
               "new_item": false,
-              "unsimulated_effect": true
+              "unsimulated_effect": false
             },
             "metrics": {
               "dps": {
@@ -120684,7 +120553,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
+        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury-two-handed",
         "objective": "dps",
@@ -201795,7 +201664,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "2b7362d203de7b4e86e521596e064b01e4a78240",
+    "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
     "profile": "raid-v4",
     "scenario": "dps_warrior/arms",
     "objective": "dps",

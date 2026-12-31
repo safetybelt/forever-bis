@@ -9,37 +9,37 @@
     "distanceFromTarget": {
       "value": 0,
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "inFrontOfTarget": {
       "value": true,
       "path": "ui/sim/player/player.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "profession2": {
       "value": "Blacksmithing",
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "race": {
       "value": "RaceOrc",
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/sim/player/player.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/sim/player/player.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "specOptions": {
       "value": {
@@ -53,12 +53,12 @@
         }
       },
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "talentsString": {
       "value": "04-05050005-050530120301021351",
       "path": "ui/specs/warrior/protection/presets.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     },
     "tanks": {
       "value": [
@@ -68,7 +68,7 @@
         }
       ],
       "path": "ui/features/settings/model/apply_defaults.ts",
-      "commit": "2b7362d203de7b4e86e521596e064b01e4a78240"
+      "commit": "b13a5478e90c198e34aeef3825163dc8da5a7397"
     }
   },
   "build_upstream_files": {
