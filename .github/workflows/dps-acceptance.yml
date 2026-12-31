@@ -3,6 +3,10 @@ name: DPS run
 on:
   workflow_dispatch:
     inputs:
+      paladin_pilot:
+        description: One-time Protection Paladin pilot ending at 0630 UTC on Jan 1
+        type: boolean
+        default: false
       publish:
         description: Assemble a fast full search and open a results PR
         type: boolean
@@ -77,6 +81,75 @@ env:
   REVISION: ${{ inputs.revision || github.sha }}
 
 jobs:
+  paladin-pilot:
+    if: github.event_name == 'workflow_dispatch' && inputs.paladin_pilot && !inputs.publish && inputs.spec == 'protection_paladin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - id: admission
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && $(date -u +%s) -lt $(date -ud '2027-01-01 06:00:00Z' +%s) ]]; then
+            echo "PILOT_JOB_STOP=$(( $(date -u +%s%3N) + 320*60000 ))" >> "$GITHUB_ENV"
+            echo "start=true" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Declined pilot before setup.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.admission.outputs.start
+        with: {ref: "${{ github.sha }}", fetch-depth: 0, persist-credentials: false}
+      - if: steps.admission.outputs.start && inputs.previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous }}
+          DIGEST: ${{ inputs.reference_run }}
+        run: |
+          [[ "$PREVIOUS" =~ ^[0-9]+$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          gh run view "$PREVIOUS" --json headSha,conclusion | jq -e --arg sha "$GITHUB_SHA" '.headSha == $sha and .conclusion == "success"'
+          gh run download "$PREVIOUS" -n "paladin-pilot-$PREVIOUS-1" -D .build/recovery
+          echo "$DIGEST  .build/recovery/paladin.tar" | sha256sum -c -
+          tar -xf .build/recovery/paladin.tar -C .build
+      - uses: actions/setup-go@v5
+        if: steps.admission.outputs.start
+        with: {go-version-file: go.mod, cache: false}
+      - if: steps.admission.outputs.start
+        run: |
+          make prepare
+          GOWORK="$PWD/.build/go.work" go build -tags=with_db -o .build/bis ./cmd/bis
+          node scripts/paladin-pilot.mjs
+        env:
+          PREVIOUS: ${{ inputs.previous }}
+      - id: bundle
+        if: always() && steps.admission.outputs.start
+        run: |
+          tar -C .build -cf .build/paladin.tar paladin
+          echo "digest=$(sha256sum .build/paladin.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@v4
+        if: always() && steps.bundle.outcome == 'success'
+        with:
+          name: paladin-pilot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/paladin.tar
+          include-hidden-files: true
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        if: success() && steps.admission.outputs.start
+        with: {artifact-ids: "${{ steps.upload.outputs.artifact-id }}", path: .build/readback, merge-multiple: true}
+      - if: success() && steps.admission.outputs.start
+        env:
+          EXPECTED: ${{ steps.bundle.outputs.digest }}
+          ARTIFACT: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          test -n "$ARTIFACT"
+          echo "$EXPECTED  .build/readback/paladin.tar" | sha256sum -c -
+          echo "Verified artifact $ARTIFACT, tar SHA-256 $EXPECTED."
+          outcome=$(tar -xOf .build/readback/paladin.tar paladin/outcome.json | jq -er .)
+          echo "Pilot $outcome. Verified artifact $ARTIFACT, tar SHA-256 $EXPECTED." >> "$GITHUB_STEP_SUMMARY"
+
+
   # Dispatch on the PR branch so its first segment and all continuations
   # can restore main and write in the same branch-scoped cache.
   labeled:
@@ -93,7 +166,7 @@ jobs:
         run: gh workflow run dps-acceptance.yml --ref "$REF" -f revision="$SHA"
 
   plan:
-    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'run:dps-acceptance' && github.event.pull_request.head.repo.full_name != github.repository)
+    if: (github.event_name == 'workflow_dispatch' && !inputs.paladin_pilot) || (github.event.label.name == 'run:dps-acceptance' && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     outputs:
       specs: ${{ steps.plan.outputs.specs }}
