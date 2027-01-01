@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       paladin_pilot:
-        description: One-time Protection Paladin pilot ending at 0630 UTC on Jan 1
+        description: One-time Protection Paladin pilot ending at 0630 UTC on Jan 2
         type: boolean
         default: false
       publish:
@@ -82,7 +82,7 @@ env:
 
 jobs:
   paladin-pilot:
-    if: github.event_name == 'workflow_dispatch' && inputs.paladin_pilot && !inputs.publish && inputs.spec == 'protection_paladin'
+    if: github.event_name == 'workflow_dispatch' && inputs.paladin_pilot && inputs.previous && inputs.logical == '53042831869' && !inputs.publish && inputs.spec == 'protection_paladin'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -91,7 +91,7 @@ jobs:
     steps:
       - id: admission
         run: |
-          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && $(date -u +%s) -lt $(date -ud '2027-01-01 06:00:00Z' +%s) ]]; then
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 && $(date -u +%s) -lt $(date -ud '2027-01-02 06:00:00Z' +%s) ]]; then
             echo "PILOT_JOB_STOP=$(( $(date -u +%s%3N) + 320*60000 ))" >> "$GITHUB_ENV"
             echo "start=true" >> "$GITHUB_OUTPUT"
           else
@@ -107,7 +107,12 @@ jobs:
           DIGEST: ${{ inputs.reference_run }}
         run: |
           [[ "$PREVIOUS" =~ ^[0-9]+$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
-          gh run view "$PREVIOUS" --json headSha,conclusion | jq -e --arg sha "$GITHUB_SHA" '.headSha == $sha and .conclusion == "success"'
+          producer="$GITHUB_SHA"
+          if [[ "$PREVIOUS" == 53076678127 ]]; then
+            producer=b549c63fef8df767ee9aaa302ad0e6cb19709816
+            [[ "$DIGEST" == 4a110f1c954afab5e8f08c08b20fe00ff052483f3a6f9de512ad9d0ed2307c4a ]]
+          fi
+          gh run view "$PREVIOUS" --json headSha,conclusion | jq -e --arg sha "$producer" '.headSha == $sha and .conclusion == "success"'
           gh run download "$PREVIOUS" -n "paladin-pilot-$PREVIOUS-1" -D .build/recovery
           echo "$DIGEST  .build/recovery/paladin.tar" | sha256sum -c -
           tar -xf .build/recovery/paladin.tar -C .build

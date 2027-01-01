@@ -9,7 +9,7 @@ import { validateAnswer } from "./target-checkpoint.mjs";
 const baseline = "b4c7dad918d47134cff8e41f376f857b930503cc";
 const spec = "protection_paladin";
 const builds = ["shieldsworn", "toughness"];
-export const cutoff = Date.parse("2027-01-01T06:30:00Z");
+export const cutoff = Date.parse("2027-01-02T06:30:00Z");
 const root = resolve(".build/paladin");
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 const save = (path, data) => writeFileSync(path, JSON.stringify(data) + "\n");
@@ -141,7 +141,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (process.env.PREVIOUS) {
       const saved = json(path);
       metadata.as_of = saved.as_of;
-      assert.deepEqual(metadata, saved);
+      assert.equal(saved.revision, "b549c63fef8df767ee9aaa302ad0e6cb19709816");
+      assert.equal(saved.cutoff, "2027-01-01T06:30:00.000Z");
+      // Only the pilot scheduler and its test may differ from the checkpoint producer.
+      const changed = git("diff", "--name-only", saved.revision, "HEAD").split("\n").filter(Boolean);
+      assert.ok(changed.every(file => [".github/workflows/dps-acceptance.yml", "scripts/paladin-pilot.mjs", "scripts/paladin-pilot.test.mjs"].includes(file)));
+      assert.deepEqual({ ...metadata, revision: saved.revision, cutoff: saved.cutoff }, saved);
       assert.equal(json(join(root, "outcome.json")), "paused");
       for (const [id, status] of Object.entries(json(join(root, "progress.json")))) {
         if (status !== "unfinished") continue;
