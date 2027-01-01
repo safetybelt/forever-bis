@@ -27270,7 +27270,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "feral_cat_druid/hybrid",
         "objective": "dps",
@@ -28213,7 +28213,6 @@
             "161853d0a2a5a75febcbea1ddd68019a60c4fabb5c896f83fd9bdea5ed966c64",
             "180d991f38f54bad55d4dd02385996187e3e7dcc7c1b58a7625fb0bf82a3f30b",
             "18b1cfa868da253ebdd0d576f9df6e35a687348dafecbbf36e739297ef847c0f",
-            "1c71d0d7366b2c495a76e38098adbae0ea645ed7e464bccdd7f422a20fb58f57",
             "2207e0ed01f4c3f5cbc869d45a39249e84951a0c2778c282071fd5a164f74609",
             "26d41d04cf2a84862817143bc8408c3aba19b3bc38406071a30b93e37fb4a37f",
             "2a15e4253374d7075c913f61864f73da6adf0144aaa91c3e2152635f048edd76",
@@ -28306,7 +28305,6 @@
             "d29343eb5aa7274cbaa122f389b5eefcbd643fdc3e3e099ee4d903c897b2479a",
             "d6f00d2a7649973906134af21371a8a7ac301a55103fa96b282751aa23f319d5",
             "dc48e7ef95fbd3d12511405631c08e53aadea682a6315e21b768adcde642f266",
-            "dffe702a3e50aac4f9044cc16347dd0510398c4ba3520d4f43d725d21d0d5ad2",
             "e09e35d35c6912d247db9d0b67f9595e9e8232df5a33e46d7059968a20672d2f",
             "e3e80a1a98438345c3e2601f9fe78a27ae92c366a43b29672eb2304b5ac7bb3f",
             "e82324933f6311620b7d5000c229080eb04ee350e82b28a23535a629a8dcc598",
@@ -28913,7 +28911,6 @@
             "1a5f6acee049b8e44f29aa181d1df2619e63db0225cdf94296109b9c3d693a42",
             "1b445f4031f823e987f50892f01daaa363434519c613ef0218e938f64f38953b",
             "1b5269e43b1baf038b490362029533a1cc21768d9c5918dd6d4450ac0f16dffe",
-            "1c71d0d7366b2c495a76e38098adbae0ea645ed7e464bccdd7f422a20fb58f57",
             "1d893e3b78aca9b2c3df94f38cf4e319ca3bed0ad379d55775ba06021091a32c",
             "1e21aab5ff1ed98a84ad36f6285fa674d66d7d7ee238e4a6457f755c5a2752c9",
             "1f9dff26da42d8832a156f80212a6a851af145723083cc763b50b42ae4e0c5c2",
@@ -29181,8 +29178,7 @@
           ],
           "9644/0": [
             "0285707b94f3237ad6d8b8918ed46fe06d558d8b4859a0c2face858324f52afb",
-            "148b8152a870abe1ce12f6c2b5a3801f8b68d48946f2efe01b1f6d07e2d39f9b",
-            "dffe702a3e50aac4f9044cc16347dd0510398c4ba3520d4f43d725d21d0d5ad2"
+            "148b8152a870abe1ce12f6c2b5a3801f8b68d48946f2efe01b1f6d07e2d39f9b"
           ],
           "9882/12727": [
             "8a263ec959b2493df32038073cb2881d72134540caca27fe9d90f03e536993aa"
@@ -29214,7 +29210,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 512,
+          "pair": 510,
           "two_hand": 480
         },
         "records": {
@@ -33953,61 +33949,6 @@
               "reference_mean": 1004.2172331919281,
               "delta": -5.819872540691762,
               "error95": 0.20671457456579503,
-              "paired_samples": 1000
-            }
-          },
-          "1c71d0d7366b2c495a76e38098adbae0ea645ed7e464bccdd7f422a20fb58f57": {
-            "main_hand": {
-              "id": 278220,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 257638,
-                  "npc": "Sylvestris Dusksong"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7661,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "02c15c52af9d698acc6533aed455edc352db9fd5f40a5c57b106575da11a2166",
-            "metrics": {
-              "dps": {
-                "Mean": 967.4016654210476,
-                "Error95": 1.6826685629600506,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 704.4104548632137,
-                "Error95": 1.2146219191786125,
-                "Samples": 1000
-              },
-              "mana_left": 2720.543,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 967.4016654210477,
-              "reference_mean": 1004.2172331919281,
-              "delta": -3.6660959953715655,
-              "error95": 0.2131807289298704,
               "paired_samples": 1000
             }
           },
@@ -39419,7 +39360,7 @@
               },
               "tps": {
                 "Mean": 694.3646379687282,
-                "Error95": 1.1350313324908605,
+                "Error95": 1.1350313324909593,
                 "Samples": 1000
               },
               "mana_left": 1781.997,
@@ -75795,61 +75736,6 @@
               "paired_samples": 1000
             }
           },
-          "dffe702a3e50aac4f9044cc16347dd0510398c4ba3520d4f43d725d21d0d5ad2": {
-            "main_hand": {
-              "id": 278220,
-              "suffix": 0,
-              "enchant": 1900,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 257638,
-                  "npc": "Sylvestris Dusksong"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 9644,
-              "suffix": 0,
-              "enchant": 7661,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 440,
-                  "zone": "Tanaris",
-                  "quest_id": 648,
-                  "quest": "Rescue OOX-17/TN!"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "02c15c52af9d698acc6533aed455edc352db9fd5f40a5c57b106575da11a2166",
-            "metrics": {
-              "dps": {
-                "Mean": 952.4215749440032,
-                "Error95": 1.6997663832545045,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 704.9711372539866,
-                "Error95": 1.2248149464188094,
-                "Samples": 1000
-              },
-              "mana_left": 2806.074,
-              "mana_left_samples": 1,
-              "seconds_oom": 0,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 952.4215749440026,
-              "reference_mean": 1004.2172331919281,
-              "delta": -5.157814119888371,
-              "error95": 0.20421198987177935,
-              "paired_samples": 1000
-            }
-          },
           "e008bef92de575cc66508ed0daedae624700e83d1414ef24196270a69cc96629": {
             "main_hand": {
               "id": 272596,
@@ -75892,7 +75778,7 @@
               },
               "tps": {
                 "Mean": 694.3646379687282,
-                "Error95": 1.1350313324908605,
+                "Error95": 1.1350313324909593,
                 "Samples": 1000
               },
               "mana_left": 1781.997,
@@ -109795,7 +109681,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
     "profile": "raid-v4",
     "scenario": "feral_cat_druid/cat",
     "objective": "dps",

@@ -37596,7 +37596,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "rogue/combat-sinister",
         "objective": "dps",
@@ -154965,7 +154965,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "rogue/combat-venom",
         "objective": "dps",
@@ -286579,7 +286579,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "rogue/assassination-mutilate",
         "objective": "dps",
@@ -370797,7 +370797,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
     "profile": "raid-v4",
     "scenario": "rogue/subtlety-death-mark",
     "objective": "dps",

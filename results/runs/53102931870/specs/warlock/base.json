@@ -1,0 +1,19 @@
+{
+  "schema_version": 8,
+  "source": "build",
+  "upstream_files": [
+    "ui/specs/warlock/dps/builds/demo_fire_brand.build.json"
+  ],
+  "build_upstream_files": {
+    "affliction-wrack": [
+      "ui/specs/warlock/dps/builds/aff_wrack.build.json"
+    ],
+    "demo-fire-brand": [],
+    "demo-shadow-brand": [
+      "ui/specs/warlock/dps/builds/demo_shadow_brand.build.json"
+    ],
+    "destruction": [
+      "ui/specs/warlock/dps/builds/destro.build.json"
+    ]
+  }
+}

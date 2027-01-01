@@ -1,0 +1,70 @@
+{
+  "schema_version": 8,
+  "source": "presets",
+  "upstream_files": [
+    "ui/specs/warrior/dps/gear_sets/bis_fury.gear.json",
+    "ui/specs/warrior/dps/apls/fury.apl.json"
+  ],
+  "bridge": {
+    "distanceFromTarget": {
+      "value": 25,
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "profession1": {
+      "value": "Engineering",
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "profession2": {
+      "value": "Blacksmithing",
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "race": {
+      "value": "RaceOrc",
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "reactionTimeMaxMs": {
+      "value": 350,
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "reactionTimeMs": {
+      "value": 150,
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "specOptions": {
+      "value": {
+        "classOptions": {
+          "queueDelay": 250,
+          "startingRage": 50,
+          "useBattleShout": true,
+          "defaultStance": "WarriorStanceBerserker",
+          "hasBsT2": false,
+          "stanceSnapshot": true
+        }
+      },
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    },
+    "talentsString": {
+      "value": "30303213102-050530035122100231",
+      "path": "ui/specs/warrior/dps/presets.ts",
+      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+    }
+  },
+  "build_upstream_files": {
+    "arms": [
+      "ui/specs/warrior/dps/apls/arms.apl.json",
+      "ui/specs/warrior/dps/gear_sets/bis_arms.gear.json"
+    ],
+    "fury": [],
+    "fury-two-handed": [
+      "ui/specs/warrior/dps/apls/fury_2h.apl.json",
+      "ui/specs/warrior/dps/gear_sets/bis_fury_2h.gear.json"
+    ]
+  }
+}
