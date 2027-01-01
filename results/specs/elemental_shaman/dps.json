@@ -30525,7 +30525,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "elemental_shaman/elemental",
         "objective": "dps",
@@ -39582,8 +39582,8 @@
                 "Samples": 1500
               },
               "tps": {
-                "Mean": 834.2898988978584,
-                "Error95": 1.484261494841112,
+                "Mean": 834.2557914429027,
+                "Error95": 1.4842621913135041,
                 "Samples": 1500
               },
               "mana_left": 3556.789,
@@ -52860,8 +52860,8 @@
                 "Samples": 1500
               },
               "tps": {
-                "Mean": 822.9172319172808,
-                "Error95": 1.5141408286539673,
+                "Mean": 822.8821353239747,
+                "Error95": 1.5141618462002828,
                 "Samples": 1500
               },
               "mana_left": 3926.035,
@@ -91938,7 +91938,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
     "profile": "raid-v4",
     "scenario": "elemental_shaman/mana-tide",
     "objective": "dps",
@@ -92085,7 +92085,6 @@
         "db6bc9d6e00f8fe528c9da9cb37a819b4412aac662555fc58b7ab296d97c6d7e"
       ],
       "15240/12917": [
-        "790a325816f077418cede425c29be4dd00b2a05637810c62f81cb6ed3456e3b2",
         "ba92e8322543e05d5be02f5c1e9459892341c7a4ae602f38d50b4150bcfe48d9",
         "fbab4e9f00ac399640d69a6119645877b865cc4c14a827dba78edd44f2a81b2a"
       ],
@@ -92111,8 +92110,7 @@
       ],
       "15247/12917": [
         "39a353cd1ab289efca76ece69cd2ca212eab568386cf43b4baf6bb06833fcd13",
-        "7893eff20b8bda36185b9eab552bbb375f2ef596853e688e0637f095056d8421",
-        "9a4ff440da15e77f7352ac60d48da2ab04692aad30a73ca169732e08d8195e0f"
+        "7893eff20b8bda36185b9eab552bbb375f2ef596853e688e0637f095056d8421"
       ],
       "15854/0": [
         "2954366fcf7f50ccdbb5616f2fad3e240c4a9e1759b9801eeed60063840f3c88"
@@ -92135,7 +92133,6 @@
         "95319a12bb66fc11ef918f8d2b1bac09d6644ba268b2eac756977a8bb1504360"
       ],
       "18048/0": [
-        "0a462269ac775750c0aa6311e60e2f60219bce4d8f1fe6202d6fef4918f9c2cf",
         "13cb93d39b0d14ab117f52077874ddcb7dd4714d23d10c0ec97b61670a84c9db",
         "54deba55adce1d4279134e360ca3532fc94ed03c948b76099fb58cc5ad346781",
         "e1811d2be4a3152d9599a0be4c4511dc2a56b82ff775df88615459621e5877fb"
@@ -92182,7 +92179,6 @@
         "2c70e4dc50e94a4961dc42dde3136fb6b1f278843daf2d2ef275f061ba42e921",
         "321e88161616b6e675b348ab3feb9868b62b246359a8a8315352783ab3a54d45",
         "3e57bf1b07512a1d066f68a641a4521aa668270adf80f1d21d9db68b6ac4b260",
-        "81924cec66b7f21e2cef441301b2601d74e3663d5a4c3ece15841b779ab5dade",
         "9c4f711f1dbbfa1d9406032bd0a68368bedeff02e959ab5b91523b58b52fa848",
         "9fccce2ee725afaac34c8a6e4e939eea8bc4b4cfa29f81f21636745072531c8d",
         "cb0ee19448b46486e09bdb167c41adb1bf0e38d075556cc441aef9c33a265168",
@@ -92195,8 +92191,7 @@
       ],
       "20647/0": [
         "69da90d9c4ac369253846fe4c4bb141b1e0cb80928520ba5275adf4b641c3898",
-        "882b9f8720e02fa24f0e0524c1ade3198885119c1812375242d9331832493d3c",
-        "f610e073e7edf6e8b971ebd0e3497531000abd8f2b23691108590861aeb813a4"
+        "882b9f8720e02fa24f0e0524c1ade3198885119c1812375242d9331832493d3c"
       ],
       "22315/0": [
         "d7331f6eff1180322446ce9b3ba6ba829dd7fbaaee62abf80cc07f90b96aea36"
@@ -92212,7 +92207,6 @@
         "60a28ee1982f59843a30e187df78ac05926ec84615e73bb04475287467b2098b",
         "67272aa2f3fd97540af4441e57d91ce16c1079be9c8a5c470533e5ffc0694d37",
         "7342afc3fdd3f2ec8246d33594ca4b71d69228e92644c2eb1816a872ca0c0198",
-        "9441c720fdae4326ff4278eaa538818f5a80b4976b1c57df9c4cb27406abc942",
         "a74fc3b5d215b21b0f1e327ae939149ef0bb5ecb3fc645dfe8b820e600691936",
         "cdd677f6fdde2c58bc392f4ba26bad596895e12ead2507ca3c18ee1af8d025ff",
         "f74b7de4b20e676d71daa768510766ba3ac8f2175c94be153023fc6d7ae3a15d",
@@ -92228,8 +92222,7 @@
         "b2eaff27bb1535f97acd4d0528b0c9b6da0dea8fddd4a094f701e0dd95836ba8",
         "c45a175989e7d300987c5ed2ad90811f94b958013e1b99190afb172b1a60b68d",
         "c675504184493cc160c31ea39faefc18ce1ba57fdf247cfb6a9379e1223c5712",
-        "d84847d52483b30ba2961237e31ea6bd02992f6bcc2b82359d8c2b0b8991d804",
-        "fd8a2291219cb95613e29de8f4fd6a0aff5074a70503cfe4cfb165a4dcfc296f"
+        "d84847d52483b30ba2961237e31ea6bd02992f6bcc2b82359d8c2b0b8991d804"
       ],
       "228166/0": [
         "0ae0577012578e7e378c62506671bc8ac11947b13edcba90b7450695d7365c42",
@@ -92282,25 +92275,22 @@
         "147f2118348a4cb803af0e0516b3d084408fba0a1b20a0801f1cf4c72566d6e8"
       ],
       "272083/0": [
-        "4ec3bf8c92c81d21e1f70e39bd2cb24376be99c24fc076fde4d133457c65de26",
-        "61c49030df770c9a4fa0bb931ec3a1133c227a245dbdd99c11a8f736968f0b62",
-        "6aa82dd2cff9f045e22824c4f943efd983be48862de129cac67b0c5437d1eba8",
         "b5881ec25615c80a3099149240c942c43d88dcc39503951dc5242774964812b6"
       ],
       "272084/0": [
-        "739654b7e74e0175ebd50ab4ee39b8a9c12a4bc834c0af70ed4117267f4bd864"
+        "739654b7e74e0175ebd50ab4ee39b8a9c12a4bc834c0af70ed4117267f4bd864",
+        "a11618677f08085d3482e134b1febf19e8823a6525f6e39a21ef5fd7e6a64bb6",
+        "be436b993f84657a237bbc586474211e7c4564d609ef3e0b1dda7f0f7cb11198"
       ],
       "272603/0": [
         "b9f952bb31e57b832072bd63a0bd71cfc53c277e32c29cc4f6a8c5cdba7d50b4",
         "e74956764b95859b46c77370876b4062ccf35f6c7908aad75259b16624c09a07"
       ],
       "272681/0": [
-        "0bd6f1b6619b5104ed2620237c501331418a3a00b0973f5a40479f3119435ee1",
         "4c4381c62baaaeee42d6248463b1033627eab49505350551fd3066aca1289f88",
         "81180f856ce3bedd10521bb15f80620ec5f97ccabd539ed3533de901d50c7dd4"
       ],
       "272683/0": [
-        "14d2d45925ad8d93eac6bced8c89c87bba9202828d375399f2919bfaeeaf83d6",
         "45ff77c9cc90dd6028c43fbeadba41dec9a922198394fc7e8baa65beec36c9df",
         "565972265fdd7b3952d2d1517024610221d3e3457542cc9a90ab01350cdda346",
         "77d1a6a6eb5da26ef658025f91603d87d14a1ee18003aab25b401e1e93cab341",
@@ -92330,8 +92320,7 @@
       ],
       "275293/0": [
         "3a40f3bd1b28a1853b610c3d7ae6756f65c026eaf42d88682bddc4179fb5d287",
-        "7646394bd9ed116b9178ff13e443c202f71a80856f8220f0c97cf76f4f64a4ee",
-        "93aa7de42dbd4cb453fc2defaeb85a0fbe710e0ad14c30488acff995266229b5"
+        "7646394bd9ed116b9178ff13e443c202f71a80856f8220f0c97cf76f4f64a4ee"
       ],
       "275647/0": [
         "e7cadb2ce42d3de0891157bb6a730c18af5335df3cecac81e73d2bd63a923f9b"
@@ -92353,7 +92342,6 @@
         "80b866241656a686d44814b34a81797dec634fbe5fbaedf6ee3fb1cd495d3be2"
       ],
       "277248/0": [
-        "1f440d7690cfcb12950aba94d4f2ee9ac710a81ea5e75191f119e968fbd6b9a1",
         "86c6047c64c103e5259f09ad25d406dc320fd8f96cbfdb33cf57a2a40b0452b2",
         "969aa3ebdf32989bde251fcfd98c0c111f783dacf9e24fc869cdbeeafb066362"
       ],
@@ -92573,12 +92561,10 @@
         "80d9442ab95dd7f2c8772d973ef5a04d83093ddc3064de8bab101611bd381e6f"
       ],
       "278454/0": [
-        "4a6ced3d126e2a9cbac668e28f3a151eef204b5829837dfcab81a047b5e5fd51",
         "7202f550bb5ce0502315bc353b659ad6dd3cf9346b67235f6ba86105ed6f0aa2",
         "b1f3794d83d46b78e2a2a711897e48a6d22fc214ee93a03188e23b35d2084f31"
       ],
       "278668/0": [
-        "b0ade61b154640ade2975b24f4ad619ed3a9c27404511d21fcc55cd1b2a2202e",
         "e374c4640a42624e12513b3aa718da0731fd9e3fe1d7c146a8ebb6d772f94a9d",
         "fb5a48957c1cc5904aa7a4d8ea61bdab21cbd09a84091a6bfd23a21ac336d138"
       ],
@@ -92591,8 +92577,7 @@
       ],
       "279513/0": [
         "1f39169f6d23a8e4002c04cf9d6f166140bad5c77279181f3a3b55321af4b786",
-        "533839167f6c5cb579820a5c66a5cdb6e5eb04236e2d8db13541067f93a4a95e",
-        "5fa624609925f3e854d494ccf897d1c7620f4c7d6cba7c7d5952a69ca0ad1a34"
+        "533839167f6c5cb579820a5c66a5cdb6e5eb04236e2d8db13541067f93a4a95e"
       ],
       "280023/0": [
         "d5e9cf339d2593417cfcf606d602a88f82735968a20c3003c629eb9d2422f718"
@@ -92607,18 +92592,15 @@
         "99f39ff520fc67b3541ad1f5fe7cb8d26aad2497211734fda58fe967c545dbe3"
       ],
       "280607/0": [
-        "2461071efa1371eb0d004a21f36ca940da0486441e231e29f12292fd5b303a0e",
         "3bcce86b78b9c39f4dc8790a9566cfd201f6fbcfe898de2cc92daa8dcd693399",
         "5f354761c823a81bb6036ec9485651f3e0a1bad8b0ec0895ba6aef3fd71d0961",
         "61c921e488dc5a6cde739d62783bf485bd493250f35985c43c78925141998db2"
       ],
       "281586/0": [
         "521907563241e06628518b05b6bf76d589e77bc03b393d78649d319d9ef6e6b2",
-        "b1fdf37305ca661e141521a8dc070a29d1982506b4ad85a7a96c92ce6ff97dd8",
-        "cbc5c5dc67474e554ae9b3a6a37e462eef1040dc15c22751f8e137193a018d72"
+        "b1fdf37305ca661e141521a8dc070a29d1982506b4ad85a7a96c92ce6ff97dd8"
       ],
       "287034/0": [
-        "0e8456df6f28f556635f27a6e14f5ca4a9e8ce07936688a1c9ea71cb4d90872a",
         "2fc69dab3cb0d6b549d1101d4c1583251dc68d52c944d13cf69ac3163440c571",
         "58b44521cfdd77fd94b90612a39e56d749cf9aa5b7ac4d6c5cfd1e26e97d382f"
       ],
@@ -93186,7 +93168,7 @@
       "19315/0": [
         "1e4bdcb63f42393ab22694f0cd6f5150e73dd3bfb7bcfcb2fdedc6debff5bbcf",
         "2c70e4dc50e94a4961dc42dde3136fb6b1f278843daf2d2ef275f061ba42e921",
-        "4ec3bf8c92c81d21e1f70e39bd2cb24376be99c24fc076fde4d133457c65de26"
+        "a11618677f08085d3482e134b1febf19e8823a6525f6e39a21ef5fd7e6a64bb6"
       ],
       "20502/0": [
         "1e5aede9123d3dbf677088ec33d08ec399c3d3634038d53ecbbbc3bb74888a0e",
@@ -93236,8 +93218,8 @@
       ],
       "276204/0": [
         "25b53118efe062edb2af101e697f737f57acb958ae46392cbcd25dab40c38edb",
-        "61c49030df770c9a4fa0bb931ec3a1133c227a245dbdd99c11a8f736968f0b62",
         "7cb9b00bc4e136b58456c2423cfd9315a1cfae52e5f2c695acce89d9aa0ea840",
+        "be436b993f84657a237bbc586474211e7c4564d609ef3e0b1dda7f0f7cb11198",
         "dde53d2fa29b687caea6a67b4808a984ea254693631d5d81a23b2eb91fac961f"
       ],
       "276897/0": [
@@ -93264,28 +93246,10 @@
         "82318aceab606e1b1bfbd26a8a47451fff9e4cce113ac7170b2ec500cc5ceeaa"
       ],
       "278658/0": [
-        "0a462269ac775750c0aa6311e60e2f60219bce4d8f1fe6202d6fef4918f9c2cf",
-        "0bd6f1b6619b5104ed2620237c501331418a3a00b0973f5a40479f3119435ee1",
-        "0e8456df6f28f556635f27a6e14f5ca4a9e8ce07936688a1c9ea71cb4d90872a",
-        "14d2d45925ad8d93eac6bced8c89c87bba9202828d375399f2919bfaeeaf83d6",
         "16ca59089b2bb101d6eb0d046c30e05ef995e595354a8b01846df1db2d06050b",
-        "1f440d7690cfcb12950aba94d4f2ee9ac710a81ea5e75191f119e968fbd6b9a1",
-        "2461071efa1371eb0d004a21f36ca940da0486441e231e29f12292fd5b303a0e",
         "2b285b12459d583a553b68b4205cf5a1762d34256a51334368862277f1ef93be",
-        "4a6ced3d126e2a9cbac668e28f3a151eef204b5829837dfcab81a047b5e5fd51",
-        "5fa624609925f3e854d494ccf897d1c7620f4c7d6cba7c7d5952a69ca0ad1a34",
-        "6aa82dd2cff9f045e22824c4f943efd983be48862de129cac67b0c5437d1eba8",
-        "790a325816f077418cede425c29be4dd00b2a05637810c62f81cb6ed3456e3b2",
-        "81924cec66b7f21e2cef441301b2601d74e3663d5a4c3ece15841b779ab5dade",
-        "93aa7de42dbd4cb453fc2defaeb85a0fbe710e0ad14c30488acff995266229b5",
-        "9441c720fdae4326ff4278eaa538818f5a80b4976b1c57df9c4cb27406abc942",
-        "9a4ff440da15e77f7352ac60d48da2ab04692aad30a73ca169732e08d8195e0f",
         "a0ef1ed99d7db543947278da6e4e124e16bb56baab821a0570bd310728f03947",
-        "b0ade61b154640ade2975b24f4ad619ed3a9c27404511d21fcc55cd1b2a2202e",
-        "cbc5c5dc67474e554ae9b3a6a37e462eef1040dc15c22751f8e137193a018d72",
-        "f341cca5da84e798cc4d194c26d63afc890688de7e3cad33e371316f846a3f7b",
-        "f610e073e7edf6e8b971ebd0e3497531000abd8f2b23691108590861aeb813a4",
-        "fd8a2291219cb95613e29de8f4fd6a0aff5074a70503cfe4cfb165a4dcfc296f"
+        "f341cca5da84e798cc4d194c26d63afc890688de7e3cad33e371316f846a3f7b"
       ],
       "279262/0": [
         "18055b919d9b24b6c1fa4967f601fcaec7ef05a44e279b15396ba011f39eda52",
@@ -93324,7 +93288,7 @@
     },
     "final_counts": {
       "main_hand_only": 1,
-      "pair": 397,
+      "pair": 379,
       "two_hand": 51
     },
     "records": {
@@ -94214,61 +94178,6 @@
           "paired_samples": 1300
         }
       },
-      "0a462269ac775750c0aa6311e60e2f60219bce4d8f1fe6202d6fef4918f9c2cf": {
-        "main_hand": {
-          "id": 18048,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "dungeon",
-              "zone_id": 1583,
-              "zone": "Blackrock Spire",
-              "npc_id": 10899,
-              "npc": "Goraluk Anvilcrack "
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 963.0157628985645,
-            "Error95": 1.8524022327374536,
-            "Samples": 1200
-          },
-          "tps": {
-            "Mean": 847.4653804624581,
-            "Error95": 1.5156008430002545,
-            "Samples": 1200
-          },
-          "mana_left": 5013.748,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 963.0157628985646,
-          "reference_mean": 989.8179912611307,
-          "delta": -2.7077936145025294,
-          "error95": 0.26313420904911505,
-          "paired_samples": 1200
-        }
-      },
       "0ae0577012578e7e378c62506671bc8ac11947b13edcba90b7450695d7365c42": {
         "main_hand": {
           "id": 228166,
@@ -94312,64 +94221,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -1.5220464634720599,
           "error95": 0.27078284376856027,
-          "paired_samples": 1300
-        }
-      },
-      "0bd6f1b6619b5104ed2620237c501331418a3a00b0973f5a40479f3119435ee1": {
-        "main_hand": {
-          "id": 272681,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 949.3469617562384,
-            "Error95": 1.8757090174049753,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 836.1105099446329,
-            "Error95": 1.4736197653779062,
-            "Samples": 1300
-          },
-          "mana_left": 5315.517,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 949.3469617562399,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.09994322989159,
-          "error95": 0.24467525295200598,
           "paired_samples": 1300
         }
       },
@@ -94630,58 +94481,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -2.269407829398218,
           "error95": 0.2553636201261949,
-          "paired_samples": 1300
-        }
-      },
-      "0e8456df6f28f556635f27a6e14f5ca4a9e8ce07936688a1c9ea71cb4d90872a": {
-        "main_hand": {
-          "id": 287034,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 960.6397368816581,
-            "Error95": 1.8928564788306286,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 845.619796986972,
-            "Error95": 1.4904906584027742,
-            "Samples": 1300
-          },
-          "mana_left": 4337.868,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 960.6397368816589,
-          "reference_mean": 989.9336806775977,
-          "delta": -2.9591824551203683,
-          "error95": 0.2473064889042427,
           "paired_samples": 1300
         }
       },
@@ -95383,64 +95182,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -2.2057302456819805,
           "error95": 0.25554173221642523,
-          "paired_samples": 1300
-        }
-      },
-      "14d2d45925ad8d93eac6bced8c89c87bba9202828d375399f2919bfaeeaf83d6": {
-        "main_hand": {
-          "id": 272683,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "pvp",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 978.8624648500552,
-            "Error95": 1.9565446894380674,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 861.444613926172,
-            "Error95": 1.5317094300046026,
-            "Samples": 1300
-          },
-          "mana_left": 4585.76,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 978.8624648500544,
-          "reference_mean": 989.9336806775977,
-          "delta": -1.118379548412296,
-          "error95": 0.25423502819328975,
           "paired_samples": 1300
         }
       },
@@ -96380,57 +96121,6 @@
           "paired_samples": 1200
         }
       },
-      "1f440d7690cfcb12950aba94d4f2ee9ac710a81ea5e75191f119e968fbd6b9a1": {
-        "main_hand": {
-          "id": 277248,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 943.6940815620793,
-            "Error95": 1.8635624975709826,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 831.7271192660205,
-            "Error95": 1.4593238509003137,
-            "Samples": 1300
-          },
-          "mana_left": 4515.76,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 943.69408156208,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.6709794825717355,
-          "error95": 0.24427501501411286,
-          "paired_samples": 1300
-        }
-      },
       "1fb4f83925feeeca206a1352eb108f0b039dc21e28608a2db1160baba86ba5ff": {
         "main_hand": {
           "id": 2243,
@@ -96836,68 +96526,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -5.042026119981669,
           "error95": 0.19548686652258812,
-          "paired_samples": 1300
-        }
-      },
-      "2461071efa1371eb0d004a21f36ca940da0486441e231e29f12292fd5b303a0e": {
-        "main_hand": {
-          "id": 280607,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": -82,
-              "quest_id": 79442,
-              "quest": "The Tempest's Weapons",
-              "side": "Horde"
-            },
-            {
-              "category": "quest",
-              "zone_id": -82,
-              "quest_id": 96016,
-              "quest": "The Tempest's Weapons",
-              "side": "Alliance"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 943.3662389227085,
-            "Error95": 1.8421573778163958,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 831.4216531198565,
-            "Error95": 1.4412741183295363,
-            "Samples": 1300
-          },
-          "mana_left": 4803.278,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 943.3662389227072,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.704097119214645,
-          "error95": 0.24272832738373595,
           "paired_samples": 1300
         }
       },
@@ -99989,60 +99617,6 @@
           "paired_samples": 1300
         }
       },
-      "4a6ced3d126e2a9cbac668e28f3a151eef204b5829837dfcab81a047b5e5fd51": {
-        "main_hand": {
-          "id": 278454,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "drop_name": "Council of Thorns"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 978.6389893738859,
-            "Error95": 1.930090953387125,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 861.2224976694689,
-            "Error95": 1.5225627961307167,
-            "Samples": 1300
-          },
-          "mana_left": 4713.278,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 978.6389893738854,
-          "reference_mean": 989.9336806775977,
-          "delta": -1.1409543411010303,
-          "error95": 0.2575367293834209,
-          "paired_samples": 1300
-        }
-      },
       "4aa8d4209e509f853c48ae6d7f0bf3c498254328943da531f34ad0793ff41001": {
         "main_hand": {
           "id": 278209,
@@ -100473,100 +100047,6 @@
           "paired_samples": 1300
         }
       },
-      "4ec3bf8c92c81d21e1f70e39bd2cb24376be99c24fc076fde4d133457c65de26": {
-        "main_hand": {
-          "id": 272083,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 2798,
-              "faction": "Darkspear Raiders",
-              "standing": "Revered",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 17,
-              "zone": "The Barrens",
-              "npc_id": 263570,
-              "npc": "Creeg Bothunk",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 19315,
-          "suffix": 0,
-          "enchant": 7659,
-          "sources": [
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13216,
-              "npc": "Gaelden Hammersmith",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13217,
-              "npc": "Thanthaldis Snowgleam",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 2597,
-              "zone": "Alterac Valley",
-              "npc_id": 13218,
-              "npc": "Grunnda Wolfheart",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 36,
-              "zone": "Alterac Mountains",
-              "npc_id": 13219,
-              "npc": "Jekyll Flandring",
-              "side": "Horde"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 947.8850749576148,
-            "Error95": 1.8480086952796821,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 836.0335012826015,
-            "Error95": 1.486140356334214,
-            "Samples": 1400
-          },
-          "mana_left": 0,
-          "mana_left_samples": 0,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 947.6293727833673,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.273448688529669,
-          "error95": 0.24608279106401107,
-          "paired_samples": 1300
-        }
-      },
       "4efec8977413653e6304b2fb162a620b4ad649de8494495000822ab9b3bf0367": {
         "main_hand": {
           "id": 228166,
@@ -100651,8 +100131,8 @@
             "Samples": 1300
           },
           "tps": {
-            "Mean": 824.9218847365846,
-            "Error95": 1.4890352912797589,
+            "Mean": 824.8944844140678,
+            "Error95": 1.489031454764869,
             "Samples": 1300
           },
           "mana_left": 5453.666,
@@ -102204,60 +101684,6 @@
           "paired_samples": 1300
         }
       },
-      "5fa624609925f3e854d494ccf897d1c7620f4c7d6cba7c7d5952a69ca0ad1a34": {
-        "main_hand": {
-          "id": 279513,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16597,
-              "zone": "Hyjal Summit",
-              "drop_name": "Trash"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 980.5594547540227,
-            "Error95": 1.930545348779065,
-            "Samples": 1100
-          },
-          "tps": {
-            "Mean": 862.6641300825784,
-            "Error95": 1.580651444208689,
-            "Samples": 1100
-          },
-          "mana_left": 5378.724,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 980.5594547540229,
-          "reference_mean": 989.8562690581643,
-          "delta": -0.9392085088259616,
-          "error95": 0.275763095180485,
-          "paired_samples": 1100
-        }
-      },
       "5fe288a0a0c5c30896047a91a7f031329d4d1d1822303596dc5e777296d08853": {
         "main_hand": {
           "id": 15236,
@@ -102411,81 +101837,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -5.812642889456654,
           "error95": 0.19516618850168457,
-          "paired_samples": 1300
-        }
-      },
-      "61c49030df770c9a4fa0bb931ec3a1133c227a245dbdd99c11a8f736968f0b62": {
-        "main_hand": {
-          "id": 272083,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 2798,
-              "faction": "Darkspear Raiders",
-              "standing": "Revered",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 17,
-              "zone": "The Barrens",
-              "npc_id": 263570,
-              "npc": "Creeg Bothunk",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 276204,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 2827,
-              "faction": "Powderfuse",
-              "standing": "Honored"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 16591,
-              "zone": "Riverglades",
-              "npc_id": 255897,
-              "npc": "Friz Frazzlespark"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 943.179171673713,
-            "Error95": 1.8667998131107537,
-            "Samples": 1400
-          },
-          "tps": {
-            "Mean": 831.9650544088497,
-            "Error95": 1.4664371554970794,
-            "Samples": 1400
-          },
-          "mana_left": 0,
-          "mana_left_samples": 0,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 943.0219730069371,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.738873783802388,
-          "error95": 0.2478782649123721,
           "paired_samples": 1300
         }
       },
@@ -103611,75 +102962,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -7.523054175368604,
           "error95": 0.19258948564559403,
-          "paired_samples": 1300
-        }
-      },
-      "6aa82dd2cff9f045e22824c4f943efd983be48862de129cac67b0c5437d1eba8": {
-        "main_hand": {
-          "id": 272083,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 2798,
-              "faction": "Darkspear Raiders",
-              "standing": "Revered",
-              "side": "Horde"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 17,
-              "zone": "The Barrens",
-              "npc_id": 263570,
-              "npc": "Creeg Bothunk",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 958.4329359642679,
-            "Error95": 1.9033186178687942,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 844.0433556780303,
-            "Error95": 1.4902414625003446,
-            "Samples": 1300
-          },
-          "mana_left": 4989.883,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 958.4329359642687,
-          "reference_mean": 989.9336806775977,
-          "delta": -3.1821065722066555,
-          "error95": 0.2466214460153066,
           "paired_samples": 1300
         }
       },
@@ -104876,58 +104158,6 @@
           "paired_samples": 1300
         }
       },
-      "790a325816f077418cede425c29be4dd00b2a05637810c62f81cb6ed3456e3b2": {
-        "main_hand": {
-          "id": 15240,
-          "suffix": 12917,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 947.4141393844321,
-            "Error95": 1.8845559673649646,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 834.9689988862739,
-            "Error95": 1.4718756215992743,
-            "Samples": 1300
-          },
-          "mana_left": 4993.394,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 947.414139384433,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.295190892389944,
-          "error95": 0.24579826264454713,
-          "paired_samples": 1300
-        }
-      },
       "7aed4144d905f84186c85f7019ca80527bc2467e7e8cd05678e9c38d2c923ea8": {
         "main_hand": {
           "id": 278209,
@@ -105774,75 +105004,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -1.5349202460155587,
           "error95": 0.25469188128754217,
-          "paired_samples": 1300
-        }
-      },
-      "81924cec66b7f21e2cef441301b2601d74e3663d5a4c3ece15841b779ab5dade": {
-        "main_hand": {
-          "id": 20070,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction",
-              "faction": "Alliance"
-            }
-          ],
-          "sources": [
-            {
-              "category": "reputation",
-              "faction_id": 509,
-              "faction": "The League of Arathor",
-              "standing": "Exalted",
-              "side": "Alliance"
-            },
-            {
-              "category": "vendor",
-              "zone_id": 45,
-              "zone": "Arathi Highlands",
-              "npc_id": 15127,
-              "npc": "Samuel Hawke",
-              "side": "Alliance"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 973.9272484611411,
-            "Error95": 1.921166251970659,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 857.1557660312186,
-            "Error95": 1.5251981895668774,
-            "Samples": 1300
-          },
-          "mana_left": 4713.278,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 973.9272484611403,
-          "reference_mean": 989.9336806775977,
-          "delta": -1.616919651173121,
-          "error95": 0.25274627916601355,
           "paired_samples": 1300
         }
       },
@@ -107127,61 +106288,6 @@
           "paired_samples": 1200
         }
       },
-      "93aa7de42dbd4cb453fc2defaeb85a0fbe710e0ad14c30488acff995266229b5": {
-        "main_hand": {
-          "id": 275293,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": 616,
-              "zone": "Mount Hyjal",
-              "quest_id": 95107,
-              "quest": "Deeproar Down"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 942.7979602154077,
-            "Error95": 1.8620589699717316,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 830.8024246898046,
-            "Error95": 1.4639101374746553,
-            "Samples": 1300
-          },
-          "mana_left": 5008.394,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 942.7979602154079,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.761502854405952,
-          "error95": 0.24308700592035334,
-          "paired_samples": 1300
-        }
-      },
       "93da3e43bd75578a0d4aec1710502aa0dc17981d8eb07ce9056c6041c50e4821": {
         "main_hand": {
           "id": 11750,
@@ -107225,58 +106331,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -4.847885299407584,
           "error95": 0.2608069855531083,
-          "paired_samples": 1300
-        }
-      },
-      "9441c720fdae4326ff4278eaa538818f5a80b4976b1c57df9c4cb27406abc942": {
-        "main_hand": {
-          "id": 2243,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 971.132843939422,
-            "Error95": 1.9385540785416298,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 854.8239062057447,
-            "Error95": 1.5307830768575816,
-            "Samples": 1300
-          },
-          "mana_left": 5419.35,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 971.1328439394213,
-          "reference_mean": 989.9336806775977,
-          "delta": -1.8992016440240178,
-          "error95": 0.24930574593552962,
           "paired_samples": 1300
         }
       },
@@ -107867,58 +106921,6 @@
           "paired_samples": 1300
         }
       },
-      "9a4ff440da15e77f7352ac60d48da2ab04692aad30a73ca169732e08d8195e0f": {
-        "main_hand": {
-          "id": 15247,
-          "suffix": 12917,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "world_drop",
-              "drop_name": "World Drop"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 947.4141393844321,
-            "Error95": 1.8845559673649646,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 834.9689988862739,
-            "Error95": 1.4718756215992743,
-            "Samples": 1300
-          },
-          "mana_left": 4993.394,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 947.414139384433,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.295190892389944,
-          "error95": 0.24579826264454713,
-          "paired_samples": 1300
-        }
-      },
       "9aa1a151eb2c229a876d95e51f12530bcce63b8299c6ad47c6e6b588f4ed620f": {
         "main_hand": {
           "id": 278209,
@@ -108483,6 +107485,100 @@
           "delta": -0.5396258730392844,
           "error95": 0.2690797634063361,
           "paired_samples": 1200
+        }
+      },
+      "a11618677f08085d3482e134b1febf19e8823a6525f6e39a21ef5fd7e6a64bb6": {
+        "main_hand": {
+          "id": 272084,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2798,
+              "faction": "Darkspear Raiders",
+              "standing": "Revered",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 17,
+              "zone": "The Barrens",
+              "npc_id": 263570,
+              "npc": "Creeg Bothunk",
+              "side": "Horde"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 19315,
+          "suffix": 0,
+          "enchant": 7659,
+          "sources": [
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13216,
+              "npc": "Gaelden Hammersmith",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13217,
+              "npc": "Thanthaldis Snowgleam",
+              "side": "Alliance"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 2597,
+              "zone": "Alterac Valley",
+              "npc_id": 13218,
+              "npc": "Grunnda Wolfheart",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 36,
+              "zone": "Alterac Mountains",
+              "npc_id": 13219,
+              "npc": "Jekyll Flandring",
+              "side": "Horde"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
+        "metrics": {
+          "dps": {
+            "Mean": 939.1417632357826,
+            "Error95": 1.8297304407260582,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 828.5888955057923,
+            "Error95": 1.466698198907946,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 938.9398729781998,
+          "reference_mean": 989.9336806775977,
+          "delta": -5.151234743775279,
+          "error95": 0.24482760109103452,
+          "paired_samples": 1300
         }
       },
       "a1eb41b366dd4f5e1481789b50af3e229a58ab447176be19b760fb323bc0718a": {
@@ -109987,61 +109083,6 @@
           "paired_samples": 1300
         }
       },
-      "b0ade61b154640ade2975b24f4ad619ed3a9c27404511d21fcc55cd1b2a2202e": {
-        "main_hand": {
-          "id": 278668,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259904,
-              "npc": "Elder Tangleclaw"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 980.1268896879661,
-            "Error95": 1.9306877033548755,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 862.8608640357887,
-            "Error95": 1.5145184346186125,
-            "Samples": 1300
-          },
-          "mana_left": 4833.278,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 980.1268896879669,
-          "reference_mean": 989.9336806775977,
-          "delta": -0.990651311400792,
-          "error95": 0.25385342665207355,
-          "paired_samples": 1300
-        }
-      },
       "b0b462f8c054c32ea9134527fc2ab70cd70bfc32941f7de974948d5933309b3e": {
         "main_hand": {
           "id": 278209,
@@ -111377,6 +110418,81 @@
           "paired_samples": 1300
         }
       },
+      "be436b993f84657a237bbc586474211e7c4564d609ef3e0b1dda7f0f7cb11198": {
+        "main_hand": {
+          "id": 272084,
+          "suffix": 0,
+          "enchant": 8217,
+          "restrictions": [
+            {
+              "kind": "faction",
+              "faction": "Horde"
+            }
+          ],
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2798,
+              "faction": "Darkspear Raiders",
+              "standing": "Revered",
+              "side": "Horde"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 17,
+              "zone": "The Barrens",
+              "npc_id": 263570,
+              "npc": "Creeg Bothunk",
+              "side": "Horde"
+            }
+          ]
+        },
+        "off_hand": {
+          "id": 276204,
+          "suffix": 0,
+          "enchant": 7664,
+          "sources": [
+            {
+              "category": "reputation",
+              "faction_id": 2827,
+              "faction": "Powderfuse",
+              "standing": "Honored"
+            },
+            {
+              "category": "vendor",
+              "zone_id": 16591,
+              "zone": "Riverglades",
+              "npc_id": 255897,
+              "npc": "Friz Frazzlespark"
+            }
+          ]
+        },
+        "style": "pair",
+        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
+        "metrics": {
+          "dps": {
+            "Mean": 934.2913948110685,
+            "Error95": 1.866262816944001,
+            "Samples": 1400
+          },
+          "tps": {
+            "Mean": 824.4454023974246,
+            "Error95": 1.4660435434264858,
+            "Samples": 1400
+          },
+          "mana_left": 0,
+          "mana_left_samples": 0,
+          "seconds_oom": 0,
+          "met_precision": true
+        },
+        "comparison": {
+          "candidate_mean": 934.0479250592688,
+          "reference_mean": 989.9336806775977,
+          "delta": -5.645404001213061,
+          "error95": 0.2474672279108745,
+          "paired_samples": 1300
+        }
+      },
       "bf5b6c71b3556bdc1b3066d663bb925a576e244c5ddcef465b1978696f0f8b12": {
         "main_hand": {
           "id": 278209,
@@ -112301,68 +111417,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -5.533201039614733,
           "error95": 0.24527344448383387,
-          "paired_samples": 1300
-        }
-      },
-      "cbc5c5dc67474e554ae9b3a6a37e462eef1040dc15c22751f8e137193a018d72": {
-        "main_hand": {
-          "id": 281586,
-          "suffix": 0,
-          "enchant": 8217,
-          "restrictions": [
-            {
-              "kind": "faction_source",
-              "faction": "Horde"
-            }
-          ],
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": 616,
-              "zone": "Mount Hyjal",
-              "quest_id": 92446,
-              "quest": "Head Scratcher",
-              "side": "Horde"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 955.2136990521706,
-            "Error95": 1.8898030759058266,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 841.4688658121718,
-            "Error95": 1.4872329103275232,
-            "Samples": 1300
-          },
-          "mana_left": 4972.968,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 955.2136990521708,
-          "reference_mean": 989.9336806775977,
-          "delta": -3.5073038025801306,
-          "error95": 0.2466366538288532,
           "paired_samples": 1300
         }
       },
@@ -116568,61 +115622,6 @@
           "paired_samples": 1300
         }
       },
-      "f610e073e7edf6e8b971ebd0e3497531000abd8f2b23691108590861aeb813a4": {
-        "main_hand": {
-          "id": 20647,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "quest",
-              "zone_id": 1377,
-              "zone": "Silithus",
-              "quest_id": 8283,
-              "quest": "WANTED: Deathclasp, Terror of the Sands"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 943.078103620961,
-            "Error95": 1.8439114311085476,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 830.9658176743164,
-            "Error95": 1.4529668927156167,
-            "Samples": 1300
-          },
-          "mana_left": 4866.491,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 943.0781036209618,
-          "reference_mean": 989.9336806775977,
-          "delta": -4.733203644971839,
-          "error95": 0.24307487612649467,
-          "paired_samples": 1300
-        }
-      },
       "f6714553ccdd0f56136c719595420446a7cb0bf673243d25e09df1a894318028": {
         "main_hand": {
           "id": 278209,
@@ -117259,57 +116258,6 @@
           "reference_mean": 989.9336806775977,
           "delta": -2.8322197901399893,
           "error95": 0.2536870428535791,
-          "paired_samples": 1300
-        }
-      },
-      "fd8a2291219cb95613e29de8f4fd6a0aff5074a70503cfe4cfb165a4dcfc296f": {
-        "main_hand": {
-          "id": 227935,
-          "suffix": 0,
-          "enchant": 8217,
-          "sources": [
-            {
-              "category": "unknown"
-            }
-          ]
-        },
-        "off_hand": {
-          "id": 278658,
-          "suffix": 0,
-          "enchant": 7664,
-          "sources": [
-            {
-              "category": "raid",
-              "zone_id": 16871,
-              "zone": "The Barrow Deeps",
-              "npc_id": 259907,
-              "npc": "Amethrax"
-            }
-          ]
-        },
-        "style": "pair",
-        "context": "930a7ca3f958f350de99011d8c6d0101f103f8c22e03c916ef63e674694c113c",
-        "metrics": {
-          "dps": {
-            "Mean": 955.311157321841,
-            "Error95": 1.8965417924062484,
-            "Samples": 1300
-          },
-          "tps": {
-            "Mean": 841.3496881761049,
-            "Error95": 1.4908369231655096,
-            "Samples": 1300
-          },
-          "mana_left": 4974.942,
-          "mana_left_samples": 1,
-          "seconds_oom": 0,
-          "met_precision": true
-        },
-        "comparison": {
-          "candidate_mean": 955.311157321842,
-          "reference_mean": 989.9336806775977,
-          "delta": -3.497458873412307,
-          "error95": 0.2469814455080507,
           "paired_samples": 1300
         }
       },

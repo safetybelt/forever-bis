@@ -29636,7 +29636,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
         "profile": "raid-v4",
         "scenario": "balance_druid/dreamstate",
         "objective": "dps",
@@ -34353,8 +34353,8 @@
                 "Samples": 1300
               },
               "tps": {
-                "Mean": 940.1343929112729,
-                "Error95": 1.8518969319959198,
+                "Mean": 940.0855332184902,
+                "Error95": 1.8518517543451403,
                 "Samples": 1300
               },
               "mana_left": 3874.677,
@@ -71943,7 +71943,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "b13a5478e90c198e34aeef3825163dc8da5a7397",
+    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
     "profile": "raid-v4",
     "scenario": "balance_druid/moonkin",
     "objective": "dps",
@@ -83019,8 +83019,8 @@
             "Samples": 1400
           },
           "tps": {
-            "Mean": 953.7476435874864,
-            "Error95": 1.868060674524824,
+            "Mean": 953.7009850212372,
+            "Error95": 1.8679897071466827,
             "Samples": 1400
           },
           "mana_left": 5853.847,

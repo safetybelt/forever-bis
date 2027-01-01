@@ -524,10 +524,6 @@
         {
           "spec": "mage",
           "list": "dps"
-        },
-        {
-          "spec": "warlock",
-          "list": "dps"
         }
       ]
     },
@@ -1772,19 +1768,6 @@
       "results": [
         {
           "spec": "hunter",
-          "list": "dps"
-        }
-      ]
-    },
-    {
-      "quality": "rare",
-      "icon": "inv_belt_12",
-      "id": 226905,
-      "random_suffix_id": 0,
-      "name": "Deathmist Belt",
-      "results": [
-        {
-          "spec": "warlock",
           "list": "dps"
         }
       ]
@@ -3347,6 +3330,19 @@
         },
         {
           "spec": "rogue",
+          "list": "dps"
+        }
+      ]
+    },
+    {
+      "quality": "rare",
+      "icon": "inv_misc_foot_centaur",
+      "id": 280074,
+      "random_suffix_id": 0,
+      "name": "Scalding Flamehoof",
+      "results": [
+        {
+          "spec": "hunter",
           "list": "dps"
         }
       ]
