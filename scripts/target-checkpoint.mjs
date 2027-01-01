@@ -105,7 +105,7 @@ function survivalVectors(bytes, marked) {
   if (threat?.length===count*8 && tmi?.length===count*8) return {threat,tmi,count};
 }
 
-function validateAnswer(dir, file, inspectRanges, onHeader) {
+export function validateAnswer(dir, file, inspectRanges, onHeader) {
   const bytes = readFileSync(join(dir,file));
   const end = bytes.indexOf(10);
   if (end < 0) throw Error("Missing cache header in "+file);
