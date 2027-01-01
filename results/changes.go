@@ -119,13 +119,26 @@ type placement struct {
 
 func placements(result search.Result) map[placement]search.Item {
 	items := make(map[placement]search.Item)
+	// Folded members remain alternatives even when their parent is the BiS row.
+	addMembers := func(slot string, parent search.Item) {
+		for _, member := range parent.Identical {
+			item := search.Item{
+				ID: member.ID, SuffixID: member.SuffixID, Name: member.Name,
+				ItemAppearance: member.ItemAppearance, NewItem: member.NewItem,
+				Enchant: parent.Enchant, EnchantName: parent.EnchantName,
+			}
+			items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(item)}] = item
+		}
+	}
 	for _, item := range result.Best.Gear {
 		items[placement{slot: item.Slot, kind: "bis"}] = item
+		addMembers(item.Slot, item)
 	}
 	for _, groups := range []map[string][]search.Alternative{result.Alternatives, result.LongCooldownAlternatives} {
 		for slot, alternatives := range groups {
 			for _, candidate := range alternatives {
 				items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(candidate.Item)}] = candidate.Item
+				addMembers(slot, candidate.Item)
 			}
 		}
 	}

@@ -201,8 +201,9 @@ func TestAssembleFixtureRuns(t *testing.T) {
 		t.Fatalf("second-run changes: %+v", changes)
 	}
 	items := changes.Changes[2].Items
-	if changes.Changes[2].Spec != "mage" || len(items) != 2 || items[0].After.SuffixID != 7 || items[0].Before != nil ||
-		items[1].Before.ID != items[1].After.ID || items[1].Before.SuffixID != 4 || items[1].After.SuffixID != 5 || items[1].Reason != NewItem {
+	if changes.Changes[2].Spec != "mage" || len(items) != 3 || items[0].After.SuffixID != 7 || items[0].Before != nil ||
+		items[1].Kind != "alternative" || items[1].Before.ID != 33 || items[1].After != nil ||
+		items[2].Before.ID != items[2].After.ID || items[2].Before.SuffixID != 4 || items[2].After.SuffixID != 5 || items[2].Reason != NewItem {
 		t.Fatalf("DPS gear diff: %+v", items)
 	}
 	warnings = readFixture[Warnings](t, secondTree["warnings.json"])
