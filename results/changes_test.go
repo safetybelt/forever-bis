@@ -1,6 +1,8 @@
 package results
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -8,6 +10,103 @@ import (
 	"github.com/safetybelt/forever-bis/adapter"
 	"github.com/safetybelt/forever-bis/search"
 )
+
+func TestPublishedChallengerChanges(t *testing.T) {
+	fixture := filepath.Join("..", "site", "fixtures", "dps-only")
+	key := listKey{"mage", DPS}
+	run, _, original, err := readSnapshot(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func(edit func(map[string]any)) map[listKey]search.Result {
+		t.Helper()
+		dir := t.TempDir()
+		if err := os.CopyFS(dir, os.DirFS(fixture)); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(filepath.Join(dir, key.path()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc := readFixture[map[string]any](t, data)
+		edit(doc)
+		data, err = encode(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := writeFile(dir, key.path(), data); err != nil {
+			t.Fatal(err)
+		}
+		_, _, lists, err := readSnapshot(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return lists
+	}
+	helm := func(doc map[string]any) map[string]any {
+		other := doc["other_race_bis"].(map[string]any)
+		return other["best"].(map[string]any)["gear"].([]any)[0].(map[string]any)
+	}
+	check := func(before, after map[listKey]search.Result, want ...ItemChange) {
+		t.Helper()
+		current := run
+		current.RunID = "next"
+		report := buildChanges(current, run, after, before)
+		if err := (tree{}).add("changes.json", report); err != nil {
+			t.Fatal(err)
+		}
+		if len(want) == 0 && len(report.Changes) == 0 {
+			return
+		}
+		if len(report.Changes) != 1 || report.Changes[0].Spec != key.Spec || report.Changes[0].List != key.List {
+			t.Fatalf("unexpected list changes: %+v", report)
+		}
+		if diff := cmp.Diff(want, report.Changes[0].Items); diff != "" {
+			t.Fatalf("item changes (-want +got):\n%s", diff)
+		}
+	}
+	ref := itemRef(original[key].OtherRace.Best.Gear[0])
+	change := ItemChange{Race: "RaceTroll", Slot: "ItemSlotHead", Kind: "bis", Reason: ResultChange, Before: ref}
+	replacement := *ref
+	replacement.ID = 99
+	change.After = &replacement
+	check(original, snapshot(func(doc map[string]any) { helm(doc)["id"] = 99 }), change)
+	enchanted := *ref
+	enchanted.Enchant, enchanted.EnchantName = 1503, "Lesser Arcanum of Constitution"
+	change.After = &enchanted
+	check(original, snapshot(func(doc map[string]any) {
+		helm(doc)["enchant"], helm(doc)["enchant_name"] = enchanted.Enchant, enchanted.EnchantName
+	}), change)
+
+	absent := snapshot(func(doc map[string]any) { delete(doc, "other_race_bis") })
+	removed := change
+	removed.After = nil
+	added := change
+	added.Before, added.After = nil, ref
+	check(original, absent, removed)
+	check(absent, original, added)
+	added.Race = "RaceUndead"
+	check(original, snapshot(func(doc map[string]any) {
+		doc["other_race_bis"].(map[string]any)["race"] = added.Race
+	}), removed, added)
+
+	// Version 1 published independent challenger alternatives. Later lists can
+	// preserve the very same item as a folded member of the challenger helm.
+	legacy := snapshot(func(doc map[string]any) {
+		doc["schema_version"] = 1
+		delete(doc, "alternative_slots")
+		row := doc["alternatives"].(map[string]any)[change.Slot].([]any)[1]
+		doc["other_race_bis"].(map[string]any)["alternatives"] = map[string]any{change.Slot: []any{row}}
+	})
+	member := legacy[key].OtherRace.Alternatives[change.Slot][0].Item
+	folded := snapshot(func(doc map[string]any) {
+		helm(doc)["identical"] = []search.IdenticalItem{{ID: member.ID, Name: member.Name,
+			ItemAppearance: member.ItemAppearance, Sources: member.Sources, Restrictions: member.Restrictions, Stats: member.Stats}}
+	})
+	check(legacy, folded)
+	removed.Kind, removed.Before = "alternative", itemRef(member)
+	check(folded, original, removed)
+}
 
 func TestCompareItemsFoldedPlacements(t *testing.T) {
 	result := func(bis search.Item, alternatives ...search.Item) search.Result {
@@ -62,8 +161,8 @@ func TestCompareItemsFoldedPlacements(t *testing.T) {
 			otherSuffix.SuffixID++
 			before := group(7, "Protection", otherSuffix)
 			after := group(7, "Protection", otherSuffix, member)
-			check(t, before, after, ItemChange{"waist", "alternative", NewItem, nil, &ref})
-			check(t, after, before, ItemChange{"waist", "alternative", ResultChange, &ref, nil})
+			check(t, before, after, ItemChange{"", "waist", "alternative", NewItem, nil, &ref})
+			check(t, after, before, ItemChange{"", "waist", "alternative", ResultChange, &ref, nil})
 
 			old := group(7, "Protection", member)
 			cur := group(8, "Strength", member)
@@ -71,11 +170,11 @@ func TestCompareItemsFoldedPlacements(t *testing.T) {
 			changed.Enchant, changed.EnchantName = 8, "Strength"
 			parentBefore := &ItemRef{ID: 2, Enchant: 7, EnchantName: "Protection"}
 			parentAfter := &ItemRef{ID: 2, Enchant: 8, EnchantName: "Strength"}
-			memberChange := ItemChange{"waist", "alternative", ResultChange, &ref, &changed}
+			memberChange := ItemChange{"", "waist", "alternative", ResultChange, &ref, &changed}
 			if parentKind == "bis" {
-				check(t, old, cur, memberChange, ItemChange{"waist", "bis", ResultChange, parentBefore, parentAfter})
+				check(t, old, cur, memberChange, ItemChange{"", "waist", "bis", ResultChange, parentBefore, parentAfter})
 			} else {
-				check(t, old, cur, ItemChange{"waist", "alternative", ResultChange, parentBefore, parentAfter}, memberChange)
+				check(t, old, cur, ItemChange{"", "waist", "alternative", ResultChange, parentBefore, parentAfter}, memberChange)
 			}
 		})
 	}

@@ -223,7 +223,7 @@ export function changes(doc) {
           rows(
             c.items,
             (i) =>
-              `<tr><th scope="row">${escapeHtml(words(i.slot))}</th><td>${i.kind === "bis" ? "BiS" : "Alternative"}</td><td>${itemRef(i.before)}</td><td>${itemRef(i.after)}</td><td>${escapeHtml(words(i.reason))}</td></tr>`,
+              `<tr><th scope="row">${escapeHtml(words(i.slot))}</th><td>${i.race ? `${escapeHtml(words(i.race))} · ` : ""}${i.kind === "bis" ? "BiS" : "Alternative"}</td><td>${itemRef(i.before)}</td><td>${itemRef(i.after)}</td><td>${escapeHtml(words(i.reason))}</td></tr>`,
           ),
         )
       : ""
