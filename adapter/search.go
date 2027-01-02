@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -45,16 +46,27 @@ func RaidBossCritImmune(settings *Settings) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	return raidBossCritImmune(player)
+}
+
+func raidBossCritImmune(player *proto.PlayerStats) (bool, error) {
 	stats := player.GetFinalStats().GetPseudoStats()
 	const index = proto.PseudoStat_PseudoStatReducedCritTakenPercent
-	if len(stats) <= int(index) {
+	if len(stats) <= int(index) || math.IsNaN(stats[index]) || math.IsInf(stats[index], 0) {
 		return false, fmt.Errorf("gear stats: missing reduced crit taken percent")
 	}
 	return stats[index] >= 5.6, nil
 }
 
 func gearPlayerStats(base *RaidSimRequest) (*proto.PlayerStats, error) {
-	result := computeStats(&proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true})
+	return statsPlayer(computeStats(gearStatsRequest(base)))
+}
+
+func gearStatsRequest(base *RaidSimRequest) *proto.ComputeStatsRequest {
+	return &proto.ComputeStatsRequest{Raid: pb.CloneOf(base.Raid), Encounter: base.Encounter, SkipRotation: true}
+}
+
+func statsPlayer(result *proto.ComputeStatsResult) (*proto.PlayerStats, error) {
 	if failure := result.GetErrorResult(); failure != "" {
 		return nil, fmt.Errorf("gear stats: %s", failure)
 	}

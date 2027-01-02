@@ -107,26 +107,7 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 	if e.policy != nil {
 		cfg.TargetErrorPct = e.policy.Search.ScreenErrorPct
 	}
-	groups := map[professions][]loadout{}
-	var order []professions
-	seen := map[loadout]bool{}
-	for _, g := range gear {
-		if seen[g] {
-			continue
-		}
-		seen[g] = true
-		if !e.all.legal(g, e.limit) {
-			continue
-		}
-		pair, ok := e.pair(g)
-		if !ok {
-			continue
-		}
-		if len(groups[pair]) == 0 {
-			order = append(order, pair)
-		}
-		groups[pair] = append(groups[pair], g)
-	}
+	groups, order := e.groupLoadouts(gear)
 	if e.tank != nil {
 		return e.tank.screen(e, groups, order, cfg)
 	}
@@ -164,6 +145,30 @@ func (e *engine) rankWith(gear []loadout, count int32) ([]contender, error) {
 	}
 	slices.SortStableFunc(results, func(a, b contender) int { return cmp.Compare(b.score, a.score) })
 	return results[:min(len(results), int(count))], nil
+}
+
+func (e *engine) groupLoadouts(gear []loadout) (map[professions][]loadout, []professions) {
+	groups := map[professions][]loadout{}
+	var order []professions
+	seen := map[loadout]bool{}
+	for _, g := range gear {
+		if seen[g] {
+			continue
+		}
+		seen[g] = true
+		if !e.all.legal(g, e.limit) {
+			continue
+		}
+		pair, ok := e.pair(g)
+		if !ok {
+			continue
+		}
+		if len(groups[pair]) == 0 {
+			order = append(order, pair)
+		}
+		groups[pair] = append(groups[pair], g)
+	}
+	return groups, order
 }
 
 type measurement struct {
@@ -303,7 +308,7 @@ func (e *engine) rankWeapons(beam []contender) ([]contender, error) {
 	if e.progress != nil {
 		e.progress.branch(adapter.MainHand.String(), beam, 1, "weapon_parent_shortlist")
 	}
-	return e.rank(finalists)
+	return e.mergeWeaponFinalists(finalists)
 }
 
 func (e *engine) rankWeaponPairs(parent loadout) ([]contender, error) {

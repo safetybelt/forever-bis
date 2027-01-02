@@ -19,6 +19,7 @@ import (
 )
 
 type tankOps struct {
+	cachedFinal         func(string, *adapter.Settings, int32, float64) (adapter.RankMetrics, bool, bool)
 	reuseSurvivalRounds bool
 	immune              func(*adapter.Settings) (bool, error)
 	measure             func(string, *adapter.Settings, *adapter.EquipmentSpec, adapter.RankMetric, int32, float64) (adapter.RankMetrics, error)
@@ -26,7 +27,7 @@ type tankOps struct {
 }
 
 func (liveSimulations) tankOps() tankOps {
-	return tankOps{immune: adapter.RaidBossCritImmune, measure: adapter.SimulateLoadout, refine: (*engine).optimizedGear, reuseSurvivalRounds: true}
+	return tankOps{cachedFinal: adapter.CachedSurvivalFinal, immune: adapter.RaidBossCritImmune, measure: adapter.SimulateLoadout, refine: (*engine).optimizedGear, reuseSurvivalRounds: true}
 }
 
 type tankSearch struct {
