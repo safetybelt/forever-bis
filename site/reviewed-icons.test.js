@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { build } from "./build.js";
 import { fixtureIcons } from "./icons.js";
+import { foreverTooltip } from "./reviewed-icons.js";
 import { reviewIcon } from "./review-icon.js";
 import reviews from "./reviewed-icons.json" with { type: "json" };
 
@@ -91,4 +93,67 @@ test("saved releases resolve their own reviewed artwork before local JPEG collec
     await check(pinA, { ...helm, ...override }, null, both);
   }
   await check(pinA, helm, null, [{ ...a, icon: "unavailable" }]);
+});
+
+test("Rogue crafted shoulders need their own review before sharing equipped artwork", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "rogue-shoulders-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const results = join(root, "results");
+  const output = join(root, "site");
+  cpSync(join(import.meta.dirname, "fixtures/with-tanks"), results, { recursive: true });
+  const list = join(results, "specs/rogue/dps.json");
+  const data = read(list);
+  const slot = "ItemSlotShoulder";
+  const crafted = { ...shoulders, id: 273930 };
+  data.best.gear.push({ ...shoulders, slot, sources: [{ category: "raid" }], restrictions: [] });
+  data.alternatives[slot] = [
+    {
+      ...data.alternatives.ItemSlotHead[0],
+      item: { ...crafted, slot, sources: [{ category: "crafted" }], restrictions: [] },
+    },
+  ];
+  write(list, data);
+
+  const equippedReview = reviews.find((entry) => entry.id === shoulders.id);
+  const jpeg = readFileSync(join(fixtureIcons, shoulderIcon + ".jpg"));
+  const response = read(join(import.meta.dirname, "fixtures/tooltip-273930.json"));
+  const craftedReview = reviewIcon(crafted, pinA, foreverTooltip(crafted.id), response, jpeg);
+  assert.ok(craftedReview);
+  assert.deepEqual(
+    craftedReview,
+    reviews.find((entry) => entry.id === crafted.id),
+  );
+
+  const image = `url("/icons/${shoulderIcon}.jpg")`;
+  for (const iconReviews of [[equippedReview], [equippedReview, craftedReview]]) {
+    await build({ results, output, iconSource: fixtureIcons, iconReviews });
+    const { document, window } = parseHTML(
+      readFileSync(join(output, "specs/rogue/index.html"), "utf8"),
+    );
+    runInNewContext(readFileSync(join(output, "filter.js"), "utf8"), {
+      document,
+      window,
+      location: new URL("https://fixture.test/specs/rogue/"),
+      URL,
+      URLSearchParams,
+      atob,
+      btoa,
+    });
+    const panel = document.getElementById("alt-" + slot);
+    panel.open = true;
+    panel.setAttribute("open", "");
+    panel.dispatchEvent(new window.Event("toggle", { bubbles: true }));
+    const equippedIcon = document.querySelector(
+      `tr[data-slot="${slot}"] a[href$="item=280876"] > i`,
+    );
+    const craftedIcon = panel.querySelector(
+      'tr[data-rank]:not([hidden]) td:first-child a[href$="item=273930"] > i',
+    );
+    assert.equal(equippedIcon.style.backgroundImage, image);
+    assert.equal(
+      craftedIcon.style.backgroundImage || null,
+      iconReviews.includes(craftedReview) ? image : null,
+    );
+    assert.deepEqual(readFileSync(join(output, "icons", shoulderIcon + ".jpg")), jpeg);
+  }
 });

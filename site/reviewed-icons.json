@@ -1,5 +1,23 @@
 [
   {
+    "id": 250598,
+    "returnedId": 250598,
+    "name": "Champion's Legplates",
+    "quality": "epic",
+    "icon": "inv_pants_plate_02",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/250598?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 250599,
+    "returnedId": 250599,
+    "name": "Stalwart Helm",
+    "quality": "epic",
+    "icon": "inv_helmet_22",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/250599?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 252483,
     "returnedId": 252483,
     "name": "Dawn Armor",
@@ -18,12 +36,255 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 252486,
+    "returnedId": 252486,
+    "name": "Ironfeather Leggings",
+    "quality": "epic",
+    "icon": "inv_pants_leather_26",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252486?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 252604,
+    "returnedId": 252604,
+    "name": "Blue Dragonscale Helm",
+    "quality": "epic",
+    "icon": "inv_helmet_09",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252604?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 252605,
     "returnedId": 252605,
     "name": "Black Dragonscale Helm",
     "quality": "epic",
     "icon": "inv_helmet_09",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252605?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 252606,
+    "returnedId": 252606,
+    "name": "Pristine Scorpid Leggings",
+    "quality": "epic",
+    "icon": "inv_pants_mail_36",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252606?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273887,
+    "returnedId": 273887,
+    "name": "Grovekeeper Stompers",
+    "quality": "epic",
+    "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273887?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273900,
+    "returnedId": 273900,
+    "name": "Wildstalker's Legguards",
+    "quality": "epic",
+    "icon": "inv_pant_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273900?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273901,
+    "returnedId": 273901,
+    "name": "Wildstalker's Gauntlets",
+    "quality": "epic",
+    "icon": "inv_glove_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273901?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273902,
+    "returnedId": 273902,
+    "name": "Wildstalker's Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_l_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273902?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273903,
+    "returnedId": 273903,
+    "name": "Wildstalker's Greaves",
+    "quality": "epic",
+    "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273903?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273904,
+    "returnedId": 273904,
+    "name": "Manaflare Pants",
+    "quality": "epic",
+    "icon": "inv_pant_cloth_raidmagehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273904?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273905,
+    "returnedId": 273905,
+    "name": "Manaflare Gloves",
+    "quality": "epic",
+    "icon": "inv_glove_cloth_raidmagehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273905?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273906,
+    "returnedId": 273906,
+    "name": "Manaflare Mantle",
+    "quality": "epic",
+    "icon": "inv_shoulder_cloth_raidmagehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273906?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273907,
+    "returnedId": 273907,
+    "name": "Manaflare Boots",
+    "quality": "epic",
+    "icon": "inv_boot_cloth_raidmagehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273907?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273910,
+    "returnedId": 273910,
+    "name": "Justice Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273910?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273911,
+    "returnedId": 273911,
+    "name": "Justice Greaves",
+    "quality": "epic",
+    "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273911?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273928,
+    "returnedId": 273928,
+    "name": "Grimstitch Pants",
+    "quality": "epic",
+    "icon": "inv_pant_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273928?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273929,
+    "returnedId": 273929,
+    "name": "Grimstitch Gloves",
+    "quality": "epic",
+    "icon": "inv_glove_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273929?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273930,
+    "returnedId": 273930,
+    "name": "Grimstitch Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273930?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273931,
+    "returnedId": 273931,
+    "name": "Grimstitch Boots",
+    "quality": "epic",
+    "icon": "inv_boot_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273931?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273932,
+    "returnedId": 273932,
+    "name": "Spiritcaller Leggings",
+    "quality": "epic",
+    "icon": "inv_pant_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273932?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273933,
+    "returnedId": 273933,
+    "name": "Spiritcaller Grips",
+    "quality": "epic",
+    "icon": "inv_glove_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273933?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273934,
+    "returnedId": 273934,
+    "name": "Spiritcaller Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273934?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273935,
+    "returnedId": 273935,
+    "name": "Spiritcaller Treads",
+    "quality": "epic",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273935?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273940,
+    "returnedId": 273940,
+    "name": "Demonheart Leggings",
+    "quality": "epic",
+    "icon": "inv_pant_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273940?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273941,
+    "returnedId": 273941,
+    "name": "Demonheart Gloves",
+    "quality": "epic",
+    "icon": "inv_glove_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273941?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273942,
+    "returnedId": 273942,
+    "name": "Demonheart Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273942?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 273947,
+    "returnedId": 273947,
+    "name": "Greaves of Glory",
+    "quality": "epic",
+    "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273947?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 276541,
+    "returnedId": 276541,
+    "name": "Spiritcaller Boots",
+    "quality": "epic",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/276541?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -45,12 +306,39 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 278272,
+    "returnedId": 278272,
+    "name": "Belt of Restorative Gales",
+    "quality": "epic",
+    "icon": "inv_belt_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278272?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 278308,
     "returnedId": 278308,
     "name": "Moonsplitter Cord",
     "quality": "epic",
     "icon": "inv_belt_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278308?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278317,
+    "returnedId": 278317,
+    "name": "Shroud of Vitality",
+    "quality": "epic",
+    "icon": "inv_cape_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278317?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278322,
+    "returnedId": 278322,
+    "name": "Bearclaw Bracers",
+    "quality": "epic",
+    "icon": "inv_bracer_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278322?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -63,6 +351,15 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 278416,
+    "returnedId": 278416,
+    "name": "Belt of Faded Steps",
+    "quality": "epic",
+    "icon": "inv_belt_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278416?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 278428,
     "returnedId": 278428,
     "name": "Cincture of Possession",
@@ -72,12 +369,30 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 278435,
+    "returnedId": 278435,
+    "name": "Bands of the Abyss",
+    "quality": "epic",
+    "icon": "inv_bracer_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278435?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 278488,
     "returnedId": 278488,
     "name": "Thaloruun, Crown of the Wild King",
     "quality": "epic",
     "icon": "inv_helm_armor_wildkingc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278488?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278497,
+    "returnedId": 278497,
+    "name": "Cord of Ancient Burden",
+    "quality": "epic",
+    "icon": "inv_belt_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278497?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -96,6 +411,24 @@
     "quality": "epic",
     "icon": "inv_cape_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278539?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278552,
+    "returnedId": 278552,
+    "name": "Grips of Influence",
+    "quality": "epic",
+    "icon": "inv_glove_leather_skybornec60_b_02",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278552?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278607,
+    "returnedId": 278607,
+    "name": "Auroral Epaulets",
+    "quality": "epic",
+    "icon": "inv_shoulder_05",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278607?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -123,6 +456,15 @@
     "quality": "epic",
     "icon": "inv_bow_1h_raidbarrowc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278666?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 278667,
+    "returnedId": 278667,
+    "name": "Sorrow's Reflection",
+    "quality": "epic",
+    "icon": "inv_wand_1h_raidbarrowc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278667?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -189,12 +531,48 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 280020,
+    "returnedId": 280020,
+    "name": "Deep Jungle Rifle",
+    "quality": "rare",
+    "icon": "inv_weapon_rifle_04",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280020?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280031,
+    "returnedId": 280031,
+    "name": "Sparklance Wand",
+    "quality": "rare",
+    "icon": "inv_wand_04",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280031?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280057,
+    "returnedId": 280057,
+    "name": "Robes of Dark Summons",
+    "quality": "rare",
+    "icon": "inv_chest_cloth_25",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280057?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 280208,
     "returnedId": 280208,
     "name": "Bracers of the Unmade King",
     "quality": "epic",
     "icon": "inv_bracer_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280208?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280211,
+    "returnedId": 280211,
+    "name": "Bracers of Borrowed Power",
+    "quality": "epic",
+    "icon": "inv_bracer_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280211?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -279,6 +657,15 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 280877,
+    "returnedId": 280877,
+    "name": "Grimstitch Mask",
+    "quality": "epic",
+    "icon": "inv_helm_leather_raidroguehyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280877?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 280878,
     "returnedId": 280878,
     "name": "Grimstitch Boots",
@@ -297,12 +684,30 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 280882,
+    "returnedId": 280882,
+    "name": "Demonheart Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280882?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 280883,
     "returnedId": 280883,
     "name": "Demonheart Robes",
     "quality": "epic",
     "icon": "inv_chest_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280883?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280886,
+    "returnedId": 280886,
+    "name": "Demonheart Leggings",
+    "quality": "epic",
+    "icon": "inv_pant_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280886?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -315,12 +720,57 @@
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
+    "id": 280888,
+    "returnedId": 280888,
+    "name": "Demonheart Gloves",
+    "quality": "epic",
+    "icon": "inv_glove_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280888?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280889,
+    "returnedId": 280889,
+    "name": "Demonheart Boots",
+    "quality": "epic",
+    "icon": "inv_boot_cloth_raidwarlockhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280889?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280893,
+    "returnedId": 280893,
+    "name": "Wildstalker's Gauntlets",
+    "quality": "epic",
+    "icon": "inv_glove_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280893?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
     "id": 280894,
     "returnedId": 280894,
     "name": "Wildstalker's Greaves",
     "quality": "epic",
     "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280894?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280895,
+    "returnedId": 280895,
+    "name": "Wildstalker's Legguards",
+    "quality": "epic",
+    "icon": "inv_pant_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280895?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280896,
+    "returnedId": 280896,
+    "name": "Wildstalker's Breastplate",
+    "quality": "epic",
+    "icon": "inv_chest_mail_raidhunterhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280896?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -339,6 +789,123 @@
     "quality": "epic",
     "icon": "inv_helm_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280898?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280899,
+    "returnedId": 280899,
+    "name": "Gauntlets of Glory",
+    "quality": "epic",
+    "icon": "inv_glove_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280899?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280900,
+    "returnedId": 280900,
+    "name": "Greaves of Glory",
+    "quality": "epic",
+    "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280900?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280901,
+    "returnedId": 280901,
+    "name": "Legplates of Glory",
+    "quality": "epic",
+    "icon": "inv_pant_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280901?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280903,
+    "returnedId": 280903,
+    "name": "Shoulders of Glory",
+    "quality": "epic",
+    "icon": "inv_shoulder_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280903?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280904,
+    "returnedId": 280904,
+    "name": "Helm of Glory",
+    "quality": "epic",
+    "icon": "inv_helm_plate_raidwarriorhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280904?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280919,
+    "returnedId": 280919,
+    "name": "Garb of Conviction",
+    "quality": "epic",
+    "icon": "inv_robe_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280919?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280920,
+    "returnedId": 280920,
+    "name": "Gloves of Conviction",
+    "quality": "epic",
+    "icon": "inv_glove_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280920?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280921,
+    "returnedId": 280921,
+    "name": "Treads of Conviction",
+    "quality": "epic",
+    "icon": "inv_boot_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280921?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280923,
+    "returnedId": 280923,
+    "name": "Mantle of Conviction",
+    "quality": "epic",
+    "icon": "inv_shoulder_r_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280923?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280924,
+    "returnedId": 280924,
+    "name": "Crown of Conviction",
+    "quality": "epic",
+    "icon": "inv_helm_cloth_raidpriesthyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280924?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280926,
+    "returnedId": 280926,
+    "name": "Justice Greaves",
+    "quality": "epic",
+    "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280926?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280927,
+    "returnedId": 280927,
+    "name": "Justice Leggings",
+    "quality": "epic",
+    "icon": "inv_pant_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280927?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280929,
+    "returnedId": 280929,
+    "name": "Justice Spaulders",
+    "quality": "epic",
+    "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280929?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   },
   {
@@ -384,6 +951,114 @@
     "quality": "epic",
     "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280956?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280957,
+    "returnedId": 280957,
+    "name": "Spiritcaller Crown",
+    "quality": "epic",
+    "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280957?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280959,
+    "returnedId": 280959,
+    "name": "Spiritcaller Boots",
+    "quality": "epic",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280959?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280962,
+    "returnedId": 280962,
+    "name": "Spiritcaller Mantle",
+    "quality": "epic",
+    "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280962?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280963,
+    "returnedId": 280963,
+    "name": "Spiritcaller Headdress",
+    "quality": "epic",
+    "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280963?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280989,
+    "returnedId": 280989,
+    "name": "Grovekeeper Leggings",
+    "quality": "epic",
+    "icon": "inv_pant_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280989?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280998,
+    "returnedId": 280998,
+    "name": "Grovekeeper Cowl",
+    "quality": "epic",
+    "icon": "inv_helm_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280998?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 280999,
+    "returnedId": 280999,
+    "name": "Grovekeeper Shoulderpads",
+    "quality": "epic",
+    "icon": "inv_shoulder_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280999?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 281000,
+    "returnedId": 281000,
+    "name": "Grovekeeper Vest",
+    "quality": "epic",
+    "icon": "inv_robe_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281000?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 281002,
+    "returnedId": 281002,
+    "name": "Grovekeeper Stompers",
+    "quality": "epic",
+    "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281002?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 281003,
+    "returnedId": 281003,
+    "name": "Grovekeeper Grips",
+    "quality": "epic",
+    "icon": "inv_glove_leather_raiddruidhyjalc60_d_01",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281003?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 284086,
+    "returnedId": 284086,
+    "name": "Scarlet Executioner's Guise",
+    "quality": "rare",
+    "icon": "inv_helmet_41",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/284086?dataEnv=16&locale=0",
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+  },
+  {
+    "id": 287033,
+    "returnedId": 287033,
+    "name": "Furbolg Berserker's Boots",
+    "quality": "rare",
+    "icon": "inv_boots_chain_08",
+    "tooltipUrl": "https://nether.wowhead.com/tooltip/item/287033?dataEnv=16&locale=0",
     "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
   }
 ]
