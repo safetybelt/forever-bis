@@ -33476,7 +33476,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "hunter/marksman",
         "objective": "dps",
@@ -34741,7 +34741,6 @@
           ],
           "250619/0": [
             "081152bf247f88b5e52963981b78216816a1829f7142778297e503db49f70a05",
-            "47813bc831cc6cbb70bb2b172a45db56d198db944ce9d274171c44c2eab45114",
             "4bffe2b7811a2e7ca853257a076ea56ec87b0da8823bcfc9f20e6bb655ba43dd",
             "4e2d7dafcc9f6869ae9951c82719323592028f3a6b8ab7be7ea1a15a3d1761f6",
             "53e25a0996e5533a603e582dd1122d2414a334c9e16304534c5bbfe0e7463990",
@@ -36496,7 +36495,6 @@
           ],
           "279910/0": [
             "b9c983124cc34c2080cd0157fe5531ab91a4fefbf3e6c812ee9947d1e0775a56",
-            "ba9d63e9d3bb9321ec6af90b06354abc5383bd6adab1e8da0567d4ef3d01744b",
             "f832f7c06caae8f52f3edb2a1f922663fca0148f3495ecef5148d513199573fd"
           ],
           "280021/0": [
@@ -39789,7 +39787,7 @@
         "final_counts": {
           "main_hand_only": 1,
           "pair": 2716,
-          "two_hand": 173
+          "two_hand": 171
         },
         "records": {
           "002a1356f1d91828e8407de0c3ed2363108b2698fca7de11f5a54edf6c31d176": {
@@ -80405,51 +80403,6 @@
               "reference_mean": 1018.8099612878281,
               "delta": -2.893762733861305,
               "error95": 0.25508080427909635,
-              "paired_samples": 1000
-            }
-          },
-          "47813bc831cc6cbb70bb2b172a45db56d198db944ce9d274171c44c2eab45114": {
-            "main_hand": {
-              "id": 250619,
-              "suffix": 0,
-              "enchant": 2646,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Blacksmithing",
-                  "binding": "BoP",
-                  "spell_id": 1252368
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "a33420d0a37352b88ac070a7583804889462ca3b426b4468d651fdda824a3d34",
-            "metrics": {
-              "dps": {
-                "Mean": 1002.7770274553734,
-                "Error95": 1.9249909048277887,
-                "Samples": 1100
-              },
-              "tps": {
-                "Mean": 877.4334586457118,
-                "Error95": 1.8572142200792474,
-                "Samples": 1100
-              },
-              "mana_left": 1209.75,
-              "mana_left_samples": 1,
-              "seconds_oom": 0.02265922529818182,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1002.5252033698966,
-              "reference_mean": 1018.8099612878281,
-              "delta": -1.5984097659730967,
-              "error95": 0.2602110843268053,
               "paired_samples": 1000
             }
           },
@@ -148176,59 +148129,6 @@
               "reference_mean": 1018.8099612878281,
               "delta": -1.4513027065259698,
               "error95": 0.03570250730303969,
-              "paired_samples": 1000
-            }
-          },
-          "ba9d63e9d3bb9321ec6af90b06354abc5383bd6adab1e8da0567d4ef3d01744b": {
-            "main_hand": {
-              "id": 279910,
-              "suffix": 0,
-              "enchant": 2646,
-              "restrictions": [
-                {
-                  "kind": "faction_source",
-                  "faction": "Alliance"
-                }
-              ],
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 16667,
-                  "zone": "The Shaper's Terrace",
-                  "quest_id": 95925,
-                  "quest": "Mapping the Way Forward",
-                  "side": "Alliance"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "a33420d0a37352b88ac070a7583804889462ca3b426b4468d651fdda824a3d34",
-            "metrics": {
-              "dps": {
-                "Mean": 997.4171621612076,
-                "Error95": 1.9049720838618305,
-                "Samples": 1100
-              },
-              "tps": {
-                "Mean": 872.0928334411574,
-                "Error95": 1.832132613477473,
-                "Samples": 1100
-              },
-              "mana_left": 1209.75,
-              "mana_left_samples": 1,
-              "seconds_oom": 0.023214912692727276,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 997.1546786992064,
-              "reference_mean": 1018.8099612878281,
-              "delta": -2.1255468057308935,
-              "error95": 0.2600766221980699,
               "paired_samples": 1000
             }
           },
@@ -224550,7 +224450,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "hunter/beast-mastery",
         "objective": "dps",
@@ -413671,7 +413571,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+    "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
     "profile": "raid-v4",
     "scenario": "hunter/survival-weave",
     "objective": "dps",
