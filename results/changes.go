@@ -37,6 +37,7 @@ type ListChange struct {
 }
 
 type ItemChange struct {
+	Race   string       `json:"race,omitempty"` // Empty for the default set and historical reports.
 	Slot   string       `json:"slot"`
 	Kind   string       `json:"kind"`
 	Reason ChangeReason `json:"reason"`
@@ -112,6 +113,7 @@ func equalMetric(a, b *adapter.Estimate) bool {
 }
 
 type placement struct {
+	race string
 	slot string
 	kind string
 	pool.ItemKey
@@ -119,6 +121,14 @@ type placement struct {
 
 func placements(result search.Result) map[placement]search.Item {
 	items := make(map[placement]search.Item)
+	addPlacements(items, "", result.Best, result.Alternatives, result.LongCooldownAlternatives)
+	if other := result.OtherRace; other != nil {
+		addPlacements(items, other.Race, other.Best, other.Alternatives)
+	}
+	return items
+}
+
+func addPlacements(items map[placement]search.Item, race string, best search.Set, groups ...map[string][]search.Alternative) {
 	// Folded members remain alternatives even when their parent is the BiS row.
 	addMembers := func(slot string, parent search.Item) {
 		for _, member := range parent.Identical {
@@ -127,22 +137,21 @@ func placements(result search.Result) map[placement]search.Item {
 				ItemAppearance: member.ItemAppearance, NewItem: member.NewItem,
 				Enchant: parent.Enchant, EnchantName: parent.EnchantName,
 			}
-			items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(item)}] = item
+			items[placement{race: race, slot: slot, kind: "alternative", ItemKey: itemKey(item)}] = item
 		}
 	}
-	for _, item := range result.Best.Gear {
-		items[placement{slot: item.Slot, kind: "bis"}] = item
+	for _, item := range best.Gear {
+		items[placement{race: race, slot: item.Slot, kind: "bis"}] = item
 		addMembers(item.Slot, item)
 	}
-	for _, groups := range []map[string][]search.Alternative{result.Alternatives, result.LongCooldownAlternatives} {
-		for slot, alternatives := range groups {
+	for _, group := range groups {
+		for slot, alternatives := range group {
 			for _, candidate := range alternatives {
-				items[placement{slot: slot, kind: "alternative", ItemKey: itemKey(candidate.Item)}] = candidate.Item
+				items[placement{race: race, slot: slot, kind: "alternative", ItemKey: itemKey(candidate.Item)}] = candidate.Item
 				addMembers(slot, candidate.Item)
 			}
 		}
 	}
-	return items
 }
 
 func compareItems(before, after search.Result, reason ChangeReason) []ItemChange {
@@ -164,11 +173,11 @@ func compareItems(before, after search.Result, reason ChangeReason) []ItemChange
 		if b.NewItem && itemKey(a) != itemKey(b) {
 			why = NewItem
 		}
-		items = append(items, ItemChange{key.slot, key.kind, why, itemRef(a), itemRef(b)})
+		items = append(items, ItemChange{key.race, key.slot, key.kind, why, itemRef(a), itemRef(b)})
 	}
 	return items
 }
 
 func comparePlacement(a, b placement) int {
-	return cmp.Or(cmp.Compare(a.slot, b.slot), cmp.Compare(a.kind, b.kind), cmp.Compare(a.ID, b.ID), cmp.Compare(a.SuffixID, b.SuffixID))
+	return cmp.Or(cmp.Compare(a.race, b.race), cmp.Compare(a.slot, b.slot), cmp.Compare(a.kind, b.kind), cmp.Compare(a.ID, b.ID), cmp.Compare(a.SuffixID, b.SuffixID))
 }

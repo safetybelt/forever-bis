@@ -21,13 +21,30 @@ import { renderList } from "./gear.js";
 import { specs, upstream } from "./html.js";
 import settings from "../config/settings.json" with { type: "json" };
 import { source } from "./items.js";
-import { mainTrees, provenance, rankings } from "./pages.js";
+import { changes, mainTrees, provenance, rankings } from "./pages.js";
 
 const site = import.meta.dirname;
 const config = join(site, "../config");
 const fixture = (name) => join(site, "fixtures", name);
 const read = (path) => readFileSync(path, "utf8");
 const json = (path) => JSON.parse(read(path));
+
+test("change rows identify the challenger race alongside its slot", () => {
+  const report = json(join(fixture("with-tanks"), "changes.json"));
+  const list = report.changes[0];
+  const item = list.items[0];
+  list.items.push({ ...item, race: "RaceNightElf" });
+  const { document } = parseHTML(changes(report));
+  const rows = [...document.querySelectorAll("tbody tr")];
+  assert.deepEqual(
+    rows.slice(0, 2).map((row) => [row.children[0].textContent, row.children[1].textContent]),
+    [
+      ["Head", "BiS"],
+      ["Head", "Night Elf · BiS"],
+    ],
+  );
+});
+
 function scratch(t) {
   const root = mkdtempSync(join(tmpdir(), "forever-site-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));

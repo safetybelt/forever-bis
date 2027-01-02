@@ -386,12 +386,14 @@ type BuildSearch struct {
 
 // Challenger keeps the race-specific gear comparison and set-bonus targets.
 type Challenger struct {
-	checks  []Check
-	Build   string         `json:"build"`
-	Race    string         `json:"race"`
-	Best    Set            `json:"best"`
-	Ties    []Set          `json:"ties,omitempty"`
-	Without []WithoutBonus `json:"without_bonus,omitempty"`
+	// Only version 1 published separate challenger alternatives.
+	Alternatives map[string][]Alternative `json:"alternatives,omitempty"`
+	checks       []Check
+	Build        string         `json:"build"`
+	Race         string         `json:"race"`
+	Best         Set            `json:"best"`
+	Ties         []Set          `json:"ties,omitempty"`
+	Without      []WithoutBonus `json:"without_bonus,omitempty"`
 }
 
 func (b BuildSearch) challenger() *Challenger {

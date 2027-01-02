@@ -21,6 +21,7 @@
             "items": {
               "type": "object",
               "properties": {
+                "race": {"type": "string", "minLength": 1},
                 "slot": {"type": "string", "minLength": 1},
                 "kind": {"enum": ["bis", "alternative"]},
                 "reason": {"$ref": "common.schema.json#/$defs/changeReason"},
