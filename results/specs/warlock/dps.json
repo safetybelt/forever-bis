@@ -30353,7 +30353,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "warlock/demo-fire-brand",
         "objective": "dps",
@@ -30626,9 +30626,6 @@
           "249453/0": [
             "1467694beebcaef5a5f998153f6be9a3ce5b470e1dae19ec9381a372753d30ae",
             "4666527ca65f9794a7f03ab92c614e70629a99c9f6f915093db82c49ea83196b"
-          ],
-          "249454/0": [
-            "8e63d0906cf027be18d51281bc628bb7de95fdd58cb4a8a289cd56ff8db011fe"
           ],
           "260214/0": [
             "c49639620a85dc81a618c2cdc4d425afdbfa32677b75a72d72f30e699fed169b"
@@ -31082,7 +31079,7 @@
         "final_counts": {
           "main_hand_only": 1,
           "pair": 181,
-          "two_hand": 39
+          "two_hand": 38
         },
         "records": {
           "0059dc47e1749b4ac765dfe648ad5dc9a5c76a7695d9c6ef20d62f3a9dab0af2": {
@@ -37453,51 +37450,6 @@
               "reference_mean": 1026.0729449933663,
               "delta": -4.043950604120483,
               "error95": 0.236552337980843,
-              "paired_samples": 1000
-            }
-          },
-          "8e63d0906cf027be18d51281bc628bb7de95fdd58cb4a8a289cd56ff8db011fe": {
-            "main_hand": {
-              "id": 249454,
-              "suffix": 0,
-              "enchant": 7662,
-              "sources": [
-                {
-                  "category": "crafted",
-                  "profession": "Enchanting",
-                  "binding": "BoP",
-                  "spell_id": 1249064
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 0,
-              "suffix": 0,
-              "enchant": 0
-            },
-            "style": "two_hand",
-            "context": "73c9ce57c61cc3fe582d00893944fec579ceb78fcc8c95d3330bfc5a0f09fefd",
-            "metrics": {
-              "dps": {
-                "Mean": 954.4025407084621,
-                "Error95": 1.7537552539885606,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 790.7361250287704,
-                "Error95": 1.6595192046174025,
-                "Samples": 1000
-              },
-              "mana_left": 719.686,
-              "mana_left_samples": 1,
-              "seconds_oom": 4.592431261629001,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.4025407084625,
-              "reference_mean": 1026.0729449933663,
-              "delta": -6.984922917480018,
-              "error95": 0.23050728236364765,
               "paired_samples": 1000
             }
           },
@@ -72789,7 +72741,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "warlock/demo-shadow-brand",
         "objective": "dps",
@@ -73091,7 +73043,6 @@
             "525bec6f3d3aef5c7cca73a9736e3c66381a3b7754920bd644a2500513fd1be5",
             "52f0d720893e11d6de959e2d2ae18e69031e89663bf60bb66f8f4260ee664c38",
             "5302e54eb6160300db6c56b782272717207c047c9c29eac705e0fe2ffb29a33f",
-            "5671770f5e970738f05a7c486a6abd1b948dc815d3202cb98812b43bc39b7109",
             "579a883aabddeaa9b6784472bbb043a077a4844b7f40639b4351d6eaa11cf9eb",
             "580bb51799c8fd4df47747b87e794f3884c2a0f918dc9072d073c2ffbe3a1387",
             "5b37dc23959f46363a3f92d361cebb06ff3df7c15cb44fc05911e761e23bc43b",
@@ -73206,9 +73157,6 @@
           ],
           "15108/0": [
             "13acd49479f1f3ea07b85527ca81a541a1516f929e3a5969656d26119fe65bba"
-          ],
-          "15805/0": [
-            "5671770f5e970738f05a7c486a6abd1b948dc815d3202cb98812b43bc39b7109"
           ],
           "15936/12734": [
             "0f857273ad1090153192b34adb5515f4224812280787d9757e37da1dc0472d23"
@@ -73513,7 +73461,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 179,
+          "pair": 178,
           "two_hand": 37
         },
         "records": {
@@ -77054,61 +77002,6 @@
               "reference_mean": 1071.2109395817552,
               "delta": -2.7694514348728605,
               "error95": 0.2606753011543458,
-              "paired_samples": 2100
-            }
-          },
-          "5671770f5e970738f05a7c486a6abd1b948dc815d3202cb98812b43bc39b7109": {
-            "main_hand": {
-              "id": 278221,
-              "suffix": 0,
-              "enchant": 8217,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 16597,
-                  "zone": "Hyjal Summit",
-                  "npc_id": 249787,
-                  "npc": "Anara Chillwind"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 15805,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 2057,
-                  "zone": "Scholomance",
-                  "quest_id": 5384,
-                  "quest": "Kirtonos the Herald"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "2c4cf75e75ca06bf103478d215520ad95fb2111c0497d520194cc42a9e278c9a",
-            "metrics": {
-              "dps": {
-                "Mean": 1043.486521538914,
-                "Error95": 2.0757402114092702,
-                "Samples": 2100
-              },
-              "tps": {
-                "Mean": 875.662586018837,
-                "Error95": 1.9749825759409403,
-                "Samples": 2100
-              },
-              "mana_left": 691.575,
-              "mana_left_samples": 1,
-              "seconds_oom": 5.144419157899525,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 1043.4865215389148,
-              "reference_mean": 1071.2109395817552,
-              "delta": -2.588138061180112,
-              "error95": 0.25643285574843255,
               "paired_samples": 2100
             }
           },
@@ -116709,7 +116602,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "warlock/destruction",
         "objective": "dps",
@@ -116987,7 +116880,6 @@
             "8daf18f2a55b2891621d0eda321d0389004f17fea6e16cd427a2f7f923d81757",
             "ae95c3ecbf4def9f373a27e594558ee3226816f42bc9ff969f43389fc77105bf",
             "b114965530c32e2e3eb6db1a8f0821346eb15429e3f93633dad583891a25664c",
-            "f7511600804711d1f208e664fa937f72110aa23875910bfff378d7b6bcf5f74e",
             "ffa1b1803a8da97b1ed16b7567849a95f2765ab66eaf9347c527f2df51615ca4"
           ],
           "22266/0": [
@@ -117709,7 +117601,6 @@
             "f531ae5b1badb0fdd3121fde82a6012ffafcd46f8dbea47fdc31803d1d3b92a5",
             "f5c49e3cceb4cbf5dc907006bd924bfc2e9baa5bbcf3c3bd1f0ef4b6c74d53f3",
             "f726d0cf0f29f2a91834ba0f70b704fc48d1080870de742119b28b6ca9f204b5",
-            "f7511600804711d1f208e664fa937f72110aa23875910bfff378d7b6bcf5f74e",
             "f89298fd0d7e126a732717f2d9db979d0173f1237bfc3f26ec0fb8ad945299e8",
             "f923874107250ec18c1729c3a9f1a93ed7e9271de97d502e7e2fce0af53320b4",
             "f9b110bf08bf1e968dbb1d71a43560db8f13e1a1125acde1693f5cfead5c94bd",
@@ -117849,7 +117740,7 @@
         },
         "final_counts": {
           "main_hand_only": 1,
-          "pair": 375,
+          "pair": 374,
           "two_hand": 39
         },
         "records": {
@@ -139522,61 +139413,6 @@
               "delta": -4.131184908412477,
               "error95": 0.2604109433346083,
               "paired_samples": 1100
-            }
-          },
-          "f7511600804711d1f208e664fa937f72110aa23875910bfff378d7b6bcf5f74e": {
-            "main_hand": {
-              "id": 20647,
-              "suffix": 0,
-              "enchant": 2504,
-              "sources": [
-                {
-                  "category": "quest",
-                  "zone_id": 1377,
-                  "zone": "Silithus",
-                  "quest_id": 8283,
-                  "quest": "WANTED: Deathclasp, Terror of the Sands"
-                }
-              ]
-            },
-            "off_hand": {
-              "id": 17067,
-              "suffix": 0,
-              "enchant": 7659,
-              "sources": [
-                {
-                  "category": "raid",
-                  "zone_id": 2159,
-                  "zone": "Onyxia's Lair",
-                  "npc_id": 10184,
-                  "npc": "Onyxia"
-                }
-              ]
-            },
-            "style": "pair",
-            "context": "97ba3b2094f6c3b04b7ef5fca1b6cee497af464231dfdae16c31be6d28794f66",
-            "metrics": {
-              "dps": {
-                "Mean": 954.6236749171558,
-                "Error95": 1.8984453346383432,
-                "Samples": 1000
-              },
-              "tps": {
-                "Mean": 758.6533353578006,
-                "Error95": 1.5184318385071442,
-                "Samples": 1000
-              },
-              "mana_left": 772.17,
-              "mana_left_samples": 1,
-              "seconds_oom": 6.077742007155997,
-              "met_precision": true
-            },
-            "comparison": {
-              "candidate_mean": 954.623674917155,
-              "reference_mean": 1009.5693491093635,
-              "delta": -5.442486367150645,
-              "error95": 0.2671015350463667,
-              "paired_samples": 1000
             }
           },
           "f81c1c9148c1ee289d817db241eda63e4d5e4c1cf43e1a5cadf0e57b7a29a691": {
@@ -170924,7 +170760,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+    "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
     "profile": "raid-v4",
     "scenario": "warlock/affliction-wrack",
     "objective": "dps",

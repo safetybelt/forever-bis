@@ -27597,7 +27597,7 @@
           "gear_source": "pinned_preset",
           "wowsims_link": "https://wowsims.com/forever/paladin/retribution/#eJy8V29sU+Ua73N6evr2KVvbd9129g7GuedeYLc3g9NTmruxXFYY3As3LqlD/GBisiM720q6delpUUlQlmn4E/xGUJY4xBJjmgiCkUyUaGKIukg0Bo0hAbTyQROjOBJj+sGZc9pt7dYyYtT3Q3v6/P897+95ToorCXhBBAlaoQ+GYBQOAhwGeAngVQBKLC3XDuxIPXF5OXYAneTLWa/4Yx06yfQhnzgRQZ6Mj/vQSY7NesW7negkt2e94je16CRnxn3iT6bkk0M+8WYn8uTMr150kuPjvkKEt2e94q1a5MmRcR/y5Phz5uf5s4A8ef9d0/LEmE/8oRNtyJPMmyDXtd4+BcrPj2XBcSx2K+P5Cp6JbS0UCRG4xElKWFHDalBRVSWoBtvalLAaCinmczCkBEOhDzn+U47LcafrsBk9SD7jHWj3frfzKHCEkwkKyLeFFAPXYXMORGzYsicV26eldEkzjNjgiN4vaemkVjRUFQMl9GfBh568sAIxmo7HpaQ2MqiXWGzHdlwtr8LmvCBiww7NWIi1N90/qA/rI6kc+JF2a0ZKMvS4viel90uGrsVlFzrR0RZcHzbwv9ixTIgmbLRCLNWVxKF+RnPgwZqexD5dSiWkYT2u6/QfTMaWwEoiUG6Tjfnzgg892/S49qTUo+1NJKXubcYmG/Wwmhwgkp7uqGQ8ro1SZIQJyJNzk0BXMGQEhVYHeScDNMSCKOaFeqzbNZRIx/ulpD6Q1I0hC1cVuNTNXMyJjlZCbkRpI6tH98tghuTJ2WmwEv3y4kIiS0q3sghuZCo2BRoJUPcEZ6rs5NxlywE5xcD6QB2xU8eMkyN2s0TklfWqweYN5/MKZDoq2gNrqt37vKGDXI4G1lXt93yJArk2CYFURbBBtgH/nhckbNlpSGkjNjIo7dK1uJQYkHpjg0MpPZE2RnSjUCchVyaB/ov9E1flBYbiEpfuxPCwNtJfvIGpDASucYsv+RVgGcB/0/A9iYQNsh9pjvNgzXCZ+9BiQX0WKHrzQg26e0yLAvVpTdKNrhkyx4sFhjRWu/fa5ArEGTJ/9SeBnQD8D+1cdnBQlBvQn+N86CmrTVLp7qWiKgV7kjXoniEL5C0l8qLaAtES+stMwqa80ID+IslNqTSQTAxLPd1Rc6cAlVgLNuYFP9JSm1RizoJT5WrgqMXVVDKtq2uxabehVyYItaZ7QIsburoa60rtiqwoCdS0ZK5pcUxUf+kCK0jVsOov75UD7QhhdTO6S+DQDbRtYZciXhecaCcXYyJYs8cvmr2goT5QuWV0I1WLF1SiRsdRJ0c4bAzUEwclWSjkMScR7RsVQ320UnPp/+j2arHAisUvjhVSDfQFPMRBuf/biqKwoX4NSBdtsV2JXjoN7ANA13XB5PeVScC3gF4EFAMNhKeuS1AUF+IEFaO4YN1ZmGcXc08458e7XG9tt3L9qkAzEShmYY6M5epO1oEibUCX7ERHlnBesvDIlTubi67MuTLG7nKMU5mKGKcy94XRQaYy98JY0FfFWFD/ToyWs/oCVHwb0YPAnsII3Xxf67h8mBd61YubaPsy27mab7d6GpbLS59mB9Aj16A7Z20qIM+fAmzJC833WA24UmbF13CFtYDkgjlK5GIMZSqVTtmSyQgqhjpSHRjtpdHywqonXSevua9Gf8udgDG7zTodkTv2m9wl4JFDm/y63WUKbZH9EZ/5bbOtjzRNnDTPR11/G7DOF13qmF3qCrzH2f7i8/2DUy3PNqYjc7//1LP2tbI8Z66Gt8w9/1Gnw2zn2htvRIqRSaQPRrN3Yb+7V4v1Sw9pyUE9dRjgJDTxD9e2XbjcdR6ufmyeO12PcMD1fT4GWxkBL1f4m6FAO0RgB0ShD4ZgFJ5w/DYAwuXFeg==",
           "preset_path": "ui/specs/paladin/retribution/gear_sets/p1_holy_shock.gear.siml",
-          "preset_pin": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+          "preset_pin": "42da3818032aaf12d4391e0f897b075db0ad0c19",
           "build": "holy-shock",
           "race": "RaceUndead",
           "dps": {
@@ -30619,7 +30619,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "retribution_paladin/holy-shock",
         "objective": "dps",
@@ -93784,7 +93784,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+    "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
     "profile": "raid-v4",
     "scenario": "retribution_paladin/unsealed-wrath",
     "objective": "dps",

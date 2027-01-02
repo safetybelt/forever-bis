@@ -39290,7 +39290,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury",
         "objective": "dps",
@@ -120553,7 +120553,7 @@
       "weapon_partners": {
         "version": 1,
         "mode": "capture",
-        "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+        "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
         "profile": "raid-v4",
         "scenario": "dps_warrior/fury-two-handed",
         "objective": "dps",
@@ -201664,7 +201664,7 @@
   "weapon_partners": {
     "version": 1,
     "mode": "capture",
-    "upstream_commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
+    "upstream_commit": "42da3818032aaf12d4391e0f897b075db0ad0c19",
     "profile": "raid-v4",
     "scenario": "dps_warrior/arms",
     "objective": "dps",
