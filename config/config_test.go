@@ -100,6 +100,38 @@ func TestPinnedCatalog(t *testing.T) {
 	if len(catalog.Scenarios) != 14 {
 		t.Fatalf("got %d scenarios, want 14", len(catalog.Scenarios))
 	}
+	t.Run("feral comparison benchmarks", func(t *testing.T) {
+		for _, tc := range []struct{ spec, id, dir, gear, talents string }{
+			{"feral_bear_druid", "defensive", "feralbear", "bear", "-51230302123112125511-055"},
+			{"feral_bear_druid", "offensive", "feralbear", "phase_1", "050022-50230202123110125011-055"},
+			{"feral_cat_druid", "hybrid", "feralcat", "phase_1", "050012-50230302123110125011-055"},
+		} {
+			t.Run(tc.spec+"/"+tc.id, func(t *testing.T) {
+				dir := "ui/specs/druid/" + tc.dir + "/"
+				path := dir + "gear_sets/" + tc.gear + ".gear.siml"
+				gear, _, err := upstream.Read(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, scenario := range catalog.Scenarios {
+					if scenario.Spec != tc.spec {
+						continue
+					}
+					for _, build := range scenario.Builds {
+						if build.ID != tc.id {
+							continue
+						}
+						if build.PresetPath != path || !pb.Equal(build.PresetGear, gear.Player.Equipment) ||
+							build.Settings.Player.TalentsString != tc.talents || build.Rotation.UpstreamFile != dir+"apls/adaptive.apl.siml" {
+							t.Fatal("comparison gear, talents or adaptive rotation differs from the approved benchmark")
+						}
+						return
+					}
+				}
+				t.Fatal("missing configured build")
+			})
+		}
+	})
 	t.Run("raid DPS builds", func(t *testing.T) { checkRaidDPSBuilds(t, catalog, upstream) })
 	t.Run("Rogue APL booleans", func(t *testing.T) {
 		var cfg scenarioConfig

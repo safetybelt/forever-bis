@@ -6,7 +6,7 @@
     "quality": "epic",
     "icon": "inv_pants_plate_02",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/250598?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 250599,
@@ -15,7 +15,7 @@
     "quality": "epic",
     "icon": "inv_helmet_22",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/250599?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252483,
@@ -24,7 +24,7 @@
     "quality": "epic",
     "icon": "inv_chest_leather_08",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252483?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252484,
@@ -33,7 +33,7 @@
     "quality": "epic",
     "icon": "inv_chest_fur",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252484?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252486,
@@ -42,7 +42,7 @@
     "quality": "epic",
     "icon": "inv_pants_leather_26",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252486?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252604,
@@ -51,7 +51,7 @@
     "quality": "epic",
     "icon": "inv_helmet_09",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252604?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252605,
@@ -60,7 +60,7 @@
     "quality": "epic",
     "icon": "inv_helmet_09",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252605?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 252606,
@@ -69,7 +69,7 @@
     "quality": "epic",
     "icon": "inv_pants_mail_36",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/252606?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273887,
@@ -78,7 +78,7 @@
     "quality": "epic",
     "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273887?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273900,
@@ -87,7 +87,7 @@
     "quality": "epic",
     "icon": "inv_pant_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273900?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273901,
@@ -96,7 +96,7 @@
     "quality": "epic",
     "icon": "inv_glove_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273901?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273902,
@@ -105,7 +105,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_l_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273902?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273903,
@@ -114,7 +114,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273903?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273904,
@@ -123,7 +123,7 @@
     "quality": "epic",
     "icon": "inv_pant_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273904?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273905,
@@ -132,7 +132,7 @@
     "quality": "epic",
     "icon": "inv_glove_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273905?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273906,
@@ -141,7 +141,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273906?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273907,
@@ -150,7 +150,7 @@
     "quality": "epic",
     "icon": "inv_boot_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273907?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273910,
@@ -159,7 +159,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273910?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273911,
@@ -168,7 +168,7 @@
     "quality": "epic",
     "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273911?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273928,
@@ -177,7 +177,7 @@
     "quality": "epic",
     "icon": "inv_pant_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273928?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273929,
@@ -186,7 +186,7 @@
     "quality": "epic",
     "icon": "inv_glove_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273929?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273930,
@@ -195,7 +195,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273930?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273931,
@@ -204,7 +204,7 @@
     "quality": "epic",
     "icon": "inv_boot_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273931?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273932,
@@ -213,7 +213,7 @@
     "quality": "epic",
     "icon": "inv_pant_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273932?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273933,
@@ -222,7 +222,7 @@
     "quality": "epic",
     "icon": "inv_glove_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273933?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273934,
@@ -231,7 +231,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273934?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273935,
@@ -240,7 +240,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273935?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273940,
@@ -249,7 +249,7 @@
     "quality": "epic",
     "icon": "inv_pant_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273940?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273941,
@@ -258,7 +258,7 @@
     "quality": "epic",
     "icon": "inv_glove_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273941?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273942,
@@ -267,7 +267,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273942?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 273947,
@@ -276,7 +276,7 @@
     "quality": "epic",
     "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/273947?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 276541,
@@ -285,7 +285,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/276541?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278259,
@@ -294,7 +294,7 @@
     "quality": "epic",
     "icon": "inv_cape_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278259?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278270,
@@ -303,7 +303,7 @@
     "quality": "epic",
     "icon": "inv_cape_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278270?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278272,
@@ -312,7 +312,7 @@
     "quality": "epic",
     "icon": "inv_belt_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278272?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278308,
@@ -321,7 +321,7 @@
     "quality": "epic",
     "icon": "inv_belt_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278308?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278317,
@@ -330,7 +330,7 @@
     "quality": "epic",
     "icon": "inv_cape_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278317?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278322,
@@ -339,7 +339,7 @@
     "quality": "epic",
     "icon": "inv_bracer_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278322?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278412,
@@ -348,7 +348,7 @@
     "quality": "epic",
     "icon": "inv_cape_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278412?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278416,
@@ -357,7 +357,7 @@
     "quality": "epic",
     "icon": "inv_belt_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278416?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278428,
@@ -366,7 +366,7 @@
     "quality": "epic",
     "icon": "inv_belt_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278428?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278435,
@@ -375,7 +375,7 @@
     "quality": "epic",
     "icon": "inv_bracer_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278435?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278488,
@@ -384,7 +384,7 @@
     "quality": "epic",
     "icon": "inv_helm_armor_wildkingc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278488?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278497,
@@ -393,7 +393,7 @@
     "quality": "epic",
     "icon": "inv_belt_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278497?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278499,
@@ -402,7 +402,7 @@
     "quality": "epic",
     "icon": "inv_bracer_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278499?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278539,
@@ -411,7 +411,7 @@
     "quality": "epic",
     "icon": "inv_cape_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278539?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278552,
@@ -420,7 +420,7 @@
     "quality": "epic",
     "icon": "inv_glove_leather_skybornec60_b_02",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278552?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278607,
@@ -429,7 +429,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_05",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278607?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278614,
@@ -438,7 +438,7 @@
     "quality": "epic",
     "icon": "inv_polearm_2h_raidbarrowc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278614?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278658,
@@ -447,7 +447,7 @@
     "quality": "epic",
     "icon": "inv_shield_1h_raidbarrowc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278658?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278666,
@@ -456,7 +456,7 @@
     "quality": "epic",
     "icon": "inv_bow_1h_raidbarrowc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278666?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278667,
@@ -465,7 +465,7 @@
     "quality": "epic",
     "icon": "inv_wand_1h_raidbarrowc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278667?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278678,
@@ -474,7 +474,7 @@
     "quality": "epic",
     "icon": "inv_spear_03",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278678?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278935,
@@ -483,7 +483,7 @@
     "quality": "epic",
     "icon": "inv_chest_fur",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278935?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278962,
@@ -492,7 +492,7 @@
     "quality": "epic",
     "icon": "inv_cape_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278962?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278977,
@@ -501,7 +501,7 @@
     "quality": "epic",
     "icon": "inv_bracer_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278977?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278985,
@@ -510,7 +510,7 @@
     "quality": "epic",
     "icon": "inv_sword_31",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278985?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 278988,
@@ -519,7 +519,7 @@
     "quality": "epic",
     "icon": "inv_glove_leather_skybornec60_b_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/278988?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 279047,
@@ -528,7 +528,7 @@
     "quality": "epic",
     "icon": "inv_bracer_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/279047?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280020,
@@ -537,7 +537,7 @@
     "quality": "rare",
     "icon": "inv_weapon_rifle_04",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280020?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280031,
@@ -546,7 +546,7 @@
     "quality": "rare",
     "icon": "inv_wand_04",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280031?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280057,
@@ -555,7 +555,7 @@
     "quality": "rare",
     "icon": "inv_chest_cloth_25",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280057?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280208,
@@ -564,7 +564,7 @@
     "quality": "epic",
     "icon": "inv_bracer_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280208?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280211,
@@ -573,7 +573,7 @@
     "quality": "epic",
     "icon": "inv_bracer_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280211?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280450,
@@ -582,7 +582,7 @@
     "quality": "epic",
     "icon": "inv_chest_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280450?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280451,
@@ -591,7 +591,7 @@
     "quality": "epic",
     "icon": "inv_glove_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280451?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280452,
@@ -600,7 +600,7 @@
     "quality": "epic",
     "icon": "inv_boot_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280452?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280453,
@@ -609,7 +609,7 @@
     "quality": "epic",
     "icon": "inv_pant_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280453?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280454,
@@ -618,7 +618,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280454?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280455,
@@ -627,7 +627,7 @@
     "quality": "epic",
     "icon": "inv_helm_cloth_raidmagehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280455?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280872,
@@ -636,7 +636,7 @@
     "quality": "epic",
     "icon": "inv_pant_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280872?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280875,
@@ -645,7 +645,7 @@
     "quality": "epic",
     "icon": "inv_glove_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280875?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280876,
@@ -654,7 +654,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280876?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280877,
@@ -663,7 +663,7 @@
     "quality": "epic",
     "icon": "inv_helm_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280877?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280878,
@@ -672,7 +672,7 @@
     "quality": "epic",
     "icon": "inv_boot_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280878?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280879,
@@ -681,7 +681,7 @@
     "quality": "epic",
     "icon": "inv_robe_leather_raidroguehyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280879?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280882,
@@ -690,7 +690,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280882?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280883,
@@ -699,7 +699,7 @@
     "quality": "epic",
     "icon": "inv_chest_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280883?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280886,
@@ -708,7 +708,7 @@
     "quality": "epic",
     "icon": "inv_pant_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280886?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280887,
@@ -717,7 +717,7 @@
     "quality": "epic",
     "icon": "inv_helm_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280887?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280888,
@@ -726,7 +726,7 @@
     "quality": "epic",
     "icon": "inv_glove_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280888?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280889,
@@ -735,7 +735,7 @@
     "quality": "epic",
     "icon": "inv_boot_cloth_raidwarlockhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280889?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280893,
@@ -744,7 +744,7 @@
     "quality": "epic",
     "icon": "inv_glove_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280893?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280894,
@@ -753,7 +753,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280894?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280895,
@@ -762,7 +762,7 @@
     "quality": "epic",
     "icon": "inv_pant_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280895?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280896,
@@ -771,7 +771,7 @@
     "quality": "epic",
     "icon": "inv_chest_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280896?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280897,
@@ -780,7 +780,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_l_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280897?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280898,
@@ -789,7 +789,7 @@
     "quality": "epic",
     "icon": "inv_helm_mail_raidhunterhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280898?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280899,
@@ -798,7 +798,7 @@
     "quality": "epic",
     "icon": "inv_glove_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280899?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280900,
@@ -807,7 +807,7 @@
     "quality": "epic",
     "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280900?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280901,
@@ -816,7 +816,7 @@
     "quality": "epic",
     "icon": "inv_pant_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280901?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280903,
@@ -825,7 +825,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280903?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280904,
@@ -834,7 +834,7 @@
     "quality": "epic",
     "icon": "inv_helm_plate_raidwarriorhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280904?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280919,
@@ -843,7 +843,7 @@
     "quality": "epic",
     "icon": "inv_robe_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280919?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280920,
@@ -852,7 +852,7 @@
     "quality": "epic",
     "icon": "inv_glove_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280920?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280921,
@@ -861,7 +861,7 @@
     "quality": "epic",
     "icon": "inv_boot_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280921?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280923,
@@ -870,7 +870,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_r_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280923?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280924,
@@ -879,7 +879,7 @@
     "quality": "epic",
     "icon": "inv_helm_cloth_raidpriesthyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280924?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280926,
@@ -888,7 +888,7 @@
     "quality": "epic",
     "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280926?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280927,
@@ -897,7 +897,7 @@
     "quality": "epic",
     "icon": "inv_pant_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280927?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280929,
@@ -906,7 +906,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280929?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280952,
@@ -915,7 +915,7 @@
     "quality": "epic",
     "icon": "inv_glove_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280952?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280953,
@@ -924,7 +924,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280953?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280954,
@@ -933,7 +933,7 @@
     "quality": "epic",
     "icon": "inv_pant_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280954?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280955,
@@ -942,7 +942,7 @@
     "quality": "epic",
     "icon": "inv_chest_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280955?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280956,
@@ -951,7 +951,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280956?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280957,
@@ -960,7 +960,7 @@
     "quality": "epic",
     "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280957?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280959,
@@ -969,7 +969,7 @@
     "quality": "epic",
     "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280959?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280962,
@@ -978,7 +978,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280962?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280963,
@@ -987,7 +987,7 @@
     "quality": "epic",
     "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280963?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280989,
@@ -996,7 +996,7 @@
     "quality": "epic",
     "icon": "inv_pant_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280989?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280998,
@@ -1005,7 +1005,7 @@
     "quality": "epic",
     "icon": "inv_helm_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280998?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 280999,
@@ -1014,7 +1014,7 @@
     "quality": "epic",
     "icon": "inv_shoulder_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/280999?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 281000,
@@ -1023,7 +1023,7 @@
     "quality": "epic",
     "icon": "inv_robe_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281000?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 281002,
@@ -1032,7 +1032,7 @@
     "quality": "epic",
     "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281002?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 281003,
@@ -1041,7 +1041,7 @@
     "quality": "epic",
     "icon": "inv_glove_leather_raiddruidhyjalc60_d_01",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/281003?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 284086,
@@ -1050,7 +1050,7 @@
     "quality": "rare",
     "icon": "inv_helmet_41",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/284086?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   },
   {
     "id": 287033,
@@ -1059,6 +1059,6 @@
     "quality": "rare",
     "icon": "inv_boots_chain_08",
     "tooltipUrl": "https://nether.wowhead.com/tooltip/item/287033?dataEnv=16&locale=0",
-    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"]
+    "pins": ["e9a5db42ee9843be35f5ce76a89b5a14b87a5e87", "42da3818032aaf12d4391e0f897b075db0ad0c19"]
   }
 ]

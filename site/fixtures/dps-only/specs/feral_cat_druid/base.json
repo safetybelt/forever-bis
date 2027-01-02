@@ -9,12 +9,12 @@
     "distanceFromTarget": {
       "value": 25,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "enableItemSwap": {
       "value": true,
       "path": "ui/specs/druid/feralcat/spec.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "itemSwap": {
       "value": {
@@ -42,44 +42,44 @@
         ]
       },
       "path": "ui/specs/druid/feralcat/spec.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "profession2": {
       "value": "Enchanting",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "race": {
       "value": "RaceNightElf",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "specOptions": {
       "value": {
         "assumeBleedActive": true
       },
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "talentsString": {
       "value": "050021-53200032123012125001-055",
       "path": "ui/specs/druid/feralcat/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     }
   },
   "build_upstream_files": {

@@ -13,6 +13,7 @@ import reviews from "./reviewed-icons.json" with { type: "json" };
 
 const pinA = "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87",
   pinB = "b".repeat(40);
+const newPin = "42da3818032aaf12d4391e0f897b075db0ad0c19";
 const helm = { id: 280898, name: "Wildstalker's Helm", quality: "epic", icon: "" };
 const helmIcon = "inv_helm_mail_raidhunterhyjalc60_d_01";
 const shoulders = { id: 280876, name: "Grimstitch Spaulders", quality: "epic", icon: "" };
@@ -25,10 +26,10 @@ test("Forever review requires the requested item to identify itself", () => {
   const marker = "<!--i?280898:1:60:60-->";
   const response = { name: helm.name, quality: 4, icon: helmIcon, tooltip: marker };
   const jpeg = readFileSync(join(fixtureIcons, helmIcon + ".jpg"));
-  assert.deepEqual(
-    reviewIcon(helm, pinA, url, response, jpeg),
-    reviews.find((e) => e.id === helm.id),
-  );
+  assert.deepEqual(reviewIcon(helm, pinA, url, response, jpeg), {
+    ...reviews.find((e) => e.id === helm.id),
+    pins: [pinA],
+  });
   for (const override of [
     { tooltip: "" },
     { tooltip: "<!--i?280876:1:60:60-->" },
@@ -72,6 +73,8 @@ test("saved releases resolve their own reviewed artwork before local JPEG collec
       );
     assert.deepEqual(read(join(output, "results/specs/mage/dps.json")), read(list));
   }
+  await check(newPin, shoulders, shoulderIcon);
+  await check(newPin, helm, helmIcon);
   await check(pinA, shoulders, shoulderIcon);
   await check(pinA, helm, helmIcon);
   await check(pinB, helm, null, [a]);
@@ -117,12 +120,15 @@ test("Rogue crafted shoulders need their own review before sharing equipped artw
   const equippedReview = reviews.find((entry) => entry.id === shoulders.id);
   const jpeg = readFileSync(join(fixtureIcons, shoulderIcon + ".jpg"));
   const response = read(join(import.meta.dirname, "fixtures/tooltip-273930.json"));
-  const craftedReview = reviewIcon(crafted, pinA, foreverTooltip(crafted.id), response, jpeg);
+  const craftedReview = reviewIcon(crafted, newPin, foreverTooltip(crafted.id), response, jpeg);
   assert.ok(craftedReview);
-  assert.deepEqual(
-    craftedReview,
-    reviews.find((entry) => entry.id === crafted.id),
-  );
+  const savedReview = reviews.find((entry) => entry.id === crafted.id);
+  assert.ok(savedReview.pins.includes(newPin));
+  assert.ok(savedReview.pins.includes(pinA));
+  assert.deepEqual(craftedReview, {
+    ...savedReview,
+    pins: [newPin],
+  });
 
   const image = `url("/icons/${shoulderIcon}.jpg")`;
   for (const iconReviews of [[equippedReview], [equippedReview, craftedReview]]) {
