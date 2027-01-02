@@ -127,7 +127,7 @@ func rankStage(active []Result, candidates []*adapter.EquipmentSpec, metric Metr
 		if constraints.passes(metrics, final) {
 			kept = append(kept, Result{
 				Index: candidate.Index, Metrics: metrics,
-				MetPrecision: final && meetsPrecision(estimate, targetErrorPct),
+				MetPrecision: final && MeetsPrecision(estimate, targetErrorPct),
 			})
 		}
 	}

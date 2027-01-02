@@ -47,7 +47,8 @@ type Result struct {
 	MetPrecision bool // The final objective's 95% error margin is within the configured percentage of its mean.
 }
 
-func meetsPrecision(estimate adapter.Estimate, targetErrorPct float64) bool {
+// MeetsPrecision tests the unrounded objective against its relative 95% target.
+func MeetsPrecision(estimate adapter.Estimate, targetErrorPct float64) bool {
 	return estimate.Error95 <= math.Abs(estimate.Mean)*(targetErrorPct/100)
 }
 
@@ -76,7 +77,7 @@ func (r Bulk) Rank(candidates []*adapter.EquipmentSpec, metric Metric, constrain
 	for _, row := range rows {
 		results = append(results, Result{
 			Index: row.Index, Metrics: adapter.RankMetrics{DPS: row.DPS},
-			MetPrecision: meetsPrecision(row.DPS, r.Config.TargetErrorPct),
+			MetPrecision: MeetsPrecision(row.DPS, r.Config.TargetErrorPct),
 		})
 	}
 	return results, nil
