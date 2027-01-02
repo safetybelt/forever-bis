@@ -56,7 +56,7 @@ export function buildPanels(result, name, pin) {
   </div><div class="controls"><label>Talent string <input readonly value="${escapeHtml(talents.string)}"></label><button type="button" id="copy-talents" hidden>Copy</button></div></details>`
       : ""
   }
-  ${rotation ? `<details id="rotation-panel"><summary>Rotation</summary>${simLink(result.best)} · ${externalLink(`${upstream}/blob/${pin}/${rotation.upstream_file}`, "Upstream APL")}</details>` : ""}</div>`;
+  ${rotation ? `<details id="rotation-panel"><summary>Rotation</summary>${simLink(result.best)}${pin ? " · " + externalLink(`${upstream}/blob/${pin}/${rotation.upstream_file}`, "Upstream APL") : ""}</details>` : ""}</div>`;
 }
 export const hasMana = (r) =>
   Boolean(

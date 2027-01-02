@@ -1,4 +1,5 @@
 import { badge, escapeHtml, escapeText, link, rows, words } from "./html.js";
+import { displayIcon } from "./reviewed-icons.js";
 
 export const categories = {
   dungeon: "Dungeon",
@@ -88,7 +89,7 @@ export function sameEquippedItem(a, b) {
 export function itemLink(i, href = "https://www.wowhead.com/forever/item=" + i.id) {
   const known = qualities.indexOf(i.quality);
   const quality = known >= 0 && typeof i.icon === "string" ? known : 1;
-  const name = known >= 0 ? (i.icon ?? "") : "";
+  const name = known >= 0 ? (displayIcon(i) ?? "") : "";
   return `<a class="item q${quality}${i.new_item ? " new" : ""}" href="${escapeHtml(href)}"><i data-i="${escapeHtml(name)}"></i>${escapeText(i.name)}</a>`;
 }
 export function itemName(i) {

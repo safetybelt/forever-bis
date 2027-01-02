@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { copyIcons, fixtureIcons } from "./icons.js";
+import { renderWithReviewedIcons } from "./reviewed-icons.js";
 import { itemLink } from "./items.js";
 import { renderList } from "./gear.js";
 import {
@@ -50,6 +51,7 @@ export async function build({
   fixture = false,
   iconSource = fixture ? fixtureIcons : undefined,
   fetchIcon,
+  iconReviews,
 } = {}) {
   if (fixture && environment === "production")
     throw new Error("Fixture builds are disabled in production");
@@ -116,6 +118,9 @@ export async function build({
     if (!pin) throw new Error("Missing upstream pin in go.mod");
     page("", "No results published yet", "", pin);
   } else {
+    renderWithReviewedIcons(run.upstream_commit, renderPublished, iconReviews);
+  }
+  function renderPublished() {
     copy(join(root, "run.json"), "results/run.json");
     const tiers = read("tierlist.json");
     const boundaries = json(join(config, "tierlist.json"));

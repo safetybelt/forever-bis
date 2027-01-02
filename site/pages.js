@@ -159,6 +159,7 @@ export function provenance(base, pin, result) {
     return files
       .map((file) => {
         const parts = file.split("/");
+        if (!pin) return escapeHtml(parts.at(-1));
         return externalLink(
           `${upstream}/blob/${pin}/${parts.map(encodeURIComponent).join("/")}`,
           parts.at(-1),
