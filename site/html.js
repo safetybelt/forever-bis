@@ -76,7 +76,7 @@ export function shell({
 <body><a class="skip" href="#main">Skip to content</a>${sample ? '<aside class="sample">Sample data, not real results</aside>' : ""}
 <header><nav aria-label="Main"><a class="brand" href="/">Forever <b>BiS</b></a>${run ? '<div><a href="/">Tier list</a><a href="/changes/">Changes</a><a href="/methodology/">Methodology</a></div>' : ""}</nav></header>
 <main id="main" class="${color ?? (route === "changes" ? "changes" : "")}">${hasHero ? "" : `<section class="hero">${heading(title, run)}</section>`}${content}</main>
-<footer><div>Simulation engine · ${externalLink(upstream, "wowsims/forever")} (MIT) · ${externalLink(`${upstream}/commit/${pin}`, pin.slice(0, 7))}</div>
+<footer><div>Simulation engine · ${externalLink(upstream, "wowsims/forever")} (MIT)${pin ? " · " + externalLink(`${upstream}/commit/${pin}`, pin.slice(0, 7)) : ""}</div>
 ${run ? `<div>Run ${link("/results/run.json", run.run_id)} · <time datetime="${escapeHtml(run.timestamp)}">${escapeHtml(run.timestamp.slice(0, 10))}</time> · ${escapeHtml(words(run.status))}</div><div>Fight profile · ${link("/methodology/", profiles)}</div>` : ""}</footer></body></html>`;
 }
 
