@@ -558,10 +558,10 @@ test("Tier chips name each ranked build and open its built page on the ranked ra
         tiers.tank.entries.map((e) => [e.rank, e.spec, e.build, e.race, e.value]),
         [
           [1, "protection_paladin", "shieldsworn", "RaceDwarf", 172],
-          [2, "feral_bear_druid", "bear", "RaceNightElf", 168],
+          [2, "feral_bear_druid", "defensive", "RaceNightElf", 168],
           [3, "protection_warrior", "offensive", "RaceDwarf", 165],
           [4, "protection_warrior", "balanced", "RaceOrc", 160],
-          [5, "feral_bear_druid", "hybrid", "RaceTauren", 155.2],
+          [5, "feral_bear_druid", "offensive", "RaceTauren", 155.2],
           [5, "protection_paladin", "toughness", "RaceHuman", 155.2],
         ],
       );
@@ -812,7 +812,7 @@ test("Build pages, comparison links and the no-script picker follow available re
         for (const [spec, build] of [
           ["protection_warrior", "offensive"],
           ["protection_paladin", "toughness"],
-          ["feral_bear_druid", "hybrid"],
+          ["feral_bear_druid", "offensive"],
         ])
           pathsExpected.push(`specs/${spec}/${list}/builds/${build}/index.html`);
     if (results === fixture("dps-only")) {

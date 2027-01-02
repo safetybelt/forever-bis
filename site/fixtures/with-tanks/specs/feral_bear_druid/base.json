@@ -9,37 +9,37 @@
     "distanceFromTarget": {
       "value": 25,
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "inFrontOfTarget": {
       "value": true,
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "profession1": {
       "value": "Engineering",
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "profession2": {
       "value": "Blacksmithing",
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "race": {
       "value": "RaceTauren",
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "reactionTimeMaxMs": {
       "value": 350,
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "reactionTimeMs": {
       "value": 150,
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "specOptions": {
       "value": {
@@ -47,12 +47,12 @@
         "startingRage": 0
       },
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "talentsString": {
-      "value": "-50230332123110125511-055",
+      "value": "-51230302123112125511-055",
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     },
     "tanks": {
       "value": [
@@ -62,13 +62,13 @@
         }
       ],
       "path": "ui/specs/druid/feralbear/presets.ts",
-      "commit": "e9a5db42ee9843be35f5ce76a89b5a14b87a5e87"
+      "commit": "42da3818032aaf12d4391e0f897b075db0ad0c19"
     }
   },
   "build_upstream_files": {
-    "bear": [],
-    "hybrid": [
-      "ui/specs/druid/feralbear/gear_sets/hybrid.gear.siml"
+    "defensive": [],
+    "offensive": [
+      "ui/specs/druid/feralbear/gear_sets/phase_1.gear.siml"
     ]
   }
 }
